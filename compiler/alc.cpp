@@ -1,5 +1,5 @@
 #include "pipeline.hpp"
-#include "problem_io.hpp"
+#include "generate.hpp"
 #include <charconv>
 #include "al2cpp.hpp"
 #include <filesystem>
@@ -16,6 +16,8 @@ struct Options {
     bool debug = false;
     bool validate = false, stats = false;
     size_t count = 1;
+    bool generate = false, boundary = false;
+    uint64_t seed = 1;
 };
 
 uint64_t number(string_view arg, const string &flag) {
@@ -28,16 +30,22 @@ uint64_t number(string_view arg, const string &flag) {
 Options parse_options(int argc, char **argv) {
     if (argc < 3)
         throw Error("usage: alc check FILE | alc emit FILE [-o FILE] [--debug|--release] [--opt] | alc "
-                    "export FILE --target cpp | alc validate FILE [--count N] [--stats]");
+                    "export FILE --target cpp | alc validate FILE [--count N] [--stats] | alc generate "
+                    "FILE [--count N] [--seed S] [--boundary]");
     const string cmd = argv[1];
-    if (cmd != "check" && cmd != "emit" && cmd != "export" && cmd != "validate")
+    if (cmd != "check" && cmd != "emit" && cmd != "export" && cmd != "validate" && cmd != "generate")
         throw Error("unknown command: " + cmd);
     Options options{argv[2], "", cmd == "check", false};
     options.validate = cmd == "validate";
+    options.generate = cmd == "generate";
     for (int i = 3; i < argc; ++i) {
         const string arg = argv[i];
-        if (options.validate) {
-            if (arg == "--stats")
+        if (options.validate || options.generate) {
+            if (options.generate && arg == "--boundary")
+                options.boundary = true;
+            else if (options.generate && arg == "--seed" && i + 1 < argc)
+                options.seed = number(argv[++i], arg);
+            else if (options.validate && arg == "--stats")
                 options.stats = true;
             else if (arg == "--count" && i + 1 < argc) {
                 auto n = number(argv[++i], arg);
@@ -101,12 +109,15 @@ int main(int argc, char **argv) {
         if (!input)
             throw Error("cannot open " + options.input);
         auto program = compile_ir(input, options.debug, options.optimize);
-        if (options.validate) {
+        if (options.validate || options.generate) {
             if (!program.spec)
                 throw Error("command requires a problem block");
             ios::sync_with_stdio(false);
             cin.tie(nullptr);
-            problem::validate(*program.spec, cin, cout, options.count, options.stats);
+            if (options.generate)
+                problem::generate(*program.spec, cout, options.seed, options.count, options.boundary);
+            else
+                problem::validate(*program.spec, cin, cout, options.count, options.stats);
             if (!cout.flush())
                 throw Error("write failed: stdout");
             return 0;
