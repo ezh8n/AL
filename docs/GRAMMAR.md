@@ -1,9 +1,12 @@
-# AL Core 0.1.1 문법
+# AL Core 0.2.0 문법
 
 아래 EBNF는 유효한 소스의 구조다. 인용부호는 터미널, 대괄호는 선택, 중괄호는 반복이다. `NL`은 마지막 행의 EOF도 포함한다. 빈 파일은 허용한다. 첫 문장은 열 1에서 시작한다. 공백 들여쓰기의 증가와 기존 수준으로의 복귀가 `INDENT`와 `DEDENT`를 만든다. 한 줄에는 한 문장만 쓴다.
 
 ```ebnf
-program     = { stmt } ;
+program     = { stmt | function } ;
+function    = "fn", id, "(", [ param, { ",", param } ], ")", "->", scalar, suite ;
+param       = id, ":", scalar ;
+scalar      = "int" | "bool" ;
 suite       = ":", NL, INDENT, stmt, { stmt }, DEDENT ;
 stmt        = simple, NL
             | "if", expr, suite, [ "else", suite ]
@@ -12,7 +15,7 @@ stmt        = simple, NL
             | "for", id, "in", ( range | "indices", "(", expr, ")" ), suite ;
 simple      = "read", id, { ",", id }, ":", "int", [ shape ]
             | "print", expr, { ",", expr }
-            | "assert", expr
+            | "assert", expr | "return", expr
             | "break" | "continue"
             | ( "maximize" | "minimize" ), expr, ",", expr
             | id, ":", ( "int", [ shape ] | "bool" ), "=", expr
@@ -29,7 +32,7 @@ factor      = unary, { ( "*" | "/" | "%" ), unary } ;
 unary       = ( "+" | "-" | "!" | "not" ), unary | postfix ;
 postfix     = atom, { "[", expr, "]" } ;
 atom        = decimal | "true" | "false" | id | "(", expr, ")"
-            | builtin, "(", expr, [ ",", expr ], ")" ;
+            | ( builtin | id ), "(", [ expr, { ",", expr } ], ")" ;
 builtin     = "sum" | "min" | "max" | "len" | "lo" | "end" | "abs" | "gcd" ;
 id          = ( letter | "_" ), { letter | digit | "_" } ;
 decimal     = digit, { digit } ;
@@ -40,6 +43,8 @@ decimal     = digit, { digit } ;
 - 대입 왼쪽은 변경 가능한 스칼라 위치여야 한다. 단독 이름의 첫 `=`만 암시적 선언이다. 배열 `read`에는 이름이 하나여야 한다. 인수 개수와 타입은 내장 함수별로 검사한다. `indices`는 순회 구문에서만 쓴다.
 - 이항 연산은 각 단계에서 왼쪽 결합, 단항은 오른쪽 결합이다. `and`·`or`와 기호형은 단락 평가한다. 수학식 비교 연쇄 문법은 없다. `1 < x < 5`는 두 번째 비교의 왼쪽이 bool이라 실패한다. `1 == 1 == true`는 기존 규칙대로 `(1 == 1) == true`다. 구간은 `1 <= x and x <= 5`로 쓴다.
 - `else`는 같은 들여쓰기의 직전 `if`에 속한다. 빈 블록, `elif`, `1..n`, `//`, `^`는 허용되지 않는다.
+
+함수 정의의 `fn`과 반환문의 `return`만 문맥에 따라 구분한다. 이 두 이름은 기존 변수로도 허용한다. 함수 매개변수와 반환 타입은 스칼라로 제한한다.
 
 ## 설계 대상 문법 — 아직 미지원
 
