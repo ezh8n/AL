@@ -2,6 +2,54 @@
 use eframe::egui::{self, Color32, FontId, Key, RichText};
 
 const LINES: usize = 160;
+/// Accept compiler/contract locations and the checked runtime's line format.
+/// Classify only diagnostics carrying a location. An arbitrary stderr line from
+/// a solver should not trigger a misleading arithmetic warning.
+pub fn diagnostic(stderr: &str) -> Option<(usize, &'static str)> {
+    let head = &stderr.as_bytes()[..stderr.len().min(64 * 1024)];
+    std::str::from_utf8(head)
+        .unwrap_or_else(|e| std::str::from_utf8(&head[..e.valid_up_to()]).unwrap())
+        .lines()
+        .find_map(|s| {
+            let (line, reason) = if let Some((_, body)) = s.split_once("ez runtime error at line ")
+            {
+                body.split_once(':')?
+            } else {
+                let (_, body) = s.split_once("ez:")?;
+                let (line, rest) = body.split_once(':')?;
+                let (col, reason) = rest.split_once(':')?;
+                col.parse::<usize>().ok()?;
+                (line, reason)
+            };
+            let n = line.parse::<usize>().ok()?;
+            if n == 0 {
+                return None;
+            }
+            let message = if reason.contains("overflow") {
+                "Overflow"
+            } else if reason.contains("invalid arithmetic") {
+                "Arithmetic error · try Debug for details"
+            } else if reason.contains("contract ") && reason.contains("failed:") {
+                "Contract failed"
+            } else if [
+                "index ",
+                " index",
+                "out of range",
+                "outside domain",
+                "invalid range",
+                "reversed",
+            ]
+            .iter()
+            .any(|r| reason.contains(r))
+            {
+                "Index or range"
+            } else {
+                "Diagnostic"
+            };
+            Some((n, message))
+        })
+}
+
 fn range(text: &str, part: usize) -> std::ops::Range<usize> {
     let mut breaks = text.match_indices('\n').map(|(i, _)| i + 1);
     let start = if part == 0 {
@@ -20,8 +68,12 @@ pub struct Editor {
     pub cursor: usize,
     pub nonce: u64,
     library: crate::library::Browser,
+    completion_caret: Option<usize>,
 }
 impl Editor {
+    pub fn dismiss_completion(&mut self) -> bool {
+        self.library.dismiss()
+    }
     pub fn show(&mut self, ui: &mut egui::Ui, path: &str, text: &mut String) -> bool {
         let count = text.as_bytes().iter().filter(|&&c| c == b'\n').count() + 1;
         let last = (count - 1) / LINES;
@@ -126,11 +178,19 @@ impl Editor {
                 let mut output = code.show(ui);
                 if self.focus {
                     output.response.request_focus();
-                    let offset = piece
-                        .split_inclusive('\n')
-                        .take(self.target.saturating_sub(first))
-                        .map(|s| s.chars().count())
-                        .sum();
+                    let offset = if let Some(byte) = self.completion_caret.take() {
+                        piece
+                            .get(..byte.saturating_sub(span.start))
+                            .unwrap_or_default()
+                            .chars()
+                            .count()
+                    } else {
+                        piece
+                            .split_inclusive('\n')
+                            .take(self.target.saturating_sub(first))
+                            .map(|s| s.chars().count())
+                            .sum()
+                    };
                     output
                         .state
                         .cursor
@@ -160,15 +220,18 @@ impl Editor {
             text.replace_range(span, &piece);
         }
         if path.ends_with(".ez") {
-            if let Some(line) = self.library.show(ui.ctx(), text) {
+            if let Some((line, caret)) = self.library.show(ui.ctx(), text) {
                 self.nonce += 1;
                 self.jump(line);
+                self.completion_caret = Some(caret);
                 return true;
             }
         }
         changed
     }
     pub fn jump(&mut self, line: usize) {
+        self.completion_caret = None;
+        self.library.dismiss();
         self.target = line.max(1);
         self.part = (self.target - 1) / LINES;
         self.focus = true;
@@ -183,6 +246,22 @@ impl Editor {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn checked_arithmetic_range_and_contract_navigation() {
+        assert_eq!(
+            diagnostic("ez runtime error at line 6: integer conversion overflow"),
+            Some((6, "Overflow"))
+        );
+        assert_eq!(
+            diagnostic("sample 2\nez runtime error at line 9: invalid index"),
+            Some((9, "Index or range"))
+        );
+        assert_eq!(
+            diagnostic("[A] ez:7:1: contract x (check) failed: false"),
+            Some((7, "Contract failed"))
+        );
+        assert_eq!(diagnostic("no overflow here"), None);
+    }
     #[test]
     fn pages_cover_unicode_file_without_losing_newlines() {
         let text = (0..10000)

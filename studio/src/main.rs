@@ -10,6 +10,7 @@ mod playback;
 #[cfg(feature = "gui-tests")]
 mod probe;
 mod runner;
+mod strategy;
 mod timeline;
 mod trace;
 mod workspace;
@@ -401,7 +402,7 @@ impl Studio {
         self.trace_panel.pause();
         self.view = match action {
             Action::Trace => View::Trace,
-            Action::Profile | Action::StaticProfile => View::Complexity,
+            Action::Profile | Action::StaticProfile | Action::Explain => View::Complexity,
             Action::Interact | Action::ReplayInteraction => View::Interactive,
             _ => View::Editor,
         };
@@ -535,7 +536,7 @@ impl Studio {
     fn shortcuts(&mut self, ctx: &egui::Context) {
         let key = |m, k| ctx.input_mut(|i| i.consume_key(m, k));
         if key(Modifiers::NONE, Key::Escape) {
-            if self.dialog.take().is_none() {
+            if self.dialog.take().is_none() && !self.edit.dismiss_completion() {
                 if let Some(t) = &self.task {
                     t.cancel();
                     self.note = "Stopping…".into();
@@ -552,6 +553,7 @@ impl Studio {
         for (button, action) in [
             (Key::B, Action::Build),
             (Key::P, Action::Profile),
+            (Key::A, Action::Explain),
             (Key::I, Action::Interact),
             (Key::L, Action::ReplayInteraction),
         ] {
@@ -577,14 +579,8 @@ impl Studio {
             self.edit.reset();
         }
         if key(Modifiers::NONE, Key::F8) {
-            if let Some(line) = self
-                .result
-                .stderr
-                .split("ez:")
-                .nth(1)
-                .and_then(|s| s.split(':').next())
-                .and_then(|s| s.parse::<usize>().ok())
-            {
+            if let Some((line, _)) = editor::diagnostic(&self.result.stderr) {
+                self.view = View::Editor;
                 self.edit.jump(line);
             }
         }

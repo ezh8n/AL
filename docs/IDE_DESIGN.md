@@ -2,13 +2,17 @@
 
 ## 라이브러리와 실전 문제 탐색
 
-`.ez` 편집기에서 **Library**를 누르면 설치 파일에 포함된 모듈과 풀이를 검색할 수 있다. **Ctrl+Space**는 커서 앞의 영문 이름을 필터로 사용한다. `dij` 입력 후 `dijkstra`를 선택하고 **Complete & import**를 누르면 이름을 완성하고 `import ez.graph`를 추가한다. 모듈 항목을 선택하면 전체 소스, 함수 항목은 서명과 정의를 본다. 카탈로그에서 정확히 대응되는 함수에는 시간·공간을 함께 표시한다. 이 목록은 공개 함수 색인이며 모든 지역 변수의 타입을 실시간 분석하지는 않는다.
+`.ez` 편집기에서 **Library**를 누르면 현재 파일의 선언, 언어 문법, 설치 파일에 포함된 모듈과 풀이를 검색할 수 있다. **Ctrl+Space**는 커서 바로 앞의 영문 이름을 검색어로 쓴다. **↑ / ↓**로 선택하고 **Enter**를 누르면 이름을 완성한다. **Esc**로 닫는다.
+
+- `dij`를 입력한 뒤 `dijkstra`를 선택하면 **Complete & import**가 이름을 완성하고 `import ez.graph`를 추가한다. 같은 가져오기 문이 이미 있으면 중복 추가하지 않는다. 모듈을 선택하면 전체 소스, 함수를 선택하면 서명과 정의를 볼 수 있다. 카탈로그에서 대응되는 함수에는 시간·공간과 등록된 검증 상태를 표시한다.
+- `Vec`를 입력해 `Vector<T>`를 고르면 중첩 벡터 예제가 보인다. **Complete symbol**은 현재 이름만 바꾼다. **Copy source**로 예제 전체를 복사할 수 있다. `Map`, `Pair`, `Slice`, `i32`, `u128`, `f64`, `char`나 `sum`, `count`, `when`, `strategy`, `with`, `rollback`도 검색해 보자. [제네릭](GENERICS.md)과 [컨테이너](CONTAINERS.md)의 표기법을 확인할 수 있다.
+- **Local**은 현재 파일의 함수와 타입 선언, 매개변수, 필드, 읽기와 대입 등에서 이름과 선언 행을 찾는다. 예를 들어 `node.co`에서 `cost`를 선택하면 `node.cost`가 된다. 이 [색인](../studio/src/completion.rs)은 창을 열 때 만들며 1,024바이트 이내의 행에서 앞쪽 약 1,024개 이름을 모은다. 같은 이름은 첫 선언만 보이고 다른 블록의 후보도 나올 수 있다. 유효 범위, 필드 소유 타입과 타입 인자 추론은 컴파일할 때 검사한다.
 
 빈 ez 편집기에서 `10999`를 검색해 직접 구현, 라이브러리 또는 Fenwick 변형을 선택한다. **Load in empty editor**는 비어 있는 버퍼만 바꾼다. 기존 문서가 있으면 **Copy source**로 복사할 수 있다. 샘플과 정답을 입력하고 기존 F5, 비교, 내보내기를 사용한다. 예제를 선택하는 것만으로는 파일을 덮어쓰거나 실행하지 않는다. 온라인 제출 기능은 없다.
 
 `studio/build.rs`는 `stdlib`와 `solutions/boj`의 순수 소스 목록을 정렬해 빌드에 넣는다. 컴파일러는 `compiler/stdlib.hpp`를 이용한다. 둘을 갱신하려면 먼저 `python tools/embed_stdlib.py`를 실행한 뒤 두 프로그램을 다시 빌드한다. 설치한 사용자는 이 개발 단계가 필요 없다.
 
-[ez Studio](../studio/src/main.rs) 0.9.0은 한 폴더에서 ez와 C++20 풀이, 팀 헤더, 샘플과 반례를 관리한다. **Trace**에서 두 풀이를 비교하고 **Complexity**에서 비용과 DP 전략을 확인한다. **Interactive**는 로컬 채점기와 대화하는 풀이를 검사한다. Rust와 eframe/egui로 만든 편집기가 [공통 CLI](EXECUTION.md)인 `ezc`에 빌드와 판정을 맡긴다. 폴더나 파일을 여는 것만으로 코드를 실행하지 않는다. 실행할 때는 신뢰하는 로컬 코드와 도구만 사용한다.
+[ez Studio](../studio/src/main.rs)는 한 폴더에서 ez와 C++20 풀이, 팀 헤더, 샘플과 반례를 관리한다. **Trace**에서 두 풀이를 비교하고 **Complexity**에서 비용과 코드 생성 전략을 확인한다. **Interactive**는 로컬 채점기와 대화하는 풀이를 검사한다. Rust와 eframe/egui로 만든 편집기가 [공통 CLI](EXECUTION.md)인 `ezc`에 빌드와 판정을 맡긴다. 폴더나 파일을 여는 것만으로 코드를 실행하지 않는다. 실행할 때는 신뢰하는 로컬 코드와 도구만 사용한다.
 
 ## 첫 실행
 
@@ -35,17 +39,19 @@ Windows의 기본 연습 폴더는 `%LOCALAPPDATA%\EZ Studio\Practice`다. 첫 �
 |키|동작|
 |---|---|
 |Ctrl+P / Ctrl+N|폴더·파일 열기 / 작업 공간 기준 상대 경로로 새 탭 만들기|
+|Ctrl+Space|현재 이름으로 완성 후보와 예제 검색|
 |Ctrl+S / Ctrl+Tab / Ctrl+B|현재 파일 저장 / 다음 열린 탭 / 왼쪽 목록 표시 전환|
 |Ctrl+Page Up / Ctrl+Page Down|이전·다음 코드 페이지. **Ln**에 행 번호를 넣고 **Go**로 이동할 수도 있다.|
 |F5 / Shift+F5|선택한 샘플 실행 / 등록한 샘플 전체 실행|
 |Ctrl+Shift+T|**Verify** 패널 열기|
 |F6 / F7|선택 입력 검증 / 시드 기반 스트레스 검사 시작|
-|F8|표준 오류에서 첫 `ez:행:열` 위치를 읽어 현재 편집기의 해당 행으로 이동|
+|F8|컴파일·계약·실행 오류에서 첫 위치를 읽어 현재 편집기의 해당 행으로 이동|
 |Ctrl+Shift+R / F9|**Cases** 패널 열기 / 선택한 반례의 원본과 축소본 재생|
 |F10 / F11|현재 ez 풀이와 선택한 비교 대상의 실행 기록 수집 / **Trace**에서 첫 차이로 이동|
 |Space / ← / →|**Trace** 재생·일시 정지 / 이전 위치 / 다음 위치|
 |Home / End|**Trace**의 현재 이동 모드에서 처음 / 끝으로 이동|
 |Ctrl+Shift+P|**Complexity**에서 현재 ez 풀이와 선택한 샘플로 비용 측정|
+|Ctrl+Shift+A|**Complexity**에서 참조 전략과 소스의 전략, 생성한 C++20을 나란히 열기|
 |Ctrl+Shift+I|**Interactive**에서 현재 풀이와 설정으로 로컬 채점 시작|
 |Ctrl+Shift+L|**Interactive**에서 마지막 대화 기록과 현재 풀이로 재생|
 |Ctrl+Shift+E|현재 풀이에서 Release C++20 제출본 생성|
@@ -53,6 +59,8 @@ Windows의 기본 연습 폴더는 `%LOCALAPPDATA%\EZ Studio\Practice`다. 첫 �
 |Esc|열린 대화상자가 있으면 닫고, 없으면 실행 중인 작업을 취소|
 
 가운데 [편집기](../studio/src/editor.rs)는 UTF-8 텍스트를 160행 단위로 표시한다. 긴 파일은 **Prev**·**Next**로도 이동한다. 선택과 편집은 현재 페이지 기준이다. F8은 C++ 컴파일러의 모든 경로·행·열을 해석하거나 헤더 탭으로 자동 이동하지 않는다.
+
+**Output**은 표준 오류 앞 64 KiB에서 `ez:행:열` 또는 `ez runtime error at line 행`을 찾는다. 위치 옆에 **Overflow**, **Index or range**, **Contract failed** 등이 표시되면 눌러 이동할 수 있다. 진단 문구에 따라 분류하므로 일반 산술 오류만 보이면 **Debug**로 다시 실행하고 원문과 입력을 함께 확인한다. 이는 컴파일러와 실행기의 실제 진단을 표시하는 기능이다. 실행하지 않은 경로의 오버플로까지 미리 판정할 수는 없다.
 
 ## 샘플 실행과 결과 읽기
 
@@ -91,6 +99,10 @@ Windows의 기본 연습 폴더는 `%LOCALAPPDATA%\EZ Studio\Practice`다. 첫 �
 - **A events**와 **B events**는 선택한 실행만 이동한다. 0은 첫 이벤트 전이다. 슬라이더나 숫자 입력으로 원하는 위치로 이동할 수 있다. **Play**는 약 0.4초 간격으로 진행한다. 숫자 입력 등에 키보드 초점이 있을 때는 재생·이동 단축키를 쓰지 않는다.
 - **Contracts**는 실행 전체의 계약별 위치, 정적 판단(`proven`, `unknown`), 근거(`runtime`, `finite`), 검사 횟수와 결과(`passed`, `failed`, `not_run`), 기록한 값을 표시한다. 재생 위치를 바꿔도 이 요약은 유지된다. 실행 중 검사를 통과했다는 사실만으로 모든 입력에 대한 증명을 얻을 수는 없다.
 
+### 자동 복원 추적
+
+빈 탭에서 **Library**의 **State restoration & rollback** [예제](../examples/m11/search.ez)를 열고 **Single run**으로 **F10**을 누른다. **Events**에서 첫 5개는 재귀 호출 중 `visited[i]`에 1을 넣는 기록이다. 다음 5개는 `return`으로 빠져나오며 0으로 되돌리는 기록이다. 마지막 네 기록에서 중첩 `with rollback(d)`의 깊이는 1, 2, 1, 0으로 변한다. `restore_번호`는 임시 값과 복원을, `checkpoint_번호`는 DSU 체크포인트의 깊이를 기록하는 컴파일러 이름이다. 번호는 컴파일 중 부여되며 편집 후 달라질 수 있다. 직접 `track`을 작성할 때는 이 이름을 피한다.
+
 ### 기록 한도와 판정
 
 **Limit**은 실행별 `track`과 `observe`의 합계 한도다. 기본값은 10,000, 허용 범위는 0~100,000이다. 0이면 계약 근거만 살펴볼 수 있다. 한도를 넘기면 **Truncated**, 그 외 사유로 기록이 끝까지 남지 않으면 **Incomplete**를 표시한다. 상대 실행이 중간에 끊겨 대조하지 못한 뒷부분은 **Unconfirmed**로 표시한다. 완전한 두 기록에서 적어도 한 관측점을 비교하고 차이가 없을 때만 **Observations match**로 표시한다.
@@ -112,6 +124,23 @@ Windows의 기본 연습 폴더는 `%LOCALAPPDATA%\EZ Studio\Practice`다. 첫 �
 ### DP 전략 확인
 
 [lis.ez](../examples/m8/lis.ez)를 열고 **Complexity → Static only**를 누른다. **DP strategy**에서 선언 이름 `d`, 소스 행, 요청한 전략(**Requested**)과 실제 선택한 전략(**Selected**), 판단 근거를 볼 수 있다. 이 예제는 엄격히 증가하는 부분 수열의 길이를 구하며 `tails`를 사용한다. [입력](../examples/m8/lis.in)으로 **Measure sample**을 실행하면 해당 전략의 실측값도 함께 확인할 수 있다. 적용 근거가 부족하면 컴파일러가 기준 전개인 `reference`를 선택할 수 있으므로 선언의 요청과 실제 선택을 함께 살핀다. DP 선언이 없는 풀이에서는 이 카드가 생략된다.
+
+### 참조 루프와 선택한 전략 비교
+
+아래 코드는 각 위치 앞에 있는 바이트 `P`의 개수를 출력한다. **Library**에서 `strategy`를 검색해 복사할 수 있다.
+
+```ez
+read s: string
+for i in 0..<len(s) strategy auto:
+    n = count(j in 0..<i where byte(s,j)==80)
+    print n
+```
+
+1. **Ctrl+Shift+A** 또는 **Complexity → Explain & compare**를 누른다. [비교 화면](../studio/src/strategy.rs)의 왼쪽 **Reference**는 매번 앞부분을 다시 세어 시간 상계가 `O(N^2)`이다. 오른쪽 **Source strategy**는 이전 결과를 이어 쓰는 `prefix`를 선택해 `O(N)`이 된다. `N`은 입력 바이트 수이며 양쪽의 추가 공간 `O(1)`에는 입력 저장 공간과 출력이 포함되지 않는다. 이 최적화는 반복문 본문에서 항상 실행되는 대입문을 대상으로 한다. 집계를 `print` 안에 바로 쓰면 같은 전략이 적용되지 않을 수 있다.
+2. 집계·DP 선택과 근거는 양쪽에서 각각 처음 24개까지 표시한다. **L행**을 누르면 ez 원본으로 돌아간다. **UNKNOWN**은 정적 분석이 해당 상계를 확인하지 못했다는 뜻이다. 측정값은 별도로 **Measure sample**에서 확인한다.
+3. **Generated C++20**은 같은 행 번호로 코드를 맞춰 차이가 나는 행에 색을 넣는다. **First changed line**으로 첫 차이를 찾고 커서를 올려 긴 행의 일부를 읽거나 **Copy reference**, **Copy selected**로 한쪽 전체를 복사한다. 한 파일당 최대 32 MiB, 100만 행을 읽는다. 코드가 달라진 사실만으로 속도 향상이나 동치가 증명되지는 않는다.
+
+이 작업은 미저장 내용을 포함하는 같은 사본에서 `ezc explain FILE --json`과 `ezc emit FILE --release`를 두 번씩 호출한다. 왼쪽에는 `--strategy reference`를 추가해 접두 집계 변환과 반복문 융합을 끈다. 오른쪽은 소스의 전략을 따른다. **Tools**의 `--opt` 설정은 양쪽에 똑같이 적용한다. 혼합 C++ 소스는 지정한 컴파일러로 검사할 수 있으며 풀이 자체는 실행하지 않는다. **Esc**로 취소하거나 대기 중 편집하면 완료되지 않은 비교 결과는 버린다.
 
 ## Interactive로 로컬 채점기와 대화하기
 
@@ -165,13 +194,15 @@ cargo test --workspace --locked --offline -- --ignored native_starters_doctor_an
 cargo test --workspace --locked --offline -- --ignored native_engine_sample_and_export
 cargo test --workspace --locked --offline -- --ignored native_trace_prefix_replay_and_rejoin
 cargo test --workspace --locked --offline -- --ignored native_profile_and_interaction_replay
+cargo test --workspace --locked --offline -- --ignored native_strategy_comparison
+cargo test --workspace --locked --offline native_language_examples -- --ignored --test-threads=1 --nocapture
 ```
 
 [Windows GUI 검사](../benchmarks/m5_gui.ps1)는 `.\benchmarks\m5_gui.ps1 -Ezc build\ezc.exe -Offline`으로 실행한다. **Full** 배포판의 `ezc.exe`를 지정할 때 `-CleanPath`를 더하면 검사 앱 빌드가 끝난 뒤 PATH에 Windows 시스템 폴더만 남기고 내장 도구 선택을 확인한다. 검사가 끝나면 이전 PATH를 복구한다. `-TargetDir`에는 GUI 검사용 별도 Cargo 출력 폴더를 지정할 수 있다. 각 실행은 새 임시 폴더와 세션을 쓴다.
 
 첫 실행 검사는 기본 ez의 F5, 새 C++20 템플릿, 실행 파일을 별도 폴더로 복사한 뒤 합계 재확인, 도구 진단, DP 전략을 다룬다. 첫 실행 화면과 DP 전략은 `first-run.png`, `dp-strategy.png`에 남는다. 기존 회귀 검사의 `comparison.png`, `complexity.png`, `interactive.png`에서 각각 첫 관측 차이, 샘플 비용, 대화 기록을 확인한다. 실행 단계는 각 폴더의 `steps.log`, 재시작 결과는 `restart.log`에 기록된다. 검사 기능을 켜고 별도로 빌드한 Studio와 지정한 `ezc`의 연동을 확인하는 절차다. 개발 도구 설치 이력이 없는 Windows 검증과 실제 배포본 설치 검증은 별도로 수행한다.
 
-실제 창에서는 한글·공백 경로, 두 언어의 키보드 편집과 실행, 반례 축소와 재시작, 빌드 중 변경·취소, 도구 누락과 쓰기 실패를 별도로 점검한다. `EZ_STUDIO_TIMINGS`에 새 CSV 경로를 주면 편집 입력에서 다음 프레임 진입까지의 시간과 작업 중 여부를 기록한다. 물리 키 입력부터 모니터에 픽셀이 나타날 때까지의 전체 지연과 구분한다. 측정 조건과 결과는 [검사 기록](TEST_REPORT.md), 통과 기준은 [로드맵](ROADMAP.md)을 따른다.
+첫 실행 검사는 이어서 **Ctrl+Shift+A**, 복원 이벤트 26개와 **Ctrl+Space → Enter**를 확인한다. 각 화면은 `strategy-comparison.png`, `restoration.png`, `completion.png`에 남는다. 실제 창에서는 한글·공백 경로, 두 언어의 키보드 편집과 실행, 반례 축소와 재시작, 빌드 중 변경·취소, 도구 누락과 쓰기 실패를 별도로 점검한다. `EZ_STUDIO_TIMINGS`에 새 CSV 경로를 주면 편집 입력에서 다음 프레임 진입까지의 시간과 작업 중 여부를 기록한다. 물리 키 입력부터 모니터에 픽셀이 나타날 때까지의 전체 지연과 구분한다. 측정 조건과 결과는 [검사 기록](TEST_REPORT.md), 통과 기준은 [로드맵](ROADMAP.md)을 따른다.
 
-- **M9**의 [선택형 C++ JIT](CPP_INTEGRATION.md)는 별도 세션으로 계획한다. 기본 빌드와 판정에는 JIT가 필요 없다.
+- 기본 빌드와 판정에는 [C++ JIT](CPP_INTEGRATION.md)가 필요 없다.
 - 프런트엔드의 범위·심벌 정보에 기반한 코드 완성, 팀노트 색인과 생성 C++에서 ez 원본으로의 정밀한 위치 매핑은 후속 작업이다.

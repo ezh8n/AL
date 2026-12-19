@@ -198,6 +198,16 @@ impl Studio {
                     if let Some(v) = self.result.json["cases"].as_u64() {
                         ui.small(format!("{v} cases"));
                     }
+                    if let Some((line, kind)) = editor::diagnostic(&self.result.stderr) {
+                        if ui
+                            .small_button(RichText::new(format!("{kind} · L{line}")).color(ALERT))
+                            .on_hover_text("Go to diagnostic · F8")
+                            .clicked()
+                        {
+                            self.view = View::Editor;
+                            self.edit.jump(line);
+                        }
+                    }
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         if ui.small_button("History").clicked() {
                             self.dialog = Some("Run history");
@@ -743,6 +753,7 @@ impl Studio {
         ui.small("Use trusted local code and compilers only.");
         ui.label("Ctrl+P  Folder   ·   Ctrl+N  New   ·   Ctrl+Tab  Switch   ·   Ctrl+B  Sidebar");
         ui.label("F8  Diagnostic   ·   Ctrl+PgUp / PgDn  Code pages   ·   Esc  Cancel");
+        ui.label("Ctrl+Space  Library and completion   ·   Ctrl+Shift+A  Explain & compare");
         ui.label("F10  Trace   ·   F11  First difference   ·   Space  Play or pause");
     }
     pub fn popup(&mut self, ctx: &egui::Context) {

@@ -326,6 +326,12 @@ fn native_trace_prefix_replay_and_rejoin() {
     let cxx = env::var("CXX").unwrap_or_default();
     let run = |name: &str| {
         let mut cmd = Command::new(&compiler);
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            // Match the Studio worker when launching ezc from the GUI subsystem.
+            cmd.creation_flags(windows_sys::Win32::System::Threading::CREATE_NO_WINDOW);
+        }
         cmd.current_dir(&dir).args([
             "trace",
             name,

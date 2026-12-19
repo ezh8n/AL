@@ -188,7 +188,7 @@ impl Probe {
     }
     // Only the synthetic workspace is captured, never the user's desktop.
     pub fn capture_frame(&self, ctx: &egui::Context) {
-        if matches!(self.phase, 31 | 39 | 42 | 62 | 69) {
+        if matches!(self.phase, 31 | 39 | 42 | 62 | 69 | 71 | 73 | 76) {
             ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(Default::default()));
         }
     }
@@ -631,6 +631,76 @@ impl Probe {
                 if !self.screenshot(raw, "dp-strategy.png") {
                     return;
                 }
+                app.ws
+                    .create("strategy.ez", strategy::EXAMPLE.into())
+                    .unwrap();
+                app.changed();
+                app.view = View::Editor;
+                key(raw, Key::A, ctrl | Modifiers::SHIFT);
+            }
+            70 => {
+                self.expect(app, "OK");
+                let pair = app.result.comparison.as_ref().unwrap();
+                assert!(app.view == View::Complexity && pair.first_change.is_some());
+                assert_eq!(pair.reference.analysis.time, "O(N^2)");
+                assert_eq!(pair.selected.analysis.time, "O(N)");
+                assert_eq!(pair.selected.analysis.aggregates[0].selected, "prefix");
+                self.record("Explain · reference and prefix · different C++ listings");
+            }
+            71 => {
+                if !self.screenshot(raw, "strategy-comparison.png") {
+                    return;
+                }
+                app.ws
+                    .create(
+                        "restore.ez",
+                        include_str!("../../examples/m11/search.ez").into(),
+                    )
+                    .unwrap();
+                app.cfg.trace_peer.clear();
+                app.changed();
+                key(raw, Key::F10, none);
+            }
+            72 => {
+                self.expect(app, "OK");
+                let session = app.result.timeline.as_mut().unwrap();
+                let trace = &session.left.trace;
+                assert!(trace.complete && !trace.truncated);
+                assert_eq!(trace.events.len(), 26);
+                let after: Vec<_> = trace.events.iter().map(|e| e.after).collect();
+                assert_eq!(&after[..10], &[1, 1, 1, 1, 1, 0, 0, 0, 0, 0]);
+                assert_eq!(&after[22..], &[1, 2, 1, 0]);
+                let mark = trace.events.last().unwrap().object.clone();
+                assert!(mark.starts_with("checkpoint_"));
+                session.seek(26);
+                assert_eq!(
+                    session.states[0].as_ref().unwrap().tracks[&mark]
+                        .values()
+                        .next(),
+                    Some(&0)
+                );
+                self.record("Trace · recursion and rollback · 26 scope events");
+            }
+            73 => {
+                if !self.screenshot(raw, "restoration.png") {
+                    return;
+                }
+                app.ws.create("complete.ez", "values: Vec".into()).unwrap();
+                app.changed();
+                app.edit.reset();
+                app.view = View::Editor;
+            }
+            74 => key(raw, Key::End, none),
+            75 => key(raw, Key::Space, ctrl),
+            76 => {
+                if !self.screenshot(raw, "completion.png") {
+                    return;
+                }
+                key(raw, Key::Enter, none);
+            }
+            77 => {
+                assert_eq!(app.ws.active().unwrap().text, "values: Vector");
+                self.record("Ctrl+Space · Vector completion and inline example");
                 self.record("PASS");
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                 self.phase = 99;

@@ -390,6 +390,18 @@ fn side(ui: &mut egui::Ui, s: &Session, side: usize, inspector: Inspector) -> Op
                 let text = format!("{}  ·  {}  ·  {}:{}", e.kind, delta(e), e.line, e.column);
                 ui.add(egui::Label::new(RichText::new(&text).monospace().color(BLUE)).truncate())
                     .on_hover_text(text);
+                if e.kind == "track" {
+                    let generated = |prefix| {
+                        e.object
+                            .strip_prefix(prefix)
+                            .is_some_and(|s| s.parse::<usize>().is_ok())
+                    };
+                    if generated("checkpoint_") {
+                        ui.small("with rollback · checkpoint tracks active DSU scope depth");
+                    } else if generated("restore_") {
+                        ui.small("with · track the temporary value and its restoration on exit");
+                    }
+                }
             } else {
                 ui.small("Before the first event");
             }

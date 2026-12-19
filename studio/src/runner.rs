@@ -27,6 +27,7 @@ pub enum Action {
     Trace,
     Profile,
     StaticProfile,
+    Explain,
     Interact,
     ReplayInteraction,
     Doctor,
@@ -44,6 +45,7 @@ impl Action {
             Self::Trace => "trace",
             Self::Profile => "profile",
             Self::StaticProfile => "static profile",
+            Self::Explain => "explain",
             Self::Interact => "interact",
             Self::ReplayInteraction => "interaction replay",
             Self::Doctor => "doctor",
@@ -125,6 +127,7 @@ pub struct Report {
     pub json: Value,
     pub timeline: Option<Box<crate::playback::Session>>,
     pub profile: Option<Profile>,
+    pub comparison: Option<Box<crate::strategy::Comparison>>,
     pub interaction: Option<Box<Interaction>>,
     pub recording: Option<Recording>,
     pub binary: Option<Vec<u8>>,
@@ -421,6 +424,64 @@ fn interactive_args(cmd: &mut Command, j: &Job, scratch: &Scratch, replay: bool)
     Ok(())
 }
 
+fn strategy_command(j: &Job, source: bool, reference: bool) -> io::Result<Command> {
+    source_path(&j.root, &j.source, true)?;
+    let mut cmd = compiler_command(j)?;
+    cmd.arg(if source { "emit" } else { "explain" })
+        .arg(&j.source)
+        .arg(if source { "--release" } else { "--json" });
+    if reference {
+        cmd.args(["--strategy", "reference"]);
+    }
+    if j.opt {
+        cmd.arg("--opt");
+    }
+    configure_cxx(&mut cmd, &j.cxx)?;
+    Ok(cmd)
+}
+
+// The same isolated snapshot and optimizer flags feed all four requests.
+// A cancelled or failed command never publishes a half-finished comparison.
+fn compare_strategies(j: &Job, scratch: &Scratch, cancel: &AtomicBool) -> io::Result<Report> {
+    use crate::strategy::{Comparison, Explanation, Listing, Version};
+    let mut pair = Vec::with_capacity(2);
+    for reference in [true, false] {
+        let mut parts = Vec::with_capacity(2);
+        for source in [false, true] {
+            let cmd = strategy_command(j, source, reference)?;
+            let Some(output) = process::run(cmd, &scratch.0, cancel)? else {
+                return Ok(cancelled(Action::Explain, false));
+            };
+            if !output.status.success() {
+                let verdict = if output.status.code() == Some(1) {
+                    "CE"
+                } else {
+                    "TOOL_ERROR"
+                };
+                let stage = if source { "emit" } else { "explain" };
+                return Ok(Report {
+                    status: format!("{verdict} ({stage})"),
+                    verdict: verdict.into(),
+                    stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
+                    ..Default::default()
+                });
+            }
+            parts.push(output.stdout);
+        }
+        let code = Listing::new(parts.pop().unwrap())?;
+        let analysis = Explanation::decode(&parts[0])?;
+        pair.push(Version { analysis, code });
+    }
+    let selected = pair.pop().unwrap();
+    let reference = pair.pop().unwrap();
+    Ok(Report {
+        status: "OK (strategy comparison)".into(),
+        verdict: "OK".into(),
+        comparison: Some(Box::new(Comparison::new(reference, selected, j.opt))),
+        ..Default::default()
+    })
+}
+
 fn request(j: &Job, action: Action, scratch: &Scratch) -> io::Result<Request> {
     if action == Action::Doctor {
         let mut cmd = compiler_command(j)?;
@@ -691,6 +752,7 @@ pub fn execute(j: Job, action: Action, cancel: Arc<AtomicBool>) -> io::Result<Re
         | Action::Doctor
         | Action::Profile
         | Action::StaticProfile
+        | Action::Explain
         | Action::Interact
         | Action::ReplayInteraction => false,
         _ => j.debug,
@@ -699,6 +761,9 @@ pub fn execute(j: Job, action: Action, cancel: Arc<AtomicBool>) -> io::Result<Re
         return Ok(cancelled(action, debug));
     }
     let scratch = Scratch::create(&j.root)?;
+    if action == Action::Explain {
+        return compare_strategies(&j, &scratch, &cancel);
+    }
     let Request {
         cmd,
         save,
@@ -840,6 +905,53 @@ mod tests {
             .get_args()
             .map(|a| a.to_string_lossy().into_owned())
             .collect()
+    }
+
+    #[test]
+    fn explanation_uses_identical_flags_and_never_executes_the_solution() {
+        let (_tmp, mut job) = fixture();
+        job.opt = true;
+        for source in [true, false] {
+            for reference in [true, false] {
+                let cmd = strategy_command(&job, source, reference).unwrap();
+                let args = cmd
+                    .get_args()
+                    .map(|s| s.to_str().unwrap())
+                    .collect::<Vec<_>>();
+                let mut expected = vec![
+                    if source { "emit" } else { "explain" },
+                    "main.ez",
+                    if source { "--release" } else { "--json" },
+                ];
+                if reference {
+                    expected.extend(["--strategy", "reference"]);
+                }
+                expected.push("--opt");
+                assert_eq!(args, expected);
+            }
+        }
+        job.source = "answer.cpp".into();
+        assert!(strategy_command(&job, false, false).is_err());
+    }
+
+    #[test]
+    #[ignore = "set EZ_M5_EZC to a compiler supporting --strategy reference"]
+    fn native_strategy_comparison() {
+        let (_tmp, mut job) = fixture();
+        job.compiler = std::env::var("EZ_M5_EZC").unwrap();
+        let path = job.root.join("main.ez");
+        fs::write(&path, crate::strategy::EXAMPLE).unwrap();
+        let report = execute(job.clone(), Action::Explain, Arc::default()).unwrap();
+        assert_eq!(report.verdict, "OK", "{report:?}");
+        let pair = report.comparison.unwrap();
+        assert_eq!(pair.reference.analysis.time, "O(N^2)");
+        assert_eq!(pair.selected.analysis.time, "O(N)");
+        assert_eq!(pair.selected.analysis.aggregates[0].selected, "prefix");
+        assert!(pair.first_change.is_some());
+        fs::write(path, "print missing_variable\n").unwrap();
+        let failed = execute(job, Action::Explain, Arc::default()).unwrap();
+        assert_eq!(failed.verdict, "CE");
+        assert!(failed.comparison.is_none() && failed.stderr.contains("ez:1:"));
     }
 
     #[test]

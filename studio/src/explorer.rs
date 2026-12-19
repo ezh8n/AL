@@ -386,18 +386,29 @@ impl Studio {
                 if ui.add_enabled(ready, egui::Button::new("Static only")).on_hover_text("Analyze without running the program").clicked() {
                     action = Some(Action::StaticProfile);
                 }
+                if ui.add_enabled(ready, egui::Button::new("Explain & compare")).on_hover_text("Ctrl+Shift+A · Compare strategies and generated C++ without execution").clicked() {
+                    action = Some(Action::Explain);
+                }
                 let sample = &self.cfg.samples[self.cfg.selected].input;
                 ui.small(format!("Input   {}", sample.lines().next().unwrap_or("").chars().take(56).collect::<String>()));
             });
             if changed { self.changed(); }
             if let Some(action) = action { self.start(ui.ctx(), action, false); }
             ui.separator();
-            if let Some(profile) = &self.result.profile {
+            if let Some(pair) = &self.result.comparison {
+                if let Some(line)=strategy::show(ui,pair){
+                    self.view=View::Editor;
+                    self.edit.jump(line);
+                }
+            } else if let Some(profile) = &self.result.profile {
                 metrics(ui, profile, &mut self.show_zero_metrics);
             } else if self.task.is_some() {
                 ui.spinner();
+            } else if !self.result.stderr.is_empty() {
+                ui.colored_label(ALERT,&self.result.status);
+                ui.monospace(&self.result.stderr);
             } else {
-                ui.label("Measure a selected input or inspect static bounds without running the program.");
+                ui.label("Measure one input, inspect static bounds or compare generated C++ and compiler decisions.");
                 ui.small("Edit inputs under Editor → Samples. Use Verify to set time and memory limits.");
             }
         });
