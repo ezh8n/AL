@@ -1,0 +1,44 @@
+read n, m, start: int
+edge: int[n+1,n+1] = 0
+repeat m:
+    read u, v: int
+    edge[u,v] = 1
+    edge[v,u] = 1
+
+# Retain the next neighbor at each depth, exactly as recursive DFS does.
+path: int[n] = 0
+cursor: int[n+1] = 1
+seen: int[n+1] = 0
+path[0] = start
+seen[start] = 1
+top = 1
+write start
+while top > 0:
+    u = path[top-1]
+    while cursor[u] <= n and (edge[u,cursor[u]] == 0 or seen[cursor[u]] == 1):
+        cursor[u] += 1
+    if cursor[u] > n:
+        top -= 1
+    else:
+        v = cursor[u]
+        seen[v] = 1
+        path[top] = v
+        top += 1
+        write " ", v
+print ""
+
+visited: int[n+1] = 0
+visited[start] = 1
+head = 0
+tail = 1
+write start
+while head < tail:
+    u = path[head]
+    head += 1
+    for v in 1..=n:
+        if edge[u,v] == 1 and visited[v] == 0:
+            visited[v] = 1
+            path[tail] = v
+            tail += 1
+            write " ", v
+print ""

@@ -1,0 +1,16 @@
+read n: int
+read requests: int[n]
+read budget: int
+# Keep left feasible and right strictly above the last candidate.
+left = 0
+right = max(requests)+1
+while right-left > 1:
+    cap = (left+right)/2
+    used = 0
+    for i in indices(requests):
+        used += min(requests[i],cap)
+    if used <= budget:
+        left = cap
+    else:
+        right = cap
+print left

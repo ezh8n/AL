@@ -1,0 +1,8 @@
+read s: string
+n = len(s)
+suffix: string[n] = ""
+for i in 0..<n:
+    suffix[i] = slice(s,i,n)
+sort(suffix)
+for i in 0..<n:
+    print suffix[i]

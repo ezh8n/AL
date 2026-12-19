@@ -1,0 +1,13 @@
+read n: int
+red = 0
+green = 0
+blue = 0
+repeat n:
+    read r, g, b: int
+    r += min(green,blue)
+    g += min(red,blue)
+    b += min(red,green)
+    red = r
+    green = g
+    blue = b
+print min(red,min(green,blue))

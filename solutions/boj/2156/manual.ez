@@ -1,0 +1,11 @@
+read n: int
+skip = 0
+one = 0
+two = 0
+repeat n:
+    read wine: int
+    best = max(skip,max(one,two))
+    two = one+wine
+    one = skip+wine
+    skip = best
+print max(skip,max(one,two))

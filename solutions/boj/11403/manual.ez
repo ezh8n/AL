@@ -1,0 +1,14 @@
+read n: int
+read reach: int[n,n]
+for k in 0..<n:
+    for i in 0..<n:
+        if reach[i,k] == 1:
+            for j in 0..<n:
+                if reach[k,j] == 1:
+                    reach[i,j] = 1
+for i in 0..<n:
+    for j in 0..<n:
+        if j > 0:
+            write " "
+        write reach[i,j]
+    print ""

@@ -1,0 +1,16 @@
+read n: int
+weight: int[n] = 0
+height: int[n] = 0
+for i in 0..<n:
+    read w, h: int
+    weight[i] = w
+    height[i] = h
+for i in 0..<n:
+    rank = 1
+    for j in 0..<n:
+        if weight[i] < weight[j] and height[i] < height[j]:
+            rank += 1
+    if i > 0:
+        write " "
+    write rank
+print ""

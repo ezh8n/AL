@@ -1,0 +1,11 @@
+zeros: int[41] = 0
+ones: int[41] = 0
+zeros[0] = 1
+ones[1] = 1
+for i in 2..=40:
+    zeros[i] = zeros[i-1]+zeros[i-2]
+    ones[i] = ones[i-1]+ones[i-2]
+read t: int
+repeat t:
+    read n: int
+    print zeros[n], ones[n]

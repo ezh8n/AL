@@ -1,0 +1,22 @@
+# Sum of incident pair weights in one team minus all pair weights
+# equals that team's score minus the other team's score.
+fn choose(weight: int[], i: int, take: int, diff: int) -> int:
+    if take == 0:
+        return abs(diff)
+    best = 1000000000
+    for j in i..=len(weight)-take:
+        minimize best, choose(weight, j+1, take-1, diff+weight[j])
+        if best == 0:
+            break
+    return best
+
+read n: int
+weight: int[n] = 0
+total = 0
+for i in 0..<n:
+    for j in 0..<n:
+        read x: int
+        weight[i] += x
+        weight[j] += x
+        total += x
+print choose(weight, 1, n/2-1, weight[0]-total)

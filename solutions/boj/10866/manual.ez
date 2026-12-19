@@ -1,0 +1,32 @@
+read n: int
+d: int[-n..<n] = 0
+l = 0
+r = 0
+repeat n:
+    read cmd: string
+    if cmd == "push_front":
+        read x: int
+        l -= 1
+        d[l] = x
+    if cmd == "push_back":
+        read x: int
+        d[r] = x
+        r += 1
+    if cmd == "pop_front" or cmd == "front":
+        if l == r:
+            print -1
+        else:
+            print d[l]
+            if cmd == "pop_front":
+                l += 1
+    if cmd == "pop_back" or cmd == "back":
+        if l == r:
+            print -1
+        else:
+            print d[r-1]
+            if cmd == "pop_back":
+                r -= 1
+    if cmd == "size":
+        print r-l
+    if cmd == "empty":
+        print l == r

@@ -1,0 +1,10 @@
+read a: string
+read b: string
+best = len(a)
+for offset in 0..=len(b)-len(a):
+    diff = 0
+    for i in 0..<len(a):
+        if byte(a,i) != byte(b,i+offset):
+            diff += 1
+    minimize best, diff
+print best

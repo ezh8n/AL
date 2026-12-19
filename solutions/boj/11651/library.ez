@@ -1,0 +1,13 @@
+import ez.algorithm
+
+# Pack two signed coordinates so numeric order agrees with lexicographic order.
+read n: int
+keys: int[n] = 0
+for i in indices(keys):
+    read x, y: int
+    keys[i] = (y+100000)*200001 + x+100000
+sort(keys)
+for i in indices(keys):
+    first = keys[i]/200001-100000
+    second = keys[i]%200001-100000
+    print second, first

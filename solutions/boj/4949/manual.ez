@@ -1,0 +1,21 @@
+while true:
+    read text: line
+    if text == ".":
+        break
+    stack: int[len(text)] = 0
+    top = 0
+    ok = true
+    for i in 0..<len(text):
+        c = byte(text,i)
+        if c == 40 or c == 91:
+            stack[top] = c
+            top += 1
+        if c == 41 or c == 93:
+            top -= 1
+            if top < 0 or (c == 41 and stack[top] != 40) or (c == 93 and stack[top] != 91):
+                ok = false
+                break
+    if ok and top == 0:
+        print "yes"
+    else:
+        print "no"

@@ -1,0 +1,21 @@
+# A fixed universe keeps memory independent of the command count.
+read m: int
+present: int[1..=20] = 0
+repeat m:
+    read cmd: string
+    if cmd == "all" or cmd == "empty":
+        fill = 0
+        if cmd == "all":
+            fill = 1
+        for i in indices(present):
+            present[i] = fill
+    else:
+        read x: int
+        if cmd == "add":
+            present[x] = 1
+        if cmd == "remove":
+            present[x] = 0
+        if cmd == "toggle":
+            present[x] = 1-present[x]
+        if cmd == "check":
+            print present[x]

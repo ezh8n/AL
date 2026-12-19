@@ -1,0 +1,10 @@
+# Each denomination divides the next, so the larger coin never costs more pieces.
+read n, k: int
+read coins: int[n]
+rest = k
+count = 0
+for i in 0..<n:
+    coin = coins[n-1-i]
+    count += rest/coin
+    rest %= coin
+print count

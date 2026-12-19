@@ -1,0 +1,23 @@
+# Move the rightmost index that still has room for the remaining suffix.
+first = true
+while true:
+    read k: int
+    if k == 0:
+        break
+    read a: int[k]
+    if not first:
+        print ""
+    first = false
+    pos: int[6] = 0
+    for i in indices(pos):
+        pos[i] = i
+    while true:
+        print a[pos[0]], a[pos[1]], a[pos[2]], a[pos[3]], a[pos[4]], a[pos[5]]
+        j = 5
+        while j >= 0 and pos[j] == k-6+j:
+            j -= 1
+        if j < 0:
+            break
+        pos[j] += 1
+        for i in j+1..<6:
+            pos[i] = pos[i-1]+1

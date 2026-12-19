@@ -1,0 +1,8 @@
+read n: int
+best: int[n+1] = 0
+for i in 0..<n:
+    read days, pay: int
+    maximize best[i+1], best[i]
+    if i+days <= n:
+        maximize best[i+days], best[i]+pay
+print best[n]

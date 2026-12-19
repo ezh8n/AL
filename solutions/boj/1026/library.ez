@@ -1,0 +1,11 @@
+import ez.algorithm
+
+read n: int
+read a: int[n]
+read b: int[n]
+sort(a)
+sort(b)
+total = 0
+for i in indices(a):
+    total += a[i]*b[n-1-i]
+print total

@@ -1,0 +1,13 @@
+fn count(a: int[], i: int, target: int) -> int:
+    if i == len(a):
+        if target == 0:
+            return 1
+        return 0
+    return count(a,i+1,target) + count(a,i+1,target-a[i])
+
+read n, s: int
+read a: int[n]
+ways = count(a,0,s)
+if s == 0:
+    ways -= 1
+print ways

@@ -1,0 +1,35 @@
+read n: int
+left: int[26] = -1
+right: int[26] = -1
+repeat n:
+    read parent: string
+    read l: string
+    read r: string
+    v = byte(parent,0)-65
+    if l != ".":
+        left[v] = byte(l,0)-65
+    if r != ".":
+        right[v] = byte(r,0)-65
+
+# One frame per active node. Phases 0, 1, 2 visit before, between and after its children.
+stack: int[n] = 0
+phase: int[n] = 0
+for order in 0..<3:
+    depth = 0
+    while depth >= 0:
+        v = stack[depth]
+        step = phase[depth]
+        if step == order:
+            write chr(v+65)
+        if step == 2:
+            phase[depth] = 0
+            depth -= 1
+        else:
+            phase[depth] += 1
+            child = left[v]
+            if step == 1:
+                child = right[v]
+            if child >= 0:
+                depth += 1
+                stack[depth] = child
+    print ""

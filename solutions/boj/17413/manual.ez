@@ -1,0 +1,20 @@
+read text: line
+i = 0
+while i < len(text):
+    if byte(text,i) == 60:
+        start = i
+        while byte(text,i) != 62:
+            i += 1
+        i += 1
+        write slice(text,start,i)
+    else:
+        if byte(text,i) == 32:
+            write " "
+            i += 1
+        else:
+            start = i
+            while i < len(text) and byte(text,i) != 60 and byte(text,i) != 32:
+                i += 1
+            for k in 0..<i-start:
+                write chr(byte(text,i-k-1))
+print ""

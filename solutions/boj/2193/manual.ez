@@ -1,0 +1,9 @@
+# A trailing 1 can only follow a 0.
+read n: int
+zero = 0
+one = 1
+repeat n-1:
+    previous = zero
+    zero += one
+    one = previous
+print zero+one

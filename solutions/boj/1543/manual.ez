@@ -1,0 +1,11 @@
+read document: line
+read word: line
+i = 0
+count = 0
+while len(word) > 0 and i+len(word) <= len(document):
+    if slice(document,i,i+len(word)) == word:
+        count += 1
+        i += len(word)
+    else:
+        i += 1
+print count

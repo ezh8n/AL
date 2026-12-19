@@ -1,0 +1,12 @@
+read n: int
+x = 665
+found = 0
+while found < n:
+    x += 1
+    digits = x
+    while digits >= 666:
+        if digits%1000 == 666:
+            found += 1
+            break
+        digits /= 10
+print x

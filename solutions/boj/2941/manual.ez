@@ -1,0 +1,15 @@
+read word: string
+i = 0
+count = 0
+while i < len(word):
+    count += 1
+    if i+3 <= len(word) and slice(word,i,i+3) == "dz=":
+        i += 3
+        continue
+    if i+2 <= len(word):
+        pair = slice(word,i,i+2)
+        if pair == "c=" or pair == "c-" or pair == "d-" or pair == "lj" or pair == "nj" or pair == "s=" or pair == "z=":
+            i += 2
+            continue
+    i += 1
+print count

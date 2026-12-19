@@ -1,0 +1,20 @@
+# Stable buckets retain the input order within each age.
+read n: int
+names: string[n] = ""
+head: int[1..=200] = -1
+tail: int[1..=200] = -1
+link: int[n] = -1
+for i in 0..<n:
+    read age: int
+    read name: string
+    names[i] = name
+    if head[age] == -1:
+        head[age] = i
+    else:
+        link[tail[age]] = i
+    tail[age] = i
+for age in indices(head):
+    i = head[age]
+    while i >= 0:
+        print age, names[i]
+        i = link[i]

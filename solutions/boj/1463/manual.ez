@@ -1,0 +1,9 @@
+read n: int
+steps: int[n+1] = 0
+for x in 2..=n:
+    steps[x] = steps[x-1]+1
+    if x%2 == 0:
+        minimize steps[x], steps[x/2]+1
+    if x%3 == 0:
+        minimize steps[x], steps[x/3]+1
+print steps[n]

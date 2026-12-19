@@ -1,0 +1,13 @@
+# Try each distinct strength as the weakest rope in the bundle.
+read n: int
+count: int[1..=10000] = 0
+repeat n:
+    read strength: int
+    count[strength] += 1
+available = 0
+best = 0
+for i in 0..<10000:
+    strength = 10000-i
+    available += count[strength]
+    maximize best, available*strength
+print best

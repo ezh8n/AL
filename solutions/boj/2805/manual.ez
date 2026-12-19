@@ -1,0 +1,17 @@
+read n, need: int
+read tree: int[n]
+left = 0
+right = max(tree)
+while right-left > 1:
+    cut = (left+right)/2
+    wood = 0
+    for i in indices(tree):
+        if tree[i] > cut:
+            wood += tree[i]-cut
+            if wood >= need:
+                break
+    if wood >= need:
+        left = cut
+    else:
+        right = cut
+print left

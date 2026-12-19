@@ -1,0 +1,10 @@
+read n, m: int
+read dict: string[n]
+sort(dict)
+count = 0
+repeat m:
+    read key: string
+    p = lower_bound(dict,key)
+    if p < n and dict[p] == key:
+        count += 1
+print count

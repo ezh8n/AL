@@ -1,0 +1,14 @@
+read k, n: int
+read cable: int[k]
+left = 0
+right = max(cable)+1
+while right-left > 1:
+    length = (left+right)/2
+    pieces = 0
+    for i in indices(cable):
+        pieces += cable[i]/length
+    if pieces >= n:
+        left = length
+    else:
+        right = length
+print left

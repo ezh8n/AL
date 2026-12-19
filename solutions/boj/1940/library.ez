@@ -1,0 +1,17 @@
+import ez.algorithm
+
+read n, m: int
+read a: int[n]
+sort(a)
+left = 0
+right = n-1
+pairs = 0
+while left < right:
+    total = a[left]+a[right]
+    if total == m:
+        pairs += 1
+    if total <= m:
+        left += 1
+    if total >= m:
+        right -= 1
+print pairs

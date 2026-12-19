@@ -1,0 +1,13 @@
+import ez.algorithm
+
+read n: int
+read a: int[n]
+sort(a)
+read m: int
+repeat m:
+    read x: int
+    pos = lower_bound(a,x)
+    if pos < n and a[pos] == x:
+        print 1
+    else:
+        print 0

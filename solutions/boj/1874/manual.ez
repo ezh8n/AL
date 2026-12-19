@@ -1,0 +1,28 @@
+read n: int
+stack: int[n] = 0
+ops: int[2*n] = 0
+pushed = 0
+size = 0
+used = 0
+possible = true
+repeat n:
+    read goal: int
+    while pushed < goal:
+        pushed += 1
+        stack[size] = pushed
+        size += 1
+        ops[used] = 1
+        used += 1
+    if size == 0 or stack[size-1] != goal:
+        possible = false
+    else:
+        size -= 1
+        used += 1
+if possible:
+    for i in indices(ops):
+        if ops[i] == 1:
+            print "+"
+        else:
+            print "-"
+else:
+    print "NO"

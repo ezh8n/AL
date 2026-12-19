@@ -1,0 +1,9 @@
+# A value occurs at most once. The domain includes both endpoints.
+read n: int
+present: int[-1000000..=1000000] = 0
+repeat n:
+    read x: int
+    present[x] = 1
+for x in indices(present):
+    if present[x] == 1:
+        print x

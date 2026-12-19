@@ -1,0 +1,32 @@
+read t: int
+repeat t:
+    read w, h, k: int
+    stride = w+2
+    field: int[stride*(h+2)] = 0
+    repeat k:
+        read x, y: int
+        field[(y+1)*stride+x+1] = 1
+    step: int[4] = 0
+    step[0] = -1
+    step[1] = 1
+    step[2] = -stride
+    step[3] = stride
+    queue: int[k] = 0
+    components = 0
+    for start in indices(field):
+        if field[start] == 0:
+            continue
+        components += 1
+        field[start] = 0
+        queue[0] = start
+        head = 0
+        tail = 1
+        while head < tail:
+            for d in indices(step):
+                v = queue[head]+step[d]
+                if field[v] == 1:
+                    field[v] = 0
+                    queue[tail] = v
+                    tail += 1
+            head += 1
+    print components

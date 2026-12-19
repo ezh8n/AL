@@ -1,0 +1,13 @@
+read n, target: int
+read a: int[n]
+left = 0
+total = 0
+ways = 0
+for right in indices(a):
+    total += a[right]
+    while total > target:
+        total -= a[left]
+        left += 1
+    if total == target:
+        ways += 1
+print ways

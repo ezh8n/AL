@@ -1,0 +1,14 @@
+read k: int
+stack: int[k] = 0
+size = 0
+total = 0
+repeat k:
+    read x: int
+    if x == 0:
+        size -= 1
+        total -= stack[size]
+    else:
+        stack[size] = x
+        size += 1
+        total += x
+print total

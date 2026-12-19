@@ -1,0 +1,10 @@
+# Append the last summand to a shorter composition.
+ways: int[11] = 0
+ways[0] = 1
+for i in 1..=10:
+    for k in 1..=min(i,3):
+        ways[i] += ways[i-k]
+read t: int
+repeat t:
+    read n: int
+    print ways[n]

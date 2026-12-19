@@ -1,0 +1,8 @@
+read n: int
+prev = 1
+now = 1
+repeat n-1:
+    next = (now+prev)%10007
+    prev = now
+    now = next
+print now

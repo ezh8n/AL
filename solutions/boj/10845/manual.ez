@@ -1,0 +1,26 @@
+read n: int
+queue: int[n] = 0
+l = 0
+r = 0
+repeat n:
+    read cmd: string
+    if cmd == "push":
+        read x: int
+        queue[r] = x
+        r += 1
+    if cmd == "pop" or cmd == "front":
+        if l == r:
+            print -1
+        else:
+            print queue[l]
+            if cmd == "pop":
+                l += 1
+    if cmd == "back":
+        if l == r:
+            print -1
+        else:
+            print queue[r-1]
+    if cmd == "size":
+        print r-l
+    if cmd == "empty":
+        print l == r

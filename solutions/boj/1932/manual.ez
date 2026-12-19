@@ -1,0 +1,10 @@
+read n: int
+best: int[n+1] = 0
+for row in 1..=n:
+    previous = 0
+    for col in 1..=row:
+        read value: int
+        above = best[col]
+        best[col] = value+max(above,previous)
+        previous = above
+print max(best)

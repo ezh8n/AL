@@ -1,0 +1,31 @@
+# An explicit stack handles paths as deep as n-1 without recursive calls.
+read n: int
+head: int[1..=n] = -1
+to: int[2*n] = 0
+link: int[2*n] = -1
+for e in 0..<n-1:
+    read a, b: int
+    to[2*e] = b
+    link[2*e] = head[a]
+    head[a] = 2*e
+    to[2*e+1] = a
+    link[2*e+1] = head[b]
+    head[b] = 2*e+1
+
+parent: int[1..=n] = 0
+stack: int[n] = 0
+stack[0] = 1
+size = 1
+while size > 0:
+    size -= 1
+    v = stack[size]
+    edge = head[v]
+    while edge >= 0:
+        u = to[edge]
+        if u != parent[v]:
+            parent[u] = v
+            stack[size] = u
+            size += 1
+        edge = link[edge]
+for v in 2..=n:
+    print parent[v]

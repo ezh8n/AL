@@ -1,0 +1,10 @@
+# The last move skips a step, or it follows a two-step jump.
+read n: int
+read score: int[1..=n]
+best: int[n+1] = 0
+best[1] = score[1]
+if n >= 2:
+    best[2] = score[1]+score[2]
+    for i in 3..=n:
+        best[i] = score[i]+max(best[i-2],best[i-3]+score[i-1])
+print best[n]

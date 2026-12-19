@@ -1,0 +1,11 @@
+# Among exact representations, prefer the one with most five-unit bags.
+read weight: int
+rest = weight
+threes = 0
+while rest >= 0 and rest%5 != 0:
+    rest -= 3
+    threes += 1
+if rest < 0:
+    print -1
+else:
+    print threes+rest/5

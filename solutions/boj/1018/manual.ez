@@ -1,0 +1,12 @@
+read n, m: int
+read board: string[n]
+best = 64
+for i in 0..=n-8:
+    for j in 0..=m-8:
+        mismatch = 0
+        for u in 0..<8:
+            for v in 0..<8:
+                if (byte(board[i+u],j+v) == 66) != ((u+v)%2 == 0):
+                    mismatch += 1
+        minimize best, min(mismatch, 64-mismatch)
+print best

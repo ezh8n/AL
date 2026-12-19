@@ -1,0 +1,39 @@
+read n: int
+stride = n+2
+houses: int[stride*stride] = 0
+for r in 1..=n:
+    read row: string
+    for c in 1..=n:
+        houses[r*stride+c] = byte(row,c-1)-48
+
+step: int[4] = 0
+step[0] = -stride
+step[1] = stride
+step[2] = -1
+step[3] = 1
+queue: int[n*n] = 0
+# A histogram emits the component sizes in order.
+sizes: int[1..=n*n] = 0
+groups = 0
+for start in indices(houses):
+    if houses[start] == 0:
+        continue
+    queue[0] = start
+    head = 0
+    tail = 1
+    houses[start] = 0
+    while head < tail:
+        u = queue[head]
+        head += 1
+        for k in indices(step):
+            v = u+step[k]
+            if houses[v] == 1:
+                houses[v] = 0
+                queue[tail] = v
+                tail += 1
+    groups += 1
+    sizes[tail] += 1
+print groups
+for s in indices(sizes):
+    repeat sizes[s]:
+        print s

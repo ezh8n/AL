@@ -1,0 +1,9 @@
+read n: int
+read distance: int[n-1]
+read price: int[n]
+cheap = price[0]
+cost = 0
+for i in indices(distance):
+    minimize cheap, price[i]
+    cost += cheap*distance[i]
+print cost

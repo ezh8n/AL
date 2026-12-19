@@ -1,0 +1,9 @@
+read n: int
+terms: int[n+1] = n
+terms[0] = 0
+for x in 1..=n:
+    root = 1
+    while root*root <= x:
+        minimize terms[x], terms[x-root*root]+1
+        root += 1
+print terms[n]

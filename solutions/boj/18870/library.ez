@@ -1,0 +1,21 @@
+import ez.algorithm
+
+read n: int
+read a: int[n]
+keys: int[n] = 0
+for i in indices(a):
+    keys[i] = a[i]
+sort(keys)
+distinct = 1
+for i in 1..<n:
+    if keys[distinct-1] != keys[i]:
+        keys[distinct] = keys[i]
+        distinct += 1
+# Replace the stale suffix so lower_bound sees a globally sorted array.
+for i in distinct..<n:
+    keys[i] = keys[distinct-1]
+for i in indices(a):
+    if i > 0:
+        write " "
+    write lower_bound(keys,a[i])
+print ""

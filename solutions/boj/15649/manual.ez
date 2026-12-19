@@ -1,0 +1,22 @@
+read n, m: int
+used: int[n+1] = 0
+path: int[m] = 0
+depth = 0
+while depth >= 0:
+    path[depth] += 1
+    if path[depth] > n:
+        path[depth] = 0
+        depth -= 1
+        if depth >= 0:
+            used[path[depth]] = 0
+    else:
+        if used[path[depth]] == 0:
+            if depth+1 == m:
+                for i in 0..<m:
+                    if i > 0:
+                        write " "
+                    write path[i]
+                print ""
+            else:
+                used[path[depth]] = 1
+                depth += 1

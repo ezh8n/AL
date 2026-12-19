@@ -1,0 +1,33 @@
+fn higher(a: int, b: int) -> bool:
+    return a > b
+
+read n: int
+heap: int[1..=n] = 0
+size = 0
+repeat n:
+    read value: int
+    if value != 0:
+        size += 1
+        i = size
+        while i > 1 and higher(value,heap[i/2]):
+            heap[i] = heap[i/2]
+            i /= 2
+        heap[i] = value
+    else:
+        if size == 0:
+            print 0
+            continue
+        print heap[1]
+        last = heap[size]
+        size -= 1
+        i = 1
+        while 2*i <= size:
+            child = 2*i
+            if child < size and higher(heap[child+1],heap[child]):
+                child += 1
+            if not higher(heap[child],last):
+                break
+            heap[i] = heap[child]
+            i = child
+        if size > 0:
+            heap[i] = last

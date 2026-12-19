@@ -1,0 +1,17 @@
+read n: int
+count = 0
+repeat n:
+    read word: string
+    seen: int[97..=122] = 0
+    ok = true
+    prev = 0
+    for i in 0..<len(word):
+        c = byte(word,i)
+        if c != prev and seen[c] == 1:
+            ok = false
+            break
+        seen[c] = 1
+        prev = c
+    if ok:
+        count += 1
+print count

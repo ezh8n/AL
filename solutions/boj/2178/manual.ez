@@ -1,0 +1,31 @@
+# The padded border lets each open cell use the same four offsets.
+read n, m: int
+stride = m+2
+cells = (n+2)*stride
+dist: int[cells] = -1
+for r in 1..=n:
+    read row: string
+    for c in 1..=m:
+        if byte(row,c-1) == 49:
+            dist[r*stride+c] = 0
+
+step: int[4] = 0
+step[0] = -stride
+step[1] = stride
+step[2] = -1
+step[3] = 1
+queue: int[n*m] = 0
+queue[0] = stride+1
+dist[queue[0]] = 1
+head = 0
+tail = 1
+while head < tail:
+    u = queue[head]
+    head += 1
+    for k in indices(step):
+        v = u+step[k]
+        if dist[v] == 0:
+            dist[v] = dist[u]+1
+            queue[tail] = v
+            tail += 1
+print dist[n*stride+m]

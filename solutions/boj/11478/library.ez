@@ -1,0 +1,16 @@
+# A suffix contributes all prefixes longer than its LCP with the previous suffix.
+read s: string
+n = len(s)
+suffix: string[n] = ""
+for i in 0..<n:
+    suffix[i] = slice(s,i,n)
+sort(suffix)
+count = 0
+for i in 0..<n:
+    common = 0
+    if i > 0:
+        limit = min(len(suffix[i]),len(suffix[i-1]))
+        while common < limit and byte(suffix[i],common) == byte(suffix[i-1],common):
+            common += 1
+    count += len(suffix[i])-common
+print count

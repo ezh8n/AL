@@ -1,0 +1,15 @@
+read levels: int
+width = 1
+repeat levels:
+    width *= 2
+read inorder: int[1..<width]
+step = width/2
+while step > 0:
+    p = step
+    while p < width:
+        if p > step:
+            write " "
+        write inorder[p]
+        p += 2*step
+    print ""
+    step /= 2

@@ -1,0 +1,18 @@
+read n, m: int
+a: int[m] = 0
+for i in indices(a):
+    a[i] = i+1
+while true:
+    for i in indices(a):
+        if i > 0:
+            write " "
+        write a[i]
+    print ""
+    k = m-1
+    while k >= 0 and a[k] == n-m+k+1:
+        k -= 1
+    if k < 0:
+        break
+    a[k] += 1
+    for i in k+1..<m:
+        a[i] = a[i-1]+1

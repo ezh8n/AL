@@ -1,0 +1,14 @@
+read n: int
+read titles: string[n]
+sort(titles)
+winner = titles[0]
+best = 0
+run = 0
+for i in 0..<n:
+    if i > 0 and titles[i] != titles[i-1]:
+        run = 0
+    run += 1
+    if run > best:
+        winner = titles[i]
+        best = run
+print winner

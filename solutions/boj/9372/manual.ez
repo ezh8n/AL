@@ -1,0 +1,8 @@
+# Every route set that reaches all countries connects n vertices.
+# The input is connected, so a spanning tree attains the n-1 lower bound.
+read t: int
+repeat t:
+    read n, m: int
+    repeat m:
+        read u, v: int
+    print n-1

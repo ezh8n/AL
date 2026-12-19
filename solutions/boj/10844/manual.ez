@@ -1,0 +1,16 @@
+# Column 0 may be reached after the first digit.
+read n: int
+ways: int[1..=n,10] = 0
+for digit in 1..=9:
+    ways[1,digit] = 1
+for i in 2..=n:
+    for d in 0..<10:
+        if d > 0:
+            ways[i,d] += ways[i-1,d-1]
+        if d < 9:
+            ways[i,d] += ways[i-1,d+1]
+        ways[i,d] %= 1000000000
+total = 0
+for d in 0..<10:
+    total += ways[n,d]
+print total%1000000000

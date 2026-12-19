@@ -1,0 +1,9 @@
+# A one-byte length prefix makes the required ordering lexicographic.
+read n: int
+read words: string[n]
+for i in 0..<n:
+    words[i] = chr(65+len(words[i]))+words[i]
+sort(words)
+for i in 0..<n:
+    if i == 0 or words[i] != words[i-1]:
+        print slice(words[i],1,len(words[i]))

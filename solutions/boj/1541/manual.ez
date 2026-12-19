@@ -1,0 +1,14 @@
+# Every number after the first minus can belong to a subtracted group.
+read expr: string
+value = 0
+sign = 1
+total = 0
+for i in 0..=len(expr):
+    if i == len(expr) or byte(expr,i) == 43 or byte(expr,i) == 45:
+        total += sign*value
+        value = 0
+        if i < len(expr) and byte(expr,i) == 45:
+            sign = -1
+    else:
+        value = 10*value+byte(expr,i)-48
+print total

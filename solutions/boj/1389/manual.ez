@@ -1,0 +1,22 @@
+read n, m: int
+dist: int[1..=n,1..=n] = n+1
+repeat m:
+    read a, b: int
+    dist[a,b] = 1
+    dist[b,a] = 1
+for i in 1..=n:
+    dist[i,i] = 0
+for k in 1..=n:
+    for i in 1..=n:
+        for j in 1..=n:
+            minimize dist[i,j], dist[i,k]+dist[k,j]
+best = n*n
+person = 1
+for i in 1..=n:
+    total = 0
+    for j in 1..=n:
+        total += dist[i,j]
+    if total < best:
+        best = total
+        person = i
+print person

@@ -1,0 +1,18 @@
+# tails[k] is the smallest last element of an increasing subsequence of length k+1.
+read n: int
+tails: int[n] = 0
+length = 0
+repeat n:
+    read x: int
+    left = 0
+    right = length
+    while left < right:
+        mid = (left+right)/2
+        if tails[mid] < x:
+            left = mid+1
+        else:
+            right = mid
+    tails[left] = x
+    if left == length:
+        length += 1
+print length

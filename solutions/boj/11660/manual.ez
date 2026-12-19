@@ -1,0 +1,11 @@
+read n, q: int
+p: int[n+1,n+1] = 0
+for i in 1..=n:
+    row = 0
+    for j in 1..=n:
+        read x: int
+        row += x
+        p[i,j] = p[i-1,j]+row
+repeat q:
+    read a, b, c, d: int
+    print p[c,d]-p[a-1,d]-p[c,b-1]+p[a-1,b-1]

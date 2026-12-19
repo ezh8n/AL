@@ -1,0 +1,10 @@
+read n, k: int
+read temp: int[n]
+window = 0
+for i in 0..<k:
+    window += temp[i]
+best = window
+for i in k..<n:
+    window += temp[i]-temp[i-k]
+    maximize best, window
+print best

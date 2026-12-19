@@ -1,0 +1,15 @@
+fn progression(x: int) -> bool:
+    delta = x%10 - x/10%10
+    rest = x/10
+    while rest >= 10:
+        if rest%10 - rest/10%10 != delta:
+            return false
+        rest /= 10
+    return true
+
+read n: int
+answer_count = 0
+for x in 1..=n:
+    if progression(x):
+        answer_count += 1
+print answer_count

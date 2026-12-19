@@ -1,0 +1,9 @@
+read n: int
+read x: int
+best = x
+suffix = x
+repeat n-1:
+    read item: int
+    suffix = max(0,suffix)+item
+    maximize best, suffix
+print best

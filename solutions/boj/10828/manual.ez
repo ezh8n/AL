@@ -1,0 +1,20 @@
+read n: int
+stack: int[n] = 0
+size = 0
+repeat n:
+    read cmd: string
+    if cmd == "push":
+        read x: int
+        stack[size] = x
+        size += 1
+    if cmd == "pop" or cmd == "top":
+        if size == 0:
+            print -1
+        else:
+            print stack[size-1]
+            if cmd == "pop":
+                size -= 1
+    if cmd == "size":
+        print size
+    if cmd == "empty":
+        print size == 0

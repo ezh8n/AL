@@ -1,0 +1,15 @@
+read t: int
+repeat t:
+    read s: string
+    balance = 0
+    for i in 0..<len(s):
+        if byte(s,i) == 40:
+            balance += 1
+        else:
+            balance -= 1
+        if balance < 0:
+            break
+    if balance == 0:
+        print "YES"
+    else:
+        print "NO"

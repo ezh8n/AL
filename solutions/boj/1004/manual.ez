@@ -1,0 +1,12 @@
+fn inside(x: int, y: int, cx: int, cy: int, r: int) -> bool:
+    return (x-cx)*(x-cx) + (y-cy)*(y-cy) < r*r
+
+read t: int
+repeat t:
+    read x1, y1, x2, y2, n: int
+    crossings = 0
+    repeat n:
+        read x, y, r: int
+        if inside(x1,y1,x,y,r) != inside(x2,y2,x,y,r):
+            crossings += 1
+    print crossings

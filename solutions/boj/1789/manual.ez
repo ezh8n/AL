@@ -1,0 +1,6 @@
+read s: int
+n = 0
+while s >= n+1:
+    n += 1
+    s -= n
+print n

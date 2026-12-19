@@ -1,0 +1,11 @@
+import ez.algorithm
+
+read n: int
+read times: int[n]
+sort(times)
+elapsed = 0
+total = 0
+for i in indices(times):
+    elapsed += times[i]
+    total += elapsed
+print total

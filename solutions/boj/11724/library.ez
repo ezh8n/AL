@@ -1,0 +1,9 @@
+read n, m: int
+components: dsu[1..=n]
+count = n
+repeat m:
+    read u, v: int
+    if not same(components,u,v):
+        unite(components,u,v)
+        count -= 1
+print count

@@ -1,0 +1,12 @@
+import ez.algorithm
+
+read n: int
+read a: int[n]
+sort(a)
+read m: int
+for i in 0..<m:
+    read key: int
+    if i > 0:
+        write " "
+    write upper_bound(a,key)-lower_bound(a,key)
+print ""

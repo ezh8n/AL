@@ -1,0 +1,14 @@
+# In a tree every edge is a bridge. Removing v leaves degree(v) components.
+read n: int
+degree: int[1..=n] = 0
+repeat n-1:
+    read a, b: int
+    degree[a] += 1
+    degree[b] += 1
+read q: int
+repeat q:
+    read kind, k: int
+    if kind == 2 or degree[k] >= 2:
+        print "yes"
+    else:
+        print "no"

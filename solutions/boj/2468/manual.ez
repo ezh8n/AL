@@ -1,0 +1,37 @@
+# Each water level gets its own visit stamp. Height 0 is a padded border.
+read n: int
+stride = n+2
+height: int[stride*stride] = 0
+for r in 1..=n:
+    for c in 1..=n:
+        read h: int
+        height[r*stride+c] = h
+
+step: int[4] = 0
+step[0] = -stride
+step[1] = stride
+step[2] = -1
+step[3] = 1
+seen: int[len(height)] = -1
+stack: int[n*n] = 0
+best = 0
+for water in 0..<max(height):
+    groups = 0
+    for start in indices(height):
+        if height[start] <= water or seen[start] == water:
+            continue
+        groups += 1
+        stack[0] = start
+        top = 1
+        seen[start] = water
+        while top > 0:
+            top -= 1
+            u = stack[top]
+            for k in indices(step):
+                v = u+step[k]
+                if height[v] > water and seen[v] != water:
+                    seen[v] = water
+                    stack[top] = v
+                    top += 1
+    maximize best, groups
+print best

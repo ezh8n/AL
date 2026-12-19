@@ -1,0 +1,7 @@
+read t: int
+repeat t:
+    read n, m: int
+    ways = 1
+    for k in 1..=min(n,m-n):
+        ways = ways * (m-k+1) / k
+    print ways

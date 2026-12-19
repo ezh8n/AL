@@ -1,0 +1,12 @@
+# The first counter shows x once every m years. Stop at the joint period.
+read t: int
+repeat t:
+    read m, n, x, y: int
+    period = m/gcd(m,n)*n
+    year = x
+    while year <= period and (year-1)%n != y-1:
+        year += m
+    if year > period:
+        print -1
+    else:
+        print year

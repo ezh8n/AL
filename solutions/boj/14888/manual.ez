@@ -1,0 +1,31 @@
+fn visit(a: int[], left: mut int[], best: mut int[], pos: int, value: int) -> int:
+    if pos == len(a):
+        maximize best[0], value
+        minimize best[1], value
+        return 0
+    for op in 0..<4:
+        if left[op] == 0:
+            continue
+        x = a[pos]
+        next = value
+        if op == 0:
+            next += x
+        if op == 1:
+            next -= x
+        if op == 2:
+            next *= x
+        if op == 3:
+            next /= x
+        left[op] -= 1
+        ignored = visit(a, left, best, pos+1, next)
+        left[op] += 1
+    return 0
+
+read n: int
+read a: int[n]
+read left: int[4]
+best: int[2] = 1000000000
+best[0] = -1000000000
+ignored = visit(a, left, best, 1, a[0])
+print best[0]
+print best[1]

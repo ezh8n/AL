@@ -1,0 +1,21 @@
+# The signed double area contributed by one edge is x*dy - y*dx.
+read density: int
+x = 0
+y = 0
+twice = 0
+repeat 6:
+    read direction, length: int
+    dx = 0
+    dy = 0
+    if direction == 1:
+        dx = length
+    if direction == 2:
+        dx = -length
+    if direction == 3:
+        dy = -length
+    if direction == 4:
+        dy = length
+    twice += x*dy-y*dx
+    x += dx
+    y += dy
+print density*abs(twice)/2

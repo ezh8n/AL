@@ -1,0 +1,23 @@
+# Discover each vertex once, count discoveries after the start.
+read n, m: int
+adj: int[1..=n,1..=n] = 0
+repeat m:
+    read a, b: int
+    adj[a,b] = 1
+    adj[b,a] = 1
+seen: int[1..=n] = 0
+stack: int[n] = 0
+stack[0] = 1
+seen[1] = 1
+top = 1
+count = 0
+while top > 0:
+    top -= 1
+    u = stack[top]
+    for v in 1..=n:
+        if adj[u,v] == 1 and seen[v] == 0:
+            seen[v] = 1
+            stack[top] = v
+            top += 1
+            count += 1
+print count

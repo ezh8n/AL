@@ -1,0 +1,21 @@
+read n, k: int
+dist: int[100001] = -1
+queue: int[100001] = 0
+queue[0] = n
+dist[n] = 0
+head = 0
+tail = 1
+moves: int[3] = 0
+while head < tail and dist[k] < 0:
+    u = queue[head]
+    head += 1
+    moves[0] = u-1
+    moves[1] = u+1
+    moves[2] = u*2
+    for i in indices(moves):
+        v = moves[i]
+        if v >= 0 and v <= 100000 and dist[v] == -1:
+            dist[v] = dist[u]+1
+            queue[tail] = v
+            tail += 1
+print dist[k]

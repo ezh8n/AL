@@ -1,0 +1,7 @@
+read t: int
+p: int[1..=100] = 1
+for i in 4..=100:
+    p[i] = p[i-2]+p[i-3]
+repeat t:
+    read n: int
+    print p[n]

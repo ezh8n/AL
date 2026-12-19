@@ -1,0 +1,21 @@
+read name: string
+freq: int[65..=90] = 0
+for i in 0..<len(name):
+    freq[byte(name,i)] += 1
+center = ""
+odds = 0
+for c in indices(freq):
+    if freq[c]%2 == 1:
+        center = chr(c)
+        odds += 1
+if odds > 1:
+    print "I'm Sorry Hansoo"
+else:
+    for c in indices(freq):
+        repeat freq[c]/2:
+            write chr(c)
+    write center
+    for i in 0..<26:
+        repeat freq[90-i]/2:
+            write chr(90-i)
+    print ""
