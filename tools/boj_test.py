@@ -9,6 +9,7 @@ import math
 from pathlib import Path
 import random
 import re
+import platform
 import shutil
 import subprocess
 import sys
@@ -59,6 +60,8 @@ def generate(module, pid, samples):
 def pure(src):
     for line in src.splitlines():
         line = line.lstrip()
+        if re.match(r'cpp\b(?!\s*=)',line):
+            raise ValueError("C++ block or header in pure solution")
         if re.match(r'(?:extern\s+cpp\b|import\s+cpp\b|cpp\s*\{)', line):
             raise ValueError("Foreign code in pure solution")
         if re.match(r'(?:from|import)\s', line) and not re.match(r'(?:from|import)\s+ez\.', line):
@@ -76,14 +79,19 @@ def verify(args, p, module, samples, temp):
     try:
         for src in sources:
             pure(src.read_text(encoding="utf8"))
+            if module:
+                report["generator_sha256"] = digest(Path(module.__file__).read_bytes())
             cpp = work/(src.stem + ".cpp")
             exe = work/(src.stem + ".exe")
+            start = time.perf_counter_ns()
             run = subprocess.run([args.ezc, "export", src, "--target", "cpp", "--release", "-o", cpp],
                                  capture_output=True, timeout=45)
             if run.returncode:
                 raise ValueError(run.stderr.decode(errors="replace")[:500])
             code = cpp.read_bytes()
             key = digest(code)
+            translated = time.perf_counter_ns()
+            compiled = None
             cache = args.cache / (key + Path(args.cxx).name) if args.cache else None
             if cache and cache.is_file():
                 shutil.copy(cache, exe)
@@ -92,40 +100,71 @@ def verify(args, p, module, samples, temp):
                                    capture_output=True, timeout=150)
                 if r.returncode:
                     raise ValueError(r.stderr.decode(errors="replace")[:500])
+                compiled = time.perf_counter_ns() - translated
                 if cache:
                     shutil.copy(exe, cache)
             builds.append((src.name,exe))
-            report["variants"].append({"file":src.name,"source_sha256":digest(src.read_bytes()),
+            report["variants"].append({"translate_ns":translated-start, "compile_ns":compiled,
+                                       "file":src.name,"source_sha256":digest(src.read_bytes()),
                                        "cpp_sha256": key,"cpp_bytes":len(code),"binary_bytes":exe.stat().st_size})
         if not builds:
             return dict(report, status="SELECTED")
         report["status"] = "COMPILED"
         counts = collections.Counter()
+        times = {}
         corpus = hashlib.sha256()
         for kind, raw, want in generate(module, pid, samples):
             raw, want = str(raw), str(want)
             data = raw.encode()
             corpus.update(json.dumps([kind, digest(data),digest(want.encode())]).encode())
             for name,exe in builds:
+                run = None
                 try:
-                    run = subprocess.run([exe], input=data, capture_output=True, timeout=args.timeout, cwd=work)
+                    timed = args.measure and kind in ("limit","boundary")
+                    cmd = [args.measure,exe] if timed else [exe]
+                    run = subprocess.run(cmd, input=data, capture_output=True, timeout=args.timeout, cwd=work)
                     got = run.stdout.decode()
+                    if timed and not run.returncode:
+                        ns,user,system,peak = map(int,run.stderr.splitlines()[-1].split())
+                        times.setdefault(name,[]).append(dict(kind=kind, wall_ns=ns, user_us=user,
+                            system_us=system, peak_bytes=peak, within_time=ns<=p["time_ms"]*1000000,
+                            within_memory=peak<=p["memory_mb"]*1048576))
                     verdict = module.judge(pid,raw,want,got) if hasattr(module, "judge") else NotImplemented
                     ok = run.returncode == 0 and (check(pid, raw, want, got) if verdict is NotImplemented else verdict)
-                except (ValueError, subprocess.TimeoutExpired, UnicodeError) as error:
+                except (ValueError, subprocess.TimeoutExpired, UnicodeError, IndexError) as error:
                     got = str(error)
                     ok = False
                 if not ok:
                     failure = args.failures / str(pid) / (name + "-" + kind)
                     failure.mkdir(exist_ok=True, parents=True)
-                    meta = dict(id=pid, seed=SEED+pid, kind=kind, index=counts[kind], variant=name,
-                                compiler=args.version, revision=args.revision, error="wrong answer, timeout or nonzero exit")
+                    smallest = (data,want,got)
+                    # Stay in the valid domain. Re-run smaller deterministic inputs from
+                    # the same independent generator. Keep the original if none fail.
+                    if module and len(raw) <= 1000000 and run is not None and run.returncode == 0:
+                        for subkind, small, goal in generate(module,pid,{}):
+                            if len(small.encode()) >= len(smallest[0]):
+                                continue
+                            try:
+                                alt = subprocess.run([exe],input=small.encode(),capture_output=True,
+                                                     timeout=args.timeout,cwd=work)
+                                if alt.returncode: continue
+                                val = alt.stdout.decode()
+                                verdict = module.judge(pid,small,str(goal),val) if hasattr(module,"judge") else NotImplemented
+                                if not (check(pid,small,str(goal),val) if verdict is NotImplemented else verdict):
+                                    smallest = (small.encode(),str(goal),val)
+                            except (ValueError,subprocess.TimeoutExpired,UnicodeError):
+                                continue
+                    for file, data_bytes in (("reduced.in",smallest[0]),("reduced.expected",smallest[1].encode()),
+                                             ("reduced.actual",smallest[2].encode())):
+                        (failure/file).write_bytes(data_bytes)
+                    meta = dict(id=pid, reduced=len(smallest[0]) < len(data), seed=SEED+pid, kind=kind, index=counts[kind], variant=name,
+                                compiler=args.version, revision=args.revision, error="timeout" if run is None else f"exit {run.returncode}" if run.returncode else "wrong answer")
                     (failure/"replay.json").write_text(json.dumps(meta,indent=2),encoding="utf8")
                     for file, content in (("case.in",raw),("expected.out",want),("actual.out",got)):
                         (failure/file).write_bytes(content.encode())
                     raise ValueError(f"{name} {kind} #{counts[kind]} expected {want[:80]!r}, got {got[:80]!r}")
             counts[kind] += 1
-        report.update(cases=dict(counts), corpus_sha256=corpus.hexdigest())
+        report.update(cases=dict(counts), resources=times, corpus_sha256=corpus.hexdigest())
         sample = counts["sample"] > 0
         diff = counts["random"] + counts["exhaustive"] + counts["oracle"] > 0
         limit = counts["limit"] > 0
@@ -154,15 +193,20 @@ def main():
     ap.add_argument("--timeout", type=float, default=20)
     ap.add_argument("--cache", type=Path, help="Trusted local compilation cache, keyed by generated C++ digest and compiler")
     ap.add_argument("--samples", type=Path, help="Private official examples indexed by BOJ id")
+    ap.add_argument("--measure", action="store_true", help="Linux wait4 wall time and peak RSS on boundary and limit cases")
+    ap.add_argument("--revision", default="", help="repository revision when running against a copied source tree")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--failures", type=Path, default=ROOT/"build/boj-failures")
     opts = ap.parse_args()
-    opts.ezc = opts.ezc.resolve()
+    if sys.platform == "win32" and not opts.ezc.exists() and not opts.ezc.suffix:
+        opts.ezc = opts.ezc.with_suffix(".exe")
+    opts.ezc = opts.ezc.resolve(strict=True)
     if opts.cache:
         opts.cache = opts.cache.resolve()
         opts.cache.mkdir(exist_ok=True, parents=True)
     opts.version = subprocess.check_output([opts.ezc,"--version"],text=True).strip()
-    opts.revision = subprocess.run(["git","rev-parse","HEAD"],cwd=ROOT,capture_output=True,text=True).stdout.strip() if shutil.which("git") else ""
+    if not opts.revision:
+        opts.revision = subprocess.run(["git","rev-parse","HEAD"],cwd=ROOT,capture_output=True,text=True).stdout.strip() if shutil.which("git") else ""
     compiler = subprocess.check_output([opts.cxx, "--version"],text=True).splitlines()[0]
     manifest = json.loads(MANIFEST.read_bytes())
     selected = [p for p in manifest["problems"] if opts.all or p["difficulty"] == opts.tier or
@@ -178,14 +222,20 @@ def main():
             if pid in modules:
                 raise ValueError(f"Duplicate test module for {pid}")
             modules[pid] = m
-    out = dict(version=1, ezc_sha256=digest(opts.ezc.read_bytes()), compiler=compiler, seed=SEED, problems=[])
+    out = dict(version=2, revision=opts.revision, version_string=opts.version, platform=platform.platform(),
+               checks_sha256=digest(Path(__file__).read_bytes()), ezc_sha256=digest(opts.ezc.read_bytes()), compiler=compiler, seed=SEED, problems=[])
     failed = False
     with tempfile.TemporaryDirectory(prefix="ez-boj-") as tmp:
         temp = Path(tmp)
+        if opts.measure:
+            if platform.system() != "Linux":
+                ap.error("--measure requires Linux wait4")
+            opts.measure = temp/"measure"
+            subprocess.run([opts.cxx,"-O2","-std=c++20",ROOT/"benchmarks/measure.cpp","-o",opts.measure],check=True)
         if interval:
             other = temp/"intervals.json"
-            for ids in ([interval] if len(interval) == 6 else [[i] for i in interval]):
-                args = [] if len(ids)==6 else ["--problem", str(ids[0])]
+            for ids in [interval]:
+                args = [elem for pid in ids for elem in ("--problem",str(pid))]
                 subprocess.run([sys.executable, ROOT/"tests/test_intervals.py","--max","--ezc",opts.ezc,
                                 "--cxx",opts.cxx,"--out",other,*args],check=True)
                 out["problems"].extend(json.loads(other.read_bytes())["problems"])
