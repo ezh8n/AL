@@ -26,4 +26,25 @@ int main() {
     assert(code[1].args[0].text == "lo" && code[1].args[1].text == "end");
     assert(code[1].body[0].kind == ir::Kind::Store && code[1].body[0].op == "+=");
     assert(code[1].body[0].args[0].span.line == 4);
+
+    std::istringstream grid("problem:\n"
+                            "    n: int in 1..=2\n"
+                            "    a: int[n,2]\n"
+                            "    each(a) in -1..=1\n"
+                            "domain row = 1..=n\n"
+                            "b: int[row,2] = 0\n"
+                            "for i in row:\n"
+                            "    b[i,0] = a[i-1,0]\n");
+    const auto p = compile_ir(grid, false, false);
+    assert(p.spec && p.spec->version == 1 && p.spec->fields.size() == 2);
+    const auto &field = p.spec->fields.at(1);
+    assert(field.axes.size() == 2 && field.axes[0].hi.field == 0);
+    assert(field.axes[0].rule != field.axes[1].rule && field.values->span.line == 4);
+    assert(p.main.at(1).field == field.id && p.main[1].valueRule == field.values->rule);
+    assert(p.main[1].args.at(1).id == p.spec->fields[0].symbol);
+    assert(p.main.at(2).kind == ir::Kind::FinishInput);
+    int row = p.main.at(3).id;
+    assert(p.main.at(4).axes == std::vector<int>({row, -1}));
+    const auto &index = p.main.at(5).body.at(0).args.at(0);
+    assert(index.args[1].coordinate == row && index.domainIndex == -1);
 }

@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+import test_dimensions as dimensions
 
 ROOT = Path(__file__).resolve().parents[1]
 INVALID = [
@@ -90,7 +91,28 @@ print sum(a), len(b), m
             for raw, want in fixtures:
                 for cmd in ([ref, path, profile], [native]):
                     assert run(cmd, raw, 0 if want else 2).stdout == want
-    print(f"PASS: 156 exhaustive cases, {len(INVALID)} schema rejections, 16 IR/native comparisons")
+        # Compare the logical-coordinate interpreter with the exact same
+        # native/Python fixtures exercised by test_dimensions.py.
+        path.write_text(dimensions.PROGRAM, encoding="ascii")
+        grid = ROOT / "examples/grid.al"
+        layouts = [("2 3 1 2 3 -1 -2 4", "6\n1\n7\n"), ("0 3", "0\n"),
+                   ("3 0", "0\n0\n0\n0\n"), ("1 1 11", ""), ("1 1", "")]
+        for profile in ("--debug", "--release"):
+            for raw, answer in dimensions.cases():
+                got = run([ref, path, profile], raw, 2 if answer is None else 0)
+                assert got.stdout == (answer or ""), (raw, got.stdout, answer)
+            run([alc, "export", grid, profile, "-o", cpp])
+            subprocess.run([*cxx, cpp, "-o", native], check=True, timeout=120)
+            for raw, answer in layouts:
+                for cmd in ([ref, grid, profile], [native]):
+                    assert run(cmd, raw, 0 if answer else 2).stdout == answer
+
+        # A dynamically empty each-range must be checked before allocation.
+        path.write_text("problem:\n    n: int in 0..=5\n    a: int[n]\n    each(a) in n..=0\n", encoding="ascii")
+        code = run([alc, "emit", path]).stdout.split("int main(){")[1]
+        assert code.rindex("al::Interval") < code.index("al::Arr")
+        assert "empty value range" in run([alc, "validate", path], "5", 1).stderr
+    print(f"PASS: 156 exhaustive cases, {len(INVALID)} schema rejections, 26 schema and 46 grid comparisons")
 
 
 if __name__ == "__main__":
