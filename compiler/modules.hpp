@@ -29,20 +29,35 @@ class Loader {
         if (auto i = names.find(tok.text); i != names.end())
             tok.text = i->second;
     }
-    static void qualify(ast::Block &body, const Names &names) {
+    static void qualify(ast::Block &body, const Names &names, std::set<std::string> local={}) {
         auto visit = [&](auto &self, ast::Expr &e) -> void {
-            if (e.form == ast::Form::Apply)
+            if (e.form == ast::Form::Apply && !local.contains(e.token.text))
                 resolve(e.token, names);
+            // Keep the ordinary variable name. Only a statically typed function
+            // position may use this alternate name from the module namespace.
+            if (e.form == ast::Form::Name && names.contains(e.token.text)) {
+                auto candidate=e.token;
+                resolve(candidate,names);
+                e.special.push_back(candidate);
+            }
             if (e.form == ast::Form::Apply)
                 for (auto &arg : e.special) resolve(arg, names);
             for (auto &a : e.args) self(self, a);
         };
         for (auto &s : body) {
-            if (s.merge) resolve(*s.merge, names);
+            if (s.merge && !local.contains(s.merge->text)) resolve(*s.merge, names);
             for (auto &a : s.args) visit(visit, a);
-            qualify(s.body, names);
-            qualify(s.other, names);
+            if (s.kind==ast::Kind::Decl && type_syntax::callback(s.type))
+                local.insert(s.names[0].text);
+            if (!s.body.empty()) qualify(s.body, names,local);
+            if (!s.other.empty()) qualify(s.other, names,local);
         }
+    }
+    static void qualify(ast::Function &f,const Names &names) {
+        std::set<std::string> local;
+        for (const auto &p:f.params)
+            if (type_syntax::callback(p.type.text)) local.insert(p.name.text);
+        qualify(f.body,names,local);
     }
     const Names &load(const Token &at, const std::string &key, const fs::path &rel) {
         if (auto it = exports.find(key); it != exports.end())
@@ -84,7 +99,7 @@ class Loader {
             f.name.text = internal;
         }
         for (auto &f : unit.functions) {
-            qualify(f.body, scope);
+            qualify(f, scope);
             functions.push_back(std::move(f));
         }
         loading.erase(key);
@@ -145,7 +160,7 @@ class Loader {
             }
             for (auto &f : main.functions) {
                 resolve(f.name, scope);
-                qualify(f.body, scope);
+                qualify(f, scope);
             }
             qualify(main.main, scope);
             for (auto &f : functions) main.functions.push_back(std::move(f));

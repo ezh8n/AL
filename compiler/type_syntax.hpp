@@ -48,6 +48,35 @@ inline Token parse(Tokens &t, int depth=0) {
     return head;
 }
 
+// "$" cannot be spelled by source identifiers. The final child is the result.
+inline bool callback(const string &name) { return name.starts_with("$fn<"); }
+inline Token parameter(Tokens &t, bool allowFunction=true) {
+    if (allowFunction && t.at("fn") && t.here(1).text=="(") {
+        auto start=t.next();
+        t.need("(");
+        vector<string> types;
+        if (!t.eat(")")) {
+            do { types.push_back(parameter(t,false).text); } while (t.eat(","));
+            t.need(")");
+        }
+        t.need("->");
+        types.push_back(parse(t).text);
+        start.text=join("$fn",types);
+        return start;
+    }
+    bool mut=t.eat("mut");
+    auto ty=parse(t);
+    if (t.at("[") && t.here(1).text=="]") {
+        if (ty.text!="int") fail(ty.span,"only int views supported");
+        t.next();
+        t.next();
+        ty.text="int[]";
+    } else if (mut && (ty.text=="int" || ty.text=="bool"))
+        fail(ty.span,"mut requires int[]");
+    if (mut) ty.text="mut "+ty.text;
+    return ty;
+}
+
 inline string substitute(const string &name, const Bindings &env, Span at) {
     if (env.empty()) return name;
     if (auto it=env.find(name); it!=env.end()) return it->second;

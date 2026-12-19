@@ -1,0 +1,15 @@
+fn twice<T>(f: fn(T) -> T, value: T) -> T:
+    return f(f(value))
+
+fn repeat_step<T>(f: fn(T) -> T, x: T, n: int) -> T:
+    if n <= 0:
+        return x
+    return repeat_step(f,twice(f,x),n-1)
+
+fn shift<const K: int>(x: int) -> int:
+    return x+K
+
+up: fn(int) -> int = shift[3]
+print twice(up,4)
+print repeat_step(shift[-1],10,3)
+print twice(lambda(x: int) -> int: x*x,3)

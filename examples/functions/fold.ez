@@ -1,0 +1,16 @@
+# Each callback is fixed before code generation.
+fn reduce<T>(a: int[], init: T, step: fn(T,int) -> T) -> T:
+    total = init
+    for i in indices(a):
+        total = step(total,a[i])
+    return total
+
+fn plus(x: int, y: int) -> int:
+    return x+y
+
+a: int[1..=5] = 0
+for i in indices(a):
+    a[i] = i
+print reduce(a,0,plus)
+print reduce(a,1,lambda(x: int, y: int) -> int: x*y)
+print reduce(a,false,lambda(found: bool, x: int) -> bool: found or x == 3)

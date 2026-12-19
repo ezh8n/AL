@@ -8,7 +8,7 @@ namespace ast {
 using std::string;
 using std::vector;
 
-enum class Form { Number, Boolean, Text, Name, Group, Unary, Binary, Index, Apply, Field, Aggregate, Chain };
+enum class Form { Number, Boolean, Text, Name, Group, Unary, Binary, Index, Apply, Field, Aggregate, Chain, Lambda };
 struct Expr {
     Form form;
     Token token;
@@ -163,8 +163,11 @@ class Parser {
         e.args.push_back(std::move(projection));
         t.need(")");
     }
+  public:
     static Token argumentType(const Expr &e) {
-        if (e.form == Form::Name) return e.token;
+        if (e.form == Form::Name || e.form == Form::Number) return e.token;
+        if (e.form==Form::Unary && e.token.text=="-" && e.args[0].form==Form::Number)
+            return {"-"+e.args[0].token.text,e.token.span,TokenKind::Decimal};
         if (e.form != Form::Index || e.args.front().form != Form::Name)
             fail(e.token.span,"expected a type or function name");
         auto ty = e.args.front().token;
@@ -174,15 +177,22 @@ class Parser {
         ty.text = type_syntax::join(ty.text,args);
         return ty;
     }
-    static void parameters(Tokens &t, vector<Token> &params, vector<string> &bounds) {
+  private:
+    static void parameters(Tokens &t, vector<Token> &params, vector<string> &bounds, bool values=false) {
         if (!t.eat("<")) return;
         std::set<string> seen;
         do {
+            bool constant = values && t.at("const") && t.here(1).kind==TokenKind::Name;
+            if (constant) t.next();
             auto param = name(t);
             if (!seen.insert(param.text).second) fail(param.span,"duplicate generic parameter");
             params.push_back(param);
             string bound;
-            if (t.eat(":")) {
+            if (constant) {
+                t.need(":");
+                t.need("int");
+                bound="const int";
+            } else if (t.eat(":")) {
                 auto rule = t.next();
                 bound = rule.text;
                 if (bound!="Integer" && bound!="Scalar" && bound!="Ordered")
@@ -196,7 +206,23 @@ class Parser {
         Token tok = t.next();
         const auto &x = tok.text;
         Expr e{Form::Name, tok};
-        if (x == "(") {
+        if (x=="lambda" && t.at("(") &&
+            (t.here(2).text==":" || (t.here(1).text==")" && t.here(2).text=="->"))) {
+            e.form=Form::Lambda;
+            t.next();
+            if (!t.eat(")")) {
+                do {
+                    e.special.push_back(name(t));
+                    t.need(":");
+                    e.special.push_back(type_syntax::parameter(t,false));
+                } while (t.eat(","));
+                t.need(")");
+            }
+            t.need("->");
+            e.special.push_back(type_syntax::parse(t));
+            t.need(":");
+            e.args.push_back(expr(t));
+        } else if (x == "(") {
             e.form = Form::Group;
             e.args.push_back(expr(t));
             t.need(")");
@@ -421,22 +447,24 @@ class Parser {
         Function f;
         f.external = external;
         f.name = name(t);
-        if (!external) parameters(t,f.generic,f.constraints);
+        if (!external) parameters(t,f.generic,f.constraints,true);
         t.need("(");
         if (!t.eat(")")) {
             do {
                 auto param = name(t);
                 t.need(":");
+                if (!external) {
+                    f.params.push_back({param,type_syntax::parameter(t)});
+                    continue;
+                }
                 bool mut = t.eat("mut");
-                auto type = scalarType(t, external);
-                if ((external || t.here(1).text == "]") && t.eat("[")) {
+                auto type = scalarType(t, true);
+                if (t.eat("[")) {
                     if (type.text != "int")
                         fail(type.span, "only int views supported");
                     t.need("]");
                     type.text = mut ? "mut int[]" : "int[]";
-                } else if (mut && !external && type.text!="int" && type.text!="bool")
-                    type.text = "mut " + type.text;
-                else if (mut)
+                } else if (mut)
                     fail(type.span, "mut requires int[]");
                 f.params.push_back({param, type});
             } while (t.eat(","));
@@ -642,6 +670,13 @@ class Parser {
             s.kind = Kind::Decl;
             s.names.push_back(name(t));
             t.need(":");
+            if (t.at("fn") && t.here(1).text=="(") {
+                s.type=type_syntax::parameter(t).text;
+                t.need("=");
+                s.args.push_back(expr(t));
+                t.end();
+                return s;
+            }
             auto ty = type_syntax::parse(t);
             s.type = ty.text;
             if (t.here().kind == TokenKind::Eol &&
