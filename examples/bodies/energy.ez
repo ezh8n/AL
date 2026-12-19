@@ -1,0 +1,13 @@
+algorithm Energy:
+    state value: int[]
+    operation amplify(left, right, factor):
+        forall pos in left..<right:
+            value[pos] = value[pos] * factor + pos
+    operation measure(left, right):
+        return sum(value[j] * value[j] for j in left..<right)
+    verify reference Direct
+
+read samples: int[-1..<2]
+collection data = Energy(samples) using auto
+amplify(data, -1, 1, 2)
+print measure(data, -1, 2)

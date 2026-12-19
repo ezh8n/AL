@@ -1,5 +1,6 @@
 #pragma once
 #include "source.hpp"
+#include "operation.hpp"
 #include <algorithm>
 #include <map>
 #include <set>
@@ -15,6 +16,9 @@ struct Specification {
     Token name, state, update, query;
     vector<Cost> costs;
     bool verify = false, versions = false;
+    std::optional<body::Operation> modification, observation;
+    string updateKind() const { return modification ? modification->shape() : update.text; }
+    string queryKind() const { return observation ? observation->shape() : query.text; }
 };
 struct Strategy {
     Token owner, implementation;
@@ -91,6 +95,12 @@ inline Specification specification(const Token &name, const vector<Line> &lines,
             s.state=identifier(t);
             t.need(":"); t.need("int"); t.need("["); t.need("]");
             wrap=t.eat("wrapping");
+        } else if (t.eat("operation")) {
+            auto op=body::Parser(s.state).parse(t,lines,pos,wrap);
+            Token &slot=op.write?s.update:s.query;
+            if (!slot.text.empty()) fail(op.name.span,"duplicate operation");
+            slot=op.name;
+            (op.write?s.modification:s.observation)=std::move(op);
         } else if (t.eat("update")) operation(t,s.update,true);
         else if (t.eat("query")) operation(t,s.query,false);
         else if (t.eat("cost")) cost(t,s.costs,false);
@@ -105,11 +115,16 @@ inline Specification specification(const Token &name, const vector<Line> &lines,
         t.end();
     }
     if (s.state.text.empty() || s.query.text.empty()) fail(name.span,"expected state and query");
-    if ((s.query.text=="sum" || s.update.text=="add") && !wrap)
+    if (s.observation || s.modification) {
+        if (!s.observation || (!s.update.text.empty() && !s.modification))
+            fail(name.span,"cannot mix signatures and operation bodies");
+        if (s.versions) fail(name.span,"versions require built-in signatures");
+        if (s.update.text==s.query.text) fail(s.query.span,"operation names must be distinct");
+    } else if ((s.query.text=="sum" || s.update.text=="add") && !wrap)
         fail(s.state.span,"sum and add require explicit wrapping state");
     if (s.versions && (s.query.text!="sum" || s.update.text!="set"))
         fail(name.span,"versions require set and sum");
-    if (s.query.text=="min" && s.update.text=="add")
+    if (!s.observation && s.query.text=="min" && s.update.text=="add")
         fail(s.update.span,"wrapping addition is not order preserving");
     for (const auto &c:s.costs)
         if (s.update.text.empty() && c.metric.text=="update") fail(c.metric.span,"no update declared");
@@ -165,14 +180,14 @@ inline Program parse(vector<Line> &lines) {
 }
 
 inline vector<Candidate> alternatives(const Specification &s) {
-    const bool add=s.update.text=="add", set=s.update.text=="set", frozen=s.update.text.empty();
-    const bool sum=s.query.text=="sum", get=s.query.text=="get", minimum=s.query.text=="min";
+    const bool add=s.updateKind()=="add", set=s.updateKind()=="set", frozen=s.update.text.empty();
+    const bool sum=s.queryKind()=="sum", get=s.queryKind()=="get", minimum=s.queryKind()=="min";
     string point="O(1)", log="O(log N)", linear="O(N)", none="-";
     if (s.versions) return {
         {"PersistentTree",log,log,"O(N + U log N)","path copying, immutable version roots",true},
         {"Direct",point,"O(N * (U+1))","O(N + U)","latest applicable write per point",true}
     };
-    return {
+    vector<Candidate> choices={
         {"PrefixSum",none,point,linear,"immutable sums in the additive group",frozen && sum},
         {"SparseTable",none,point,"O(N log N)","immutable idempotent minimum",frozen && minimum},
         {"Fenwick",log,log,linear,"point assignment via delta or range add via differences",
@@ -180,9 +195,24 @@ inline vector<Candidate> alternatives(const Specification &s) {
         {"TwoFenwick",log,log,linear,"two moments of additive differences",add && sum},
         {"LazySegmentTree",log,log,linear,"length distributes over range addition",add && sum},
         {"SegmentTree",frozen?none:log,log,linear,"associative reduction with single writes",
-            !add && (minimum || sum)},
+            (frozen || set) && (minimum || sum)},
         {"Direct",add?linear:set?point:none,get?point:linear,linear,"element-wise semantics",true}
     };
+    if (s.observation) {
+        const bool fallback=s.updateKind()=="change" || s.queryKind()=="evaluate";
+        for (auto &c:choices) {
+            if (c.name=="Direct") {
+                c.update=frozen?none:s.modification->scans?linear:point;
+                c.query=s.observation->scans?linear:point;
+                c.reason="evaluate the bound operation bodies in source order";
+            } else if (fallback) {
+                c.eligible=false;
+                c.reason="an exact structural match for all operations and arithmetic checks";
+            } else if (c.eligible)
+                c.reason="verified operation shape ("+s.updateKind()+","+s.queryKind()+"), "+c.reason;
+        }
+    }
+    return choices;
 }
 inline void Program::select(bool reference) {
     for (const auto &[name,st]:strategies) {
@@ -213,7 +243,8 @@ inline void Program::select(bool reference) {
         if (i.selected.empty()) fail(i.requested.span,"unknown or incompatible strategy");
         if (reference) {
             i.selected="Direct";
-            i.reason="reference override: element-wise semantics";
+            i.reason=s.observation?"reference override: evaluate operation bodies":
+                                   "reference override: element-wise semantics";
         }
     }
 }

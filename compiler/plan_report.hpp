@@ -43,6 +43,8 @@ struct Plans {
                 ",\"line\":"+line+",\"requested\":"+quote(i.requested.text)+",\"selected\":"+quote(i.selected)+
                 ",\"reason\":"+quote(i.reason)+",\"evidence\":\"CHECKED_CONSTRUCTION\",\"state\":"+quote(s.state.text)+
                 ",\"update\":"+quote(s.update.text)+",\"query\":"+quote(s.query.text)+
+                (s.observation?",\"body\":{\"arithmetic\":"+quote(s.observation->wrapping?"wrapping":"checked")+
+                    ",\"update_shape\":"+quote(s.updateKind())+",\"query_shape\":"+quote(s.queryKind())+"}":"")+
                 ",\"reference\":"+quote(s.verify?"Direct":"")+",\"candidates\":[";
             lines+="line "+line+" "+i.owner.text+" "+i.name.text+" -> "+i.selected+" ("+i.reason+")\n";
             for (const auto &c:i.candidates) {
@@ -56,7 +58,10 @@ struct Plans {
                 if (c.name==i.selected) for (const auto &goal:s.costs) {
                     const auto &m=goal.metric.text;
                     const string &upper=m=="space"?c.space:m=="query"?c.query:c.update;
-                    bool scan=c.name=="Direct" && upper=="O(N)";
+                    // An arbitrary checked expression can always trap before
+                    // the final cell. A scan bound alone need not be tight.
+                    bool scan=c.name=="Direct" && upper=="O(N)" &&
+                        (!s.observation || (m=="update"?s.updateKind()=="add":s.queryKind()!="evaluate"));
                     check(goal,i.name.text,upper,m=="space" || scan,scan?
                           "Direct visits N cells on the full range":m=="space"?
                           "tight storage of "+i.selected:"worst-case upper bound of "+i.selected);

@@ -1,5 +1,6 @@
 #pragma once
 #include "algorithm.hpp"
+#include "operation_cpp.hpp"
 
 namespace algorithm {
 // A plan is fully static. Emit just the representation and operations for
@@ -7,8 +8,9 @@ namespace algorithm {
 inline string emit(const Specification &s, const Instance &i) {
     auto name="Collection"+std::to_string(i.symbol);
     const auto &plan=i.selected;
-    bool point=s.query.text=="get", minimum=s.query.text=="min";
-    bool add=s.update.text=="add", set=s.update.text=="set";
+    if (plan=="Direct" && s.observation) return body::emitDirect(name,s);
+    bool point=s.queryKind()=="get", minimum=s.queryKind()=="min";
+    bool add=s.updateKind()=="add", set=s.updateKind()=="set";
     string fields, init, helpers, update, query;
     if (s.versions) {
         if (plan=="PersistentTree") {
@@ -167,9 +169,9 @@ inline string emit(const Specification &s, const Instance &i) {
     string code="// "+plan+"\nstruct "+name+" {\n    using U=std::uint64_t;\n    I lo,hi;\n    U n;\n    "+fields+
         "\n    explicit "+name+"(const Arr &src): lo(src.lo),hi(src.hi),n(src.v.size()) {\n        "+
         init+"\n    }\n"+helpers;
-    if (set || add) code+="    void "+s.update.text+"(I first,"+(add?"I last,":"")+
+    if (set || add) code+="    void "+s.updateKind()+"(I first,"+(add?"I last,":"")+
         "I x,int line) {\n"+(add?range:index)+"        "+update+"\n    }\n";
-    code+="    I "+s.query.text+"(I first,"+(point?"":"I last,")+"int line) const {\n"+(point?index:range);
+    code+="    I "+s.queryKind()+"(I first,"+(point?"":"I last,")+"int line) const {\n"+(point?index:range);
     if (minimum) code+="        if (l==r) die(line,\"empty minimum\");\n";
     return code+"        "+query+"\n    }\n};\n";
 }

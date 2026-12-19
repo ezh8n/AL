@@ -14,6 +14,7 @@ test: build/ezc
 	python3 -B benchmarks/m2_portability.py --ezc build/ezc
 	python3 tests/test_practice.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_static_functions.py --ezc build/ezc --cxx "$(CXX)"
+	python3 -B tests/test_algorithm_bodies.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_algorithm.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_dp_plans.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_outcomes.py --ezc build/ezc --cxx "$(CXX)"

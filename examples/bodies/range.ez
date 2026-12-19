@@ -1,0 +1,22 @@
+algorithm Balances:
+    state a: int[] wrapping
+    operation credit(l, r, x):
+        forall i in l..<r:
+            a[i] += x
+    operation subtotal(l, r):
+        return sum(a[l..<r])
+    cost update log
+    cost query log
+    cost space linear
+    verify reference Direct
+
+read n, m, k: int
+read a: int[n]
+collection data = Balances(a) using auto
+repeat m+k:
+    read op, l, r: int
+    if op == 1:
+        read x: int
+        credit(data, l-1, r, x)
+    else:
+        print subtotal(data, l-1, r)

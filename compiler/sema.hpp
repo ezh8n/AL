@@ -235,6 +235,18 @@ class Analyzer {
                 }
                 const bool write=n==spec.update.text;
                 if (!write && n!=spec.query.text) fail(name.span,"operation not declared for "+spec.name.text);
+                if (spec.observation) {
+                    const auto &op=write?*spec.modification:*spec.observation;
+                    arity(1+op.params.size());
+                    for (size_t k=1;k<args.size();++k) {
+                        expect(args[k],Type::Int);
+                        if (write && k+1==args.size()) continue;
+                        if (!op.range || args[k].coordinate>=0) requireCoordinate(args[k],axis);
+                    }
+                    // Only an IR opcode chosen from the typed expression enters
+                    // codegen. No source identifier becomes a C++ member name.
+                    return {Op::Builtin,write?Type::Void:Type::Int,name.span,op.shape(),-1,false,std::move(args)};
+                }
                 arity(n=="add"?4:n=="get"?2:3);
                 for (size_t k=1; k<args.size(); ++k) {
                     expect(args[k],Type::Int);
@@ -517,6 +529,12 @@ class Analyzer {
                 ops += " " + x.special[i].text;
             }
             return {Op::Builtin,Type::Bool,at,ops,-1,false,std::move(a)};
+        }
+        if (x.form==Form::Apply && !a.empty() && a.front().type==Type::Collection &&
+            plans->spec(plans->binding(a.front().id).owner).observation) {
+            auto call=apply(token,std::move(a));
+            if (call.type==Type::Void && !effect) fail(at,"void call requires its own statement");
+            return call;
         }
         if (x.form == Form::Apply && s == "when" && !signatures.contains(s) && !records.contains(s)) {
             if (a.size()!=3) fail(at,"when expects a condition and two values");

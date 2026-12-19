@@ -92,6 +92,8 @@ struct Structure {
     }
 };
 
+#include "reference_operations.hpp"
+
 // Resolved symbol IDs are unique within an invocation, including shadowed
 // names. Each recursive call has its own frame, and declarations reset slots.
 struct Frame {
@@ -122,6 +124,7 @@ class Interpreter {
     std::istream &input;
     std::ostream &output;
     bool debug;
+    const algorithm::Program *plans=nullptr;
     std::map<int, const ir::Function *> functions;
 
     I read(int line) {
@@ -226,6 +229,13 @@ class Interpreter {
         const int line = e.span.line;
         if (arg.type == Type::Collection) {
             auto &s=f.structures.at(arg.id);
+            const auto &spec=plans->spec(plans->binding(arg.id).owner);
+            if (spec.observation) {
+                std::vector<I> args;
+                for (size_t k=1;k<e.args.size();++k) args.push_back(eval(e.args[k],f));
+                const auto &op=e.type==Type::Void?*spec.modification:*spec.observation;
+                return executeOperation(op,s,args,line);
+            }
             auto &history=f.snapshots[arg.id];
             if (name=="snapshot") {
                 history.push_back(s.cells);
@@ -724,6 +734,7 @@ class Interpreter {
         : input(in), output(out), debug(checks) {}
 
     void run(const ir::Program &program) {
+        plans=&program.plans;
         if (program.trace || !program.contracts.empty())
             throw std::logic_error("contract and trace profiles require ez2cpp");
         for (const auto &fn : program.functions) {
