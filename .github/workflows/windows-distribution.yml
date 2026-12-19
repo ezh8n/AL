@@ -1,0 +1,44 @@
+name: Windows x64 distribution
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: msys2/setup-msys2@v2
+        id: msys2
+        with:
+          msystem: MINGW64
+          update: true
+          install: mingw-w64-x86_64-gcc mingw-w64-x86_64-binutils mingw-w64-x86_64-winpthreads
+      - name: Prepare the MSVC Rust toolchain and notices
+        shell: pwsh
+        run: |
+          rustup toolchain install 1.91.1-x86_64-pc-windows-msvc --profile minimal --component rust-docs
+          if ($LASTEXITCODE) { throw 'rustup failed' }
+      - name: Build, package and verify
+        shell: pwsh
+        env:
+          MSYS2_ROOT: ${{ steps.msys2.outputs.msys2-location }}
+          RUSTUP_TOOLCHAIN: 1.91.1-x86_64-pc-windows-msvc
+        run: |
+          ./scripts/build-release.ps1 -MingwBin "$env:MSYS2_ROOT\mingw64\bin"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ez-windows-x64
+          path: |
+            build/dist/ez-*.zip
+            build/dist/ez-Setup-x64.exe
+            build/dist/SHA256SUMS.txt
+            build/dist/sizes.json
+            build/dist/test-distribution.json
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7

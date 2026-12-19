@@ -1,0 +1,47 @@
+# Windows x64 배포본 만들기
+
+일반 사용자는 **ez-Setup-x64.exe**를 실행한다. 기본 경로는 `%LOCALAPPDATA%\Programs\ez Studio`다. 설치 위치를 바꾸거나 바탕화면 바로가기와 .ez 연결을 선택할 수 있다. Full 설치본과 Portable은 필요한 C++20 컴파일러까지 포함한다. 압축을 푼 경우 `ez-studio.exe`를 실행하고 처음 열리는 예제에서 F5를 누른다. 샘플 합계는 15다.
+
+|파일|내용|대상|
+|---|---|---|
+|`ez-Setup-x64.exe`|Studio, ezc, Windows x64용 LLVM-MinGW, 예제·템플릿·고지, 바로가기와 제거 프로그램|기본 오프라인 설치|
+|`ez-Portable-x64.zip`|같은 Full 구성의 파일을 ZIP 루트에 배치|설치 없이 폴더째 이동|
+|`ez-Lite-x64.zip`|Studio와 ezc, 예제·템플릿·고지|호환 C++20 도구가 이미 있는 환경|
+|`ez-CLI-x64.zip`|ezc, 예제·템플릿·고지|명령행에서 별도 C++20 도구 사용|
+
+Portable은 새 빈 폴더에 전부 푼다. `toolchain.version`과 `toolchain`은 `ezc.exe` 옆에 함께 둔다. 사용자 프로젝트는 설치 폴더 밖에 보관한다. 설치본 업데이트는 기존 설치 위치에 다시 실행한다. 제거는 Windows 설치된 앱 또는 설치 폴더의 `Uninstall.exe`에서 시작한다. 제거기는 설치 파일 목록만 삭제하고 사용자 작업 폴더와 설정은 유지한다.
+
+## 개발자용 단일 명령
+
+Windows x64 PowerShell 7.2 이상에서 저장소 루트 기준으로 실행한다.
+
+```powershell
+pwsh -File scripts/build-release.ps1
+```
+
+빌드 개발 환경에는 MSYS2 MINGW64의 GCC·windres와 라이선스 파일, Rust MSVC 대상·rust-docs, MSVC 링크 도구·Windows SDK, 첫 빌드의 공식 다운로드 접근이 필요하다. 이 요구 사항은 배포 파일을 만드는 개발자에게 적용된다. 이미 컴파일한 두 실행 파일에서 패키지만 만들려면 다음을 사용한다.
+
+```powershell
+pwsh -File scripts/package-windows.ps1 -BinaryDir build/release -DistributionDir build/dist
+```
+
+패키징은 GCC 및 Cargo 캐시의 실제 라이선스를 수집하므로 실행 파일을 만든 환경에서 진행한다. 기본 캐시는 `build/downloads`, 임시 조립 경로는 `build/packaging`이다. `-CacheDir`, `-WorkDir`, `-DistributionDir`로 변경할 수 있다. 필요한 Cargo 패키지와 공식 압축 파일이 캐시에 있으면 `-Offline`을 쓸 수 있다. `-SkipTests`는 설치·기능 검사를 별도로 수행할 때 사용한다. 패키징 자체는 구성과 체크섬, 내장 컴파일러의 정적 링크와 실행을 확인한다.
+
+## 배포 도구와 재현성
+
+[NSIS 3.11](https://sourceforge.net/projects/nsis/files/NSIS%203/3.11/)은 포터블 컴파일러, Unicode 경로, 사용자별 설치와 [무인 실행](https://nsis.sourceforge.io/Docs/Chapter3.html)을 한 스크립트에 구성할 수 있어 채택했다. [Inno Setup](https://jrsoftware.org/isinfo.php)은 설치·제거와 업데이트를 관리하는 마법사를 지원한다. [WiX](https://docs.firegiant.com/wix/)는 MSI 기반 관리 배포를 설계할 때 검토할 수 있다. 이번 구성은 별도 도구 설치 없이 빌드 폴더에서 NSIS를 실행하고 네트워크가 필요 없는 단일 EXE를 만든다.
+
+- 공식 [LLVM-MinGW 20261215](https://github.com/mstorsjo/llvm-mingw/releases/tag/20261215) UCRT x64 ZIP의 크기는 190,743,735바이트다. SHA-256은 `3a8a99a53ba23f48e8f9c41214e3170a97aeb1b0b7d9dd2eb4e2c514669a2797`이다.
+- `scripts/get-windows-tools.ps1`은 고정 URL과 SHA-256으로 압축 파일과 고지문을 검사한다. 캐시도 매번 확인하며 값이 다르면 중단한다. x64에 필요한 컴파일러, 링커, 표준 헤더·라이브러리, 런타임 DLL을 선별한다. 현재 `toolchain/`의 5,203개 파일 합계는 337,904,731바이트다. 별도 `licenses/`의 원본 소스와 고지는 이 수치에 포함하지 않는다.
+- `sizes.json`의 `packages`는 각 배포 파일의 실제 크기다. `full_unpacked_bytes`는 Full Portable 원본 파일 크기의 합이며 `toolchain_bytes`는 내장 도구 폴더만 합산한다. 파일 시스템의 실제 할당량, 설치 제거기와 사용자 데이터는 별도다. `SHA256SUMS.txt`는 배포 파일 네 개와 크기 기록의 해시를 담는다. 이 해시는 코드 서명을 대신하지 않는다.
+
+## 검증과 공개 범위
+
+```powershell
+pwsh -File scripts/test-installer.ps1 -DistributionDir build/dist
+pwsh -File scripts/test-distribution.ps1 -DistributionDir build/dist
+```
+
+설치 시험은 `/S /ISOLATED /D=절대경로`로 새 임시 경로에 설치하고 같은 폴더에 다시 설치한 뒤 제거한다. `/D=`는 명령행 맨 끝에 둔다. 격리 모드는 사용자별 레지스트리, 파일 연결, 바로가기와 앱 자동 실행을 건너뛴다. 재설치에서 패키지 파일의 복원과 사용자 파일 보존을 점검한다. 이 시험은 다른 이전 버전에서의 마이그레이션이나 깨끗한 가상 머신, 일반 설치 UI 검증까지 대신하지 않는다.
+
+GitHub Actions의 `windows-distribution.yml`은 수동 빌드에서 검증한 패키지를 워크플로 아티팩트로만 보관한다. 대형 도구·빌드 결과는 소스 이력에 추가하지 않는다. 공개 릴리스 게시, 코드 서명, 공개 라이선스 채택은 별도 결정이다. 실제 검증 범위는 저장소의 `docs/TEST_REPORT.md`, 외부 구성 요소의 조건은 패키지 안의 `licenses/LICENSES.md`를 확인한다.
