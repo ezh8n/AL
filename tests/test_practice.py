@@ -72,7 +72,7 @@ print "quote=\" slash=\\ hash=#"
     raw = b"two words\nok\n3 2\n-1 4\n"
     want = b'two words 9 116 1\nn=3 1.5\nn=-1 -0.25\nquote=" slash=\\ hash=#\n'
     for mode in ("--release", "--debug"):
-        assert subprocess.check_output([ref,rows,mode],input=raw) == want
+        assert subprocess.check_output([ref,rows,mode],input=raw).replace(b"\r\n",b"\n") == want
         actual = job.invoke("OK","run",rows,mode,data=raw)["stdout"]
         assert actual.replace("\r\n","\n").encode() == want, actual
     words = job.file("words.ez", """read a: string[4]
