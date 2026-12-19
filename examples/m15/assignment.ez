@@ -1,0 +1,5 @@
+problem:
+    n: int in 0..=20
+    price: int[n,n]
+dp cost[mask: n via subsets] = 0 then min(cost[mask-shl(1,k)]+price[popcount(mask)-1,k] where k) using auto
+print cost[shl(1,n)-1]

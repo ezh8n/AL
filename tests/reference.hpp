@@ -26,7 +26,7 @@ using ir::Stmt;
 
 struct Failure {
     int line;
-    const char *reason;
+    std::string reason;
 };
 
 inline I decimal(const std::string &token, int line) {
@@ -541,7 +541,7 @@ class Interpreter {
                 break;
             }
             case Kind::Effect:
-                eval(s.args.at(0), f);
+                if (!arg(0) && s.op.starts_with("dp_check:")) throw Failure{line, s.op.substr(9)};
                 break;
             case Kind::Structure: {
                 I lo = arg(0), end = arg(1);

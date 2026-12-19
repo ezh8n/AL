@@ -370,6 +370,8 @@ struct Expansion {
     }
 };
 
+#include "dp_schedules.hpp"
+
 struct Planner {
     int last;
     std::vector<ir::Decision> &decisions;
@@ -419,6 +421,11 @@ struct Planner {
                 run(s.body);
                 run(s.other);
                 result.push_back(std::move(s));
+                continue;
+            }
+            if (s.op == "dag" || s.op == "tree" || s.op == "interval" || s.op == "subsets") {
+                auto steps = Schedule(last, s).expand(block, pos + 1, maxima, spec, forceReference, decisions);
+                result.insert(result.end(), std::make_move_iterator(steps.begin()), std::make_move_iterator(steps.end()));
                 continue;
             }
             Expansion x(last, s);

@@ -1,0 +1,9 @@
+read n: int
+read m: int
+read duration: int[n]
+read src: int[m]
+read dst: int[m]
+read lag: int[m]
+dp finish[v: n via dag(src,dst)] = duration[v] then max(finish[u]+lag[e]+duration[v] where u via e) using auto
+for v in 0..<n:
+    print finish[v]

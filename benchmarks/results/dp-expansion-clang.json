@@ -1,0 +1,1456 @@
+{
+  "version": 1,
+  "correct": true,
+  "quick": false,
+  "seed": 151210,
+  "cpu": "Intel(R) Core(TM) Ultra 5 125H",
+  "cores": 18,
+  "system": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+  "flags": [
+    "-std=c++20",
+    "-O2"
+  ],
+  "ezc": "ezc 0.9.0",
+  "ezc_sha256": "a7604e2242cb4e233fe509113531f7814b6896897bd0a07fc5b04569a64c3192",
+  "script_sha256": "f049a31c124ceaa1eb10acd505c22d7397a308f44081198f3cad0f41876db7cd",
+  "launcher_sha256": "ad01d1392d05487c6858f1f11b1f16d58d9cdf0f59e0c735d35b53e9d053b768",
+  "helper_sha256": "1b5df71272545b072a927a8030bfab34c881baa443dc82146227f2c1a2fa6b2a",
+  "profile": "release",
+  "reference": [
+    "--strategy",
+    "reference"
+  ],
+  "warmups": 2,
+  "trials": 10,
+  "run_columns": [
+    "wall_ns",
+    "user_us",
+    "system_us",
+    "peak_bytes"
+  ],
+  "note": "One build per plan. Warmups included in raw samples only. Ratios use medians vs forced reference. Graph stress at 100000 vertices runs the indexed plan alone.",
+  "programs": {
+    "critical_path": {
+      "builds": {
+        "reference": {
+          "decision": {
+            "name": "finish",
+            "line": 7,
+            "requested": "auto",
+            "selected": "reference",
+            "reason": "forced reference expansion"
+          },
+          "source": {
+            "bytes": 244,
+            "lines": 9,
+            "tokens": 91,
+            "sha256": "de424b8f8f8c9a736ac5be15188ec52b997267a83272bc4a4c8cb4f632f6c081"
+          },
+          "generated": {
+            "bytes": 4909,
+            "lines": 114,
+            "tokens": 1709,
+            "sha256": "8a3f275805d35d1606ef5c3d653c8a1a33385f16d6e08e7bb41e3bb7ae29aa95"
+          },
+          "binary_bytes": 21880,
+          "binary_sha256": "6d5c8cbe11fd91a480d904ae0f9cbef8294643283f6eab1d091e26844c3f912f",
+          "emit_ns": 9154196,
+          "cxx_ns": 3303133868,
+          "total_ns": 3312288064
+        },
+        "topological": {
+          "decision": {
+            "name": "finish",
+            "line": 7,
+            "requested": "auto",
+            "selected": "topological",
+            "reason": "validated acyclic dependencies, stable incoming and outgoing lists, O(V+E)"
+          },
+          "source": {
+            "bytes": 244,
+            "lines": 9,
+            "tokens": 91,
+            "sha256": "de424b8f8f8c9a736ac5be15188ec52b997267a83272bc4a4c8cb4f632f6c081"
+          },
+          "generated": {
+            "bytes": 5599,
+            "lines": 127,
+            "tokens": 1963,
+            "sha256": "e4020eaf714ee590b8a6618bda02e74bf03d1821efc84e22a0d37caac6e8c8c3"
+          },
+          "binary_bytes": 21888,
+          "binary_sha256": "9956e14c08943e5fbc653978eb35b8991a4833b3bb8299451f87fe606853a720",
+          "emit_ns": 8398529,
+          "cxx_ns": 3690836342,
+          "total_ns": 3699234871
+        }
+      },
+      "cases": [
+        {
+          "n": 3600,
+          "correct": true,
+          "stdin_bytes": 144888,
+          "stdin_sha256": "1bd26a3d3a08dd2cc7e905a16560e35e7c4ecb801c07b636cd3bfa7018ccf321",
+          "stdout_sha256": "a9139c5d56c8cb59000c073893899abdc1446259b18ddb2bac3735a01ea9d524",
+          "schedule": [
+            [
+              "reference",
+              "topological"
+            ],
+            [
+              "topological",
+              "reference"
+            ],
+            [
+              "reference",
+              "topological"
+            ],
+            [
+              "topological",
+              "reference"
+            ],
+            [
+              "reference",
+              "topological"
+            ],
+            [
+              "topological",
+              "reference"
+            ],
+            [
+              "reference",
+              "topological"
+            ],
+            [
+              "topological",
+              "reference"
+            ],
+            [
+              "reference",
+              "topological"
+            ],
+            [
+              "topological",
+              "reference"
+            ],
+            [
+              "reference",
+              "topological"
+            ],
+            [
+              "topological",
+              "reference"
+            ]
+          ],
+          "results": {
+            "reference": {
+              "samples": [
+                [
+                  256065724,
+                  245064,
+                  0,
+                  4022272
+                ],
+                [
+                  206222649,
+                  196915,
+                  0,
+                  3989504
+                ],
+                [
+                  266601897,
+                  255130,
+                  0,
+                  3960832
+                ],
+                [
+                  309591890,
+                  297236,
+                  0,
+                  3985408
+                ],
+                [
+                  293913057,
+                  276732,
+                  0,
+                  3985408
+                ],
+                [
+                  276089911,
+                  248096,
+                  9542,
+                  3899392
+                ],
+                [
+                  290129294,
+                  268665,
+                  9595,
+                  3911680
+                ],
+                [
+                  204747219,
+                  196240,
+                  0,
+                  4026368
+                ],
+                [
+                  230237840,
+                  214250,
+                  0,
+                  3870720
+                ],
+                [
+                  199001981,
+                  173634,
+                  9646,
+                  3854336
+                ],
+                [
+                  198521780,
+                  191142,
+                  0,
+                  3948544
+                ],
+                [
+                  236000529,
+                  218599,
+                  0,
+                  3784704
+                ]
+              ],
+              "wall_ns": {
+                "median": 251301213.0,
+                "mad": 40719962.5
+              },
+              "peak_bytes": {
+                "median": 3930112.0,
+                "mad": 55296.0
+              },
+              "max_peak_bytes": 4026368
+            },
+            "topological": {
+              "samples": [
+                [
+                  10395122,
+                  0,
+                  6361,
+                  3985408
+                ],
+                [
+                  5161800,
+                  3272,
+                  0,
+                  3960832
+                ],
+                [
+                  14530805,
+                  9489,
+                  0,
+                  3956736
+                ],
+                [
+                  10995174,
+                  0,
+                  8520,
+                  4026368
+                ],
+                [
+                  7435767,
+                  5264,
+                  0,
+                  3989504
+                ],
+                [
+                  4812158,
+                  4396,
+                  0,
+                  3956736
+                ],
+                [
+                  10552330,
+                  668,
+                  0,
+                  3940352
+                ],
+                [
+                  6152751,
+                  1417,
+                  0,
+                  4026368
+                ],
+                [
+                  28812124,
+                  0,
+                  14387,
+                  3989504
+                ],
+                [
+                  11801290,
+                  7032,
+                  0,
+                  4026368
+                ],
+                [
+                  5682641,
+                  0,
+                  4927,
+                  3989504
+                ],
+                [
+                  6324513,
+                  5300,
+                  0,
+                  3936256
+                ]
+              ],
+              "wall_ns": {
+                "median": 8994048.5,
+                "mad": 2824269.5
+              },
+              "peak_bytes": {
+                "median": 3989504.0,
+                "mad": 34816.0
+              },
+              "max_peak_bytes": 4026368,
+              "wall_ratio": 0.03578991280077904,
+              "peak_ratio": 1.0151120375195415
+            }
+          }
+        },
+        {
+          "n": 100000,
+          "correct": true,
+          "stdin_bytes": 4747228,
+          "stdin_sha256": "f356ce81f8400fb22e3b020ed2073fc625f69b3cf8557edd801ed9c8828c8de7",
+          "stdout_sha256": "a42a38ae7f306171bc16e97f03a07f57959d030ab36920ebaa9f01811681d709",
+          "schedule": [
+            [
+              "topological"
+            ],
+            [
+              "topological"
+            ],
+            [
+              "topological"
+            ],
+            [
+              "topological"
+            ],
+            [
+              "topological"
+            ],
+            [
+              "topological"
+            ],
+            [
+              "topological"
+            ],
+            [
+              "topological"
+            ],
+            [
+              "topological"
+            ],
+            [
+              "topological"
+            ],
+            [
+              "topological"
+            ],
+            [
+              "topological"
+            ]
+          ],
+          "results": {
+            "topological": {
+              "samples": [
+                [
+                  253126883,
+                  204855,
+                  39020,
+                  19955712
+                ],
+                [
+                  160463475,
+                  145176,
+                  9678,
+                  19873792
+                ],
+                [
+                  157844311,
+                  127562,
+                  18223,
+                  20025344
+                ],
+                [
+                  136206888,
+                  117110,
+                  9008,
+                  20209664
+                ],
+                [
+                  162437290,
+                  128112,
+                  27452,
+                  20058112
+                ],
+                [
+                  161950397,
+                  149180,
+                  0,
+                  19980288
+                ],
+                [
+                  148297159,
+                  115320,
+                  19220,
+                  20041728
+                ],
+                [
+                  161734142,
+                  133171,
+                  19024,
+                  20008960
+                ],
+                [
+                  178771971,
+                  146960,
+                  18370,
+                  20033536
+                ],
+                [
+                  197268820,
+                  180755,
+                  9513,
+                  19906560
+                ],
+                [
+                  206925345,
+                  161811,
+                  38073,
+                  20226048
+                ],
+                [
+                  199198729,
+                  182802,
+                  9621,
+                  19890176
+                ]
+              ],
+              "wall_ns": {
+                "median": 162193843.5,
+                "mad": 15237406.0
+              },
+              "peak_bytes": {
+                "median": 20029440.0,
+                "mad": 38912.0
+              },
+              "max_peak_bytes": 20226048
+            }
+          }
+        }
+      ]
+    },
+    "subtrees": {
+      "builds": {
+        "reference": {
+          "decision": {
+            "name": "size",
+            "line": 4,
+            "requested": "topological",
+            "selected": "reference",
+            "reason": "forced reference expansion"
+          },
+          "source": {
+            "bytes": 180,
+            "lines": 6,
+            "tokens": 64,
+            "sha256": "ce3d6ed12dd424ed546b7a60692b921ebf1b8d4d3fe9726c7717d5c439b15bb8"
+          },
+          "generated": {
+            "bytes": 4802,
+            "lines": 112,
+            "tokens": 1668,
+            "sha256": "e7d2bdae331e7bc31f8976871077bc9896682f0b6de028afe75562c1d7c530a2"
+          },
+          "binary_bytes": 21880,
+          "binary_sha256": "969f4bff56b392babb817831c6333e165df975140a6ac7ac7d6cfb91e6c470b7",
+          "emit_ns": 8205238,
+          "cxx_ns": 1930372263,
+          "total_ns": 1938577501
+        },
+        "topological": {
+          "decision": {
+            "name": "size",
+            "line": 4,
+            "requested": "topological",
+            "selected": "topological",
+            "reason": "single parent and n-1 edges, validated acyclic dependencies, stable incoming and outgoing lists, O(V+E)"
+          },
+          "source": {
+            "bytes": 180,
+            "lines": 6,
+            "tokens": 64,
+            "sha256": "ce3d6ed12dd424ed546b7a60692b921ebf1b8d4d3fe9726c7717d5c439b15bb8"
+          },
+          "generated": {
+            "bytes": 5493,
+            "lines": 125,
+            "tokens": 1922,
+            "sha256": "840132e21ade29aa16b95990db6dcab5630d33e8145a47a6d7da8846ca9400d0"
+          },
+          "binary_bytes": 21888,
+          "binary_sha256": "a7fbc7b4cad1a8483947b6eb3acdacb2d83427a5e1fb85f8eddbee4440ab51ef",
+          "emit_ns": 8482799,
+          "cxx_ns": 1779957482,
+          "total_ns": 1788440281
+        }
+      },
+      "cases": [
+        {
+          "n": 6000,
+          "correct": true,
+          "stdin_bytes": 57855,
+          "stdin_sha256": "da7ef057d82d9dd439455e13eed19f81e13479079e23aec0f68144701a077f6f",
+          "stdout_sha256": "0d3c7fcc96db615e239bd888b4444edde0dc8feaea3996ae3b96ec20e876d9a6",
+          "schedule": [
+            [
+              "reference",
+              "topological"
+            ],
+            [
+              "topological",
+              "reference"
+            ],
+            [
+              "reference",
+              "topological"
+            ],
+            [
+              "topological",
+              "reference"
+            ],
+            [
+              "reference",
+              "topological"
+            ],
+            [
+              "topological",
+              "reference"
+            ],
+            [
+              "reference",
+              "topological"
+            ],
+            [
+              "topological",
+              "reference"
+            ],
+            [
+              "reference",
+              "topological"
+            ],
+            [
+              "topological",
+              "reference"
+            ],
+            [
+              "reference",
+              "topological"
+            ],
+            [
+              "topological",
+              "reference"
+            ]
+          ],
+          "results": {
+            "reference": {
+              "samples": [
+                [
+                  128386905,
+                  109682,
+                  9140,
+                  3899392
+                ],
+                [
+                  133318513,
+                  129360,
+                  0,
+                  3928064
+                ],
+                [
+                  148183973,
+                  135754,
+                  0,
+                  3985408
+                ],
+                [
+                  128005208,
+                  115666,
+                  0,
+                  3985408
+                ],
+                [
+                  141903701,
+                  134727,
+                  0,
+                  3948544
+                ],
+                [
+                  169383835,
+                  164476,
+                  0,
+                  3960832
+                ],
+                [
+                  161852087,
+                  149729,
+                  0,
+                  3948544
+                ],
+                [
+                  175780591,
+                  166983,
+                  0,
+                  3923968
+                ],
+                [
+                  184941648,
+                  178097,
+                  0,
+                  3887104
+                ],
+                [
+                  153458615,
+                  137603,
+                  9828,
+                  3915776
+                ],
+                [
+                  187545352,
+                  180226,
+                  0,
+                  3874816
+                ],
+                [
+                  229531882,
+                  219687,
+                  0,
+                  3895296
+                ]
+              ],
+              "wall_ns": {
+                "median": 165617961.0,
+                "mad": 18378837.5
+              },
+              "peak_bytes": {
+                "median": 3936256.0,
+                "mad": 32768.0
+              },
+              "max_peak_bytes": 3985408
+            },
+            "topological": {
+              "samples": [
+                [
+                  3084860,
+                  2801,
+                  0,
+                  3801088
+                ],
+                [
+                  4462747,
+                  0,
+                  0,
+                  4014080
+                ],
+                [
+                  4500785,
+                  0,
+                  0,
+                  3989504
+                ],
+                [
+                  4709419,
+                  0,
+                  0,
+                  3887104
+                ],
+                [
+                  4179633,
+                  3024,
+                  0,
+                  3923968
+                ],
+                [
+                  5012152,
+                  0,
+                  0,
+                  3911680
+                ],
+                [
+                  4414917,
+                  4116,
+                  0,
+                  3952640
+                ],
+                [
+                  5155007,
+                  0,
+                  1115,
+                  3985408
+                ],
+                [
+                  4982294,
+                  0,
+                  0,
+                  4022272
+                ],
+                [
+                  6173754,
+                  0,
+                  0,
+                  4018176
+                ],
+                [
+                  9515878,
+                  0,
+                  4902,
+                  3854336
+                ],
+                [
+                  5443619,
+                  0,
+                  4730,
+                  3854336
+                ]
+              ],
+              "wall_ns": {
+                "median": 4997223.0,
+                "mad": 471417.0
+              },
+              "peak_bytes": {
+                "median": 3938304.0,
+                "mad": 51200.0
+              },
+              "max_peak_bytes": 4022272,
+              "wall_ratio": 0.03017319480222317,
+              "peak_ratio": 1.0005202913631634
+            }
+          }
+        },
+        {
+          "n": 100000,
+          "correct": true,
+          "stdin_bytes": 1177635,
+          "stdin_sha256": "0e749d7ffd9fe30347cb475138944efc26ad15341568432cc650bf9561a3d714",
+          "stdout_sha256": "b5f45fc63f93e9b83a397574fdc5a982f909861faaa1bfa793babaad3f673c62",
+          "schedule": [
+            [
+              "topological"
+            ],
+            [
+              "topological"
+            ],
+            [
+              "topological"
+            ],
+            [
+              "topological"
+            ],
+            [
+              "topological"
+            ],
+            [
+              "topological"
+            ],
+            [
+              "topological"
+            ],
+            [
+              "topological"
+            ],
+            [
+              "topological"
+            ],
+            [
+              "topological"
+            ],
+            [
+              "topological"
+            ],
+            [
+              "topological"
+            ]
+          ],
+          "results": {
+            "topological": {
+              "samples": [
+                [
+                  54317302,
+                  33109,
+                  16554,
+                  11382784
+                ],
+                [
+                  55997704,
+                  34377,
+                  17188,
+                  11190272
+                ],
+                [
+                  43293543,
+                  32632,
+                  0,
+                  11378688
+                ],
+                [
+                  48965519,
+                  45564,
+                  0,
+                  11284480
+                ],
+                [
+                  55246167,
+                  44590,
+                  8918,
+                  11288576
+                ],
+                [
+                  47928968,
+                  36989,
+                  9247,
+                  11317248
+                ],
+                [
+                  53914492,
+                  26130,
+                  17420,
+                  11366400
+                ],
+                [
+                  45968362,
+                  36247,
+                  0,
+                  11411456
+                ],
+                [
+                  48431079,
+                  27943,
+                  18629,
+                  11259904
+                ],
+                [
+                  36101258,
+                  25606,
+                  0,
+                  11317248
+                ],
+                [
+                  45884451,
+                  35768,
+                  0,
+                  11218944
+                ],
+                [
+                  51428741,
+                  46602,
+                  0,
+                  11378688
+                ]
+              ],
+              "wall_ns": {
+                "median": 48180023.5,
+                "mad": 2772145.0
+              },
+              "peak_bytes": {
+                "median": 11317248.0,
+                "mad": 53248.0
+              },
+              "max_peak_bytes": 11411456
+            }
+          }
+        }
+      ]
+    },
+    "adjacent_merge": {
+      "builds": {
+        "reference": {
+          "decision": {
+            "name": "cost",
+            "line": 8,
+            "requested": "auto",
+            "selected": "reference",
+            "reason": "forced reference expansion"
+          },
+          "source": {
+            "bytes": 272,
+            "lines": 9,
+            "tokens": 116,
+            "sha256": "20e402398d5e7bcf7bf5c20f4580c2db601e64df21c0bc950e86641084942790"
+          },
+          "generated": {
+            "bytes": 5402,
+            "lines": 138,
+            "tokens": 1925,
+            "sha256": "f6d88459c37a8ff9be67772c3779dd78a8037d2ab4ed793f95c8b276445aa5e5"
+          },
+          "binary_bytes": 21984,
+          "binary_sha256": "e9e5760157c459be4f7aa97491ad86a33c5f2d5ef4870d23c47ec552338658da",
+          "emit_ns": 8516100,
+          "cxx_ns": 3243986582,
+          "total_ns": 3252502682
+        },
+        "packed": {
+          "decision": {
+            "name": "cost",
+            "line": 8,
+            "requested": "auto",
+            "selected": "packed",
+            "reason": "strict subintervals, bounded triangle offsets, only full interval observed"
+          },
+          "source": {
+            "bytes": 272,
+            "lines": 9,
+            "tokens": 116,
+            "sha256": "20e402398d5e7bcf7bf5c20f4580c2db601e64df21c0bc950e86641084942790"
+          },
+          "generated": {
+            "bytes": 4896,
+            "lines": 107,
+            "tokens": 1842,
+            "sha256": "43c6ee9f55c75b8b4fa949ee5deb79d1d8cf8d55212fee167b17d0525de86ee4"
+          },
+          "binary_bytes": 17784,
+          "binary_sha256": "808bb9bab8b3fcddffd4ecd140cf575ded3f6ac81064510a8e2fac3dd6630cbb",
+          "emit_ns": 8479044,
+          "cxx_ns": 2344083879,
+          "total_ns": 2352562923
+        }
+      },
+      "cases": [
+        {
+          "n": 500,
+          "correct": true,
+          "stdin_bytes": 2460,
+          "stdin_sha256": "fc34c2162d6190aafa45c5331ad0d3df94ded60f2b8b98568a9ba512cbb7858c",
+          "stdout_sha256": "cbf81f756350da4f3580ec51926aeab4efcfae4cf19a038afe9ef8073c6095e1",
+          "schedule": [
+            [
+              "reference",
+              "packed"
+            ],
+            [
+              "packed",
+              "reference"
+            ],
+            [
+              "reference",
+              "packed"
+            ],
+            [
+              "packed",
+              "reference"
+            ],
+            [
+              "reference",
+              "packed"
+            ],
+            [
+              "packed",
+              "reference"
+            ],
+            [
+              "reference",
+              "packed"
+            ],
+            [
+              "packed",
+              "reference"
+            ],
+            [
+              "reference",
+              "packed"
+            ],
+            [
+              "packed",
+              "reference"
+            ],
+            [
+              "reference",
+              "packed"
+            ],
+            [
+              "packed",
+              "reference"
+            ]
+          ],
+          "results": {
+            "reference": {
+              "samples": [
+                [
+                  143128644,
+                  101400,
+                  20280,
+                  5136384
+                ],
+                [
+                  104085563,
+                  95982,
+                  0,
+                  5005312
+                ],
+                [
+                  116118026,
+                  112436,
+                  0,
+                  5005312
+                ],
+                [
+                  131835733,
+                  127033,
+                  0,
+                  5136384
+                ],
+                [
+                  136209606,
+                  124036,
+                  0,
+                  5091328
+                ],
+                [
+                  132199187,
+                  120375,
+                  0,
+                  5062656
+                ],
+                [
+                  130798439,
+                  115929,
+                  0,
+                  5431296
+                ],
+                [
+                  129888154,
+                  119171,
+                  0,
+                  5435392
+                ],
+                [
+                  125161113,
+                  110660,
+                  9221,
+                  5046272
+                ],
+                [
+                  108729696,
+                  104122,
+                  0,
+                  5058560
+                ],
+                [
+                  102171517,
+                  93194,
+                  0,
+                  5021696
+                ],
+                [
+                  110194816,
+                  103616,
+                  0,
+                  5423104
+                ]
+              ],
+              "wall_ns": {
+                "median": 127524633.5,
+                "mad": 6679763.0
+              },
+              "peak_bytes": {
+                "median": 5076992.0,
+                "mad": 57344.0
+              },
+              "max_peak_bytes": 5435392
+            },
+            "packed": {
+              "samples": [
+                [
+                  130152339,
+                  107623,
+                  8968,
+                  4296704
+                ],
+                [
+                  137043847,
+                  124380,
+                  0,
+                  4325376
+                ],
+                [
+                  130481201,
+                  126366,
+                  0,
+                  4292608
+                ],
+                [
+                  145588846,
+                  128111,
+                  9150,
+                  4292608
+                ],
+                [
+                  132781125,
+                  127181,
+                  0,
+                  4222976
+                ],
+                [
+                  139697398,
+                  131270,
+                  0,
+                  4345856
+                ],
+                [
+                  136474598,
+                  123269,
+                  0,
+                  4120576
+                ],
+                [
+                  143469961,
+                  134132,
+                  0,
+                  4321280
+                ],
+                [
+                  138332060,
+                  129647,
+                  0,
+                  4259840
+                ],
+                [
+                  134683117,
+                  119560,
+                  0,
+                  4300800
+                ],
+                [
+                  126416150,
+                  118326,
+                  0,
+                  4251648
+                ],
+                [
+                  134331381,
+                  120007,
+                  0,
+                  4345856
+                ]
+              ],
+              "wall_ns": {
+                "median": 135578857.5,
+                "mad": 3458136.5
+              },
+              "peak_bytes": {
+                "median": 4292608.0,
+                "mad": 36864.0
+              },
+              "max_peak_bytes": 4345856,
+              "wall_ratio": 1.0631581819053022,
+              "peak_ratio": 0.845502218636547
+            }
+          }
+        }
+      ]
+    },
+    "assignment": {
+      "builds": {
+        "reference": {
+          "decision": {
+            "name": "cost",
+            "line": 4,
+            "requested": "auto",
+            "selected": "reference",
+            "reason": "forced reference expansion"
+          },
+          "source": {
+            "bytes": 181,
+            "lines": 5,
+            "tokens": 71,
+            "sha256": "3d5928ded777a7585dffb6c5910757ec0d40bd1c79fb801a62fedf631fee32e6"
+          },
+          "generated": {
+            "bytes": 5293,
+            "lines": 138,
+            "tokens": 1853,
+            "sha256": "1dbaefa6d08ec02cbadc879a18383398fd2b09193aad098ab12bd40b450a8ab3"
+          },
+          "binary_bytes": 17888,
+          "binary_sha256": "b0b55c327fc4c88c86424831254e392e1b7af5f02970a8306ecd7267b72e0138",
+          "emit_ns": 4010394,
+          "cxx_ns": 1368447690,
+          "total_ns": 1372458084
+        },
+        "set_bits": {
+          "decision": {
+            "name": "cost",
+            "line": 4,
+            "requested": "auto",
+            "selected": "set_bits",
+            "reason": "strict one-bit removal, enumerate set bits in increasing order, checked table size"
+          },
+          "source": {
+            "bytes": 181,
+            "lines": 5,
+            "tokens": 71,
+            "sha256": "3d5928ded777a7585dffb6c5910757ec0d40bd1c79fb801a62fedf631fee32e6"
+          },
+          "generated": {
+            "bytes": 5314,
+            "lines": 138,
+            "tokens": 1872,
+            "sha256": "6db75bc06df1d5b00ac8fd9fa2bf1e2f3d503d326c1520188d7b5381abcd3186"
+          },
+          "binary_bytes": 17888,
+          "binary_sha256": "b57967d4945d8ae59b56fd0da0e66f75ddf9363de41a13d917bc66ed26a3b1a9",
+          "emit_ns": 3966158,
+          "cxx_ns": 1318551532,
+          "total_ns": 1322517690
+        }
+      },
+      "cases": [
+        {
+          "n": 19,
+          "correct": true,
+          "stdin_bytes": 1513,
+          "stdin_sha256": "3853490dff35da7d938171d5e34bc57236237da5f79fbcdb99c68e7298357123",
+          "stdout_sha256": "6e3397f6c38b9c3f2635f1f064bf47c3431dbea3b2de5e29e3b80190ca7a1e13",
+          "schedule": [
+            [
+              "reference",
+              "set_bits"
+            ],
+            [
+              "set_bits",
+              "reference"
+            ],
+            [
+              "reference",
+              "set_bits"
+            ],
+            [
+              "set_bits",
+              "reference"
+            ],
+            [
+              "reference",
+              "set_bits"
+            ],
+            [
+              "set_bits",
+              "reference"
+            ],
+            [
+              "reference",
+              "set_bits"
+            ],
+            [
+              "set_bits",
+              "reference"
+            ],
+            [
+              "reference",
+              "set_bits"
+            ],
+            [
+              "set_bits",
+              "reference"
+            ],
+            [
+              "reference",
+              "set_bits"
+            ],
+            [
+              "set_bits",
+              "reference"
+            ]
+          ],
+          "results": {
+            "reference": {
+              "samples": [
+                [
+                  74218862,
+                  60886,
+                  8698,
+                  7417856
+                ],
+                [
+                  70613160,
+                  58777,
+                  0,
+                  7417856
+                ],
+                [
+                  70506605,
+                  66155,
+                  0,
+                  7446528
+                ],
+                [
+                  68433371,
+                  63262,
+                  0,
+                  7426048
+                ],
+                [
+                  67060046,
+                  62688,
+                  0,
+                  7417856
+                ],
+                [
+                  73228017,
+                  70064,
+                  0,
+                  7426048
+                ],
+                [
+                  68904952,
+                  51304,
+                  8550,
+                  7315456
+                ],
+                [
+                  73237430,
+                  61156,
+                  8736,
+                  7397376
+                ],
+                [
+                  70426448,
+                  67330,
+                  0,
+                  7401472
+                ],
+                [
+                  63313624,
+                  50414,
+                  10082,
+                  7372800
+                ],
+                [
+                  66545855,
+                  63706,
+                  0,
+                  7380992
+                ],
+                [
+                  63751834,
+                  52558,
+                  0,
+                  7475200
+                ]
+              ],
+              "wall_ns": {
+                "median": 68669161.5,
+                "mad": 1980375.0
+              },
+              "peak_bytes": {
+                "median": 7409664.0,
+                "mad": 22528.0
+              },
+              "max_peak_bytes": 7475200
+            },
+            "set_bits": {
+              "samples": [
+                [
+                  31261977,
+                  25038,
+                  0,
+                  7372800
+                ],
+                [
+                  30065770,
+                  28710,
+                  0,
+                  7331840
+                ],
+                [
+                  27289556,
+                  25481,
+                  0,
+                  7458816
+                ],
+                [
+                  29294798,
+                  25966,
+                  0,
+                  7471104
+                ],
+                [
+                  26199102,
+                  16613,
+                  8306,
+                  7364608
+                ],
+                [
+                  27954291,
+                  17603,
+                  8801,
+                  7417856
+                ],
+                [
+                  30954140,
+                  22089,
+                  7363,
+                  7376896
+                ],
+                [
+                  31978115,
+                  26154,
+                  0,
+                  7524352
+                ],
+                [
+                  30967850,
+                  24063,
+                  0,
+                  7548928
+                ],
+                [
+                  26238171,
+                  14177,
+                  7088,
+                  7503872
+                ],
+                [
+                  27931628,
+                  18394,
+                  0,
+                  7327744
+                ],
+                [
+                  32185218,
+                  28063,
+                  0,
+                  6320128
+                ]
+              ],
+              "wall_ns": {
+                "median": 28624544.5,
+                "mad": 2336450.5
+              },
+              "peak_bytes": {
+                "median": 7438336.0,
+                "mad": 69632.0
+              },
+              "max_peak_bytes": 7548928,
+              "wall_ratio": 0.4168471534343695,
+              "peak_ratio": 1.0038695411829741
+            }
+          }
+        }
+      ]
+    }
+  }
+}

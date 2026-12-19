@@ -68,7 +68,7 @@ struct Stmt {
     vector<Shape> dimensions{};
     std::optional<Token> merge{};
     std::optional<Expr> identity{};
-    string strategy = "reference";
+    string strategy = "reference", reduction{};
 };
 using Block = vector<Stmt>;
 struct Param {
@@ -509,15 +509,51 @@ class Parser {
         s.names.push_back(t.at("[") ? s.head : name(t));
         t.need("[");
         s.names.push_back(name(t));
+        const bool interval = t.eat(",");
+        if (interval) s.names.push_back(name(t));
         t.need(":");
-        if (t.eat("indices")) {
+        if (interval) {
+            t.need("interval");
+            t.need("(");
+            s.args.push_back(expr(t));
+            t.need(")");
+            s.type = "interval";
+        } else if (t.eat("indices")) {
             t.need("(");
             s.args.push_back(expr(t));
             t.need(")");
             s.shape = Shape::Indices;
         } else
             domain(t, s, true);
-        if (s.shape == Shape::Size && t.at("]")) {
+        if (interval || (s.shape == Shape::Size && t.eat("via"))) {
+            if (!interval && t.eat("subsets")) s.type = "subsets";
+            else if (!interval) {
+                if (!t.at("dag") && !t.at("tree"))
+                    fail(t.here().span, "expected dag, tree or subsets after via");
+                s.type = t.take();
+                t.need("(");
+                s.args.push_back(expr(t));
+                t.need(",");
+                s.args.push_back(expr(t));
+                t.need(")");
+            }
+            t.need("]");
+            t.need("=");
+            s.args.push_back(expr(t));
+            t.need("then");
+            if (!t.at("max") && !t.at("min") && !t.at("sum"))
+                fail(t.here().span, "expected max, min or sum reduction");
+            s.reduction = t.take();
+            t.need("(");
+            s.args.push_back(expr(t));
+            t.need("where");
+            s.names.push_back(name(t));
+            if (!interval && s.type != "subsets") {
+                t.need("via");
+                s.names.push_back(name(t));
+            }
+            t.need(")");
+        } else if (s.shape == Shape::Size && t.at("]")) {
             // Two ordered seeds, then an expression over the previous two states.
             t.need("]");
             t.need("=");
@@ -565,7 +601,8 @@ class Parser {
             s.strategy = method.text;
             if (s.strategy != "reference" && s.strategy != "tails" &&
                 s.strategy != "rolling" && s.strategy != "auto" &&
-                s.strategy != "descending" && s.strategy != "matrix_power")
+                s.strategy != "descending" && s.strategy != "matrix_power" &&
+                s.strategy != "topological" && s.strategy != "packed" && s.strategy != "set_bits")
                 fail(method.span, "unknown DP strategy '" + s.strategy + "'");
         }
     }

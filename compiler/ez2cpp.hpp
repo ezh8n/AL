@@ -589,7 +589,10 @@ class CppEmitter {
                 break;
             }
             case K::Effect:
-                emit(arg(0) + ";", l);
+                if (s.op.starts_with("dp_check:"))
+                    emit("if (!(" + arg(0) + ")) " + runtime.use("die") + "(" + line +
+                             ", \"" + s.op.substr(9) + "\");", l);
+                else emit(arg(0) + ";", l);
                 break;
             case K::Domain: {
                 auto lo = arg(0), hi = arg(1);

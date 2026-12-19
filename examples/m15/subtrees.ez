@@ -1,0 +1,6 @@
+read n: int
+read child: int[n-1]
+read parent: int[n-1]
+dp size[v: n via tree(child,parent)] = 1 then sum(size[u] where u via e) using topological
+for v in 0..<n:
+    print size[v]

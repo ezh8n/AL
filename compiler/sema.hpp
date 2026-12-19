@@ -834,6 +834,43 @@ class Analyzer {
             fail(e.span, "DP state must be read at an earlier coordinate");
         for (const auto &a : e.args) dependencies(a, id, prior, second);
     }
+    // Only a predecessor vertex or a strictly shorter interval is available.
+    // Do not allow a call, fold, view or container to hide reads or side effects.
+    static void scheduledReads(const Expr &e, const Stmt &s, bool step) {
+        if (e.type != Type::Int && e.type != Type::Bool)
+            fail(e.span, "scheduled DP expects scalar expressions and indexed int arrays");
+        if (e.op == Op::Index) {
+            const auto &base = e.args[0];
+            if (e.text != "[]" || base.op != Op::Var || base.type != Type::Array)
+                fail(e.span, "scheduled DP expects plain indexed int arrays");
+            if (base.id == s.id) {
+                const auto &d = *s.dp;
+                auto is = [](const Expr &x, int id) { return x.op == Op::Var && x.id == id; };
+                const auto &i = e.args[1];
+                bool ok = is(i, d.column);
+                if (s.op == "subsets") {
+                    const auto &args = i.args;
+                    ok = i.op == Op::Binary && i.text == "-" && is(args[0], d.row) &&
+                         args[1].op == Op::Builtin && args[1].text == "shl" &&
+                         args[1].args[0].op == Op::Int && args[1].args[0].text == "1" &&
+                         is(args[1].args[1], d.column);
+                } else if (s.op == "interval") {
+                    const auto &j = e.args[2];
+                    ok = (is(i, d.row) && is(j, d.choice)) ||
+                         (i.op == Op::Binary && i.text == "+" && is(i.args[0], d.choice) &&
+                          i.args[1].op == Op::Int && i.args[1].text == "1" && is(j, d.column));
+                }
+                if (!step || !ok) fail(e.span, "cyclic or unproven scheduled DP dependency");
+            }
+            for (size_t k = 1; k < e.args.size(); ++k) scheduledReads(e.args[k], s, step);
+            return;
+        }
+        if (e.op == Op::Call || (e.op == Op::Builtin && e.text != "min" && e.text != "max" &&
+                                e.text != "abs" && e.text != "when" && e.text != "shl" &&
+                                e.text != "popcount" && e.text != "bit_and" && !e.text.starts_with("chain ")))
+            fail(e.span, "scheduled DP expects pure scalar operations");
+        for (const auto &a : e.args) scheduledReads(a, s, step);
+    }
     Stmt recurrence(const ast::Stmt &x) {
         const auto at = x.head.span;
         const bool rows = x.type == "rows";
@@ -847,6 +884,39 @@ class Analyzer {
         s.axes.assign(rows ? 2 : 1, -1);
         size_t k = 0;
         auto next = [&]() { return expr(x.args.at(k++)); };
+        if (x.type == "dag" || x.type == "tree" || x.type == "interval" || x.type == "subsets") {
+            const bool interval = x.type == "interval", subset = x.type == "subsets";
+            s.label = x.reduction;
+            s.axes.assign(interval ? 2 : 1, -1);
+            s.args.push_back(next());
+            expect(s.args[0], Type::Int);
+            if (!interval && !subset) {
+                for (int side = 0; side < 2; ++side) {
+                    auto a = next();
+                    if (a.type != Type::Array || a.op != Op::Var || vectors.contains(a.id) ||
+                        !arrays.contains(a.id) || arrays.at(a.id) != vector<int>{-1})
+                        fail(a.span, "DP edges must be plain one-dimensional int arrays");
+                    s.args.push_back(a);
+                }
+            }
+            s.id = declare(names[0], Type::Array, false);
+            arrays.emplace(s.id, s.axes);
+            scopes.emplace_back();
+            auto bind = [&](int index) { return declare(names[index], Type::Int, false); };
+            int row = bind(1), col = interval ? bind(2) : -1;
+            auto base = next();
+            if (!interval) col = bind(2);
+            int inner = subset ? -1 : bind(3);
+            auto term = next();
+            scopes.pop_back();
+            s.dp = Recurrence{names[0].text, x.strategy, row, col, inner};
+            expect(base, Type::Int);
+            expect(term, Type::Int);
+            scheduledReads(base, s, false);
+            scheduledReads(term, s, true);
+            s.args.insert(s.args.end(), {base, term});
+            return s;
+        }
         if (x.type == "series") {
             auto length = next();
             expect(length, Type::Int);
