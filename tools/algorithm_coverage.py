@@ -1,0 +1,335 @@
+"""Validate the ez algorithm index and render the two Korean reference tables."""
+
+import argparse
+import json
+import re
+import sys
+from collections import Counter
+from graphlib import TopologicalSorter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT = ROOT / "stdlib/catalog.json"
+# First page for each heading. Only the identifiers, never the PDF, are needed in CI.
+HEADINGS = """
+template 0.1 0.2 0.3 0.4 0.5 1.0 1.1 1.2 1.2.1 1.2.2 1.2.3
+1.2.4 1.2.5 1.3 1.3.1 1.3.2 1.3.3 1.4 1.4.1 1.5 1.5.1 1.5.2 1.6 1.7
+1.7.1 1.7.2 1.8 1.8.1 2A.1 2A.2 2A.3 2A.4 2A.5
+2A.6 2A.6.1 2A.7 2A.7.1 2A.8 2B.1 2B.2 2B.3 2B.4 2B.5 2B.6 2B.7 2B.8
+2B.9 3.1 3.1.1 3.2 3.3 3.3.1
+3.4 3.4.1 3.4.2 3.4.3
+3.4.4 3.4.5 3.5
+3.5.1 3.5.2
+3.6 3.7 3.7.1 3.8 3.9 4.1
+4.2 4.2.1 4.3 4.3.1 4.3.2 4.4 4.5 4.5.1 4.6
+4.6.1 4.7 4.8 4.8.1 4.9 4.9.1
+4.9.2 4.9.3 4.9.4 5.1 5.1.1 5.1.2 5.1.3 5.2 5.3 5.4
+5.5 5.6 5.6.1 5.7 6.1 6.2 6.3 6.4 6.5
+6.6 6.7 6.8 7.1 7.2 7.2.1 7.2.2 7.3 7.4 7.5
+7.6 7.6.1 7.6.2 7.7
+""".strip().splitlines()
+FIRST = {s: p for p, line in enumerate(HEADINGS, 1) for s in line.split()}
+CONTINUES = set("1.2.3 1.7 2A.5 2B.8 3.3.1 3.4.3 3.5 3.5.2 4.1 4.6 4.9.1 5.4 6.5 7.5".split())
+KINDS = {"ez": "ez 모듈", "intrinsic": "내장", "strategy": "DP 전략"}
+MODULES = "core io collections algorithm math poly geometry ds graph flow tree dp string bit util testing".split()
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def pairs(items):
+    result = {}
+    for key, value in items:
+        require(key not in result, f"duplicate key: {key}")
+        result[key] = value
+    return result
+
+
+def evidence(name, source, pure=False):
+    require(isinstance(source, str) and re.fullmatch(r"[A-Za-z0-9_./-]+", source), name)
+    path = (ROOT / source).resolve()
+    require(path.is_relative_to(ROOT) and path.is_file() and path.stat().st_size
+            and path.relative_to(ROOT).as_posix() == source, f"{name}: invalid evidence {source}")
+    if pure:
+        text = path.read_text(encoding="utf8")
+        require(path.suffix == ".ez" and not re.search(r"(?m)^\s*(?:extern\s+)?cpp\b", text),
+                f"{name}: expected pure ez example")
+
+
+def load_catalog(path=DEFAULT):
+    data = json.loads(Path(path).read_text(encoding="utf8"), object_pairs_hook=pairs)
+    require(data["version"] == 1 and data["pages"] == len(HEADINGS), "catalog version or page count")
+    require(set(data["modules"]) == set(data["roadmap"]) == {"ez." + m for m in MODULES}, "modules")
+    graph, pages = {}, set()
+    for a in data["algorithms"]:
+        key, section, pp = a["id"], a["teamnote"], a["pages"]
+        require(re.fullmatch("[a-z][a-z_0-9]*", key) and key not in graph, f"invalid or duplicate {key}")
+        require(a["module"] in data["modules"], f"{key}: module")
+        for field in ("name", "time", "space", "principle", "conditions"):
+            require(isinstance(a[field], str) and a[field].strip(), f"{key}: {field}")
+        for field in ("requires", "dependencies", "pages", "boj"):
+            seq = a[field]
+            require(isinstance(seq, list) and len(seq) == len(set(seq)), f"{key}: {field}")
+        require(a["requires"] and all(isinstance(r, str) and r for r in a["requires"]), key)
+        require(all(type(i) is int and i > 0 for i in a["boj"] + pp), key)
+        require((section in FIRST and pp) or (section is None and not pp), f"{key}: section")
+        pages.update((section, p) for p in pp)
+        graph[key] = a["dependencies"]
+        if a["manual"] is not None:
+            evidence(key, a["manual"], pure=True)
+        lib = a["library"]
+        if lib is not None:
+            require(lib["kind"] in KINDS and lib["api"] and type(lib["partial"]) is bool, key)
+            evidence(key, lib["source"], lib["kind"] == "ez")
+            if lib["example"] is not None:
+                evidence(key, lib["example"], pure=True)
+        for field in ("verification", "benchmark"):
+            proof = a[field]
+            if proof is not None:
+                require((a["manual"] or lib) and proof["result"], f"{key}: {field}")
+                evidence(key, proof["source"])
+        require(not a["benchmark"] or a["verification"], f"{key}: benchmark without check")
+    expected = set(FIRST.items()) | {(s, FIRST[s] + 1) for s in CONTINUES}
+    require(pages == expected, f"wrong section pages: {pages ^ expected}")
+    for key, dependencies in graph.items():
+        require(not set(dependencies).difference(graph), f"{key}: unknown dependency")
+    list(TopologicalSorter(graph).static_order())  # raises CycleError with the offending path
+    goals = [key for group in data["manual_targets"] for key in group.split("/")]
+    require(len(set(goals)) == len(goals) and set(goals) <= graph.keys(), "manual targets")
+    return data
+
+
+def totals(items):
+    libraries = [a["library"] for a in items if a["library"]]
+    return dict(total=len(items),
+                manual=sum(bool(a["manual"]) for a in items),
+                library=sum(not lib["partial"] and lib["kind"] != "strategy" for lib in libraries),
+                partial=sum(lib["partial"] for lib in libraries),
+                strategy=sum(lib["kind"] == "strategy" for lib in libraries),
+                verified=sum(bool(a["verification"]) for a in items),
+                measured=sum(bool(a["benchmark"]) for a in items))
+
+
+def summary(data):
+    all_rows = data["algorithms"]
+    note = [a for a in all_rows if a["teamnote"]]
+    manual = {a["id"] for a in all_rows if a["manual"]}
+    goals = data["manual_targets"]
+    return dict(version=1, pages=data["pages"], headings=len(FIRST)-1, total=len(all_rows),
+                teamnote=totals(note), all=totals(all_rows),
+                manual_targets=dict(total=len(goals), completed=sum(
+                    bool(manual.intersection(goal.split("/"))) for goal in goals)),
+                modules={mod: totals([a for a in all_rows if a["module"] == mod])
+                         for mod in data["modules"]})
+
+
+def table(out, header, rows):
+    out.append("| " + " | ".join(header) + " |")
+    out.append("|" + "---|" * len(header))
+    for row in rows:
+        out.append("| " + " | ".join(str(v).replace("|", "∣") for v in row) + " |")
+    out.append("")
+
+
+def link(path, title):
+    return f"[{title}](../{path})"
+
+
+def section(a):
+    s = a["teamnote"]
+    if not s:
+        return "별도"
+    return ("기본" if s == "template" else s) + " · " + "–".join(map(str, a["pages"]))
+
+
+def problem_links(a):
+    return " ".join(f"[{n}](https://www.acmicpc.net/problem/{n})" for n in a["boj"]) or "미정"
+
+
+def coverage(a):
+    lib = a["library"]
+    manual = link(a["manual"], "직접") if a["manual"] else "—"
+    implementation = "—"
+    if lib:
+        label = ("일부 " if lib["partial"] else "") + KINDS[lib["kind"]]
+        implementation = link(lib["source"], label)
+        if lib["example"]:
+            implementation += " " + link(lib["example"], "예제")
+    return [manual, implementation, "기록" if a["verification"] else "—",
+            "기록" if a["benchmark"] else "—"]
+
+
+def stats(out, series):
+    header = ["범위", "항목", "직접", "라이브러리", "일부", "전략", "검사", "측정"]
+    table(out, header, ([name] + list(t.values()) for name, t in series))
+
+
+def heading(title):
+    return [f"# {title}", "",
+            "[목록 데이터](../stdlib/catalog.json)를 고친 뒤 "
+            "`python tools/algorithm_coverage.py --write`로 두 문서를 갱신한다. "
+            "`--check`는 문서와 데이터의 차이를 검사한다.", ""]
+
+
+def render_note(data):
+    note = [a for a in data["algorithms"] if a["teamnote"]]
+    n = totals(note)
+    out = heading("팀 노트 15쪽 대조표")
+    out += ["15쪽의 세 단을 순서대로 읽고 굵은 글꼴의 번호 절 115개를 다시 추출해 "
+            "시작 쪽과 대조했다. 번호 없는 기본 템플릿은 `template`으로 관리한다. "
+            "한 절에 여러 정리나 별도 구현이 있으면 행을 나눴다. 다음 쪽까지 이어지는 항목도 "
+            "구현률에서는 한 번만 센다. 페이지별 절 수에는 이어지는 절을 포함한다.", "",
+            "참조 자료에는 코드별 저작권자와 재배포를 허가하는 통일된 라이선스를 확인할 근거가 "
+            "없었다. 원문·코드·개인 식별 정보는 싣지 않았다. 1.5와 1.5.1은 서지 목록으로만 "
+            "남기고 전체 분모에 포함한다. [기능별 원리와 의존성](ALGORITHM_CATALOG.md)도 참조한다.", ""]
+    stats(out, [("팀 노트", n)])
+    out += [f"직접 작성한 예제의 비율은 {n['manual']}/{n['total']} "
+            f"({100*n['manual']/n['total']:.1f}%), 범위를 갖춘 라이브러리 항목은 "
+            f"{n['library']}/{n['total']} ({100*n['library']/n['total']:.1f}%)다. "
+            "기본 연산과 확장 연산을 따로 센다. 조회·점 갱신이 있다고 순위 검색까지 인정하지 않는다.", "",
+            "## 페이지별 범위", ""]
+    counts = Counter(p for a in note for p in a["pages"])
+    overview = []
+    for p in range(1, data["pages"] + 1):
+        sections = [s for s, page in FIRST.items() if page == p or (s in CONTINUES and page+1 == p)]
+        overview.append([p, f"{sections[0]} – {sections[-1]}", len(sections), counts[p]])
+    table(out, ["쪽", "포함 절 범위", "절 수", "해당 쪽에 있는 항목 수"], overview)
+    out += ["## 구현별 대조", "",
+            "첫 두 상태는 실제 소스에 연결한다. 일부는 지원 범위가 제한적이다. "
+            "전략은 컴파일러가 조건을 검사하는 변환이다. —는 증거를 등록하지 않았다는 뜻이다. "
+            "검사·실측의 범위와 관련 API는 각 항목의 링크에서 확인한다. "
+            "BOJ 번호는 응용 후보이며 선택 목록이나 정답 판정에 더하지 않는다.", ""]
+    chapters = {"template": "기본 템플릿", "0": "유틸리티", "1": "수학", "2A": "정수 기하",
+                "2B": "실수 기하", "3": "자료구조", "4": "그래프와 유량", "5": "트리",
+                "6": "동적 계획법과 게임", "7": "문자열"}
+    for chapter, name in chapters.items():
+        out.extend([f"### {chapter} {name}", ""])
+        rows = [a for a in note if a["teamnote"].split(".")[0] == chapter]
+        table(out, ["절 · 쪽", "항목", "모듈", "직접", "제공 기능", "검사", "측정", "BOJ"],
+              ([section(a), f"[{a['name']}](ALGORITHM_CATALOG.md#{a['id']})", a["module"],
+                *coverage(a), problem_links(a)] for a in rows))
+    out += ["## 원문을 옮기기 전에 확인할 경계", "",
+            "아래는 독립적으로 계산한 작은 사례다. 원문 C++의 실행 결과를 보고한 것은 아니다.", "",
+            "- **0.4 입력** · 입력이 공백뿐이면 숫자 변환 전에 EOF에 도달한다. "
+            "부호만 있는 마지막 토큰도 숫자 0과 구분해야 한다. 원문에서 공백 탐색이 "
+            "실제 길이를 넘지 않는지와 음수 최솟값을 양수로 바꾸는 경로를 확인해야 한다.",
+            "- **1.0 정규화** · m=2⁶³−1, a=1이면 답은 1이다. 양의 나머지에 m을 먼저 더하면 "
+            "부호 있는 64비트 중간값은 2⁶³이 된다. 음수일 때만 보정한다.",
+            "- **2A.1 기하** · 가로와 세로 길이가 각각 2⁶⁴−1이면 외적은 (2⁶⁴−1)²이다. "
+            "좌표가 i64라고 해서 모든 외적이 부호 있는 i128에 들어가지는 않는다.",
+            "- **2B.1·2B.5 실수** · 0, 0.75ε, 1.5ε를 ε 이내면 같다고 정의하면 앞의 두 쌍만 같다. "
+            "이 관계는 추이적이지 않아 정렬된 인접 중복 제거의 동등성 조건을 깨뜨린다.",
+            "- **3.4.1 합성** · [2,5)에 +3을 하면 전체 합은 9 증가한다. 대입 4 뒤 +3은 7이고 "
+            "반대 순서는 4다. 가산 전용 검사는 대입·아핀 합성을 보장하지 않는다.",
+            "- **4.7 무방향 그래프** · 두 정점을 평행 간선 둘로 이으면 어느 한 간선을 지워도 연결된다. "
+            "부모로 가는 모든 간선을 무시하면 단절선 오판이 가능하다.",
+            "- **6.3 LIS** · [2,2]는 엄격 증가 길이 1, 비감소 길이 2다. "
+            "전략의 길이 일치만으로 수열 복원이나 동률 선택을 검증할 수 없다.", ""]
+    return "\n".join(out)
+
+
+def render_catalog(data):
+    rows = data["algorithms"]
+    result = summary(data)
+    out = heading("ez 알고리즘 카탈로그")
+    out += ["[팀 노트 15쪽 대조표](TEAMNOTE_COVERAGE.md) · [실제 언어 명세](SPEC.md) · "
+            "[자료구조](STDLIB.md) · [점화식과 전략](DP.md) · [검사 기록](TEST_REPORT.md)", "",
+            "## 지원 범위를 읽는 법", "",
+            "모듈은 책임을 나눈 설계 단위다. ‘ez 모듈’로 표시된 API에만 해당 import를 사용한다. "
+            "‘내장’은 컴파일러가 제공한다. ‘전략’은 명세에 맞는 점화식에서만 선택한다. "
+            "라이브러리 수에는 범위를 갖춘 내장과 ez 모듈을 합치며 일부 지원과 전략은 따로 센다. "
+            "따라서 ez.ds의 지연 전파 덧셈·합은 사용할 수 있지만 사용자 정의 태그까지 완료한 것으로 세지 않는다.", "",
+            "직접은 알고리즘 본체를 작성한 순수 ez 파일이다. 미등록은 작성 불가를 뜻하지 않는다. "
+            "검사는 해당 행의 근거가 있는 경우만, 측정은 기록된 특정 부하만 센다. "
+            "같은 항목에 직접·라이브러리·검사·측정이 겹칠 수 있다. 개별 검사나 측정 기록은 모든 "
+            "변형의 검증, 성능 목표 달성, 온라인 AC를 보장하지 않는다. "
+            "BOJ는 [문제 메타데이터](https://github.com/Hiyabye/solvedac/tree/"
+            "4c67dbc6dcec323dd3af0c03d639077aabb66389/data)와 대조한 응용 후보이며 해법은 여러 가지일 수 있다.", ""]
+    stats(out, [("전체", result["all"]), ("팀 노트", result["teamnote"]), *result["modules"].items()])
+    out += ["## 모듈별 경계와 보완 과제", "",
+            "목록은 개별 계약을 정리한 항목을 센다. 아래 추가 API 과제는 계약과 사례를 등록할 때 개별 분모에 넣는다.", ""]
+    table(out, ["모듈", "책임", "기존 기능과 후속 점검"],
+          ([f"[{k}](#{k.replace('.', '-')})" if result["modules"][k]["total"] else k,
+            description, data["roadmap"][k]] for k, description in data["modules"].items()))
+    goals = result["manual_targets"]
+    out += ["## 직접 구현 우선 항목", "",
+            f"순수 ez 예제가 등록된 목표는 {goals['completed']}/{goals['total']}개다. "
+            "FFT와 NTT 중 하나를 선택하는 목표는 한 번만 센다. 개별 항목 표에는 둘을 별개로 둔다.", ""]
+    by = {a["id"]: a for a in rows}
+    for goal in data["manual_targets"]:
+        group = goal.split("/")
+        mark = "x" if any(by[k]["manual"] for k in group) else " "
+        out.append(f"- [{mark}] " + " 또는 ".join(f"[{by[k]['name']}](#{k})" for k in group))
+    out += ["", "## 의존 관계와 비용", "",
+            "항목 이름 아래의 선행 링크는 설계에서 재사용할 기법을 가리킨다. "
+            "실제 모듈 import나 다른 구현을 강제하지 않는다. 예를 들어 M8 LIS는 lower_bound와 같은 "
+            "검색 원리를 쓰지만 해당 ez 모듈을 호출하지 않는다. 순환과 미등록 ID는 생성 전에 거부한다.", "",
+            "`python tools/algorithm_coverage.py --dot`은 선행 항목에서 응용으로 향하는 그래프를 표준 출력에 쓴다. "
+            "`python tools/algorithm_coverage.py`는 개발용 JSON 통계만 출력하며 빌드나 채점을 실행하지 않는다.", "",
+            "시간과 공간은 별도 표시가 없으면 단위 연산 모델의 O 상계다. n,m은 입력 크기 또는 정점·간선 수, "
+            "q는 질의·갱신 수, U는 값 범위의 크기, B는 블록 크기, w는 비트 폭, σ는 문자 수, N은 노드·상태 수다. "
+            "로그는 최소 한 단위로 읽는다. 큰 정수의 비트 비용, 입력 저장과 출력 자체는 별도다. "
+            "‘필요 기능’은 설계 요구다. 예제 없는 문법의 지원을 의미하지 않는다.", "",
+            "## 구현과 근거", "",
+            "실행 시간 배율은 [측정 조건](BENCHMARKS.md)의 특정 부하에만 해당한다. "
+            "M4는 같은 부하에서의 수기 C++과 비교했다. M8은 각각 참조 전개와 선택 전략을 비교했다.", ""]
+    table(out, ["항목", "직접", "구현·사용 예제", "제공 API", "검사 근거", "측정 근거"],
+          ([f"[{a['name']}](#{a['id']})", *coverage(a)[:2], a["library"]["api"] if a["library"] else "—",
+            *[link(a[f]["source"], a[f]["result"]) if a[f] else "—" for f in ("verification", "benchmark")]]
+           for a in rows if a["library"] or a["manual"]))
+    out += ["## 항목별 계약", "",
+            "각 행의 입력·출력과 경계가 기본 시험 조건이다. "
+            "위 근거 표에 없는 기능은 예제·API·검사·벤치마크를 등록하지 않았다. "
+            "‘별도’는 원문 밖에서 추가한 항목이다.", ""]
+    for module in data["modules"]:
+        members = [a for a in rows if a["module"] == module]
+        if not members:
+            continue
+        out += [f'<a id="{module.replace(".", "-")}"></a>', "", f"### {module}", ""]
+        for a in members:
+            deps = ", ".join(f"[{by[k]['name']}](#{k})" for k in a["dependencies"]) or "없음"
+            out += [f'<a id="{a["id"]}"></a>', "",
+                    f"#### {a['name']} · {section(a)}", "",
+                    f"{a['principle']} {a['conditions']}", "",
+                    f"- 시간 {a['time']} · 공간 {a['space']}",
+                    f"- 선행 {deps} · 필요 기능 {', '.join(a['requires'])}",
+                    f"- BOJ {problem_links(a)} · " + " · ".join(
+                        f"{label} {value}" for label, value in
+                        zip(("직접 구현", "제공 기능", "검사", "측정"), coverage(a))), ""]
+    return "\n".join(out)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--write", action="store_true", help="regenerate the Markdown reports")
+    mode.add_argument("--check", action="store_true", help="fail if a report is stale")
+    mode.add_argument("--dot", action="store_true", help="print a Graphviz dependency graph")
+    args = parser.parse_args()
+    data = load_catalog()
+    if args.dot:
+        print("digraph ez {")
+        for a in data["algorithms"]:
+            print(f'  "{a["id"]}";')
+            for dep in a["dependencies"]:
+                print(f'  "{dep}" -> "{a["id"]}";')
+        print("}")
+        return
+    if args.check or args.write:
+        for name, render in [("TEAMNOTE_COVERAGE", render_note), ("ALGORITHM_CATALOG", render_catalog)]:
+            path = ROOT / "docs" / (name + ".md")
+            output = render(data)
+            if args.write:
+                path.write_text(output, encoding="utf8", newline="\n")
+            else:
+                require(path.read_text(encoding="utf8") == output, f"stale {path.name}, run --write")
+    print(json.dumps(summary(data), indent=2))
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (ValueError, OSError, TypeError, KeyError) as exc:
+        sys.exit(f"algorithm_coverage: {exc}")
