@@ -19,6 +19,7 @@ pub struct Editor {
     pub focus: bool,
     pub cursor: usize,
     pub nonce: u64,
+    library: crate::library::Browser,
 }
 impl Editor {
     pub fn show(&mut self, ui: &mut egui::Ui, path: &str, text: &mut String) -> bool {
@@ -26,6 +27,9 @@ impl Editor {
         let last = (count - 1) / LINES;
         self.part = self.part.min(last);
         ui.horizontal(|ui| {
+            if path.ends_with(".ez") {
+                self.library.button(ui, text);
+            }
             ui.strong(path);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui.small_button("Go").clicked() {
@@ -137,6 +141,11 @@ impl Editor {
                     self.focus = false;
                 }
                 if let Some(r) = output.cursor_range {
+                    self.library.cursor = span.start
+                        + piece
+                            .char_indices()
+                            .nth(r.primary.index)
+                            .map_or(piece.len(), |(byte, _)| byte);
                     self.cursor = first
                         + piece
                             .chars()
@@ -150,6 +159,13 @@ impl Editor {
         if changed {
             text.replace_range(span, &piece);
         }
+        if path.ends_with(".ez") {
+            if let Some(line) = self.library.show(ui.ctx(), text) {
+                self.nonce += 1;
+                self.jump(line);
+                return true;
+            }
+        }
         changed
     }
     pub fn jump(&mut self, line: usize) {
@@ -158,6 +174,7 @@ impl Editor {
         self.focus = true;
     }
     pub fn reset(&mut self) {
+        self.library = Default::default();
         self.nonce += 1;
         self.jump(1);
     }

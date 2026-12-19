@@ -3,6 +3,7 @@ mod analysis;
 mod client;
 mod editor;
 mod explorer;
+mod library;
 mod metrics;
 mod panels;
 mod playback;
