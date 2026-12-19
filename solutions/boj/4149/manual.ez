@@ -12,6 +12,14 @@ while d <= 17:
         rest /= d
     d += 1
 
+# For a square the two copies of each divisor have the same multiplicity.
+# Check the integer identity after converting the approximation.
+root = trunc(sqrt(rest))
+copies = 1
+if root*root == rest:
+    rest = root
+    copies = 2
+first = count
 if rest >= 19*19:
     cycle = 2*3*5*7*11*13*17
     gaps: int[100000] = 0
@@ -39,3 +47,5 @@ if rest > 1:
 
 for i in 0..<count:
     print f[i]
+    if i >= first and copies == 2:
+        print f[i]

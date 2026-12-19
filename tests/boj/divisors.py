@@ -20,6 +20,7 @@ def cases(pid,rng):
             want = "\n".join(map(str,parts))
         yield "random" if i else "boundary", f"{n}\n", want
     if pid == 4149:
+        yield "boundary",f"{2*19**2*23**4}\n","2 19 19 23 23 23 23"
         yield "boundary",f"{2147483647**2}\n","2147483647\n2147483647\n"
         yield "limit",f"{2**62-1}\n","3\n715827883\n2147483647\n"
     else:

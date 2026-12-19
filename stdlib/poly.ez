@@ -11,6 +11,15 @@ fn _power(x: int, n: int, p: int) -> int:
         k /= 2
     return y
 
+# Preserve the ordinary remainder for other moduli. Exposing the fixed
+# divisors here lets the CPU backend reduce constant divisions.
+fn _product(x: int, y: int, p: int) -> int:
+    if p == 998244353:
+        return x*y%998244353
+    if p == 1004535809:
+        return x*y%1004535809
+    return x*y%p
+
 fn ntt(a: mut int[], p: int, inverse: bool) -> void:
     n = len(a)
     assert lo(a) == 0 and n > 0 and lowbit(n) == n
@@ -37,7 +46,7 @@ fn ntt(a: mut int[], p: int, inverse: bool) -> void:
             r = 1
             for i in left..<left+size/2:
                 u = a[i]
-                v = a[i+size/2]*r%p
+                v = _product(a[i+size/2],r,p)
                 plus = u+v
                 if plus >= p:
                     plus -= p
@@ -46,19 +55,76 @@ fn ntt(a: mut int[], p: int, inverse: bool) -> void:
                     minus += p
                 a[i] = plus
                 a[i+size/2] = minus
-                r = r*w%p
+                r = _product(r,w,p)
             left += size
         size *= 2
     if inverse:
         scale = _power(n,p-2,p)
         for i in 0..<n:
-            a[i] = a[i]*scale%p
+            a[i] = _product(a[i],scale,p)
+
+# Pair a decimation-in-frequency transform with a decimation-in-time
+# inverse. Both share the bit-reversed spectrum, so no permutation is needed.
+fn _square998(a: mut int[]) -> void:
+    n = len(a)
+    assert lo(a) == 0 and lowbit(n) == n and 998244352%n == 0
+    roots: int[n/2] = 1
+    # Precompute one butterfly stage at a time. Linear total root generation.
+    size = n
+    while size >= 2:
+        h = size/2
+        base = _power(3,998244352/size,998244353)
+        for j in 1..<h:
+            roots[j] = roots[j-1]*base%998244353
+        start = 0
+        while start < n:
+            for j in 0..<h:
+                i = start+j
+                x = a[i]
+                y = a[i+h]
+                v = x+y
+                if v >= 998244353:
+                    v -= 998244353
+                a[i] = v
+                a[i+h] = (x-y+998244353)*roots[j]%998244353
+            start += size
+        size = h
+    for i in 0..<n:
+        a[i] = a[i]*a[i]%998244353
+    size = 2
+    while size <= n:
+        h = size/2
+        base = _power(3,998244352-998244352/size,998244353)
+        for j in 1..<h:
+            roots[j] = roots[j-1]*base%998244353
+        start = 0
+        while start < n:
+            for j in 0..<h:
+                i = start+j
+                x = a[i]
+                y = a[i+h]*roots[j]%998244353
+                v = x+y
+                if v >= 998244353:
+                    v -= 998244353
+                u = x-y
+                if u < 0:
+                    u += 998244353
+                a[i] = v
+                a[i+h] = u
+            start += size
+        size *= 2
+    scale = _power(n,998244351,998244353)
+    for i in 0..<n:
+        a[i] = a[i]*scale%998244353
 
 fn square_mod(a: mut int[], p: int) -> void:
-    ntt(a,p,false)
-    for i in 0..<len(a):
-        a[i] = a[i]*a[i]%p
-    ntt(a,p,true)
+    if p == 998244353 and len(a) > 1:
+        _square998(a)
+    else:
+        ntt(a,p,false)
+        for i in 0..<len(a):
+            a[i] = a[i]*a[i]%p
+        ntt(a,p,true)
 
 fn convolve_mod(a: mut int[], b: mut int[], p: int) -> void:
     assert len(a) == len(b)

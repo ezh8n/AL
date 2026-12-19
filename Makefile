@@ -9,6 +9,7 @@ test: build/ezc
 	python3 tools/embed_stdlib.py --check
 	python3 tests/test_practice.py --ezc build/ezc --cxx "$(CXX)"
 	python3 tests/test_lazy_action.py --ezc build/ezc --cxx "$(CXX)"
+	python3 tests/test_poly.py --ezc build/ezc --cxx "$(CXX)"
 	python3 tests/test_dp_math.py --ezc build/ezc --cxx "$(CXX)"
 	python3 tests/test_graph_library.py --ezc build/ezc --cxx "$(CXX)"
 	python3 tests/test_string_geometry.py --ezc build/ezc --cxx "$(CXX)"
