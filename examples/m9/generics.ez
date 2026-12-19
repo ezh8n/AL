@@ -1,0 +1,23 @@
+struct Box<T>:
+    value: T
+
+struct Entry<K: Ordered,V>:
+    key: K
+    item: Box<V>
+
+fn first<K,V>(x: Entry<K,V>) -> K:
+    return x.key
+
+fn unbox<T>(x: Box<T>) -> T:
+    return x.value
+
+fn identity<T>(x: T, depth: int) -> T:
+    if depth == 0:
+        return x
+    return identity(x,depth-1)
+
+name = Entry("answer",Box(42))
+flag = Entry[int,bool](7,Box[bool](true))
+name.item.value += 1
+print first(name), unbox(name.item), unbox(flag.item)
+print identity(Box(Box(9)),3).value.value

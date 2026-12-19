@@ -1,30 +1,44 @@
-# 명시적 함수 특수화
+# M9 제네릭
+
+함수와 구조체에 여러 타입 매개변수를 선언할 수 있다. 호출 시 타입을 결정할 수 있으면 대괄호와 인자를 모두 생략한다.
 
 ```ez
-struct Point:
-    x: int
-    y: int
+struct Box<T>:
+    value: T
 
-fn earlier(a: Point, b: Point) -> bool:
-    return a.x < b.x
+struct Entry<K: Ordered,V>:
+    key: K
+    item: Box<V>
 
-from_here = Point(3,1)
+fn first<K,V>(x: Entry<K,V>) -> K:
+    return x.key
+
+entry = Entry("answer",Box(42))
+print first(entry), entry.item.value
 ```
 
-구조체는 선언 순서의 정수 필드를 값으로 가진다. 같은 필드가 있어도 다른 이름으로 선언한 두 타입은 구분한다. `Point[n]`은 연속 배치한다. 형식 인자와 비교 함수를 동시에 넘기는 [실행 예제](../examples/manual/geometry/records.ez)와 [구간 연산 예제](../examples/library/ds/lazy_action.ez)를 참고한다.
+이 코드는 `answer 42`를 출력한다. [실행 예제](../examples/m9/generics.ez)는 명시적 타입 인자와 재귀 호출까지 다룬다. 결과는 `answer 43 1`과 `9`다.
 
-```ez
-fn pick<T,Before>(x: T, y: T) -> T:
-    if Before(y,x):
-        return y
-    return x
+## 타입 인자와 제약
 
-fn less(x: int, y: int) -> bool:
-    return x < y
+- 선언은 `Entry<string,int>`, 명시적 호출은 `Entry[string,int]("answer",Box(42))`로 쓴다. 호출 안에 타입을 중첩할 때도 `id[Box[int]](box)`처럼 대괄호를 쓴다. 비교 연산의 꺾쇠괄호와 구분하기 위한 규칙이다.
+- 생성자의 각 필드나 함수의 각 매개변수를 실제 인자의 정적 타입과 맞춘다. `Entry<K,V>`와 `Entry<string,int>`를 맞추면 `K=string`, `V=int`가 된다. 같은 매개변수가 서로 다른 타입으로 추론되면 컴파일 오류다. 반환 타입만으로 추론하거나, 인자의 일부만 명시하거나, 자동으로 타입을 변환하지 않는다.
+- `T: Integer`는 `int`, `T: Ordered`는 `int`와 `string`, `T: Scalar`는 `int`와 `bool`과 `string`을 허용한다. 제약을 생략해도 특수화한 본문의 연산은 모두 검사한다. 예를 들어 `x+x`를 쓰는 함수에 `bool`을 넣으면 거부한다.
+- 기존 `choose[int,less]`처럼 함수 이름을 인자로 넘기는 방식은 명시적으로 사용한다. 기존 배열은 `int[]` 또는 `mut int[]` 매개변수로 빌린다. [새 컨테이너](CONTAINERS.md)는 `Vector<T>` 안의 `T`도 추론한다.
 
-print pick[int,less](7,3)
+## 저장과 실행
+
+각 구조체 선언과 타입 인자 조합은 고유한 타입이다. 필드 구성이 같아도 서로 다른 선언의 값을 대입할 수 없다. 필드는 이름으로 조회하고 선언 순서대로 초기화한다. 보통의 정수 필드 구조체는 기존 고정 크기 표현을 유지한다. 여러 타입이 섞인 구조체는 정적 필드 배치를 사용한다.
+
+직접·간접 재귀 값 타입은 거부한다. `Node` 안에 `Vector<Node>`를 두는 경우도 포함한다. 트리와 그래프는 한 벡터에 정점을 저장하고 자식 번호를 정수로 연결한다. 현재 모듈은 함수만 공개하므로 사용자 정의 구조체는 주 소스에 선언한다.
+
+컴파일러는 같은 함수와 타입 인자의 조합을 한 번만 특수화한다. 명시적 호출과 추론 호출은 같은 캐시를 사용한다. 재귀 호출도 같은 인스턴스로 연결할 수 있다. 사용하지 않은 제네릭 본문의 모든 타입 조합을 검사하지는 않는다. 함수 인스턴스 512개, 합성 타입 1,024개, 타입 전개 노드 4,096개를 상한으로 둔다. C++20 출력은 도달 가능한 함수와 사용한 컨테이너의 헤더를 선택한다.
+
+## 확인 방법
+
+```sh
+ezc run examples/m9/generics.ez --release
+python -B tests/test_generics.py --ezc build/ezc --cxx g++
 ```
 
-호출의 대괄호에는 타입 또는 함수 이름을 쓴다. 인자 추론은 하지 않는다. [특수화 단계](../compiler/specialize.hpp)는 함수와 실인자 이름 튜플을 키로 사용한다. 본문 전개 전에 키를 등록해 같은 인스턴스의 재귀 호출을 해석한다. 한 번역의 인스턴스 수는 512개까지다. 호출한 인스턴스마다 일반 함수와 같은 HIR 타입 검사와 반환 경로 검사를 한다. 사용하지 않은 제네릭 본문의 타입 오류는 인스턴스를 만들 때 드러난다. 정적 호출이며 함수 포인터 저장, 클로저, 사용자 정의 연산자, 제네릭 구조체 및 중첩 제네릭 타입은 지원하지 않는다.
-
-[`ez.ds`](../stdlib/ds.ez)의 `lazy_init[Merge]`, `lazy_update[Merge,Apply,Compose]`, `lazy_query[Merge,Apply,Compose]`는 값과 태그를 정수로 받는다. `Compose(old,new)`는 이전 갱신 다음에 새 갱신을 한 결과를 반환해야 한다. `Apply(value,tag,width)`는 구간 길이를 반영한다. 결합법칙, 항등원, 작용의 분배 조건은 사용자가 만족시켜야 한다. 타입 검사만으로 이 대수적 성질을 보장하지 않는다.
+[회귀 검사](../tests/test_generics.py)는 특수화·인자 추론·제약 오류와 컨테이너 연산을 함께 검사한다. 명시적 타입과 추론 타입의 결과를 확인하며, 함수가 반환한 중첩 구조체의 필드와 서로 다른 타입의 순서를 바꾼 결과도 검사한다.

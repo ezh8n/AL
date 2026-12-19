@@ -176,9 +176,11 @@ inline ir::Program compile_ir(std::istream &input, bool debug, bool optimize, bo
                               std::vector<std::filesystem::path> *dependencies = nullptr) {
     auto lines = lex(input);
     auto ast = modules::Loader(origin, dependencies).read(lines);
-    ast::Specializer().run(ast);
-    auto typed = hir::Analyzer().analyze(ast);
+    ast::Specializer templates;
+    templates.run(ast);
+    auto typed = hir::Analyzer().analyze(ast,&templates);
     ir::Program program;
+    program.composites = std::move(typed.composites);
     program.trace = trace;
     dp::Planner planner{typed, program.decisions};
     for (auto &f : typed.functions)

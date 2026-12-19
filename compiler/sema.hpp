@@ -4,6 +4,9 @@
 #include <optional>
 
 #include "types.hpp"
+#include "composite_types.hpp"
+#include "specialize.hpp"
+#include <deque>
 #include "schema.hpp"
 
 namespace hir {
@@ -74,9 +77,11 @@ struct Program {
     Block main;
     std::optional<problem::ProblemSpec> spec{};
     int lastSymbol = 0;
+    composite::Table composites{};
 };
 
 inline string tn(Type t) {
+    if (composite::is(t)) return "composite #"+std::to_string(-int(t));
     if (isRecord(t)) return "struct #" + std::to_string(int(t)/256);
     if (isRows(t)) return "struct array";
     if (t == Type::String) return "string";
@@ -110,10 +115,21 @@ inline Type scalar(const string &name) {
 }
 
 class Analyzer {
+    composite::Catalog catalog;
+    ast::Specializer *templates = nullptr;
+    std::deque<ast::Function> deferred;
     std::map<string, Type> records;
     std::map<Type, std::map<string,int>> fields;
     Type declaredType(const string &name, Span span, bool signature = false) {
         if (auto it=records.find(name); it != records.end()) return it->second;
+        if (catalog.accepts(name)) return catalog.resolve(name,span);
+        if (signature && name!="mut int[]" && name.starts_with("mut ")) {
+            auto t=catalog.resolve(name.substr(4),span);
+            if (!composite::is(t) || catalog.slice(t))
+                fail(span,"mut requires an owned container or int[]");
+            return composite::loan(t);
+        }
+        if (signature && name=="string") return Type::String;
         if (name == "int" || name == "bool" || (!signature && name == "string") ||
             (signature && (name=="int[]" || name=="mut int[]")))
             return scalar(name);
@@ -154,6 +170,7 @@ class Analyzer {
     };
     std::map<string, Signature> signatures;
     std::optional<Type> returnType;
+#include "composite_sema.hpp"
 
     std::optional<Symbol> lookup(const string &x) const {
         for (auto it = scopes.rbegin(); it != scopes.rend(); ++it) {
@@ -224,6 +241,19 @@ class Analyzer {
             for (std::size_t i = 0; i < args.size(); ++i) {
                 auto type = sig.types[i];
                 auto &a = args[i];
+                if (composite::is(type)) {
+                    matching(a,composite::value(type));
+                    const bool mut=composite::mut(type);
+                    if (mut && (!a.place || a.op!=Op::Var))
+                        fail(a.span,"mutable container parameter requires a writable variable");
+                    int id=owner(a);
+                    if (id>=0) {
+                        auto [it,inserted]=borrowed.emplace(id,mut);
+                        if (!inserted && (mut || it->second))
+                            fail(a.span,"overlapping mutable container loans");
+                    }
+                    continue;
+                }
                 if (!isView(type)) {
                     expect(a, type);
                     continue;
@@ -436,6 +466,28 @@ class Analyzer {
                 for (auto &field : a) expect(field,Type::Int);
                 return {Op::Builtin,it->second,at,"record",-1,false,std::move(a)};
             }
+            if (templates && templates->generic(s)) {
+                vector<string> names;
+                for (auto &arg:a)
+                    names.push_back(arg.type==Type::Array ? "int[]" : catalog.name(arg.type,arg.span));
+                vector<ast::Function> instances;
+                Token callee=token;
+                callee.text=templates->infer(token,names,instances);
+                for (auto &instance:instances) {
+                    signature(instance);
+                    deferred.push_back(std::move(instance));
+                }
+                auto call=apply(callee,std::move(a));
+                if (call.type==Type::Void && !effect)
+                    fail(at,"void call requires its own statement");
+                return call;
+            }
+            if (!signatures.contains(s)) {
+                if (catalog.accepts(s)) return constructor(token,std::move(a));
+                if (!a.empty() && composite::is(a.front().type))
+                    return collection(token,std::move(a),effect);
+                if (s.find('<')!=string::npos) fail(at,"function is not generic");
+            }
             if (s=="len" && a.size()==1 && isRows(a[0].type))
                 return {Op::Builtin, Type::Int, at, "len", -1, false, std::move(a)};
             auto call = apply(token, std::move(a));
@@ -444,11 +496,13 @@ class Analyzer {
             return call;
         }
         if (x.form == Form::Field) {
+            if (composite::is(a[0].type)) return member(token,std::move(a));
             if (!isRecord(a[0].type) || !fields.at(a[0].type).contains(s))
                 fail(at,"unknown struct field '" + s + "'");
             return {Op::Builtin,Type::Int,at,"field",fields.at(a[0].type).at(s),a[0].place,std::move(a)};
         }
         if (x.form == Form::Index) {
+            if (composite::is(a[0].type)) return subscript(at,std::move(a));
             if (isRows(a[0].type)) {
                 if (a.size()!=2) fail(at,"struct array expects one index");
                 expect(a[1],Type::Int);
@@ -749,6 +803,7 @@ class Analyzer {
                         continue;
                     }
                     auto init = expr(x.args[1]);
+                    own(init);
                     if (isStructure(init.type))
                         fail(init.span, "cannot copy a data structure");
                     if (init.type == Type::Domain)
@@ -821,7 +876,16 @@ class Analyzer {
                 Type ty = Type::Array;
                 if (x.shape == ast::Shape::None) {
                     ty = declaredType(x.type,at);
-                    expect(a.front(), ty);
+                    matching(a.front(), ty);
+                    own(a.front());
+                } else if (catalog.accepts(x.type) && !records.contains(x.type)) {
+                    if (x.shape!=ast::Shape::Size || x.dimensions.size()!=1 || x.kind!=A::Decl)
+                        fail(at,"typed arrays require one zero-based size and initializer");
+                    Token array{"Array<"+x.type+">",at,TokenKind::Name};
+                    auto init=constructor(array,std::move(a));
+                    ty=init.type;
+                    s.shape=ast::Shape::None;
+                    a={std::move(init)};
                 } else if (auto it=records.find(x.type); it!=records.end()) {
                     if (x.shape != ast::Shape::Size || x.dimensions.size()!=1 || x.kind != A::Decl)
                         fail(at,"struct arrays require one zero-based size and initializer");
@@ -860,7 +924,7 @@ class Analyzer {
                         expect(v, Type::Int);
                 }
                 for (auto &v : a)
-                    if (isRecord(v.type) || isRows(v.type) || isStructure(v.type))
+                    if (isRecord(v.type) || isRows(v.type) || isStructure(v.type) || composite::is(v.type))
                         fail(v.span, "cannot print a data structure");
                     else if (v.type == Type::Domain)
                         fail(v.span, "cannot print a domain");
@@ -894,11 +958,19 @@ class Analyzer {
                         a = {edge(d, "lo"), edge(d, "end")};
                         s.shape = ast::Shape::HalfOpen;
                     } else if (x.shape == ast::Shape::Indices) {
+                        if (composite::is(a[0].type)) {
+                            if (!composite::sequence(catalog.types.at(a[0].type).kind))
+                                fail(a[0].span,"indices requires an indexed container");
+                            auto hi=Expr{Op::Builtin,Type::Int,at,"c:len",-1,false,{a[0]}};
+                            a={{Op::Int,Type::Int,at,"0"},std::move(hi)};
+                            s.shape=ast::Shape::HalfOpen;
+                        } else {
                         expect(a[0], Type::Array);
                         const auto &axes = arrays.at(a[0].id);
                         if (axes.size() != 1)
                             fail(a[0].span, "indices requires a one-dimensional array");
                         coordinate = axes[0];
+                        }
                     } else
                         for (auto &arg : a)
                             expect(arg, Type::Int);
@@ -929,7 +1001,8 @@ class Analyzer {
                 break;
             case A::Return:
                 s.kind = Kind::Return;
-                expect(a[0], *returnType);
+                matching(a[0], *returnType);
+                own(a[0]);
                 break;
             case A::Store:
                 if (!a[0].place || isRows(a[0].type) || a[0].type == Type::Array || a[0].type == Type::Strings)
@@ -941,7 +1014,8 @@ class Analyzer {
                         fail(at, "arithmetic cannot preserve a nominal coordinate");
                     requireCoordinate(a[1], a[0].coordinate);
                 }
-                expect(a[1], a[0].type);
+                matching(a[1], a[0].type);
+                own(a[1]);
                 s.kind = Kind::Store;
                 s.op = op;
                 break;
@@ -962,32 +1036,26 @@ class Analyzer {
     }
 
   public:
-    Program analyze(const ast::Program &p) {
+    Program analyze(const ast::Program &p, ast::Specializer *instances=nullptr) {
+        templates=instances;
         Program result;
         for (const auto &r : p.records) {
             auto t = recordType(records.size(),r.fields.size());
             if (r.name.text=="string" || r.name.text=="void" || r.name.text=="real" ||
-                r.name.text=="dsu" || r.name.text=="fenwick" || r.name.text=="segtree" ||
-                !records.emplace(r.name.text,t).second)
+                r.name.text=="dsu" || r.name.text=="fenwick" || r.name.text=="segtree")
+                fail(r.name.span,"duplicate or reserved struct name");
+            catalog.add(r,t);
+            if (catalog.record(r.name.text)) continue;
+            if (!records.emplace(r.name.text,t).second)
                 fail(r.name.span,"duplicate or reserved struct name");
             for (size_t i=0; i<r.fields.size(); ++i) fields[t][r.fields[i].text]=int(i);
         }
+        for (const auto &r:p.records)
+            if (catalog.record(r.name.text) && !catalog.generic(r.name.text))
+                catalog.resolve(r.name.text,r.name.span);
         // Declare every signature before traversing any body, including main.
-        for (const auto &f : p.functions) {
-            if (records.contains(f.name.text)) fail(f.name.span,"function shadows constructor");
-            Signature sig{int(signatures.size()), f.result.text=="void" ? Type::Void :
-                          declaredType(f.result.text,f.result.span,true), {}, f.external};
-            for (const auto &param : f.params) {
-                auto type = !f.external && param.type.text=="string" ? Type::String :
-                            declaredType(param.type.text,param.type.span,true);
-                if (f.external && type == Type::MutView && sig.result != Type::Void)
-                    fail(param.type.span, "mutable C++ views require a void function");
-                sig.types.push_back(type);
-            }
-            if (!signatures.emplace(f.name.text, sig).second)
-                fail(f.name.span, "duplicate function '" + f.name.text + "'");
-        }
-        for (const auto &f : p.functions) {
+        for (const auto &f:p.functions) signature(f);
+        auto analyzeFunction = [&](const ast::Function &f) {
             const auto &sig = signatures.at(f.name.text);
             Function fn{sig.id, f.name, sig.result, sig.types, {}, {}};
             scopes.emplace_back();
@@ -995,7 +1063,8 @@ class Analyzer {
             for (std::size_t i = 0; i < f.params.size(); ++i) {
                 const auto type = sig.types[i];
                 const bool view = !f.external && isView(type);
-                int id = declare(f.params[i].name, view ? Type::Array : type, view && type == Type::MutView);
+                int id = declare(f.params[i].name, view ? Type::Array : composite::value(type),
+                                 (view && type == Type::MutView) || composite::mut(type));
                 if (view)
                     arrays[id] = {-1};
                 fn.params.push_back(id);
@@ -1007,7 +1076,8 @@ class Analyzer {
             scopes.pop_back();
             returnType.reset();
             result.functions.push_back(std::move(fn));
-        }
+        };
+        for (const auto &f:p.functions) analyzeFunction(f);
         if (p.problem) {
             hasSpec = true;
             result.spec = schema::resolve(*p.problem);
@@ -1018,6 +1088,14 @@ class Analyzer {
             }
         }
         result.main = block(p.main);
+        // Main's locals and ProblemSpec fields must not be captured by
+        // inferred instances whose bodies are type-checked after main.
+        scopes.front().clear();
+        while (!deferred.empty()) {
+            analyzeFunction(deferred.front());
+            deferred.pop_front();
+        }
+        result.composites=std::move(catalog.types);
         result.lastSymbol = uid;
         std::set<int> seen;
         while (!mergeChecks.empty()) {

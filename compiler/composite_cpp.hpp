@@ -1,0 +1,143 @@
+// Included inside backend::CppEmitter. Every runtime operation is selected
+// from a closed set; ez identifiers and user type spellings are not emitted.
+const composite::Table *layouts=nullptr;
+std::set<string> headers;
+string compositeType(Type t) {
+    const auto &info=layouts->at(composite::value(t));
+    const auto &k=info.kind;
+    string library;
+    if (!info.fields.empty()) library="tuple";
+    else if (k=="Slice") library="span";
+    else if (k=="Map") library="map";
+    else if (k=="Set") library="set";
+    else if (k=="HashMap") library="unordered_map";
+    else if (k=="HashSet") library="unordered_set";
+    else if (k=="Multiset") library="multiset";
+    else if (k=="Queue") library="queue";
+    else if (k=="Deque") library="deque";
+    else if (k=="PriorityQueue") library="priority_queue";
+    else if (k=="Stack") library="stack";
+    else library="vector";
+    headers.insert(library=="multiset" ? "set" : library=="priority_queue" ? "queue" : library);
+    string result="std::"+library+"<";
+    if (k=="Slice") result+="const ";
+    for (std::size_t i=0;i<info.parts.size();++i) {
+        if (i) result+=", ";
+        result+=type(info.parts[i]);
+    }
+    return result+">";
+}
+static bool stable(const ir::Expr &e) {
+    if (e.op==ir::Op::Var) return true;
+    if (e.op==ir::Op::Index || (e.op==ir::Op::Builtin && (e.text=="field" || e.text=="c:field")))
+        return stable(e.args.front());
+    return false;
+}
+string collectionExpr(const ir::Expr &e) {
+    const auto &args=e.args;
+    const string name=e.text.substr(2);
+    const string line=to_string(e.span.line);
+    if (name=="field") {
+        headers.insert("tuple");
+        return "std::get<"+to_string(e.id)+">("+expr(args[0])+")";
+    }
+    if (name=="record") {
+        string value=type(e.type)+"{";
+        for (auto &arg:args) value+=expr(arg)+", ";
+        return value+"}";
+    }
+    if (name=="new" && args.empty()) return type(e.type)+"{}";
+    auto die=[&](const string &why) {
+        return runtime.use("die")+"("+line+", \""+why+"\"); ";
+    };
+    auto call=[&](const string &body,bool allocation=false,bool borrow=false) {
+        string ret=borrow ? "decltype(auto)" : type(e.type);
+        string code="([&]() -> "+ret+" { ";
+        if (!allocation) return code+body+" }())";
+        headers.insert("exception");
+        return code+"try { "+body+" } catch (const std::exception&) { "+die("container allocation failed")+"} }())";
+    };
+    if (name=="new") {
+        const string container=type(e.type);
+        string body="auto n = "+expr(args[0])+"; ";
+        if (args.size()>1) body+=type(args[1].type)+" initial = "+expr(args[1])+"; ";
+        body+="if (n < 0 || std::uint64_t(n) > "+container+"{}.max_size()) "+die("invalid container size");
+        body+="return "+container+"(n"+(args.size()>1 ? ", initial" : "")+");";
+        return call(body,true);
+    }
+    const auto &k=layouts->at(args[0].type).kind;
+    const bool rooted=stable(args[0]);
+    string body=string(rooted ? "auto&& c = " : "auto c = ")+expr(args[0])+"; ";
+    for (std::size_t i=1;i<args.size();++i) {
+        body+=type(args[i].type)+(i==1 ? " x = " : " y = ")+expr(args[i])+"; ";
+    }
+    if (name=="clone") return call(body+"return c;",true);
+    if (name=="index") {
+        if (composite::map(k)) {
+            body+="auto it = c.find(x); if (it == c.end()) "+die("missing map key");
+            body+="return (it->second);";
+        } else {
+            body+="if (x < 0 || std::uint64_t(x) >= c.size()) "+die("invalid container index");
+            body+="return (c[std::size_t(x)]);";
+        }
+        // A projection into an rvalue must leave the lambda by value.
+        return call(body,false,rooted);
+    }
+    if (name=="slice") {
+        body+="if (x < 0 || y < x || std::uint64_t(y) > c.size()) "+die("invalid slice");
+        return call(body+"return "+type(e.type)+"(c).subspan(x, y-x);");
+    }
+    if (name=="len" || name=="end") return call(body+"return ez::I(c.size());");
+    if (name=="lo") return call(body+"(void)c; return 0;");
+    if (name=="empty") return call(body+"return c.empty();");
+    if (name=="contains") return call(body+"return c.contains(x);");
+    if (name=="count") {
+        if (k!="Bitset") return call(body+"return ez::I(c.count(x));");
+        headers.insert("algorithm");
+        return call(body+"return std::count(c.begin(), c.end(), true);");
+    }
+    if (name=="keys") {
+        body+=type(e.type)+" result; result.reserve(c.size()); ";
+        body+="for (const auto& key : c) result.push_back(";
+        body+=composite::map(k) ? "key.first); " : "key); ";
+        if (k=="HashMap" || k=="HashSet") {
+            headers.insert("algorithm");
+            body+="std::sort(result.begin(), result.end()); ";
+        }
+        return call(body+"return result;",true);
+    }
+    if (name=="reserve") {
+        body+="if (x < 0 || std::uint64_t(x) > c.max_size()) "+die("invalid container size");
+        return call(body+"c.reserve(x);",true);
+    }
+    if (name=="put") {
+        headers.insert("utility");
+        return call(body+"c.insert_or_assign(std::move(x), std::move(y));",true);
+    }
+    if (name=="erase") return call(body+"c.erase(x);");
+    if (name=="insert" || name=="push" || name=="push_back" || name=="push_front") {
+        headers.insert("utility");
+        return call(body+"c."+name+"(std::move(x));",true);
+    }
+    if (name=="clear") {
+        if (k=="Queue" || k=="PriorityQueue" || k=="Stack")
+            return call(body+"c = "+type(args[0].type)+"{};",true);
+        return call(body+"c.clear();");
+    }
+    if (name=="flip") return call(body+"c.flip();");
+    if (name=="sort") {
+        headers.insert("algorithm");
+        return call(body+"std::sort(c.begin(), c.end());");
+    }
+    body+="if (c.empty()) "+die("empty container");
+    if (name=="top" || name=="front" || name=="back")
+        return call(body+"return c."+name+"();",composite::is(e.type));
+    if (name=="pop" || name=="pop_front" || name=="pop_back")
+        return call(body+"c."+name+"();");
+    throw std::logic_error("unknown collection operation");
+}
+string compositeIncludes() const {
+    string s;
+    for (const auto &h:headers) s+="#include <"+h+">\n";
+    return s;
+}

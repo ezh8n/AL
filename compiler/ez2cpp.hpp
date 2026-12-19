@@ -25,13 +25,17 @@ class CppEmitter {
         return "ez_cost::hit(" + to_string(m) + ", " + n + ")";
     }
     std::map<int, string> functions;
+#include "composite_cpp.hpp"
     string signature(const ir::Function &f) {
         string text = type(f.result) + " " + functions.at(f.id) + "(";
         for (std::size_t i = 0; i < f.params.size(); ++i) {
             if (i)
                 text += ", ";
             const auto t = f.types[i];
-            if (t==Type::String) {
+            if (composite::is(t)) {
+                if (!composite::mut(t)) text+="const ";
+                text+=type(t)+"& ";
+            } else if (t==Type::String) {
                 text += "const "+type(t)+"& ";
             } else if (isView(t)) {
                 if (t == Type::View) {
@@ -60,6 +64,7 @@ class CppEmitter {
         out << '\n';
     }
     string type(Type t) {
+        if (composite::is(t)) return compositeType(t);
         if (isRecord(t)) {
             runtime.use("record");
             return "std::array<ez::I," + to_string(width(t)) + ">";
@@ -178,6 +183,8 @@ class CppEmitter {
             }
             return code + "return true; }())";
         }
+        if ((e.op==O::Builtin || e.op==O::Index) && op.starts_with("c:"))
+            return collectionExpr(e);
         if (e.op == O::Builtin && e.type == Type::String && op.starts_with("text:")) {
             runtime.use("string");
             string literal = "std::string(\"";
@@ -258,7 +265,8 @@ class CppEmitter {
             auto value = expr(arg);
             if (mayFail(arg) && --remaining) {
                 auto tmp = fresh();
-                pre += "auto " + tmp + " = " + value + "; ";
+                pre += string(composite::is(arg.type) && stable(arg) ? "const auto& " : "auto ") +
+                       tmp + " = " + value + "; ";
                 value = tmp;
             }
             a.push_back(value);
@@ -621,12 +629,14 @@ class CppEmitter {
                     emit("--" + dest + ";", l);
                     break;
                 }
-                const bool access = s.args[0].op == ir::Op::Index || s.args[0].text == "field";
+                const bool access = s.args[0].op == ir::Op::Index || s.args[0].text == "field" ||
+                                    s.args[0].text == "c:field";
                 const bool needsRef = access && (s.op != "=" || mayFail(s.args[1]));
                 string pre;
                 if (needsRef) {
                     auto ref = fresh();
-                    pre = "auto& " + ref + " = " + dest + "; ";
+                    const bool proxy=s.args[0].text=="c:index" && s.args[0].type==Type::Bool;
+                    pre = string(proxy ? "auto&& " : "auto& ") + ref + " = " + dest + "; ";
                     dest = ref;
                 }
                 // Complete effects on the RHS before reading an aliased destination.
@@ -649,6 +659,7 @@ class CppEmitter {
 
   public:
     string generate(const ir::Program &p, bool debug, const string &foreign = {}, bool measure = false) {
+        layouts=&p.composites;
         checked = debug;
         profile = measure;
         tracing = p.trace;
@@ -698,7 +709,7 @@ class CppEmitter {
         if (p.trace)
             emit("ez_trace::finish();");
         out << "    return 0;\n}\n";
-        return runtime.prelude(debug) + contractPrelude(p) + (p.trace ? tracePrelude() : "") +
+        return runtime.prelude(debug) + compositeIncludes() + contractPrelude(p) + (p.trace ? tracePrelude() : "") +
                (profile ? cost::prelude() : "") + foreign + out.str();
     }
 };

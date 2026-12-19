@@ -1,0 +1,145 @@
+#pragma once
+#include "composite.hpp"
+#include "parser.hpp"
+#include <algorithm>
+
+namespace composite {
+using std::string;
+using std::vector;
+
+// Build each reachable structural layout once, keeping user record identity
+// distinct even when two records have identical layouts.
+class Catalog {
+    std::map<string,const ast::Record*> declarations;
+    std::map<string,Type> named;
+    std::set<string> building;
+    std::map<Type,string> simple;
+    std::map<Type,std::size_t> expanded;
+    bool ordered(Type t) const {
+        if (is(t)) return types.at(t).ordered;
+        return isScalar(t) || isRecord(t) || t==Type::String;
+    }
+    Info layout(const string &name, Span at) {
+        auto k=type_syntax::base(name);
+        auto args=type_syntax::parts(name);
+        Info info{name,k};
+        auto resolvePart = [&](const string &s,Span pos) {
+            Type t=resolve(s,pos);
+            if (slice(t)) fail(pos,"a borrowed slice cannot be stored");
+            info.parts.push_back(t);
+        };
+        if (auto it=declarations.find(k); it!=declarations.end()) {
+            const auto &record=*it->second;
+            if (record.generic.size()!=args.size()) fail(at,"wrong generic argument count for "+k);
+            type_syntax::Bindings env;
+            for (std::size_t i=0; i<args.size(); ++i) {
+                auto &param=record.generic[i];
+                type_syntax::constraint(param,record.constraints[i],args[i],at);
+                if (slice(resolve(args[i],at))) fail(at,"a borrowed slice cannot be stored");
+                env[param.text]=args[i];
+            }
+            info.kind="record";
+            for (std::size_t i=0; i<record.fields.size(); ++i) {
+                auto &f=record.types[i];
+                info.fields.push_back(record.fields[i].text);
+                resolvePart(type_syntax::substitute(f.text,env,f.span),f.span);
+            }
+        } else {
+            if (!builtin(k)) fail(at,"unknown type '"+k+"'");
+            std::size_t arity = map(k) || k=="Pair" ? 2 : k=="Bitset" ? 0 : 1;
+            if (k=="Tuple" ? args.empty() : arity!=args.size())
+                fail(at,"wrong generic argument count for "+k);
+            for (auto &arg:args) resolvePart(arg,at);
+            if (k=="Bitset") info.parts.push_back(Type::Bool);
+            if ((map(k) || set(k) || k=="PriorityQueue") && !ordered(info.parts[0]))
+                fail(at,"key must have a static ordering");
+            if ((k=="HashMap" || k=="HashSet") &&
+                !isScalar(info.parts[0]) && info.parts[0]!=Type::String)
+                fail(at,"hash key must be int, bool or string");
+            if (k=="Slice" && info.parts[0]==Type::Bool)
+                fail(at,"packed bool storage cannot be sliced");
+            if (k=="Pair") info.fields={"first","second"};
+            if (k=="Tuple") {
+                for (std::size_t j=0; j<args.size(); ++j)
+                    info.fields.push_back("_"+std::to_string(j));
+            }
+        }
+        if (!info.fields.empty()) {
+            info.ordered=std::all_of(info.parts.begin(),info.parts.end(),[&](Type t){return ordered(t);});
+            info.owns=std::any_of(info.parts.begin(),info.parts.end(),[&](Type t){return owns(t);});
+        }
+        return info;
+    }
+  public:
+    Table types;
+    bool owns(Type t) const { return is(t) && types.at(value(t)).owns; }
+    bool slice(Type t) const { return is(t) && types.at(value(t)).kind=="Slice"; }
+    bool sortable(Type t) const { return ordered(t); }
+    void add(const ast::Record &r, Type tag) {
+        const string &k=r.name.text;
+        if (declarations.contains(k) || named.contains(k)) fail(r.name.span,"duplicate struct name");
+        if (r.generic.empty() && std::all_of(r.types.begin(),r.types.end(),[](auto &f){return f.text=="int";})) {
+            named[k]=tag;
+            simple[tag]=k;
+        } else {
+            declarations.emplace(k,&r);
+        }
+    }
+    string name(Type t, Span at) const {
+        if (is(t)) return types.at(value(t)).name;
+        if (t==Type::Int) return "int";
+        if (t==Type::Bool) return "bool";
+        if (t==Type::String) return "string";
+        if (t==Type::Real) return "real";
+        if (isRecord(t)) return simple.at(t);
+        fail(at,"unsupported inferred type");
+    }
+    bool accepts(const string &s) const {
+        const auto k=type_syntax::base(s);
+        return builtin(k) || declarations.contains(k);
+    }
+    bool record(const string &s) const { return declarations.contains(s); }
+    bool generic(const string &s) const { return record(s) && !declarations.at(s)->generic.empty(); }
+    Type resolve(const string &s, Span at) {
+        if (s=="int") return Type::Int;
+        if (s=="bool") return Type::Bool;
+        if (s=="string") return Type::String;
+        if (s=="real") return Type::Real;
+        if (auto found=named.find(s);found!=named.end()) return found->second;
+        if (s.size()>65536 || building.size()>=48 || types.size()>=1024)
+            fail(at,"type nesting or instance limit exceeded");
+        if (!building.insert(s).second)
+            fail(at,"recursive value type '"+s+"', store node indices instead");
+        auto info=layout(s,at);
+        building.erase(s);
+        Type id=Type(-10000-2*int(types.size()));
+        // Expanding a DAG of repeated field types into a C++ type spelling
+        // can grow exponentially even when the source nesting is shallow.
+        std::size_t nodes=1;
+        for (auto part:info.parts) {
+            nodes+=is(part) ? expanded.at(part) : 1;
+            if (nodes>4096) fail(at,"type expansion limit exceeded");
+        }
+        expanded.emplace(id,nodes);
+        types.emplace(id,std::move(info));
+        named[s]=id;
+        return id;
+    }
+    Type construct(const string &s, const vector<string> &fields, Span at) {
+        if (s=="Pair" || s=="Tuple") return resolve(type_syntax::join(s,fields),at);
+        if (!generic(s)) return resolve(s,at);
+        auto &record=*declarations.at(s);
+        if (record.fields.size()!=fields.size()) fail(at,"wrong field count for "+s);
+        type_syntax::Bindings env;
+        for (auto &p:record.generic) env[p.text]="";
+        for (std::size_t i=0;i<fields.size();++i)
+            type_syntax::infer(record.types[i].text,fields[i],env,at);
+        vector<string> parts;
+        for (auto &p:record.generic) {
+            if (env[p.text].empty()) fail(at,"cannot infer type parameter "+p.text);
+            parts.push_back(env[p.text]);
+        }
+        return resolve(type_syntax::join(s,parts),at);
+    }
+};
+} // namespace composite

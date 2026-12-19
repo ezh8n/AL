@@ -1,0 +1,27 @@
+struct Edge:
+    to: int
+    cost: int
+
+fn connect(adj: mut Vector<Vector<Edge>>, u: int, v: int, w: int) -> void:
+    push_back(adj[u],Edge(v,w))
+
+fn degree<T>(adj: Vector<Vector<T>>, u: int) -> int:
+    return len(adj[u])
+
+adj: Vector<Vector<Edge>>
+repeat 3:
+    push_back(adj,Vector[Edge]())
+connect(adj,0,1,6)
+connect(adj,0,2,9)
+adj[0][1].cost += 1
+print degree(adj,0), adj[0][1].cost
+
+by: Map<int,Vector<int>>
+put(by,7,Vector[int]())
+push_back(by[7],42)
+print len(by), by[7][0]
+
+seen: Set<Pair<int,int>>
+insert(seen,Pair(2,5))
+insert(seen,Pair(2,5))
+print len(seen), contains(seen,Pair(2,5))

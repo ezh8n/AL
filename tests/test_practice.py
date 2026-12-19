@@ -108,7 +108,7 @@ print length, round(length), trunc(real(-5)/real(2)), sqrt(length-real(5)) < rea
         ("struct A:\n    x: int\nv = A(1)\nprint v.y","unknown struct field"),
         ("struct A:\n    x: int\nstruct B:\n    x: int\nv = A(1)\nv = B(1)","expected struct"),
         ("fn twice<T>(v: T) -> T:\n    return v+v\nprint twice[bool](false)","expected int"),
-        ("fn twice<T>(v: T) -> T:\n    return v+v\nprint twice(9)","generic argument count")):
+        ("fn twice<T,U>(v: T) -> T:\n    return v+v\nprint twice(9)","generic argument count")):
         bad = job.file("bad-type.ez",code)
         r = subprocess.run([job.ezc,"check",bad],capture_output=True)
         assert r.returncode and error in r.stderr.decode(), (code,r.stderr)

@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "types.hpp"
+#include "composite.hpp"
 #include "problem.hpp"
 
 namespace ir {
@@ -88,5 +89,6 @@ struct Program {
     std::vector<Decision> decisions{};
     std::vector<AggregateDecision> aggregates{};
     std::vector<Span> fusions{};
+    composite::Table composites{};
 };
 } // namespace ir

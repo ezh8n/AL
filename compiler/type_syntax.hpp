@@ -1,0 +1,86 @@
+#pragma once
+#include "source.hpp"
+#include <map>
+#include <set>
+
+namespace type_syntax {
+using std::string;
+using std::vector;
+using Bindings = std::map<string,string>;
+
+// The canonical spelling of a type is a tree of names with angle brackets.
+// It is never passed to the C++ emitter as source.
+inline string join(const string &name, const vector<string> &parts) {
+    string out = name;
+    for (std::size_t i = 0; i < parts.size(); ++i)
+        out += (i ? "," : "<") + parts[i];
+    return parts.empty() ? out : out + ">";
+}
+inline string base(const string &name) { return name.substr(0,name.find('<')); }
+inline vector<string> parts(const string &name) {
+    vector<string> result;
+    auto start = name.find('<');
+    if (start == string::npos) return result;
+    int level = 0;
+    for (auto i = ++start; i < name.size(); ++i) {
+        if ((name[i] == ',' || name[i] == '>') && !level) {
+            result.push_back(name.substr(start,i-start));
+            start = i+1;
+        } else if (name[i] == '<') ++level;
+        else if (name[i] == '>') --level;
+    }
+    return result;
+}
+
+inline Token parse(Tokens &t, int depth=0) {
+    auto head = t.next();
+    if (head.kind != TokenKind::Name) fail(head.span,"expected a type name");
+    if (depth > 48) fail(head.span,"type nesting limit exceeded");
+    if (t.eat("<")) {
+        vector<string> arguments;
+        do {
+            arguments.push_back(parse(t,depth+1).text);
+        } while (t.eat(","));
+        t.need(">");
+        head.text = join(head.text,arguments);
+    }
+    return head;
+}
+
+inline string substitute(const string &name, const Bindings &env, Span at) {
+    if (env.empty()) return name;
+    if (auto it=env.find(name); it!=env.end()) return it->second;
+    if (name.starts_with("mut ")) return "mut " + substitute(name.substr(4),env,at);
+    auto args = parts(name);
+    if (args.empty()) return name;
+    std::size_t length = name.size();
+    for (auto &arg : args) {
+        arg = substitute(arg,env,at);
+        if ((length += arg.size()) > 65536) fail(at,"type expansion limit exceeded");
+    }
+    return join(base(name),args);
+}
+
+inline void constraint(const Token &param, const string &bound, const string &actual, Span at) {
+    if (bound.empty()) return;
+    bool integer = actual == "int";
+    bool ok = bound == "Integer" ? integer :
+              bound == "Ordered" ? integer || actual == "string" :
+              bound == "Scalar" && (integer || actual == "string" || actual == "bool");
+    if (!ok) fail(at, "type argument " + actual + " does not satisfy " + param.text + ": " + bound);
+}
+
+inline void infer(const string &pattern, const string &actual, Bindings &env, Span at) {
+    if (pattern.starts_with("mut ")) return infer(pattern.substr(4),actual,env,at);
+    if (auto found = env.find(pattern); found != env.end()) {
+        if (!found->second.empty() && found->second != actual)
+            fail(at,"conflicting inference for " + pattern + ": " + found->second + " and " + actual);
+        found->second = actual;
+        return;
+    }
+    if (base(pattern) != base(actual)) return; // precise mismatch is reported by the type checker
+    auto formal = parts(pattern), concrete = parts(actual);
+    if (formal.size() != concrete.size()) return;
+    for (std::size_t i=0; i<formal.size(); ++i) infer(formal[i],concrete[i],env,at);
+}
+} // namespace type_syntax

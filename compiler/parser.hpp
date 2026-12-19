@@ -1,5 +1,6 @@
 #pragma once
 #include "source.hpp"
+#include "type_syntax.hpp"
 #include <algorithm>
 #include <set>
 #include <optional>
@@ -77,10 +78,13 @@ struct Function {
     Block body;
     bool external = false;
     vector<Token> generic{};
+    vector<string> constraints{};
 };
 struct Record {
     Token name;
     vector<Token> fields{};
+    vector<Token> types{}, generic{};
+    vector<string> constraints{};
 };
 struct Program {
     vector<Function> functions;
@@ -150,6 +154,35 @@ class Parser {
         e.args.push_back(std::move(projection));
         t.need(")");
     }
+    static Token argumentType(const Expr &e) {
+        if (e.form == Form::Name) return e.token;
+        if (e.form != Form::Index || e.args.front().form != Form::Name)
+            fail(e.token.span,"expected a type or function name");
+        auto ty = e.args.front().token;
+        vector<string> args;
+        for (std::size_t i=1; i<e.args.size(); ++i)
+            args.push_back(argumentType(e.args[i]).text);
+        ty.text = type_syntax::join(ty.text,args);
+        return ty;
+    }
+    static void parameters(Tokens &t, vector<Token> &params, vector<string> &bounds) {
+        if (!t.eat("<")) return;
+        std::set<string> seen;
+        do {
+            auto param = name(t);
+            if (!seen.insert(param.text).second) fail(param.span,"duplicate generic parameter");
+            params.push_back(param);
+            string bound;
+            if (t.eat(":")) {
+                auto rule = t.next();
+                bound = rule.text;
+                if (bound!="Integer" && bound!="Scalar" && bound!="Ordered")
+                    fail(rule.span,"unknown generic constraint '"+bound+"'");
+            }
+            bounds.push_back(bound);
+        } while (t.eat(","));
+        t.need(">");
+    }
     Expr primary(Tokens &t) {
         Token tok = t.next();
         const auto &x = tok.text;
@@ -199,11 +232,8 @@ class Parser {
                 if (index.args[0].form != Form::Name)
                     fail(index.token.span,"expected a generic function name");
                 e = Expr{Form::Apply,index.args[0].token};
-                for (size_t i=1; i<index.args.size(); ++i) {
-                    if (index.args[i].form != Form::Name)
-                        fail(index.args[i].token.span,"expected a type or function name");
-                    e.special.push_back(index.args[i].token);
-                }
+                for (size_t i=1; i<index.args.size(); ++i)
+                    e.special.push_back(argumentType(index.args[i]));
                 if (!t.eat(")")) {
                     do { e.args.push_back(expr(t)); } while (t.eat(","));
                     t.need(")");
@@ -344,6 +374,7 @@ class Parser {
         Tokens t{lines[pos++]};
         t.need("struct");
         Record result{name(t)};
+        parameters(t,result.generic,result.constraints);
         t.need(":");
         t.end();
         if (pos == lines.size() || !lines[pos].indent)
@@ -356,14 +387,14 @@ class Parser {
             if (!seen.insert(f.text).second) fail(f.span,"duplicate field");
             if (seen.size() > 127) fail(f.span,"too many fields");
             field.need(":");
-            field.need("int");
+            result.types.push_back(type_syntax::parse(field));
             field.end();
             result.fields.push_back(f);
         }
         return result;
     }
     static Token scalarType(Tokens &t, bool external) {
-        auto ty = t.next();
+        auto ty = external ? t.next() : type_syntax::parse(t);
         if (ty.kind != TokenKind::Name || (external && ty.text != "int" && ty.text != "bool"))
             fail(ty.span, "expected int or bool");
         return ty;
@@ -378,15 +409,7 @@ class Parser {
         Function f;
         f.external = external;
         f.name = name(t);
-        if (!external && t.eat("<")) {
-            std::set<string> seen;
-            do {
-                auto param = name(t);
-                if (!seen.insert(param.text).second) fail(param.span, "duplicate generic parameter");
-                f.generic.push_back(param);
-            } while (t.eat(","));
-            t.need(">");
-        }
+        if (!external) parameters(t,f.generic,f.constraints);
         t.need("(");
         if (!t.eat(")")) {
             do {
@@ -399,7 +422,9 @@ class Parser {
                         fail(type.span, "only int views supported");
                     t.need("]");
                     type.text = mut ? "mut int[]" : "int[]";
-                } else if (mut)
+                } else if (mut && !external && type.text!="int" && type.text!="bool")
+                    type.text = "mut " + type.text;
+                else if (mut)
                     fail(type.span, "mut requires int[]");
                 f.params.push_back({param, type});
             } while (t.eat(","));
@@ -591,8 +616,13 @@ class Parser {
             s.kind = Kind::Decl;
             s.names.push_back(name(t));
             t.need(":");
-            auto ty = t.next();
+            auto ty = type_syntax::parse(t);
             s.type = ty.text;
+            if (t.here().kind == TokenKind::Eol &&
+                (s.type.find('<') != string::npos || s.type == "Bitset")) {
+                s.args.push_back({Form::Apply,ty});
+                return s;
+            }
             if (s.type == "dsu" || s.type == "fenwick" || s.type == "segtree") {
                 s.kind = Kind::Structure;
                 t.need("[");
