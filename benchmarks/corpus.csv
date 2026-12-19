@@ -1,0 +1,27 @@
+platform,id,tier,topic,checker,probe,small_oracle,url
+BOJ,10818,basic,extrema,tokens,단일 원소와 양끝 동률,정렬 후 양 끝,https://acmicpc.net/problem/10818
+BOJ,11659,basic,prefix-sum,tokens,첫 원소와 전체 구간,질의마다 구간 순회,https://acmicpc.net/problem/11659
+BOJ,1912,intermediate,linear-dp,tokens,전부 음수와 길이 1,비어 있지 않은 모든 구간의 합,https://acmicpc.net/problem/1912
+BOJ,1753,intermediate,shortest-path,tokens,평행 간선과 도달 불가,최소 간선으로 초기화한 Floyd-Warshall,https://acmicpc.net/problem/1753
+BOJ,1395,advanced,lazy-segment-tree,tokens,동일 구간 이중 반전,비트 배열 직접 갱신,https://acmicpc.net/problem/1395
+BOJ,9248,advanced,suffix-array,tokens,반복 문자와 공통 접두사,접미사 정렬 후 인접 쌍을 문자별 비교,https://acmicpc.net/problem/9248
+CF,158A,basic,threshold,tokens,커트라인 동점과 0점,양수 득점자별 자신보다 높은 점수의 수 계산,https://codeforces.com/problemset/problem/158/A
+CF,71A,basic,string,tokens,길이 10과 11,단어별 내부 문자 직접 집계,https://codeforces.com/problemset/problem/71/A
+CF,230B,intermediate,primes,tokens,1과 소수 제곱 양옆,약수 개수 직접 계산,https://codeforces.com/problemset/problem/230/B
+CF,580C,intermediate,tree-traversal,tokens,루트부터 연속 한도 직전과 초과,잎마다 부모를 거슬러 경로 검사,https://codeforces.com/problemset/problem/580/C
+CF,86D,advanced,offline-range-query,tokens,중복값과 반복 구간,질의마다 새 빈도표 계산,https://codeforces.com/problemset/problem/86/D
+CF,600E,advanced,subtree-aggregation,tokens,일자 트리와 색 빈도 동률,정점마다 모든 자손의 색 집계,https://codeforces.com/problemset/problem/600/E
+AtCoder,abc086_a,basic,parity,tokens,짝홀 조합 네 가지,두 원소의 짝홀 진리표,https://atcoder.jp/contests/abc086/tasks/abc086_a?lang=en
+AtCoder,abc088_b,basic,greedy,tokens,동점과 홀수 개 카드,미니맥스 완전 탐색,https://atcoder.jp/contests/abc088/tasks/abc088_b?lang=en
+AtCoder,arc084_a,intermediate,binary-search,tokens,세 배열에 같은 값 반복,모든 삼중항 열거,https://atcoder.jp/contests/abc077/tasks/arc084_a?lang=en
+AtCoder,dp_d,intermediate,knapsack,tokens,용량에 정확히 맞는 조합,부분집합 전수 조사,https://atcoder.jp/contests/dp/tasks/dp_d?lang=en
+AtCoder,practice2_d,advanced,max-flow,matching,막힌 칸과 여러 최적해,배치 가능한 도미노를 재귀 열거,https://atcoder.jp/contests/practice2/tasks/practice2_d?lang=en
+AtCoder,practice2_f,advanced,convolution,tokens,길이 1과 2의 거듭제곱 경계,이중 루프 모듈러 합성곱,https://atcoder.jp/contests/practice2/tasks/practice2_f?lang=en
+ICPC,PNW24-D2-B,basic,simulation,tokens,중간 정류장에서 최대 탑승,모든 정류장에서 누적 승하차 재계산,https://pnw.na.icpc.global/wp-content/uploads/2025/01/2024_problems-D2_all.pdf#page=5
+ICPC,PNW24-D2-C,basic,divisibility,tokens,같은 제수와 배수 관계,각 자연수의 배수 여부 직접 판정,https://pnw.na.icpc.global/wp-content/uploads/2025/01/2024_problems-D2_all.pdf#page=7
+ICPC,PNW24-D2-L,intermediate,two-pointers,tokens,두 무게의 합이 한도와 일치,짝짓기 전수 조사,https://pnw.na.icpc.global/wp-content/uploads/2025/01/2024_problems-D2_all.pdf#page=25
+ICPC,PNW24-D2-M,intermediate,string-search,tokens,결합 불가와 최소 길이 동률,모든 병합 순서와 겹침 길이 열거,https://pnw.na.icpc.global/wp-content/uploads/2025/01/2024_problems-D2_all.pdf#page=27
+ICPC,WF23-C,advanced,convex-hull,abs1e-6,면의 중복과 미세한 점수 차,지지점 한두 개의 혼합을 유리수로 열거,https://icpc.global/worldfinals/problems/2023-ICPC-World-Finals/icpc2023.pdf#page=5
+ICPC,WF23-F,advanced,grid-permutation,tokens,한 행과 같은 색 반복,작은 격자의 모든 도달 상태 BFS,https://icpc.global/worldfinals/problems/2023-ICPC-World-Finals/icpc2023.pdf#page=11
+CF,1167B,interactive,permutation,protocol,같은 위치 질의와 5번째 질의,고정 순열 720개 재생,https://codeforces.com/problemset/problem/1167/B
+ICPC,WF23-A,interactive,robust-recovery,protocol,거짓 응답 위치와 5회 미만 종료,작은 숨은 값과 오답 위치 열거,https://icpc.global/worldfinals/problems/2023-ICPC-World-Finals/icpc2023.pdf#page=1

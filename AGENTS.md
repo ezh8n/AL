@@ -1,32 +1,17 @@
-# AL — repository instructions for Codex
+# AL 개발 규칙
 
-## Mission
-Build AL (Algorithm Language), a competitive-programming-first language and a standalone desktop IDE implemented in Rust. Preserve C++ performance, let users reuse existing C++ team-note code, and make local testing and debugging substantially easier. The finished tools must run offline without GPT or a paid API. Windows is the first desktop target; Linux is a continuous verification target, macOS is secondary.
+AL은 문제 제약을 풀이·검증·분석·제출에 일관되게 적용하는 PS 언어다. 핵심 기능은 설치 이후 오프라인 동작하며 GPT 의존성을 두지 않는다. 데스크톱은 별도 Rust 애플리케이션으로 유지한다.
 
-## Read before editing
-- `docs/HANDOFF.md` — verified state, decisions, ordered next tasks.
-- `docs/SPEC.md` — implemented AL v0.1.0 semantics. Do not treat proposed syntax as implemented.
-- `docs/CPP_INTEGRATION.md` — C++ native runner, hybrid source and optional JIT plan.
-- `docs/ROADMAP.md`, `docs/ARCHITECTURE.md` — long-term plan and architecture. Handoff addenda supersede older scheduling assumptions only.
-- `docs/TEST_REPORT.md` — evidence and remaining blockers.
+## 변경을 시작할 때
 
-## Non-negotiable constraints
-- Keep IDE in Rust. Initial GUI uses eframe/egui; a framework change needs a documented reason.
-- Keep the working C++20 bootstrap compiler until a Rust frontend reaches regression parity. AL emits deterministic standalone GNU/Clang-compatible C++20; no AL install, network or AI required for the generated program.
-- Distinguish native AL, native C++ compile/run, hybrid AL+C++, and optional incremental C++ JIT. Never label compile/run an interpreter. Do not make LLVM mandatory for basic use.
-- CP first: predictable complexity, explicit ownership/copy costs, index-domain consistency, i64 default, precise diagnostics; support i128, bitwise operations, strings, functions and recursion before exotic syntax.
-- Validate changes against independent oracles; add negative tests and regression fixtures. A sampled law test is not a proof. Do not claim AC, speed, memory or supported platforms without evidence.
-- Run user code in isolated child processes with limits where possible. Until OS isolation is implemented, support trusted local source only and say so. Do not execute arbitrary code in the IDE process. No silent network downloads or remote judge submission.
-- Do not add credentials, binaries, generated caches, unrelated personal files or copied problem statements with unclear redistribution rights to Git. Do not force-push, overwrite unrelated repositories, publish the repository, or choose a license without owner approval. Repository target proposal: `ezh8n/AL` (private by default); see `docs/GITHUB.md`.
+1. [현황](docs/STATUS.md), [목표](docs/VISION.md), [우선순위와 게이트](docs/ROADMAP.md)를 읽고 관련 코드와 테스트를 확인한다. 일정은 ROADMAP, 지원 문법은 [명세](docs/SPEC.md)·[문법](docs/GRAMMAR.md)·[타입](docs/TYPE_SYSTEM.md), 실행 증거는 [검사 기록](docs/TEST_REPORT.md)이 기준이다.
+2. 먼저 변경 전 검사를 실행한다. 문법·타입·프로필·CLI 동작을 바꾸기 전에 명세와 수용 사례를 작성한다. 의미나 경계의 중요한 선택은 `docs/adr/`에 배경, 대안, 결과와 재검토 조건을 기록한다. 구현 전 제안은 반드시 분리한다.
+3. 하나의 기능과 회귀 검사를 작은 로컬 Git 커밋으로 묶는다. 회귀·음성·경계·독립 oracle 검사와 실제 빌드 결과를 남긴다. 실패나 미측정은 구체적으로 표시한다. 문서·예제·상태를 함께 동기화한다.
+4. 원본과 검증된 경로를 보존한다. 대체 프런트엔드는 진단·실행 동등성을 확보한 후 전환한다. `alc check`, `alc emit`, `--debug`, `--release`의 호환성을 지킨다. C++20 제출본은 단일 파일로 독립 빌드되어야 한다.
 
-## Development process
-1. Read the current implementation and run the baseline before changing it. Record actual toolchain versions and any blocked commands.
-2. Work on one milestone at a time. Write a short plan, define interfaces and acceptance tests, then implement and execute tests. Use small coherent commits after testing if the user authorizes commits; ask before remote publishing or visibility changes.
-3. Preserve existing `alc check`, `alc emit`, `--debug`, `--release` interfaces and their tests. Version any intentional breaking changes; update SPEC and examples in the same change.
-4. Update `docs/HANDOFF.md` and the test report with the actual commands, results, limitations and exact next task; keep roadmap statuses truthful.
-5. Prefer simple explicit interfaces and minimal dependencies. Keep UI, compiler frontend, native process runner, judge, and optional JIT separated. Parallel work only after shared interfaces and fixtures are defined.
+## 검증과 경계
 
-## Verification commands
-Linux: `make test` (1,027 baseline checks), `make test-cross` (C++ oracle integration), then `cargo check --workspace` and `cargo test --workspace` once Rust and dependencies are installed. Windows: follow README, use GCC/Clang rather than MSVC for this backend; `python tests/test_cpp_oracle.py --alc build/alc.exe` is the cross-language test. GUI interaction must be tested separately on Windows. GitHub Actions is provided but has not run remotely.
-
-Never invent successful tests. Keep prototype/planned/verified statuses distinct. The first Codex sprint is toolchain and baseline verification followed by native C++ mode through a common runner; Clang-Repl integration comes later.
+- Windows 우선, Linux GCC/Clang 회귀, macOS 후속이다. 빌드 명령은 [README](README.md)를 따른다. `make test`와 `make test-cross` 또는 대응 Python 명령을 둘 다 실행한다. Rust 변경은 `cargo check --workspace`와 `cargo test --workspace` 후 실제 Windows GUI 동선을 별도로 검증한다.
+- Debug에서 검사하고 Release에서 제거하는 코드, 필수 입력 검사, 정의되지 않는 연산을 구분한다. 유효한 입력과 연산에서 두 프로필 결과를 대조한다. 유한 실험은 증명이 아니다. 비용·메모리·온라인 AC·지원 OS는 관측 근거를 붙인다.
+- [검증](docs/VERIFICATION.md)과 [C++ 연동](docs/CPP_INTEGRATION.md)의 프로세스 경계를 지킨다. 로컬에서 신뢰하는 코드만 자식 프로세스로 실행한다. 직접 자식의 시간·출력 제한은 격리 보장이 없다. CLI가 GUI 없이 작동하게 한다. JIT는 선택 기능이다.
+- 저장소에 비밀키, 인증 정보, 개인 경로, 실행 파일, 캐시, 권리가 확인되지 않은 팀노트·문제 원문을 넣지 않는다. GitHub 소유자는 `ezh8n`, 프로젝트는 `AL`이다. 원격 생성·push·공개 전환·배포·온라인 제출·라이선스 선택은 소유자 승인 범위에서만 한다. 기존 저장소를 덮어쓰지 않는다.
