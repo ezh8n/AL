@@ -17,9 +17,9 @@ struct Shape {
 
 // Only earlier scalar fields can affect the shape or admissible values.
 inline Shape shape(const Field &field, const std::vector<I> &scalars) {
-    auto n = count(field, scalars);
     const Bounds full{std::numeric_limits<I>::min(), std::numeric_limits<I>::max()};
-    return {n, field.values ? limits(*field.values, scalars) : full};
+    auto values = field.values ? limits(*field.values, scalars) : full;
+    return {count(field, scalars), values};
 }
 
 inline bool space(int c) {

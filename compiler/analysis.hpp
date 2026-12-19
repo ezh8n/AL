@@ -34,7 +34,7 @@ using Domains = std::map<int, int>; // read-only induction variable -> array
 inline void inspect(ir::Expr &expr, std::vector<int> &todo, const Domains &domains) {
     if (expr.op == ir::Op::Call)
         todo.push_back(expr.id);
-    if (expr.op == ir::Op::Index && expr.args[1].op == ir::Op::Var) {
+    if (expr.op == ir::Op::Index && expr.args.size() == 2 && expr.args[1].op == ir::Op::Var) {
         auto found = domains.find(expr.args[1].id);
         if (found != domains.end() && found->second == expr.args[0].id)
             expr.domainIndex = found->first;

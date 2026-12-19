@@ -68,8 +68,8 @@ inline I binary(const std::string &op, I a, I b, int line) {
 // Logical coordinates are stored directly so an offset bug in codegen will
 // not be repeated by the test oracle. Only small fixtures are interpreted.
 struct Array {
-    I lo, end;
-    std::map<I, I> cells;
+    std::vector<I> lo, end;
+    std::map<std::vector<I>, I> cells;
 };
 
 // Resolved symbol IDs are unique within an invocation, including shadowed
@@ -101,7 +101,9 @@ class Interpreter {
         if (e.op == Op::Var) return f.scalar.at(e.id);
         if (e.op != Op::Index) throw std::logic_error("expected location");
         auto &a = f.arrays.at(e.args.at(0).id);
-        I i = eval(e.args.at(1), f);
+        std::vector<I> i;
+        for (std::size_t k=1; k<e.args.size(); ++k)
+            i.push_back(eval(e.args[k], f));
         if (!a.cells.contains(i)) throw Failure{e.span.line, "invalid index"};
         return a.cells.at(i);
     }
@@ -120,8 +122,8 @@ class Interpreter {
         }
         if (arg.type == Type::Array) {
             const auto &a = f.arrays.at(arg.id);
-            if (name == "lo") return a.lo;
-            if (name == "end") return a.end;
+            if (name == "lo") return a.lo.front();
+            if (name == "end") return a.end.front();
             if (name == "len") return static_cast<I>(a.cells.size());
             if (name != "sum" && name != "min" && name != "max")
                 throw std::logic_error("unexpected aggregate " + name);
@@ -214,17 +216,37 @@ class Interpreter {
             case Kind::Let: f.scalar[s.id] = arg(0); break;
             case Kind::Array:
             case Kind::ReadArray: {
-                I lo = arg(0);
-                I end = arg(1);
-                I init = s.kind == Kind::Array ? arg(2) : 0;
-                if (end < lo) throw Failure{line, "reversed array domain"};
-                I size = binary("-", end, lo, line);
-                if (size > 1000000) throw std::logic_error("fixture exceeds reference array budget");
                 prepare();
-                auto &a = f.arrays[s.id];
-                a = Array{lo, end, {}};
-                for (I i = lo; i < end; ++i)
-                    a.cells.emplace(i, s.kind == Kind::Array ? init : checked());
+                Array data;
+                for (std::size_t k=0; k<s.axes.size(); ++k) {
+                    data.lo.push_back(arg(k*2));
+                    data.end.push_back(arg(k*2+1));
+                }
+                I init = s.kind == Kind::Array ? arg(s.axes.size()*2) : 0;
+                bool empty = false;
+                std::vector<I> widths;
+                for (std::size_t k=0; k<s.axes.size(); ++k) {
+                    if (data.end[k]<data.lo[k]) throw Failure{line,"reversed array domain"};
+                    I width=binary("-",data.end[k],data.lo[k],line);
+                    widths.push_back(width);
+                    empty |= width==0;
+                }
+                I size=empty ? 0 : 1;
+                for (auto width:widths)
+                    size=binary("*",size,width,line);
+                if (static_cast<std::uint64_t>(size)>std::vector<I>{}.max_size())
+                    throw Failure{line,"array too large"};
+                if (size > 1000000) throw std::logic_error("fixture exceeds reference array budget");
+                auto index=data.lo;
+                for (I i=0; i<size; ++i) {
+                    data.cells.emplace(index, s.kind==Kind::Array ? init : checked());
+                    // A lexicographic counter avoids sharing the backend's stride calculation.
+                    for (std::size_t k=index.size(); k>0; --k) {
+                        if (++index[k-1]<data.end[k-1]) break;
+                        index[k-1]=data.lo[k-1];
+                    }
+                }
+                f.arrays[s.id]=std::move(data);
                 break;
             }
             case Kind::Print:

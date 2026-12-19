@@ -149,6 +149,8 @@ class Analyzer {
         if (n == "sum" || n == "len" || n == "lo" || n == "end" || (extremum && args.size() == 1)) {
             arity(1);
             expect(args[0], Type::Array);
+            if ((n == "lo" || n == "end") && arrays.at(args[0].id).size() != 1)
+                fail(name.span, n + " requires a one-dimensional array");
         } else if (n == "abs" || n == "gcd" || extremum) {
             arity(n == "abs" ? 1 : 2);
             for (auto &arg : args)
@@ -194,7 +196,11 @@ class Analyzer {
             return apply(token, std::move(a));
         if (x.form == Form::Index) {
             expect(a[0], Type::Array);
-            requireCoordinate(a[1], arrays.at(a[0].id)[0]);
+            const auto &axes = arrays.at(a[0].id);
+            if (a.size() != axes.size() + 1)
+                fail(at, "expected " + std::to_string(axes.size()) + " indices");
+            for (std::size_t k = 0; k < axes.size(); ++k)
+                requireCoordinate(a[k + 1], axes[k]);
             return {Op::Index, Type::Int, at, "[]", -1, a[0].place, std::move(a)};
         }
         if (x.form == Form::Unary) {
@@ -214,6 +220,41 @@ class Analyzer {
             expect(a[1], required);
         }
         return {Op::Binary, p >= 5 ? Type::Int : Type::Bool, at, s, -1, false, std::move(a)};
+    }
+
+    // Normalize each dimension to two half-open bounds. Preserve nominal
+    // identity separately so a later lowering cannot infer it from sizes.
+    static void resolveAxes(const ast::Stmt &x, Stmt &s) {
+        auto raw = std::move(s.args);
+        s.args.clear();
+        std::size_t i = 0;
+        for (auto shape : x.dimensions) {
+            auto first = std::move(raw.at(i++));
+            int id = -1;
+            if (shape == ast::Shape::Size && first.type == Type::Domain) {
+                id = first.id;
+                s.args.push_back(edge(first, "lo"));
+                s.args.push_back(edge(first, "end"));
+            } else {
+                expect(first, Type::Int);
+                if (shape == ast::Shape::Size) {
+                    s.args.push_back({Op::Int, Type::Int, first.span, "0"});
+                    s.args.push_back(std::move(first));
+                } else {
+                    auto last = std::move(raw.at(i++));
+                    expect(last, Type::Int);
+                    s.args.push_back(std::move(first));
+                    s.args.push_back(shape == ast::Shape::Closed ? edge(last, "closed_end")
+                                                                 : std::move(last));
+                }
+            }
+            s.axes.push_back(id);
+        }
+        if (x.kind == ast::Kind::Decl) {
+            expect(raw.at(i), Type::Int);
+            s.args.push_back(std::move(raw.at(i)));
+        }
+        s.shape = ast::Shape::HalfOpen;
     }
 
     Block block(const ast::Block &input) {
@@ -269,19 +310,8 @@ class Analyzer {
                 if (x.shape == ast::Shape::None) {
                     ty = scalar(x.type);
                     expect(a.front(), ty);
-                } else {
-                    int id = -1;
-                    if (x.shape == ast::Shape::Size && a[0].type == Type::Domain) {
-                        auto d = a[0];
-                        id = d.id;
-                        a[0] = edge(d, "lo");
-                        a.insert(a.begin() + 1, edge(d, "end"));
-                        s.shape = ast::Shape::HalfOpen;
-                    }
-                    for (auto &v : a)
-                        expect(v, Type::Int);
-                    s.axes.push_back(id);
-                }
+                } else
+                    resolveAxes(x, s);
                 s.kind = x.kind == A::Read ? Kind::Read : Kind::Let;
                 s.id = declare(x.names.front(), ty);
                 if (ty == Type::Array)
@@ -319,7 +349,10 @@ class Analyzer {
                         s.shape = ast::Shape::HalfOpen;
                     } else if (x.shape == ast::Shape::Indices) {
                         expect(a[0], Type::Array);
-                        coordinate = arrays.at(a[0].id)[0];
+                        const auto &axes = arrays.at(a[0].id);
+                        if (axes.size() != 1)
+                            fail(a[0].span, "indices requires a one-dimensional array");
+                        coordinate = axes[0];
                     } else
                         for (auto &arg : a)
                             expect(arg, Type::Int);

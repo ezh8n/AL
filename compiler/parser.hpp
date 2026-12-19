@@ -56,6 +56,7 @@ struct Stmt {
     Shape shape = Shape::None;
     vector<Expr> args{};
     vector<Stmt> body{}, other{};
+    vector<Shape> dimensions{};
 };
 using Block = vector<Stmt>;
 struct Param {
@@ -135,7 +136,9 @@ class Parser {
         while (t.at("[")) {
             Expr index{Form::Index, t.next()};
             index.args.push_back(std::move(e));
-            index.args.push_back(expr(t));
+            do {
+                index.args.push_back(expr(t));
+            } while (t.eat(","));
             t.need("]");
             e = std::move(index);
         }
@@ -169,6 +172,13 @@ class Parser {
             s.shape = Shape::Size;
         else
             fail(t.here().span, "expected range '..<' or '..='");
+    }
+    void dimensions(Tokens &t, Stmt &s) {
+        do {
+            domain(t, s, true);
+            s.dimensions.push_back(s.shape);
+        } while (t.eat(","));
+        s.shape = s.dimensions.front();
     }
     Axis axis(Tokens &t, bool size) {
         auto first = expr(t);
@@ -218,7 +228,9 @@ class Parser {
                 t.need(":");
                 t.need("int");
                 if (t.eat("[")) {
-                    field.axes.push_back(axis(t, true));
+                    do {
+                        field.axes.push_back(axis(t, true));
+                    } while (t.eat(","));
                     t.need("]");
                 } else {
                     t.need("in");
@@ -314,7 +326,7 @@ class Parser {
             if (t.eat("[")) {
                 if (s.names.size() != 1)
                     fail(s.names[1].span, "read one array at a time");
-                domain(t, s, true);
+                dimensions(t, s);
                 t.need("]");
             }
         } else if (t.eat("print")) {
@@ -371,7 +383,7 @@ class Parser {
             if (t.eat("[")) {
                 if (s.type != "int")
                     fail(ty.span, "only int arrays supported");
-                domain(t, s, true);
+                dimensions(t, s);
                 t.need("]");
             }
             t.need("=");

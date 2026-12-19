@@ -69,6 +69,16 @@ class CppEmitter {
         if (e.op == O::Bool)
             return op;
         if (e.op == O::Index) {
+            if (e.args.size() > 2) {
+                runtime.use("grid_at");
+                string indices = "{";
+                for (std::size_t i = 1; i < e.args.size(); ++i) {
+                    if (i > 1)
+                        indices += ", ";
+                    indices += expr(e.args[i]);
+                }
+                return variable(e.args[0].id) + ".at(" + indices + "}, " + line + ")";
+            }
             if (!checked && e.domainIndex >= 0) {
                 const auto array = variable(e.args[0].id);
                 return array + ".v[" + variable(e.domainIndex) + " - " + array + ".lo]";
@@ -178,12 +188,22 @@ class CppEmitter {
                 break;
             case K::ReadArray:
             case K::Array: {
-                auto lo = arg(0), hi = arg(1);
-                auto init = s.kind == K::Array ? arg(2) : "0";
-                emit(runtime.use("Arr") + " " + v + "{" + lo + ", " + hi + ", " + init + ", " + line + "};",
-                     l);
+                auto reader = s.kind == K::ReadArray ? readValue() : string{};
+                auto rank = s.axes.size();
+                string values;
+                for (std::size_t k = 0; k < 2 * rank; ++k) {
+                    if (k)
+                        values += ", ";
+                    values += arg(k);
+                }
+                auto init = s.kind == K::Array ? arg(2 * rank) : "0";
+                auto container =
+                    rank == 1 ? runtime.use("Arr") : runtime.use("Grid") + "<" + to_string(rank) + ">";
+                if (rank > 1)
+                    values = "{" + values + "}";
+                emit(container + " " + v + "{" + values + ", " + init + ", " + line + "};", l);
                 if (s.kind == K::ReadArray)
-                    emit("for (auto& item : " + v + ".v) item = " + readValue() + ";", l);
+                    emit("for (auto& item : " + v + ".v) item = " + reader + ";", l);
                 break;
             }
             case K::Print: {
