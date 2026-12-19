@@ -1,34 +1,66 @@
-# Architecture and contracts
+# 컴파일러와 문제 풀이 도구의 경계
 
-> Codex handoff addendum (2026-12-19): `HANDOFF.md` defines the updated milestone order and `CPP_INTEGRATION.md` defines the native C++ runner, explicit C++ bridge and optional C++ JIT plan. These do not change implemented v0.1 language semantics.
+## 현재와 목표
 
-## Current
+원본의 `compiler/alc.cpp`는 줄 단위 토큰화, 재귀 하강과 연산자 우선순위 분석, 블록 심벌 조회, 즉시 타입 검사와 C++ 문자열 생성을 결합한다. 지속되는 AST·HIR은 없다. M1의 첫 분리 대상은 파일 입출력과 런타임 방출이다. 실제 파일 구성은 [상태](STATUS.md)를 참조한다. `tools/stress.py`와 `studio/src/main.rs`는 현재 별개 실행기다.
 
-```
-AL source → line/token lexer → scoped recursive-descent/Pratt parser
-          → immediate type checking + C++ emission → GCC/Clang → executable
-```
+아래는 목표 경계다. 컴파일러는 GUI를 호출하지 않으며 C++ 실행과 채점은 별도 프로세스에서 한다.
 
-`compiler/alc.cpp` is a single-file, bootstrap frontend. It performs lexical analysis, parsing, scope lookup, basic type checking, and code generation. It does not yet construct a persistent AST, HIR, or optimization pass. Generated code contains the small runtime needed for domain arrays and checks; unused runtime routines can be removed by the C++ toolchain. No GPT, network calls, or external AL runtime at execution.
-
-`studio/` is a Rust/egui desktop prototype. It communicates with the compiler through a versioned CLI boundary rather than embedding it. It is designed to invoke alc, compile generated C++, run a local sample, compare whitespace-delimited output, and export release C++. This is source-only until Rust builds are verified. The IDE checks direct-child timeout/output caps; no memory isolation, process-tree containment, or sandbox is implemented. It should only run trusted local code. `tools/stress.py` is an optional Python prototype with the same whitespace comparator; it is not a runtime dependency of AL programs.
-
-## Planned modular architecture
-
-```
-lexer → parser → AST → name resolver → typed HIR → analysis/lowering → backend
-                       │                  │                            │
-                       └─ diagnostics     ├─ cost metadata             ├─ C++ source map
-                                          └─ debug/trace              └─ module selection
-
-Rust IDE → workspace model → compiler client → CLI/LSP
-        → runner → comparator → stress/shrink engine → regression store
-        → visualization ← trace events
+```text
+AL 파일 → 토큰·위치 → 구문 트리 → 이름·타입 검사 → 타입이 있는 HIR
+                               ├─ ProblemSpec → 입력·검사·생성·축소
+                               └─ HIR + 제약 → 범위·비용 → 명시적 전개
+                                                       ↓
+                                  제출용 C++20 또는 Debug·Trace C++20
+AL Studio / CLI → 작업 공간 → 빌드 → 독립 실행 → 판정 → 회귀 입력·증거·이벤트
 ```
 
-- CLI diagnostics: preserve human-readable AL:line format while adding `--diagnostics=json` in v0.2 (span, error code, severity, help). CLI schema changes must be versioned.
-- `emit` must remain deterministic. No clocks/randomness or machine-specific absolute paths in submission source. No generated code dependencies other than selected C++ standard and documented compiler extensions.
-- Source paths and input files are separate from generated artifacts. IDE uses a unique temporary working directory; explicit Save writes only the selected source path. Future work: robust atomic writes and multi-file workspace model.
-- Test case files: input, expected output, optional checker, metadata including seed and problem identifier. Runtime result: AC/WA/RE/TLE/OLE/MLE, time and memory (only when measured), diagnostics and exact seed; initial runner supports subset and wall time only.
-- Debug trace uses bounded structured events with source locations; release has no trace events. Visualizations consume recorded events and are not coupled to solver execution.
-- Rust IDE version locks and Cargo.lock generated at first verified build. Build matrices should cover Windows (MinGW-w64 GCC or Clang), Linux GCC/Clang; macOS remains a target pending verification.
+|경계|전달할 정보|실패 처리|
+|---|---|---|
+|소스 → 프런트엔드|파일 ID, UTF-8 바이트 시작·끝, 행 인덱스, 문서 버전|파싱과 타입 진단을 구분하고 기존 `AL:행` 유지. JSON은 버전 부여 후 도입|
+|HIR → 백엔드|타입, 스칼라 위치성, 효과, 도메인, 평가 순서, 원본 위치|지원 밖 변환은 실패하거나 검증된 참조 전개로 복귀|
+|빌드 → 실행기|소스 스냅샷, 프로필, 도구 경로·버전, 인자 벡터, 산출물, 소스맵|번역·네이티브 컴파일·실행을 개별 진단. 임시 파일의 수명은 실행 작업이 소유|
+|실행 → 판정|제한된 원시 바이트, 종료 이유, 벽시계, 측정 가능할 때만 메모리, 선택적 기대 출력|기대 출력이 없으면 실행 완료. 생성기·검사기 실패는 후보의 WA와 분리|
+|기록 → Studio|작업 ID, 소스 버전, 사례 ID, 비교 정책, trace 버전과 한도|편집 후 늦게 도착한 결과는 과거 실행으로 보관하고 현재 제출본으로 복사 금지|
+
+## ProblemSpec의 일관성
+
+[ADR 0001](adr/0001-problem-model.md)의 첫 범위는 정수, 정수 배열, 구간, 이전 필드에 의존하는 길이와 원소 제한이다. 각 규칙에 안정된 ID와 출처 위치를 붙인다. 시간은 정수 나노초, 메모리는 바이트로 정규화하고 양수·단위·변환 오버플로를 확인한다. 메타데이터는 입력 토큰을 소비하지 않는다.
+
+1. 선언 순으로 참조를 해석하고 미정 이름, 앞선 필드로 결정할 수 없는 길이, 순환 의존과 모순된 상수 범위를 진단한다.
+2. 검사 모드에서 입력 파싱과 제약 위반을 분리한다. 정상 제출은 필요한 파서와 기본 런타임만 사용한다. 단계별 의미 차이는 명세에 고정한다.
+3. 생성기는 유효 범위에서 값을 고른 후 의존 필드의 구간을 갱신한다. 무작위와 경계 전략 모두 같은 검사기를 통과해야 한다. 시도 횟수를 제한하고, 실패 시 필드와 미충족 조건을 돌려준다.
+4. 구조 변경 시 영향을 받는 길이·인덱스·쿼리를 다시 계산하고 전체 유효성을 확인한다. 분석기는 동일한 ID로 정적 구간과 자원 가정을 참조한다. 스키마가 바뀌면 이전 반례도 재검사한다.
+
+## M7 비용 모델
+
+`require time O(n log n)`과 `require space O(n)`은 제안 문법이다. 선언한 목표, 증명 가능한 상계, 계측된 사례, 알 수 없는 부분을 각각 표시한다. 상계가 목표보다 느리다는 사실만으로 위반을 확정할 수는 없다. 하계나 반례가 없으면 목표 미확인으로 둔다.
+
+|관측 대상|정적 근거|동적 근거와 주의점|
+|---|---|---|
+|반복·연산|정규화한 길이의 합, 종속 반복은 합산식, 분기는 최댓값|반복 횟수, 비교·산술 수, 자료구조 연산별 횟수. 루프 중단은 실제 횟수에 반영|
+|배열·할당|원소 수 × 폭과 생존 구간을 이용한 동시 최대, 복사·임시 공간 별도|할당 누계와 최대 생존 바이트, 복사 원소 수, 프로세스 최대 메모리 분리|
+|정수·재귀|[정수 구간](TYPE_SYSTEM.md)과 감소하는 척도. 외부 함수·미해결 재귀는 unknown|최대 호출 깊이, 관측 극값, 최초 위반 위치. 스택 바이트는 별도 측정 필요|
+|TLE·MLE|명세 상한과 예산, 라이브러리 전제·상각 가정|크기별 시간·메모리, 컴파일 옵션과 기계 정보. 계측 실행과 Release 측정을 분리|
+
+예를 들어 `prefix.al`에 n, q가 음수가 아니라는 가정을 주면 입력과 초기화 O(n), 누적합 n회, 구간 차 q회, 원소 저장 `8(2n+1)`바이트다. 컨테이너·입출력 버퍼는 별도다. n만 2배로, q만 2배로, 둘 다 2배로 한 실험을 따로 한다. 보정 자료 없이 연산 수를 초로 바꾸지 않는다.
+
+## M8 선언식 연구
+
+참조 전개는 순회 순서, 초기값, 빈 집합, 중복과 동률을 먼저 정의한다. 아래는 구문 후보이며 현행 문법에서는 사용할 수 없다.
+
+```text
+dp[i: 1..=n] = max(dp[j]+1 where j in 1..<i and a[j] < a[i] default 1)
+```
+
+이 식은 i 증가 순으로 앞선 j만 읽는 O(n²) LIS 길이 DP다. 후보가 없을 때 값은 1이다. 대안은 값의 순서를 보존하는 좌표 압축과 엄격히 작은 순위까지만의 구간 최댓값이다. 귀납적으로 각 순위에는 이미 처리한 원소 중 해당 값으로 끝나는 최대 길이를 보존해야 한다. 같은 값을 포함하면 `[2,2]`에서 오답이다. 길이 외에 복원 경로·동률 정책을 관측하거나 산술 의미·부작용이 달라질 수 있으면 이 근거로 변환할 수 없다.
+
+|연구 계열|참조 의미와 확인할 조건|
+|---|---|
+|구간·부분집합·트리 DP|구간 길이·원소 수·후위 순서와 기저 상태, 의존 순환 금지|
+|그래프 탐색·구간 질의|방문 확정 시점, 이웃 순서의 관측 여부, 반열린 내부 구간과 집계 방향|
+|집합 연산·좌표 압축|중복 제거 정책, 정렬 비용, 순서 보존과 역매핑|
+|다차원 누적합|각 축의 빈 경계와 포함·배제 부호, 축 수에 따른 항 개수|
+|모듈러 연산|모듈러스, 음수 정규화, 역원 존재와 곱셈 폭|
+
+전략 선택은 개발자가 명시할 수 있게 한다. 선택한 전략의 전제를 확인하지 못하면 진단하고, 자동 선택은 증명된 규칙과 검증된 전제에서만 허용한다. 유한 대조 실험은 구현 회귀 검사에 쓴다. 증거가 불충분할 때는 참조 전개를 유지한다.

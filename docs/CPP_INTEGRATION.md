@@ -1,67 +1,47 @@
-# C++ compatibility design — proposed, not yet implemented except external oracle testing
+# C++20과 팀노트 연동
 
-AL의 차별화는 기존 C++ 사용자를 단절시키지 않는 데 있다. C++ 소스 실행 지원, C++ 함수 재사용, 실제 C++ JIT 인터프리터는 서로 다른 기능이다. 각각 독립적으로 구현한다.
+## 실행 경로와 상태
 
-## 1. 네 가지 모드
+|경로|처리|단계|
+|---|---|---|
+|AL AOT|`alc emit` → GCC/Clang 계열 → 실행 파일|현행 CLI, M1 안정화|
+|독립 C++ AOT|직접 작성한 `.cpp` → 같은 네이티브 도구 체인|현재 외부 컴파일·stress 비교 가능. M3 공통 실행기와 M4 독립 모드, M5 화면 연결|
+|AL과 C++ 혼합|명시한 래퍼·로컬 헤더·블록을 한 번역 단위에 조립|M4 설계|
+|C++ JIT|선택한 엔진의 별도 작업자에서 증분 실행|M9 실험|
 
-| 모드 | 처리 | 채점/성능 측정 | 구현 상태 |
-|---|---|---|---|
-| AL native (AOT) | `alc emit` → C++20 compiler → executable | 적합 | CLI 구현됨; IDE 미빌드 |
-| C++ native (AOT) | 기존 `.cpp` → GCC/Clang → executable | 적합 | 외부 stress CLI에서 실행 가능; IDE 모드 계획 |
-| AL + C++ hybrid | 명시적 C++ bridge → 단일 C++20 translation unit | 적합 | 계획 |
-| C++ JIT/REPL | optional Clang-Repl/Cling worker process | 실험용, 공식 timing 비교 아님 | 계획 |
+현재 `python tests/test_cpp_oracle.py --alc build/alc.exe`는 Windows에서 독립 C++ 정답기와 AL 생성물을 실제 AOT 빌드하여 비교한다. Linux에서는 실행 파일의 `.exe`를 뺀다. 진행 상황과 한계는 [STATUS](STATUS.md)를 따른다.
 
-기본 IDE는 AL과 C++ 둘 다 동일한 문제 workspace에서 편집·실행·스트레스 테스트를 제공한다. 사용자는 현재 C++ 팀노트를 계속 사용할 수 있다. GPT나 네트워크 연결은 실행 조건이 아니다.
+## M1 단일 파일
 
-## 2. M1: common runner contract (draft)
+`alc emit examples/prefix.al --release -o submission.cpp`를 실행한다. 파일 하나만 다른 빈 디렉터리로 옮겨 `g++ -std=c++20 -O2 submission.cpp -o solution`으로 빌드한다. C++ 표준 헤더와 문서화한 `__int128` 확장만 허용한다. 입력·배열 생성 등의 필수 검사는 남기되 사용하지 않는 연산·디버그 단언·추적·생성기·IDE·GPT 의존성을 넣지 않는다. 결과는 같은 소스·프로필에서 경로와 무관하게 재현되어야 한다. [명세](SPEC.md)의 출력 경로 보호를 우선한다.
 
-Cargo workspace에 `al-runner` crate를 추가하는 제안. UI/언어 frontend와 독립적으로 유지한다. API 초안:
+## M3–M5 공통 빌드와 실행
 
-```rust
-// proposal, not compiled in v0.1
-pub enum Language { Al, Cpp }
-pub enum Profile { Debug, Release }
-pub enum Verdict { Ac, Wa, Ce, Re, Tle, Ole, Mle, Cancelled, ToolError }
-// MLE may only be reported when a supported memory limit is enforced/measured.
-```
+Rust 실행기는 GUI 없는 CLI와 같은 요청을 사용한다. `BuildRequest`는 언어, 소스 스냅샷, 도구 경로와 버전, 인자 배열, 프로젝트 루트와 프로필을 가진다. AL 번역과 네이티브 빌드는 별도 단계다. C++ 모드는 번역을 건너뛰고 원래 파일의 상대 include 기준을 유지한다. 자식 프로그램에는 셸 문자열을 전달하지 않는다.
 
-- BuildRequest: language, source path or snapshot, compiler path/version, profile, argument vector, workspace root. Output includes artifact path, diagnostics and tool identity. AL emission is separate from C++ AOT compilation, with source map preserved.
-- RunRequest: artifact, input bytes, wall timeout, stdout/stderr caps, cancellation, optional expected bytes or custom checker. Run result includes raw stdout/stderr (bounded), verdict, exit status, wall time, memory only when supported and measured.
-- Comparator: whitespace token equality by default; exact bytes / user-provided checker opt-in. Missing expected output means finished, not AC; model comparison as optional verdict.
-- Never interpolate commands into a shell. Use argument vectors, private temp directories, per-run outputs, cleanup after process tree termination. Protect source files and never expose credentials in logs. Direct child kill alone is not sandboxing. Initial implementation trusted local code only; process tree and memory controls platform-specific.
-- Compile candidate and oracle once per configuration before a stress loop; compilation is not counted as solver runtime. Cache key includes source, relevant includes, flags and compiler identity, or keep cache disabled until correctness is tested.
+`RunRequest`는 빌드한 산출물과 입력 바이트, 시간·출력 제한, 취소 토큰, 선택 판정기를 묶는다. 빌드 시간을 풀이 시간에서 제외한다. 의존 헤더·옵션·컴파일러 변경을 추적하기 전에는 장기 캐시를 두지 않는다. [판정 규칙](VERIFICATION.md)에 따라 원본 바이트, 종료 상태와 판정을 보존한다. 두 언어에서 같은 입력의 정상 실행·불일치·컴파일 실패·0이 아닌 종료·시간 제한·출력 제한·취소와 정리를 확인한다.
 
-Acceptance: AL and hand-written C++ solutions to the same small problems pass identical sample sets; wrong output, compile error, nonzero exit, timeout and output-limit cases yield correct distinct results; cancellation/cleanup are verified. Regression fixtures include `examples/stress_demo/oracle.cpp`.
+## M4 명시적 상호운용
 
-## 3. M4: hybrid source (draft syntax only)
+아래는 **미지원 예시**다. 코드 블록과 헤더는 각각 독립적으로 도입하며 래퍼에 공개된 이름만 AL에서 사용할 수 있게 한다.
 
 ```text
-# Proposed AL syntax, not accepted by the current compiler.
-import cpp "teamnote/dsu.hpp"
-extern cpp fn gcd_cpp(a: int, b: int) -> int
-read a,b: int
-print gcd_cpp(a,b)
+import cpp "teamnote/hld.hpp"
+cpp {
+    std::int64_t parent_of(std::int64_t v) { return team::parent(v); }
+}
+extern cpp fn parent_of(v: int) -> int
 ```
 
-`extern cpp` binds to an explicitly declared C++ wrapper. First support only i64, bool, explicit value/borrowed slices and plain return values with documented lifetime. No automatic conversion of arbitrary templates/classes, no unchecked implicit ownership transfer. Require typed signatures checked against generated C++ compilation. Decide exact syntax in SPEC before implementation.
+1. `int`와 `bool`을 `std::int64_t`와 `bool` 값으로 전달한다. 오버로드는 래퍼가 해결하며 반환형과 인수를 생성된 번역 단위에서 검사한다. 예외는 래퍼 안에서 처리한다.
+2. 읽기 전용 배열은 연속 뷰와 논리 하한·길이로 넘긴다. 소유권은 AL 호출자에게 있고 뷰는 호출 뒤 저장할 수 없다. 명시된 가변 뷰는 동일 저장소의 별칭과 재할당을 제한한다. `std::vector` 변환에 복사가 필요하면 크기와 비용을 표시한다.
+3. STL·템플릿은 래퍼 안에서 구체화하고 C++ 클래스·임의 참조·수명 자동 추론을 첫 범위에서 제외한다. 원시 블록의 문자열·주석·중괄호를 C++ 경계로 처리해야 하며 내부 연산에 AL Debug 보장을 적용하지 않는다.
+4. 프로젝트 루트에 등록한 헤더만 오프라인으로 해석한다. 번들에는 허용된 로컬 의존성을 순서대로 펼치고 표준 include를 유지한다. 중복 가드와 조건부 매크로 의미를 보존할 수 없거나 파일이 누락되면 위치를 진단하고 내보내기를 중단한다. 라이선스와 출처를 기록한다.
 
-- User-owned headers are local project files; permit standard includes and explicit declared source roots. Reject paths outside allowed roots by default. Resolve imports, include guards and duplicate definitions deterministically. Do not fetch arbitrary dependencies from the internet.
-- For submission export, bundle permitted local dependencies into one translation unit, do not require AL runtime or user-specific filesystem paths; fail with a diagnostic when a dependency cannot be exported. Track source origin, licensing and line mapping. Do not assume all arbitrary preprocessor constructions can be safely flattened.
-- Raw C++ blocks are later opt-in escape hatches, with a defined lexer boundary and clear diagnostics. Mixed source bypasses some AL debug guarantees; document this.
+수용 사례는 숫자 래퍼, 빈 뷰, 음수·1 기반 인덱스, DSU/HLD 팀노트, 중복 include, 잘못된 시그니처와 단독 재빌드다. 같은 입력의 순수 AL·혼합·독립 C++ 출력을 비교한다.
 
-Acceptance: basic numeric wrappers, vectors/slices, small DSU/HLD headers (user-owned or explicitly licensed), type mismatch and duplicate import tests; generated release source builds after copying just that file to a fresh directory; AL-only test suite still passes. No direct online judge submission in this milestone.
+## M9 JIT 평가
 
-## 4. M5: actual C++ interpreter/JIT
+후보는 [Clang-Repl](https://clang.llvm.org/docs/ClangRepl.html)과 [Cling](https://root.cern/cling/)이다. 버전별 Windows·Linux 가용성, C++20/STL 범위, 재정의·오류 복구, 시작 시간과 패키지 크기를 측정한 뒤 결정한다. 기본 설치에서 LLVM을 요구하지 않는다.
 
-Candidate engines: LLVM Clang-Repl or Cling. Evaluate availability and packaging on Windows and Linux before choosing, including STL support, C++20 subset, licensing, binary size, startup time and maintenance. Useful upstream references: https://clang.llvm.org/docs/ClangRepl.html and https://root.cern/cling/ . Check the currently supported versions in the development environment; do not pin an arbitrary release from this design.
-
-- Start as a separate worker process talking to Rust via a small versioned request/response protocol; probe installed tool/version at startup. Do not load untrusted JIT code into the IDE address space.
-- Persistent snippets share session state; provide reset, clear diagnostics, history and cancellation. Evaluate expressions, declarations and small function calls. Explicitly label unsupported/redefinition cases. Never silently reinterpret a full contest `main()` as a snippet.
-- If an installed engine is absent or fails compatibility tests, native C++ compile/run remains fully functional. Do not market AOT fallback as JIT. Optional packaging requires independent license review.
-- Compare judge results and performance using fresh AOT executable processes. JIT latency is a separate metric.
-
-Acceptance: declaration/expression reuse across snippets, vector/STL, error recovery and session reset; timeout/cancellation and separate worker lifecycle; no basic IDE dependency on LLVM. Windows compatibility or its specific blocker must be recorded.
-
-## 5. CP evaluation
-
-Maintain independent C++ reference code, AL solution and seeds for each problem. For same-algorithm benchmarks record toolchain, flags, hardware, sample distributions, build/run time, median and tails, memory if measured, and code token count. Stress checks can reveal errors but do not prove correctness. Keep interactive problems as explicit local simulator protocols with flush/timeout/transcript; follow competition rules about tool use and generated code.
+작업자별 세션은 선언·식·짧은 함수 호출과 이력을 보관한다. 초기화, 시간 초과, 강제 취소 후 이전 상태가 새 세션에 남지 않는지 검사한다. 지원하지 않는 기능과 엔진 부재는 명시한다. 전체 `main`은 독립 AOT 실행 대상으로 유지한다. 채점과 기록용 성능 비교는 매번 새 AOT 프로세스에서 한다.
