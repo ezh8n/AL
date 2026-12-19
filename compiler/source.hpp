@@ -52,6 +52,8 @@ inline std::vector<Line> lex(std::istream &in) {
             ++p;
         if (p < s.size() && s[p] == '\t')
             fail(span(p, 1), "use spaces, not tabs, for indentation");
+        if (p < s.size() && std::isspace(static_cast<unsigned char>(s[p])))
+            fail(span(p, 1), "only spaces are allowed for indentation");
         Line l{no, int(p), {}, {}};
         auto token = [&](std::size_t start, TokenKind k) {
             l.t.push_back({s.substr(start, p - start), span(start, p - start), k});

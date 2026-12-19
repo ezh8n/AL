@@ -5,6 +5,9 @@ import tempfile
 from pathlib import Path
 
 CASES = [
+    (b"\v\tprint 7", 1, 1, "only spaces"),
+    (b"  \fprint 7", 1, 3, "only spaces"),
+    (b"\r\tprint 7", 1, 1, "only spaces"),
     (b"print 0\r\n  \tprint 1\r\n", 2, 3, "spaces"),
     ("# 첫 줄\r\nprint 한\n".encode(), 2, 7, "0xED"),
     (b"print (5+2", 1, 11, "expected ')'"),
