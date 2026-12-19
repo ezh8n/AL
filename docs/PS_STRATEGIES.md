@@ -73,3 +73,46 @@ python3 -B tests/test_algorithm_cases.py --ezc build/ezc --cxx clang++ --out bui
 ```
 
 `--out`은 선택 사항이며 기존 파일을 덮어쓰지 않는다. 기록의 `source_sha256`은 원본, `input_source_sha256`은 임시 치환까지 적용한 ez 소스다. 이 검사는 로컬 기능 회귀를 위한 것이다. 8문제 전부에 대한 수기 C++ 성능 비교나 온라인 제출은 수행하지 않았다. 1912의 이차 시간 참조 구현을 최대 입력으로 실행하지 않는다.
+
+## Windows에서 기존 320문제 다시 실행하기
+
+[실제 검사 기록](../benchmarks/results/boj-windows.json)에서 Windows 11 AMD64로 320문제, 독립 실행 파일 334개, 출력 대조 1,187회가 통과했다. Windows 개발판과 최종 배포판 `ezc`로 각각 내보내고, 줄 끝을 정규화한 334개 모두의 C++ 해시가 기존 Linux GCC·Clang 검증 기록과 일치함을 확인했다. 최종 배포판 해시의 앞 12자리는 `990c7908be23`이다. C++ 빌드에는 WSL의 Windows 대상 GCC 13-posix를 사용했고 실제 프로그램은 Windows에서 실행했다. 이 검사로 번들 Clang 빌드, 최대 입력의 시간·메모리 한도나 온라인 판정까지 확인한 것은 아니다.
+
+| 입력 종류 | 문제별 사례 합계 | 각 풀이 변형을 실행한 횟수 |
+|---|---:|---:|
+| 공식 예제 | 502 | 521 |
+| 경계 | 318 | 332 |
+| 난수 | 318 | 332 |
+| 고정 출력 | 2 | 2 |
+| 합계 | 1,140 | 1,187 |
+
+[Windows 검사기](../tools/boj_windows.py)는 각 풀이를 독립된 C++20 파일로 내보내고, Windows 실행 파일을 하나씩 만든 뒤 Windows에서 입력별로 새 프로세스를 실행한다. [전체 부하 검사](../tools/boj_test.py)와 같은 일반 판정기와 문제별 특수 판정기를 사용한다. 여섯 구간 문제에는 [구간 검사기](../tests/test_intervals.py)의 입력 생성기와 정답기를 사용한다. 실행 단계는 실제 프로그램을 구동하므로 직접 관리하는 전용 폴더만 `--work`로 지정한다.
+
+입력은 보유한 공식 예제 전체, 문제별 첫 경계 입력과 첫 난수 입력이다. 입력을 받지 않는 2557·25083 두 문제는 고정 출력을 대조한다. 각 문제의 모든 변형에 같은 입력을 사용한다. 생성 C++과 실제 출력 해시는 CRLF를 LF로 바꾼 후 계산한다. 실행 파일 해시는 원본 바이트를 기준으로 한다. 보고서에는 문제·변형별 케이스 수와 해시를 남기며 개인 경로, 예제 원문, 프로그램 출력은 저장하지 않는다.
+
+### 재현 절차
+
+1. Windows에서 저장소 밖의 새 작업 폴더를 지정한다. 예를 들어 `$stage`에 그 절대 경로를, `$samples`에 320문제의 예제 JSON 파일 경로를 둔다. 예제 파일의 각 키는 문자열 문제 번호이고 값은 입력·기대 출력 문자열 쌍의 목록이다. 이 비공개 파일은 저장소에 포함하지 않는다.
+
+    ```powershell
+    python -B tools/boj_windows.py export --work $stage --ezc build/ezc.exe --jobs 4
+    ```
+
+2. WSL에서 같은 폴더의 Linux 경로를 `$stage`에 지정한다. 예를 들어 Windows 경로가 `C:\temp\ez-runs`라면 Linux 경로는 `/mnt/c/temp/ez-runs`다. 컴파일러는 미리 준비한 Windows 대상 MinGW-w64 GCC다. 각 파일을 `-std=c++20 -O2 -static`으로 컴파일한다. 중단한 빌드를 이어갈 때 생성 C++·도구 버전·대상·옵션·바이너리 해시가 맞는 개별 파일을 재사용한다.
+
+    ```sh
+    python3 -B tools/boj_windows.py build --work "$stage" --cxx x86_64-w64-mingw32-g++-posix --jobs 4
+    ```
+
+3. 다시 Windows에서 예제와 생성 입력을 검사한다. 출력 JSON은 새 파일이어야 한다. `--follow`를 추가하면 빌드 도중에도 완성된 실행 파일부터 검사할 수 있다. 모든 빌드가 끝나고 최종 파일 목록과 실제 실행한 파일의 해시가 일치해야 결과를 쓴다.
+
+    ```powershell
+    python -B tools/boj_windows.py run --work $stage --samples $samples --jobs 2 --timeout 600 --out "$stage/results.json"
+    ```
+
+배포판 컴파일러가 준비되기 전에 내보낸 C++을 쓴 경우 아래와 같이 다시 검사한다. `recheck`는 배포판으로 모든 소스를 새로 변환한다. 기존 두 도구의 최신 보고서 및 작업 폴더에 등록된 334개 해시와 하나라도 달라지면 실패한다. 같으면 같은 바이너리의 실행 결과를 배포판에 연결할 수 있다.
+
+```powershell
+python -B tools/boj_windows.py recheck --work $stage --ezc $release --out "$stage/verified.json"
+python -B tools/boj_windows.py run --work $stage --samples $samples --ezc $release --verified "$stage/verified.json" --jobs 2 --timeout 600 --out "$stage/release-results.json"
+```
