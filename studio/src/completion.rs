@@ -3,6 +3,16 @@
 use super::Item;
 use std::collections::BTreeSet;
 
+const NODES: &str = include_str!("../../examples/functions/nodes.ez");
+const CAPTURES: &str = include_str!("../../examples/functions/captures.ez");
+const OUTCOMES: &str = include_str!("../../examples/functions/outcomes.ez");
+const RANGE_BODY: &str = include_str!("../../examples/bodies/range.ez");
+const ENERGY: &str = include_str!("../../examples/bodies/energy.ez");
+const DAG: &str = include_str!("../../examples/m15/critical_path.ez");
+const TREE: &str = include_str!("../../examples/m15/subtrees.ez");
+const INTERVAL: &str = include_str!("../../examples/m15/adjacent_merge.ez");
+const SUBSETS: &str = include_str!("../../examples/m15/assignment.ez");
+
 fn symbol(label: String, token: &str, source: &str, notes: &str) -> Item {
     Item {
         label,
@@ -18,7 +28,16 @@ pub(super) fn language() -> Vec<Item> {
     let mut items = Vec::new();
     for &(name,signature,code) in &[
         ("fn","fn identity<T>(x: T) -> T","fn identity<T>(x: T) -> T:\n    return x\nprint identity(7), identity[bool](false)"),
-        ("struct","struct Box<T>","struct Box<T>:\n    value: T\nprint Box(7).value"),
+        ("struct","struct Entry<T>","struct Entry<T>:\n    value: T\nprint Entry(7).value"),
+        ("Box","Box<T> · recursive owner",NODES),
+        ("unbox","unbox(box) · check empty first",NODES),
+        ("swap_boxes","swap_boxes(left, right) · distinct writable owners",NODES),
+        ("lambda","lambda[bias: int](x: int) -> int: x+bias · capture by value",CAPTURES),
+        ("Optional","Optional<T> · Some(value) or None[T]()",OUTCOMES),
+        ("Result","Result<T,E> · Ok[T,E](value) or Err[T,E](error)",OUTCOMES),
+        ("unwrap","unwrap(value) · Some or Ok",OUTCOMES),
+        ("unwrap_or","unwrap_or(value, fallback) · evaluates both",OUTCOMES),
+        ("unwrap_err","unwrap_err(value) · Err",OUTCOMES),
         ("Vector","Vector<T>","rows: Vector<Vector<int>>\npush_back(rows,Vector[int]())\npush_back(rows[0],42)\nprint rows[0][0]"),
         ("Array","Array<T>(size, value)","a = Array[int](5,0)\nprint len(a)"),
         ("Pair","Pair<A,B>","p = Pair(3,true)\nprint p.first,p.second"),
@@ -52,6 +71,13 @@ pub(super) fn language() -> Vec<Item> {
         ("slice","slice(array, start, end)","a: int[5] = 2\nprint sum(x for x in slice(a,1,4))"),
         ("strategy","strategy auto · prefix · reference",crate::strategy::EXAMPLE),
         ("algorithm","algorithm RangeSum · state · cost · verify",crate::strategy::RANGE_EXAMPLE),
+        ("operation","operation credit(l, r, x) · bound range update",RANGE_BODY),
+        ("forall","forall i in l..<r · cell update",ENERGY),
+        ("dp","dp finish[v: n via dag(src,dst)] · dependency order",DAG),
+        ("dag","dag(src,dst) · critical path",DAG),
+        ("tree","tree(child,parent) · subtree sizes",TREE),
+        ("interval","interval(n) · adjacent merge",INTERVAL),
+        ("subsets","subsets · minimum assignment cost",SUBSETS),
         ("collection","collection data = RangeSum(a) using auto",crate::strategy::RANGE_EXAMPLE),
         ("with","with location = value","visited: int[3] = 0\nwith visited[2] = 1:\n    print visited[2]\nprint visited[2]"),
         ("rollback","with rollback(dsu)","d: dsu[3]\nwith rollback(d):\n    unite(d,0,1)\n    print same(d,0,1)\nprint same(d,0,1)"),
@@ -76,6 +102,15 @@ pub(super) fn language() -> Vec<Item> {
         ));
     }
     for (title, source) in [
+        ("Recursive Box · linked nodes", NODES),
+        ("Lambda captures · scalar and vector", CAPTURES),
+        ("Optional and Result · checked lookup", OUTCOMES),
+        ("Operation body · range add and sum", RANGE_BODY),
+        ("Operation body · Direct sum of squares", ENERGY),
+        ("DP · DAG critical path", DAG),
+        ("DP · tree sizes in topological order", TREE),
+        ("DP · interval merge", INTERVAL),
+        ("DP · subsets assignment", SUBSETS),
         (
             "Nested records & inference",
             include_str!("../../examples/m9/generics.ez"),
@@ -127,7 +162,7 @@ pub(super) fn local(text: &str) -> Vec<Item> {
         let mut add = |name: &str, kind: &str| {
             if let Some(token) = identifier(name) {
                 if seen.insert(token.to_owned()) {
-                    let heading = if kind == "fn" || kind == "struct" {
+                    let heading = if matches!(kind, "fn" | "struct" | "operation" | "dp") {
                         line
                     } else {
                         token
@@ -157,6 +192,22 @@ pub(super) fn local(text: &str) -> Vec<Item> {
             add(rest, "struct");
         } else if let Some(rest) = line.strip_prefix("algorithm ") {
             add(rest, "algorithm");
+        } else if let Some(rest) = line.strip_prefix("operation ") {
+            add(rest, "operation");
+            if let Some((_, params)) = rest.split_once('(') {
+                for p in params.split(')').next().unwrap_or_default().split(',') {
+                    add(p, "parameter");
+                }
+            }
+        } else if let Some(rest) = line.strip_prefix("dp ") {
+            add(rest, "dp");
+            if let Some((_, axes)) = rest.split_once('[') {
+                for name in axes.split(':').next().unwrap_or_default().split(',') {
+                    add(name, "axis");
+                }
+            }
+        } else if let Some(rest) = line.strip_prefix("state ") {
+            add(rest, "state");
         } else if let Some(rest) = line.strip_prefix("collection ") {
             add(rest, "collection");
         } else if let Some(rest) = line.strip_prefix("strategy ") {
@@ -169,6 +220,7 @@ pub(super) fn local(text: &str) -> Vec<Item> {
             }
         } else if let Some(rest) = line
             .strip_prefix("for ")
+            .or_else(|| line.strip_prefix("forall "))
             .or_else(|| line.strip_prefix("domain "))
         {
             add(rest, "local");
@@ -211,6 +263,17 @@ mod tests {
             "strategy",
             "algorithm",
             "collection",
+            "Box",
+            "unbox",
+            "swap_boxes",
+            "lambda",
+            "operation",
+            "forall",
+            "dp",
+            "dag",
+            "tree",
+            "interval",
+            "subsets",
         ] {
             let item = entries.iter().find(|v| v.symbol == token).unwrap();
             let mut text = token[..2].to_owned();
@@ -226,6 +289,30 @@ mod tests {
             assert!(index
                 .iter()
                 .any(|item| item.symbol == name && item.definition == Some(line)));
+        }
+    }
+
+    #[test]
+    fn operation_and_dp_names_jump_to_bound_declarations() {
+        for (src, name, line) in [
+            (RANGE_BODY, "credit", 3),
+            (RANGE_BODY, "x", 3),
+            (RANGE_BODY, "i", 4),
+            (RANGE_BODY, "subtotal", 6),
+            (DAG, "finish", 7),
+            (TREE, "size", 4),
+            (INTERVAL, "r", 8),
+            (SUBSETS, "mask", 4),
+            (CAPTURES, "lookup", 9),
+        ] {
+            let entries = local(src);
+            let item = entries.iter().find(|x| x.symbol == name).unwrap();
+            assert_eq!(item.definition, Some(line), "{name}");
+            let mut input = format!("# 한글\n{}", &name[..1]);
+            let at = input.len();
+            let (row, end) = super::super::insert(&mut input, at, item);
+            assert_eq!(input, format!("# 한글\n{name}"));
+            assert_eq!((row, end), (2, input.len()));
         }
     }
 

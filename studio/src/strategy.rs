@@ -39,6 +39,8 @@ pub struct Explanation {
     pub algorithms: Vec<plan::Algorithm>,
     pub costs: Vec<plan::Cost>,
     #[serde(default)]
+    resources: Option<plan::Resources>,
+    #[serde(default)]
     pub input_widths: Vec<plan::Width>,
     #[serde(default)]
     pub diagnostics: Vec<plan::Diagnostic>,
@@ -53,6 +55,7 @@ impl Explanation {
             || result.default_int.is_empty()
             || result.algorithms.iter().any(|a| !a.valid())
             || result.costs.iter().any(|c| !c.valid())
+            || result.resources.as_ref().is_some_and(|r| !r.valid())
             || result
                 .diagnostics
                 .iter()
@@ -301,9 +304,15 @@ pub fn show(ui: &mut egui::Ui, comparison: &Comparison) -> Option<usize> {
     let selected = &versions[1].analysis;
     plan::algorithms(ui, &selected.algorithms, &mut jump);
     plan::costs(ui, "Source cost declarations", &selected.costs, &mut jump);
+    if let Some(resources) = &selected.resources {
+        resources.show(ui, &mut jump);
+    }
     plan::diagnostics(ui, &selected.diagnostics, &mut jump);
     let reference = &versions[0].analysis;
-    if !reference.costs.is_empty() || !reference.algorithms.is_empty() {
+    if !reference.costs.is_empty()
+        || !reference.algorithms.is_empty()
+        || reference.resources.is_some()
+    {
         ui.collapsing("Reference candidates and cost checks", |ui| {
             plan::algorithms(ui, &reference.algorithms, &mut jump);
             plan::costs(
@@ -313,6 +322,9 @@ pub fn show(ui: &mut egui::Ui, comparison: &Comparison) -> Option<usize> {
                 &mut jump,
             );
             plan::diagnostics(ui, &reference.diagnostics, &mut jump);
+            if let Some(resources) = &reference.resources {
+                resources.show(ui, &mut jump);
+            }
         });
         ui.separator();
     }
@@ -321,7 +333,9 @@ pub fn show(ui: &mut egui::Ui, comparison: &Comparison) -> Option<usize> {
         overview(&mut cols[1], "Source strategy", versions[1], &mut jump);
     });
     if versions[0].analysis.scope == versions[1].analysis.scope
-        && versions.iter().any(|v| !v.analysis.time.eq_ignore_ascii_case("unknown"))
+        && versions
+            .iter()
+            .any(|v| !v.analysis.time.eq_ignore_ascii_case("unknown"))
     {
         ui.small(&versions[1].analysis.scope);
     }

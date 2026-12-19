@@ -227,3 +227,76 @@ fn renders_first_mismatch_when_selected_has_a_shorter_output() {
         .iter()
         .any(|(s, _)| s.contains("byte 2") && s.contains("0x0A vs EOF")));
 }
+
+#[test]
+fn renders_resource_limits_and_body_shapes_without_treating_unknown_as_zero() {
+    let mut raw = fixture();
+    raw["resources"] = Value::Null;
+    assert!(decode(&raw).unwrap().resources.is_none());
+    raw["algorithms"][0]["body"] =
+        json!({"arithmetic":"wrapping", "update_shape":"add", "query_shape":"sum"});
+    let zero = json!({"growth":"O(1)", "upper":0});
+    raw["resources"] = json!({
+        "version":1,"scope":"N from the first input", "worst":"O(N)", "extra_space":"UNKNOWN",
+        "calls":{"growth":"O(N)","upper":128}, "stack_frames":zero, "iterations":zero,
+        "array_allocations":zero,"array_cells":zero,"auxiliary_cells":zero,
+        "array_payload_bytes":{"growth":"UNKNOWN","upper":null}, "auxiliary_payload_bytes":zero,
+        "operations":[{"line":7,"operation":"Vector.push_back","worst":"O(K)",
+                       "amortized":"O(1)","expected":"UNKNOWN","assumption":"successive appends"}],
+        "notes":["Check array lifetime"]
+    });
+    for (location, invalid) in [
+        ("/resources/version", json!(2)),
+        ("/resources/operations/0/line", json!(0)),
+        ("/resources/iterations/upper", json!(-1)),
+        ("/resources/calls/growth", json!("")),
+        ("/algorithms/0/body/query_shape", json!("")),
+    ] {
+        let mut bad = raw.clone();
+        *bad.pointer_mut(location).unwrap() = invalid;
+        assert!(decode(&bad).is_err(), "{location}");
+    }
+    let mut pair = comparison();
+    pair.selected.analysis = decode(&raw).unwrap();
+    let ctx = egui::Context::default();
+    ctx.style_mut(|style| style.animation_time = 0.);
+    let (text, _) = render(&ctx, &pair, 900., vec![]);
+    assert!(text.iter().any(|(s, _)| s == "wrapping"));
+    let pos = text
+        .iter()
+        .find(|(s, _)| s == "Calls, storage and operation costs")
+        .unwrap()
+        .1;
+    for pressed in [true, false] {
+        render(
+            &ctx,
+            &pair,
+            900.,
+            vec![
+                Event::PointerMoved(pos),
+                Event::PointerButton {
+                    pos,
+                    button: PointerButton::Primary,
+                    pressed,
+                    modifiers: Modifiers::NONE,
+                },
+            ],
+        );
+    }
+    let (expanded, _) = render(&ctx, &pair, 900., vec![]);
+    for label in [
+        "Function calls",
+        "128",
+        "0",
+        "Unknown",
+        "Vector.push_back",
+        "L7",
+        "Assumes successive appends",
+        "Check array lifetime",
+    ] {
+        assert!(
+            expanded.iter().any(|(s, _)| s == label),
+            "{label} {expanded:?}"
+        );
+    }
+}

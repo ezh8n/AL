@@ -15,6 +15,13 @@ pub struct Candidate {
 }
 
 #[derive(Clone, Debug, Deserialize)]
+struct OperationBody {
+    arithmetic: String,
+    update_shape: String,
+    query_shape: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
 pub struct Algorithm {
     pub line: u32,
     pub name: String,
@@ -28,6 +35,8 @@ pub struct Algorithm {
     update: String,
     query: String,
     reference: String,
+    #[serde(default)]
+    body: Option<OperationBody>,
 }
 
 impl Algorithm {
@@ -40,6 +49,11 @@ impl Algorithm {
             && !self.requested.trim().is_empty()
             && !self.state.trim().is_empty()
             && !self.query.trim().is_empty()
+            && self.body.as_ref().is_none_or(|body| {
+                !body.arithmetic.trim().is_empty()
+                    && !body.query_shape.trim().is_empty()
+                    && (self.update.is_empty() == body.update_shape.is_empty())
+            })
             && !self.reason.trim().is_empty()
             && self.candidates.iter().all(|c| {
                 !c.name.trim().is_empty()
@@ -266,6 +280,18 @@ pub(super) fn algorithms(ui: &mut egui::Ui, rows: &[Algorithm], jump: &mut Optio
             }
             ui.small("·   N = collection length");
         });
+        if let Some(body) = &row.body {
+            ui.horizontal_wrapped(|ui| {
+                ui.small("Operation body");
+                ui.monospace(&body.arithmetic);
+                if !body.update_shape.is_empty() {
+                    ui.small("Update shape");
+                    ui.monospace(&body.update_shape);
+                }
+                ui.small("Query shape");
+                ui.monospace(&body.query_shape);
+            });
+        }
         ui.label(&row.reason);
         egui::Frame::new()
             .fill(INK)
@@ -329,6 +355,116 @@ pub(super) fn algorithms(ui: &mut egui::Ui, rows: &[Algorithm], jump: &mut Optio
                     );
                 }
             });
+    }
+}
+
+#[derive(Clone, Debug, Deserialize)]
+struct Bound {
+    growth: String,
+    upper: Option<u64>,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+struct OperationCost {
+    line: u32,
+    operation: String,
+    worst: String,
+    amortized: String,
+    expected: String,
+    assumption: String,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub(super) struct Resources {
+    version: u32,
+    scope: String,
+    worst: String,
+    extra_space: String,
+    calls: Bound,
+    stack_frames: Bound,
+    iterations: Bound,
+    array_allocations: Bound,
+    array_cells: Bound,
+    auxiliary_cells: Bound,
+    array_payload_bytes: Bound,
+    auxiliary_payload_bytes: Bound,
+    notes: Vec<String>,
+    operations: Vec<OperationCost>,
+}
+
+impl Resources {
+    fn rows(&self) -> [(&'static str, &Bound); 8] {
+        [
+            ("Function calls", &self.calls),
+            ("Stack frames", &self.stack_frames),
+            ("Loop iterations", &self.iterations),
+            ("Array allocations", &self.array_allocations),
+            ("Array cells", &self.array_cells),
+            ("Auxiliary cells", &self.auxiliary_cells),
+            ("Array payload (bytes)", &self.array_payload_bytes),
+            ("Auxiliary payload (bytes)", &self.auxiliary_payload_bytes),
+        ]
+    }
+
+    pub(super) fn valid(&self) -> bool {
+        self.version == 1
+            && !self.scope.trim().is_empty()
+            && !self.worst.trim().is_empty()
+            && !self.extra_space.trim().is_empty()
+            && self.rows().iter().all(|(_, b)| !b.growth.trim().is_empty())
+            && self.operations.iter().all(|op| {
+                op.line > 0
+                    && [&op.operation, &op.worst, &op.amortized, &op.expected]
+                        .iter()
+                        .all(|s| !s.trim().is_empty())
+            })
+    }
+
+    pub(super) fn show(&self, ui: &mut egui::Ui, jump: &mut Option<usize>) {
+        ui.separator();
+        ui.horizontal_wrapped(|ui| {
+            ui.strong("Static resource bounds");
+            super::bound(ui, "Worst time", &self.worst);
+            super::bound(ui, "Extra space", &self.extra_space);
+        });
+        ui.small(&self.scope);
+        ui.collapsing("Calls, storage and operation costs", |ui| {
+            ui.small("Upper limits for successful runs. Stack frames exclude main. Payload counts logical bytes.");
+            egui::Grid::new("resources").striped(true).show(ui, |ui| {
+                ui.strong("Resource");
+                ui.strong("Growth");
+                ui.strong("Upper limit");
+                ui.end_row();
+                for (label, bound) in self.rows() {
+                    ui.label(label);
+                    ui.monospace(&bound.growth);
+                    if let Some(upper) = bound.upper {
+                        ui.monospace(upper.to_string());
+                    } else {
+                        ui.colored_label(SOFT,"Unknown");
+                    }
+                    ui.end_row();
+                }
+            });
+            for note in &self.notes {
+                ui.label(note);
+            }
+            if !self.operations.is_empty() {
+                ui.small("K = current container size");
+            }
+            for op in &self.operations {
+                ui.horizontal_wrapped(|ui| {
+                    source(ui, op.line, jump);
+                    ui.strong(&op.operation);
+                    super::bound(ui, "Worst", &op.worst);
+                    super::bound(ui, "Amortized", &op.amortized);
+                    super::bound(ui, "Expected", &op.expected);
+                });
+                if !op.assumption.is_empty() {
+                    ui.small(format!("Assumes {}", op.assumption));
+                }
+            }
+        });
     }
 }
 
