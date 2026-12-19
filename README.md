@@ -1,19 +1,35 @@
 # ez
 
-**ez 0.8.0**은 알고리즘 문제의 입력 조건을 정의하고, 풀이를 검증하고, C++20 제출 파일을 만드는 언어와 개발 도구다. ez 소스의 확장자는 `.ez`만 지원한다. 컴파일러 `ezc`와 Windows용 **ez Studio**에서 순수 ez, 독립 C++20, 두 언어를 혼합한 풀이를 실행할 수 있다.
+**ez 0.9.0**은 알고리즘 문제의 입력 조건을 정의하고, 풀이를 검증하고, C++20 제출 파일을 만드는 언어와 개발 도구다. ez 소스의 확장자는 `.ez`만 지원한다. 컴파일러 `ezc`와 Windows용 **ez Studio**에서 순수 ez, 독립 C++20, 두 언어를 혼합한 풀이를 실행할 수 있다.
 
 한 작업 공간에서 샘플을 검사하고, 정답기와 출력이 달라지는 입력을 찾아 줄이고, 수정한 풀이로 반례를 재생한다. 입력 검증·생성, 명목 도메인, 다차원 배열, DSU·Fenwick Tree·Segment Tree를 지원한다. [알고리즘 계약](docs/CONTRACTS.md)을 검사하고 [두 풀이의 상태](docs/TRACE.md)를 나란히 재생할 수 있다.
 
 [현재 동작과 미완료 항목](docs/STATUS.md) · [설계 목표](docs/VISION.md) · [로드맵](docs/ROADMAP.md) · [실행 기록](docs/TEST_REPORT.md)
 
-## 첫 실행
+## Windows에서 처음 실행하기
 
-Windows PowerShell에서 C++20과 `__int128`을 지원하는 64비트 GCC/MinGW-w64, 검사에 사용할 Python 3을 PATH에 준비한다. 예를 들어 기존 MSYS2 MinGW64 설치를 쓰는 경우 현재 셸에서 `$env:Path = "C:\msys64\mingw64\bin;" + $env:Path`로 설정한다.
+1. Windows x64에서 **ez-Setup-x64.exe**를 실행하고 시작 메뉴의 **ez Studio**를 연다. 설치 없이 쓰려면 **ez-Portable-x64.zip**을 새 폴더에 모두 풀고 `ez-studio.exe`를 실행한다. 두 Full 배포판에는 C++20 도구가 들어 있어 인터넷 없이 실행할 수 있다.
+2. 첫 화면에서 **F5**를 누른다. [합계 예제](templates/main.ez)가 1부터 5까지 더한다. **Output**에 `15`와 `AC`가 나오면 준비가 끝났다.
+3. **Ctrl+N**으로 ez 또는 C++20 예제를 만들고 **Ctrl+S**로 저장한다. **Ctrl+Shift+E**로 제출용 C++20을 만들거나 **Ctrl+Shift+B**로 실행 파일을 내보낸다.
+
+Lite와 CLI에서 풀이를 빌드하려면 외부 C++20 컴파일러가 필요하다. [설치와 복구](docs/INSTALLATION.md) · [Studio 사용법](docs/IDE_DESIGN.md) · [배포본 구성](docs/DISTRIBUTION.md)
+
+## 점화식과 실행 전략 살펴보기
+
+Studio에서 [LIS 예제](examples/m8/lis.ez)를 열고 [입력](examples/m8/lis.in)을 **Samples**에 넣는다. 이전 예제의 기대값을 `4`로 바꿔 **F5**로 검사한다. **Complexity**에서 **Ctrl+Shift+P**를 누르면 요청한 `tails` 전략과 실제 선택 근거를 확인할 수 있다. [두 행을 번갈아 쓰는 예제](examples/m8/rows.ez)는 [입력](examples/m8/rows.in) `4 5`에 `6`을 출력한다.
+
+CLI에서는 `ezc check examples/m8/lis.ez --explain`으로 실행 전에 전략을 확인한다. [점화식 안내](docs/DP.md)는 최적화를 적용할 수 없어 기준 계산으로 돌아가는 경우도 설명한다.
+
+## 개발자용 소스 빌드
+
+Windows PowerShell에서 C++20과 `__int128`을 지원하는 x64 MinGW-w64의 `g++`와 `windres`를 PATH에 준비한다. 회귀 검사에는 Python 3도 필요하다. 기존 MSYS2를 쓴다면 현재 셸에서 `$env:Path = "C:\msys64\mingw64\bin;" + $env:Path`처럼 설정할 수 있다. 한글 경로를 처리하려면 [UTF-8 매니페스트](compiler/ezc.manifest)를 아래와 같이 리소스로 컴파일해 함께 링크한다.
 
 ```powershell
 New-Item -ItemType Directory -Force build | Out-Null
-g++ -std=c++20 -O2 -Wall -Wextra -static compiler/ezc.cpp -o build/ezc.exe
+windres -I compiler compiler/ezc.rc -O coff -o build/ezc-res.o
+g++ -std=c++20 -O2 -static -pthread compiler/ezc.cpp build/ezc-res.o -o build/ezc.exe
 .\build\ezc.exe --version
+.\build\ezc.exe doctor --json
 .\build\ezc.exe check examples/sum.ez
 .\build\ezc.exe emit examples/sum.ez --release -o build/sum.cpp
 g++ -std=c++20 -O2 build/sum.cpp -o build/sum.exe
@@ -65,9 +81,9 @@ Studio에서 `examples/m6` 폴더를 열고 `prefix.ez`를 선택한다. **Sampl
 |−2, 3|3|3|
 |−2, 3, −4|3|3|
 
-추적은 `track`으로 지정한 셀과 `observe`로 표시한 값에 한정된다. 기본 예산은 1만 이벤트다. [화면 사용법](docs/IDE_DESIGN.md) · [검사 근거](docs/CONTRACTS.md) · [측정 결과](docs/BENCHMARKS.md) · [다음 단계 M8](docs/HANDOFF.md)
+추적은 `track`으로 지정한 셀과 `observe`로 표시한 값에 한정된다. 기본 예산은 1만 이벤트다. [화면 사용법](docs/IDE_DESIGN.md) · [검사 근거](docs/CONTRACTS.md) · [측정 결과](docs/BENCHMARKS.md) · [다음 단계 M9](docs/HANDOFF.md)
 
-## Windows에서 ez Studio 시작하기
+## Windows에서 ez Studio 직접 빌드하기
 
 위에서 만든 `build/ezc.exe`와 Rust/Cargo, 해당 플랫폼의 빌드 도구를 사용한다. 프로젝트 루트에서 아래 명령을 실행한다. Cargo의 기본 출력 경로를 기준으로 Studio와 `ezc.exe`를 같은 폴더에 둔다. 첫 빌드에는 의존성을 내려받아야 할 수 있다. `Cargo.lock`에 고정된 패키지가 로컬에 준비되어 있으면 `--offline`을 추가할 수 있다.
 
@@ -77,7 +93,9 @@ Copy-Item -LiteralPath .\build\ezc.exe -Destination .\target\release\ezc.exe
 .\target\release\ez-studio.exe .\examples
 ```
 
-`g++`는 C++20과 `__int128`을 지원해야 한다. PATH를 먼저 확인하고 Windows의 기본 MSYS2 설치 위치인 `C:\msys64\mingw64\bin`과 `C:\msys64\ucrt64\bin`도 탐색한다. 다른 위치에 설치했다면 **Tools**에서 도구 경로를 지정한다. 신뢰하는 로컬 코드와 도구만 실행한다. [실행 한도](docs/EXECUTION.md)는 보안 격리를 보장하지 않는다.
+Studio와 `ezc`의 [도구 선택 순서](docs/TOOLCHAIN.md)는 명시한 경로, 내장 LLVM-MinGW, 시스템 PATH의 `g++`·`clang++`다. 실행 중 MSYS2의 기본 설치 위치를 자동으로 찾지 않는다. 직접 빌드한 Studio에서는 **Tools → C++20**에 절대 경로를 지정하거나 실행 전 PATH를 설정한다. 신뢰하는 로컬 코드와 도구만 실행한다. [실행 한도](docs/EXECUTION.md)는 보안 격리를 보장하지 않는다.
+
+설치본과 ZIP을 만들 때는 [배포 환경](docs/DISTRIBUTION.md)을 준비하고 PowerShell 7.2 이상에서 `pwsh -File scripts/build-release.ps1`을 실행한다.
 
 ### 오답 한 건을 고치고 제출 파일 만들기
 
@@ -207,6 +225,8 @@ python tests/test_problem.py --ezc build/ezc.exe
 python tests/test_generate.py --ezc build/ezc.exe
 python tests/test_domains.py --ezc build/ezc.exe
 python tests/test_dimensions.py --ezc build/ezc.exe
+python tests/test_dp_reference.py --ezc build/ezc.exe
+python tests/test_dp_strategies.py --ezc build/ezc.exe
 python -B benchmarks/m2_portability.py --ezc build/ezc.exe
 g++ -std=c++20 -O2 -pthread tests/test_runner.cpp -o build/test_runner.exe
 .\build\test_runner.exe

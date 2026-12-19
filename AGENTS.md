@@ -1,6 +1,6 @@
 # ez 개발 규칙
 
-현재 기준은 **ez 0.8.0 · M7**다. 언어 이름은 ez, 소스 확장자는 `.ez`, 컴파일러는 `ezc`, Windows 앱은 ez Studio다. 예전 확장자의 자동 인식·변환·실행은 지원하지 않는다. 독립 C++20 소스와 헤더는 [연동 규칙](docs/CPP_INTEGRATION.md)을 따른다. 다음 단계는 [M8 선언식과 검증 가능한 최적화](docs/HANDOFF.md)이다.
+현재 기준은 **ez 0.9.0 · M8**이다. 언어 이름은 ez, 소스 확장자는 `.ez`, 컴파일러는 `ezc`, Windows 앱은 ez Studio다. 예전 확장자의 자동 인식·변환·실행은 지원하지 않는다. 독립 C++20 소스와 헤더는 [연동 규칙](docs/CPP_INTEGRATION.md)을 따른다. 다음 단계는 [M9 선택형 JIT와 실전 평가](docs/HANDOFF.md)다.
 
 M1 이후에는 [IR 계약](docs/IR_DESIGN.md), [백엔드](docs/BACKENDS.md), [최적화](docs/OPTIMIZATION.md)를 함께 확인한다. 파서는 C++을 만들지 않는다. 타입과 심벌은 HIR에서 확정하며 IR은 C++ 이름과 분리한다. 새 연산에는 음성 진단, 두 프로필, 독립 기대값 및 IR 대조 검사를 추가한다. 부호 있는 오버플로와 범위 밖 접근을 C++의 정의되지 않은 동작으로 넘기지 않는다. 오프라인 AOT 경로에 필수 VM·GC·LLVM·JIT를 넣지 않는다.
 
@@ -23,6 +23,11 @@ M4 이후 [상호운용](docs/CPP_INTEGRATION.md)과 [자료구조](docs/STDLIB.
 
 - [ADR 0011](docs/adr/0011-m7-cost-interaction.md)에 따라 [비용 단위](docs/COST.md)를 먼저 고정한다. Release IR의 분류와 계측을 대조하고 독립 계산한 사례로 분기·단락·조기 종료·미확인 상계를 검사한다. 미측정과 실제 0을 구분하고 상계를 얻지 못하면 `unknown`을 유지한다.
 - [대화 규약](docs/INTERACTIVE.md)을 바꾸면 양쪽 자식의 한도·취소, 지연과 미전달, 순서와 종료, 원본 바이트와 재생의 첫 차이를 검사한다. 두 프로토콜은 [독립 대조](benchmarks/m7_interact.py)에서 확인한다. 기록에 든 바이트는 데이터로만 사용한다. 숨은 값과 원본 메시지를 담은 `*.record`는 커밋하지 않는다.
+
+## M8 점화식과 Windows 배포 변경
+
+- [점화식](docs/DP.md)과 [ADR 0012](docs/adr/0012-m8-dp.md)의 기준 계산 순서와 동률 처리를 유지한다. [독립 기대값](tests/test_dp_reference.py)과 [전략 검사](tests/test_dp_strategies.py)로 표의 값, 선행 좌표, 관측 결과와 실행 오류를 대조한다. 변환의 전제를 확인할 수 없으면 `reference`를 선택하고 `check --explain`과 Studio **Complexity**에 요청·선택·이유를 일관되게 표시한다.
+- [Studio](docs/IDE_DESIGN.md)와 CLI는 [도구 탐색](docs/TOOLCHAIN.md)을 공유한다. 명시한 경로, 내장 도구, 시스템 PATH 순서를 지키고 프로젝트의 실행 파일을 자동 선택하지 않는다. Windows 빌드에 UTF-8 매니페스트를 링크한다. [Full 설치본과 Portable](docs/DISTRIBUTION.md)은 개발 도구를 PATH에서 뺀 상태로 [첫 실행](docs/INSTALLATION.md), F5, 내보내기, 도구 복원과 한글 경로를 확인한다. Lite와 CLI의 외부 컴파일러 요구 사항을 구분한다.
 
 ## 변경을 시작할 때
 
