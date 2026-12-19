@@ -8,12 +8,18 @@ permissions:
 jobs:
   bootstrap:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [g++, clang++]
+    env:
+      CXX: ${{ matrix.compiler }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Toolchain
         run: |
-          g++ --version
+          "$CXX" --version
           python3 --version
       - name: Compile and verify AL
         run: make test
