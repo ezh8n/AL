@@ -1,0 +1,31 @@
+{
+  "id": 1395,
+  "title": "스위치",
+  "source": "https://acmicpc.net/problem/1395",
+  "checked_on": "2026-12-19",
+  "difficulty": "Platinum",
+  "level": 18,
+  "tier": "Platinum III",
+  "tier_source": "https://github.com/Hiyabye/solvedac/blob/4c67dbc6dcec323dd3af0c03d639077aabb66389/data/01xxx/1395.json",
+  "time_ms": 1000,
+  "memory_mb": 128,
+  "min_n": 2,
+  "max_n": 100000,
+  "min_operations": 1,
+  "max_operations": 100000,
+  "index_base": 1,
+  "right_inclusive": true,
+  "input": "N M, 0 l r은 구간 반전, 1 l r은 켜진 개수 질의",
+  "output": "질의별 켜진 개수",
+  "constraints": "처음에는 모두 꺼져 있다.",
+  "variants": [
+    "manual.ez"
+  ],
+  "sample": {
+    "number": 1,
+    "input": "tests/sample.in",
+    "output": "tests/sample.out"
+  },
+  "reference": "reference.cpp",
+  "reference_scope": "small"
+}

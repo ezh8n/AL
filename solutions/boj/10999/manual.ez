@@ -1,0 +1,54 @@
+# t[v] includes this node's increment, but not those of its ancestors.
+fn build(a: int[], t: mut int[], v: int, l: int, r: int) -> int:
+    if l == r:
+        return 0
+    if r-l == 1:
+        t[v] = a[l]
+    else:
+        mid = (l+r)/2
+        left = build(a, t, v*2, l, mid)
+        right = build(a, t, v*2+1, mid, r)
+        t[v] = wrapping_add(left, right)
+    return t[v]
+
+# All calls satisfy l <= first <= last <= r. An empty update is the identity.
+fn increase(t: mut int[], z: mut int[], v: int, l: int, r: int, first: int, last: int, x: int) -> int:
+    if first == last:
+        return t[v]
+    t[v] = wrapping_add(t[v], wrapping_mul(last-first, x))
+    if first == l and last == r:
+        z[v] = wrapping_add(z[v], x)
+    else:
+        mid = (l+r)/2
+        if first < mid:
+            ignored = increase(t, z, v*2, l, mid, first, min(last,mid), x)
+        if last > mid:
+            ignored = increase(t, z, v*2+1, mid, r, max(first,mid), last, x)
+    return t[v]
+
+# A partial query collects each pending increment exactly once.
+fn total(t: int[], z: int[], v: int, l: int, r: int, first: int, last: int) -> int:
+    if first == last:
+        return 0
+    if first == l and last == r:
+        return t[v]
+    value = wrapping_mul(last-first, z[v])
+    mid = (l+r)/2
+    if first < mid:
+        value = wrapping_add(value, total(t, z, v*2, l, mid, first, min(last,mid)))
+    if last > mid:
+        value = wrapping_add(value, total(t, z, v*2+1, mid, r, max(first,mid), last))
+    return value
+
+read n, m, k: int
+read a: int[n]
+t: int[4*n+4] = 0
+z: int[4*n+4] = 0
+ignored = build(a, t, 1, 0, n)
+repeat m+k:
+    read op, l, r: int
+    if op == 1:
+        read x: int
+        ignored = increase(t, z, 1, 0, n, l-1, r, x)
+    else:
+        print total(t, z, 1, 0, n, l-1, r)

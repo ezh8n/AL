@@ -1,0 +1,38 @@
+# Each checked Fenwick holds the low and high signed limbs in separate halves.
+fn combine(low: int, high: int) -> int:
+    return wrapping_add(low, wrapping_mul(high, 4294967296))
+
+read n, m, k: int
+read initial: int[1..=n]
+for i in 2..=n:
+    initial[i] = wrapping_add(initial[i], initial[i-1])
+
+slope: fenwick[1..=2*n]
+offset: fenwick[1..=2*n]
+base = 4294967296
+repeat m+k:
+    read op, l, r: int
+    if op == 1:
+        read x: int
+        # A difference at p contributes delta * (i-p+1) to prefix i.
+        weighted = wrapping_mul(x, l-1)
+        add(slope, l, x%base)
+        add(slope, n+l, x/base)
+        add(offset, l, weighted%base)
+        add(offset, n+l, weighted/base)
+        if r < n:
+            weighted = wrapping_mul(x, r)
+            add(slope, r+1, -(x%base))
+            add(slope, n+r+1, -(x/base))
+            add(offset, r+1, -(weighted%base))
+            add(offset, n+r+1, -(weighted/base))
+    else:
+        a = combine(prefix(slope,r+1), query(slope,n+1,n+r+1))
+        b = combine(prefix(offset,r+1), query(offset,n+1,n+r+1))
+        value = wrapping_add(initial[r], wrapping_sub(wrapping_mul(r,a), b))
+        if l > 1:
+            a = combine(prefix(slope,l), query(slope,n+1,n+l))
+            b = combine(prefix(offset,l), query(offset,n+1,n+l))
+            left = wrapping_add(initial[l-1], wrapping_sub(wrapping_mul(l-1,a), b))
+            value = wrapping_sub(value, left)
+        print value

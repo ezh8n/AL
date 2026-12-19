@@ -1,0 +1,31 @@
+# The low bit equals (x XOR (x-1) + 1) / 2 for x > 0.
+fn lowbit(x: int) -> int:
+    return (bit_xor(x, x-1)+1)/2
+
+fn update(tree: mut int[], p: int, delta: int) -> int:
+    i = p
+    while i < end(tree):
+        tree[i] += delta
+        i += lowbit(i)
+    return 0
+
+fn at(tree: int[], p: int) -> int:
+    i = p
+    value = 0
+    while i > 0:
+        value += tree[i]
+        i -= lowbit(i)
+    return value
+
+read n: int
+read a: int[1..=n]
+tree: int[1..=n] = 0
+read m: int
+repeat m:
+    read op, l: int
+    if op == 1:
+        read r, k: int
+        ignored = update(tree, l, k)
+        ignored = update(tree, r+1, -k)
+    else:
+        print a[l]+at(tree, l)

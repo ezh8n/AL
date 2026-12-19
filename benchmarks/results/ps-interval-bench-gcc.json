@@ -1,0 +1,2135 @@
+{
+  "version": 1,
+  "id": 10999,
+  "seed": 1099901,
+  "quick": false,
+  "correct": true,
+  "accepted_boj": false,
+  "cpu": "Intel(R) Core(TM) Ultra 5 125H",
+  "cores": 18,
+  "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "ezc": "ezc 0.9.0",
+  "ezc_sha256": "b14d0dcaa0063ea7b6cd58194a6960b2c331517ee3d248a4a7c6a95923db0c1b",
+  "script_sha256": "1b5df71272545b072a927a8030bfab34c881baa443dc82146227f2c1a2fa6b2a",
+  "generator_sha256": "b9a5b4f3a20052c37970b6601b730d7a9c28a5eeba48286dd8305f9b47b618d1",
+  "launcher_sha256": "ad01d1392d05487c6858f1f11b1f16d58d9cdf0f59e0c735d35b53e9d053b768",
+  "variants": [
+    "manual",
+    "library",
+    "fenwick",
+    "reference"
+  ],
+  "flags": {
+    "release": [
+      "-std=c++20",
+      "-O2"
+    ],
+    "debug": [
+      "-std=c++20",
+      "-O0"
+    ]
+  },
+  "build_repetitions": 3,
+  "build_order": [
+    [
+      "manual-release",
+      "fenwick-debug",
+      "manual-debug",
+      "reference-release",
+      "fenwick-release",
+      "reference-debug",
+      "library-debug",
+      "library-release"
+    ],
+    [
+      "manual-release",
+      "library-release",
+      "fenwick-release",
+      "fenwick-debug",
+      "reference-release",
+      "reference-debug",
+      "manual-debug",
+      "library-debug"
+    ],
+    [
+      "manual-release",
+      "reference-release",
+      "reference-debug",
+      "library-debug",
+      "library-release",
+      "manual-debug",
+      "fenwick-debug",
+      "fenwick-release"
+    ]
+  ],
+  "build_columns": [
+    "ezc_export_ns",
+    "native_compile_ns",
+    "total_ns"
+  ],
+  "warmups": 2,
+  "trials": 10,
+  "run_columns": [
+    "wall_ns",
+    "user_us",
+    "system_us",
+    "peak_bytes"
+  ],
+  "note": "First two execution samples excluded; ratios use medians vs same-profile C++20. Fenwick is an algorithm alternative; goals apply only to Release lazy trees.",
+  "builds": {
+    "manual-release": {
+      "source": {
+        "bytes": 1783,
+        "lines": 54,
+        "tokens": 568,
+        "sha256": "ca6dc2df5b3c80023b11744adeaa9398038036551addd3901f47c47d332a5339"
+      },
+      "generated": {
+        "bytes": 6480,
+        "lines": 141,
+        "tokens": 2244,
+        "sha256": "ae2173a3f2367ee1806908841c4b31a88e8af996ef31d3b627fb2a57359724e4"
+      },
+      "binary_bytes": 17752,
+      "binary_sha256": "397b717dcdb85f8018be05c6703d955e859c06e33e35bb9eb70f880ec6824454",
+      "array_owners": 3,
+      "fenwick_owners": 0,
+      "emitted_functions": 3,
+      "samples": [
+        [
+          30934144,
+          678297782,
+          709231926
+        ],
+        [
+          50130707,
+          867582326,
+          917713033
+        ],
+        [
+          49758417,
+          838338350,
+          888096767
+        ]
+      ],
+      "emit_ns": {
+        "median": 49758417,
+        "mad": 372290
+      },
+      "cxx_ns": {
+        "median": 838338350,
+        "mad": 29243976
+      },
+      "build_ns": {
+        "median": 888096767,
+        "mad": 29616266
+      }
+    },
+    "fenwick-debug": {
+      "source": {
+        "bytes": 1431,
+        "lines": 38,
+        "tokens": 412,
+        "sha256": "32fabe4cdcc7eba17831fba18a3dad266f82a79aeb67aef372b8d86c75c60f09"
+      },
+      "generated": {
+        "bytes": 9227,
+        "lines": 181,
+        "tokens": 3207,
+        "sha256": "e763db7b60955f1b140e870c5a8f91561edf950838106719f1803317231eb53d"
+      },
+      "binary_bytes": 42048,
+      "binary_sha256": "b06bc5bedb3780a87f9e749d4421619e5321edf78cc061532dd3d70100d279af",
+      "array_owners": 1,
+      "fenwick_owners": 2,
+      "emitted_functions": 1,
+      "samples": [
+        [
+          42204823,
+          755637176,
+          797841999
+        ],
+        [
+          48892173,
+          942899231,
+          991791404
+        ],
+        [
+          40285427,
+          734362932,
+          774648359
+        ]
+      ],
+      "emit_ns": {
+        "median": 42204823,
+        "mad": 1919396
+      },
+      "cxx_ns": {
+        "median": 755637176,
+        "mad": 21274244
+      },
+      "build_ns": {
+        "median": 797841999,
+        "mad": 23193640
+      }
+    },
+    "manual-debug": {
+      "source": {
+        "bytes": 1783,
+        "lines": 54,
+        "tokens": 568,
+        "sha256": "ca6dc2df5b3c80023b11744adeaa9398038036551addd3901f47c47d332a5339"
+      },
+      "generated": {
+        "bytes": 6520,
+        "lines": 141,
+        "tokens": 2259,
+        "sha256": "dfa7d18e96d20da9c17fcf3078cf00cb36aae5c28b1a107501909d16071e289d"
+      },
+      "binary_bytes": 36912,
+      "binary_sha256": "cc3c89c878f00201a88f1e4861abf0077346b470f3c27b5740304881e7a1178c",
+      "array_owners": 3,
+      "fenwick_owners": 0,
+      "emitted_functions": 3,
+      "samples": [
+        [
+          34147210,
+          761378276,
+          795525486
+        ],
+        [
+          62399516,
+          842618159,
+          905017675
+        ],
+        [
+          51035306,
+          631365631,
+          682400937
+        ]
+      ],
+      "emit_ns": {
+        "median": 51035306,
+        "mad": 11364210
+      },
+      "cxx_ns": {
+        "median": 761378276,
+        "mad": 81239883
+      },
+      "build_ns": {
+        "median": 795525486,
+        "mad": 109492189
+      }
+    },
+    "reference-release": {
+      "source": {
+        "bytes": 2140,
+        "lines": 75,
+        "tokens": 753,
+        "sha256": "4c4ba7da626dd9520513df92805e7a0d1b87d775082ada685c090894929ee6da"
+      },
+      "generated": null,
+      "binary_bytes": 21488,
+      "binary_sha256": "8bd98737d20161a0e68ab3b143f00d53b9d7e48901d4c41980f42ed31c91e4b3",
+      "samples": [
+        [
+          0,
+          1142520983,
+          1142520983
+        ],
+        [
+          0,
+          993757343,
+          993757343
+        ],
+        [
+          0,
+          722346535,
+          722346535
+        ]
+      ],
+      "emit_ns": {
+        "median": 0,
+        "mad": 0
+      },
+      "cxx_ns": {
+        "median": 993757343,
+        "mad": 148763640
+      },
+      "build_ns": {
+        "median": 993757343,
+        "mad": 148763640
+      }
+    },
+    "fenwick-release": {
+      "source": {
+        "bytes": 1431,
+        "lines": 38,
+        "tokens": 412,
+        "sha256": "32fabe4cdcc7eba17831fba18a3dad266f82a79aeb67aef372b8d86c75c60f09"
+      },
+      "generated": {
+        "bytes": 9179,
+        "lines": 181,
+        "tokens": 3183,
+        "sha256": "b2725d6cce6dea881823d1ee5706e9e87e8ff8c60df04aec9a4a4c13e03d8dc9"
+      },
+      "binary_bytes": 25920,
+      "binary_sha256": "153f90f767610679affef23b74c3da696c1e32941a897341256672cbb40c7d0d",
+      "array_owners": 1,
+      "fenwick_owners": 2,
+      "emitted_functions": 1,
+      "samples": [
+        [
+          43040494,
+          974206286,
+          1017246780
+        ],
+        [
+          41988315,
+          1099094801,
+          1141083116
+        ],
+        [
+          97202727,
+          993689996,
+          1090892723
+        ]
+      ],
+      "emit_ns": {
+        "median": 43040494,
+        "mad": 1052179
+      },
+      "cxx_ns": {
+        "median": 993689996,
+        "mad": 19483710
+      },
+      "build_ns": {
+        "median": 1090892723,
+        "mad": 50190393
+      }
+    },
+    "reference-debug": {
+      "source": {
+        "bytes": 2140,
+        "lines": 75,
+        "tokens": 753,
+        "sha256": "4c4ba7da626dd9520513df92805e7a0d1b87d775082ada685c090894929ee6da"
+      },
+      "generated": null,
+      "binary_bytes": 36704,
+      "binary_sha256": "4437e6a4d11fc04ed13a9541e1ed065bc574218fa9a2efe097a90ecf9de30330",
+      "samples": [
+        [
+          0,
+          768309726,
+          768309726
+        ],
+        [
+          0,
+          1100549738,
+          1100549738
+        ],
+        [
+          0,
+          725765617,
+          725765617
+        ]
+      ],
+      "emit_ns": {
+        "median": 0,
+        "mad": 0
+      },
+      "cxx_ns": {
+        "median": 768309726,
+        "mad": 42544109
+      },
+      "build_ns": {
+        "median": 768309726,
+        "mad": 42544109
+      }
+    },
+    "library-debug": {
+      "source": {
+        "bytes": 354,
+        "lines": 14,
+        "tokens": 130,
+        "sha256": "dd6432c0816d481eba0ffd1643814d9dc6535ba2fdede9f92038021226d33f33"
+      },
+      "generated": {
+        "bytes": 6898,
+        "lines": 142,
+        "tokens": 2487,
+        "sha256": "3ea49f2e43792cd2e1c11cd9b85b44e55565c0854165c65e80d34fb1a2226c78"
+      },
+      "binary_bytes": 36960,
+      "binary_sha256": "29a76e46c1996da4823b158749de1ff6f1f58463a2d23b45fdd0e66156362353",
+      "array_owners": 3,
+      "fenwick_owners": 0,
+      "emitted_functions": 3,
+      "samples": [
+        [
+          40855818,
+          875890544,
+          916746362
+        ],
+        [
+          35500259,
+          993962983,
+          1029463242
+        ],
+        [
+          44305720,
+          734115238,
+          778420958
+        ]
+      ],
+      "emit_ns": {
+        "median": 40855818,
+        "mad": 3449902
+      },
+      "cxx_ns": {
+        "median": 875890544,
+        "mad": 118072439
+      },
+      "build_ns": {
+        "median": 916746362,
+        "mad": 112716880
+      }
+    },
+    "library-release": {
+      "source": {
+        "bytes": 354,
+        "lines": 14,
+        "tokens": 130,
+        "sha256": "dd6432c0816d481eba0ffd1643814d9dc6535ba2fdede9f92038021226d33f33"
+      },
+      "generated": {
+        "bytes": 6858,
+        "lines": 142,
+        "tokens": 2472,
+        "sha256": "9f62229a5a635304f9cfb3b7a6a0c8b40bd0b553e6191366a10d2c8c02e15de0"
+      },
+      "binary_bytes": 21824,
+      "binary_sha256": "0a85a58981ebff79cecd500d7b8eb0e427eecf24cb96376e5a0b824d351fca5f",
+      "array_owners": 3,
+      "fenwick_owners": 0,
+      "emitted_functions": 3,
+      "samples": [
+        [
+          46838504,
+          886650623,
+          933489127
+        ],
+        [
+          48290519,
+          1169560655,
+          1217851174
+        ],
+        [
+          42646397,
+          684358150,
+          727004547
+        ]
+      ],
+      "emit_ns": {
+        "median": 46838504,
+        "mad": 1452015
+      },
+      "cxx_ns": {
+        "median": 886650623,
+        "mad": 202292473
+      },
+      "build_ns": {
+        "median": 933489127,
+        "mad": 206484580
+      }
+    }
+  },
+  "cases": [
+    {
+      "n": 32768,
+      "changes": 10000,
+      "queries": 10000,
+      "correct": true,
+      "stdin_bytes": 707538,
+      "stdin_sha256": "3cd9a9ff33ece051b94f100a1facd8ce53d46a313f911779597a550c5f1794a9",
+      "stdout_sha256": "68757487dc2319ed83bb46cfc29051350efc33c7d95297a23df6ef5d93652090",
+      "schedule": [
+        [
+          "reference-release",
+          "reference-debug",
+          "manual-release",
+          "library-release",
+          "fenwick-debug",
+          "library-debug",
+          "manual-debug",
+          "fenwick-release"
+        ],
+        [
+          "fenwick-release",
+          "manual-debug",
+          "library-debug",
+          "fenwick-debug",
+          "library-release",
+          "manual-release",
+          "reference-debug",
+          "reference-release"
+        ],
+        [
+          "fenwick-debug",
+          "manual-release",
+          "library-release",
+          "library-debug",
+          "fenwick-release",
+          "reference-release",
+          "manual-debug",
+          "reference-debug"
+        ],
+        [
+          "reference-debug",
+          "manual-debug",
+          "reference-release",
+          "fenwick-release",
+          "library-debug",
+          "library-release",
+          "manual-release",
+          "fenwick-debug"
+        ],
+        [
+          "manual-release",
+          "manual-debug",
+          "reference-debug",
+          "fenwick-release",
+          "fenwick-debug",
+          "reference-release",
+          "library-debug",
+          "library-release"
+        ],
+        [
+          "library-release",
+          "library-debug",
+          "reference-release",
+          "fenwick-debug",
+          "fenwick-release",
+          "reference-debug",
+          "manual-debug",
+          "manual-release"
+        ],
+        [
+          "library-release",
+          "manual-release",
+          "manual-debug",
+          "reference-release",
+          "library-debug",
+          "reference-debug",
+          "fenwick-release",
+          "fenwick-debug"
+        ],
+        [
+          "fenwick-debug",
+          "fenwick-release",
+          "reference-debug",
+          "library-debug",
+          "reference-release",
+          "manual-debug",
+          "manual-release",
+          "library-release"
+        ],
+        [
+          "library-release",
+          "fenwick-release",
+          "fenwick-debug",
+          "manual-debug",
+          "manual-release",
+          "library-debug",
+          "reference-debug",
+          "reference-release"
+        ],
+        [
+          "reference-release",
+          "reference-debug",
+          "library-debug",
+          "manual-release",
+          "manual-debug",
+          "fenwick-debug",
+          "fenwick-release",
+          "library-release"
+        ],
+        [
+          "library-debug",
+          "library-release",
+          "manual-debug",
+          "fenwick-release",
+          "reference-debug",
+          "reference-release",
+          "fenwick-debug",
+          "manual-release"
+        ],
+        [
+          "manual-release",
+          "fenwick-debug",
+          "reference-release",
+          "reference-debug",
+          "fenwick-release",
+          "manual-debug",
+          "library-release",
+          "library-debug"
+        ]
+      ],
+      "results": {
+        "manual-release": {
+          "samples": [
+            [
+              12609890,
+              9973,
+              0,
+              5664768
+            ],
+            [
+              13446926,
+              6354,
+              0,
+              5570560
+            ],
+            [
+              11180416,
+              10618,
+              0,
+              5738496
+            ],
+            [
+              10797883,
+              10390,
+              0,
+              5599232
+            ],
+            [
+              13650260,
+              0,
+              3996,
+              5672960
+            ],
+            [
+              9773830,
+              0,
+              0,
+              5529600
+            ],
+            [
+              10193880,
+              9770,
+              0,
+              5632000
+            ],
+            [
+              10117067,
+              0,
+              9571,
+              5644288
+            ],
+            [
+              10830985,
+              10410,
+              0,
+              5722112
+            ],
+            [
+              9810984,
+              4216,
+              0,
+              5566464
+            ],
+            [
+              9557034,
+              5747,
+              0,
+              5533696
+            ],
+            [
+              9787726,
+              4187,
+              0,
+              5664768
+            ]
+          ],
+          "wall_ns": {
+            "median": 10155473.5,
+            "mad": 490041.5
+          },
+          "peak_bytes": {
+            "median": 5638144.0,
+            "mad": 55296.0
+          },
+          "max_peak_bytes": 5738496,
+          "time_ratio": 0.7029505484021876,
+          "memory_ratio": 1.0091642228739004,
+          "debug_over_release": 4.154493731877691,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true
+        },
+        "manual-debug": {
+          "samples": [
+            [
+              46016267,
+              35653,
+              8913,
+              5734400
+            ],
+            [
+              47123135,
+              34868,
+              8717,
+              5677056
+            ],
+            [
+              45322094,
+              35084,
+              8771,
+              5545984
+            ],
+            [
+              44142644,
+              42736,
+              0,
+              5730304
+            ],
+            [
+              44367017,
+              32262,
+              10754,
+              5652480
+            ],
+            [
+              42358741,
+              33161,
+              0,
+              5652480
+            ],
+            [
+              43127829,
+              41751,
+              0,
+              5607424
+            ],
+            [
+              41759679,
+              24186,
+              8062,
+              5541888
+            ],
+            [
+              41360967,
+              38825,
+              0,
+              5677056
+            ],
+            [
+              41348304,
+              20609,
+              20609,
+              5681152
+            ],
+            [
+              42022961,
+              29157,
+              9719,
+              5668864
+            ],
+            [
+              41699646,
+              37499,
+              0,
+              5586944
+            ]
+          ],
+          "wall_ns": {
+            "median": 42190851.0,
+            "mad": 836215.5
+          },
+          "peak_bytes": {
+            "median": 5652480.0,
+            "mad": 36864.0
+          },
+          "max_peak_bytes": 5730304,
+          "time_ratio": 1.668014255837705,
+          "memory_ratio": 1.0095098756400878,
+          "debug_over_release": 4.154493731877691
+        },
+        "library-release": {
+          "samples": [
+            [
+              14099912,
+              5031,
+              0,
+              5545984
+            ],
+            [
+              13531487,
+              5814,
+              5814,
+              5603328
+            ],
+            [
+              14025763,
+              6012,
+              6012,
+              5636096
+            ],
+            [
+              13642610,
+              6485,
+              0,
+              5730304
+            ],
+            [
+              11575449,
+              5058,
+              5058,
+              5529600
+            ],
+            [
+              12336923,
+              11817,
+              0,
+              5627904
+            ],
+            [
+              12271115,
+              8580,
+              0,
+              5648384
+            ],
+            [
+              12384275,
+              0,
+              8277,
+              5636096
+            ],
+            [
+              11304922,
+              0,
+              10889,
+              5541888
+            ],
+            [
+              11530530,
+              11368,
+              0,
+              5652480
+            ],
+            [
+              11032472,
+              0,
+              1240,
+              5648384
+            ],
+            [
+              11746354,
+              4324,
+              0,
+              5644288
+            ]
+          ],
+          "wall_ns": {
+            "median": 12008734.5,
+            "mad": 455745.0
+          },
+          "peak_bytes": {
+            "median": 5640192.0,
+            "mad": 10240.0
+          },
+          "max_peak_bytes": 5730304,
+          "time_ratio": 0.8312312077217542,
+          "memory_ratio": 1.0095307917888563,
+          "debug_over_release": 3.2635640333292404,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true
+        },
+        "library-debug": {
+          "samples": [
+            [
+              45492164,
+              40743,
+              0,
+              5652480
+            ],
+            [
+              43067675,
+              33902,
+              0,
+              5677056
+            ],
+            [
+              43115981,
+              41794,
+              0,
+              5730304
+            ],
+            [
+              43332744,
+              40222,
+              0,
+              5550080
+            ],
+            [
+              46064582,
+              44648,
+              0,
+              5607424
+            ],
+            [
+              40720906,
+              29585,
+              9861,
+              5668864
+            ],
+            [
+              36798195,
+              26723,
+              8907,
+              5656576
+            ],
+            [
+              38108169,
+              36192,
+              0,
+              5677056
+            ],
+            [
+              36873279,
+              33596,
+              0,
+              5652480
+            ],
+            [
+              38829437,
+              34733,
+              0,
+              5578752
+            ],
+            [
+              38737836,
+              32276,
+              0,
+              5681152
+            ],
+            [
+              39553111,
+              39337,
+              0,
+              5586944
+            ]
+          ],
+          "wall_ns": {
+            "median": 39191274.0,
+            "mad": 1923813.5
+          },
+          "peak_bytes": {
+            "median": 5654528.0,
+            "mad": 36864.0
+          },
+          "max_peak_bytes": 5730304,
+          "time_ratio": 1.5494260529715693,
+          "memory_ratio": 1.0098756400877835,
+          "debug_over_release": 3.2635640333292404
+        },
+        "fenwick-release": {
+          "samples": [
+            [
+              8904735,
+              5038,
+              0,
+              4497408
+            ],
+            [
+              6731806,
+              6357,
+              0,
+              4599808
+            ],
+            [
+              7101793,
+              0,
+              314,
+              4603904
+            ],
+            [
+              7334486,
+              0,
+              6901,
+              4644864
+            ],
+            [
+              6608545,
+              2486,
+              0,
+              4648960
+            ],
+            [
+              6824022,
+              0,
+              0,
+              4526080
+            ],
+            [
+              5809348,
+              5510,
+              0,
+              4665344
+            ],
+            [
+              6661208,
+              0,
+              1283,
+              4501504
+            ],
+            [
+              6707689,
+              0,
+              6409,
+              4591616
+            ],
+            [
+              6489906,
+              6378,
+              0,
+              4587520
+            ],
+            [
+              5804366,
+              5559,
+              0,
+              4562944
+            ],
+            [
+              8363286,
+              7271,
+              0,
+              4595712
+            ]
+          ],
+          "wall_ns": {
+            "median": 6684448.5,
+            "mad": 305943.5
+          },
+          "peak_bytes": {
+            "median": 4593664.0,
+            "mad": 40960.0
+          },
+          "max_peak_bytes": 4665344,
+          "time_ratio": 0.4626900694331171,
+          "memory_ratio": 0.8222140762463344,
+          "debug_over_release": 3.474397326869973
+        },
+        "fenwick-debug": {
+          "samples": [
+            [
+              25752610,
+              19083,
+              0,
+              4575232
+            ],
+            [
+              24773914,
+              23828,
+              0,
+              4603904
+            ],
+            [
+              23976641,
+              22862,
+              0,
+              4517888
+            ],
+            [
+              23161104,
+              18712,
+              0,
+              4468736
+            ],
+            [
+              24261713,
+              11731,
+              11731,
+              4591616
+            ],
+            [
+              23168186,
+              22381,
+              0,
+              4530176
+            ],
+            [
+              23280674,
+              19031,
+              0,
+              4595712
+            ],
+            [
+              21826514,
+              21046,
+              0,
+              4653056
+            ],
+            [
+              21984430,
+              13226,
+              0,
+              4501504
+            ],
+            [
+              25180589,
+              13478,
+              6739,
+              4505600
+            ],
+            [
+              24208895,
+              23975,
+              0,
+              4575232
+            ],
+            [
+              22142815,
+              22026,
+              0,
+              4603904
+            ]
+          ],
+          "wall_ns": {
+            "median": 23224430.0,
+            "mad": 1010874.0
+          },
+          "peak_bytes": {
+            "median": 4552704.0,
+            "mad": 45056.0
+          },
+          "max_peak_bytes": 4653056,
+          "time_ratio": 0.9181772684249688,
+          "memory_ratio": 0.8130943672275055,
+          "debug_over_release": 3.474397326869973
+        },
+        "reference-release": {
+          "samples": [
+            [
+              14521075,
+              5224,
+              5224,
+              5603328
+            ],
+            [
+              15935832,
+              15179,
+              0,
+              5742592
+            ],
+            [
+              15713240,
+              5696,
+              5696,
+              5558272
+            ],
+            [
+              16179704,
+              8702,
+              0,
+              5586944
+            ],
+            [
+              15795772,
+              7176,
+              0,
+              5578752
+            ],
+            [
+              14059977,
+              0,
+              9236,
+              5738496
+            ],
+            [
+              13296712,
+              12764,
+              0,
+              5545984
+            ],
+            [
+              13139989,
+              12646,
+              0,
+              5582848
+            ],
+            [
+              14470827,
+              10957,
+              0,
+              5586944
+            ],
+            [
+              13295162,
+              4940,
+              0,
+              5611520
+            ],
+            [
+              17132459,
+              5752,
+              5752,
+              5726208
+            ],
+            [
+              14423022,
+              9462,
+              0,
+              5730304
+            ]
+          ],
+          "wall_ns": {
+            "median": 14446924.5,
+            "mad": 1209039.0
+          },
+          "peak_bytes": {
+            "median": 5586944.0,
+            "mad": 26624.0
+          },
+          "max_peak_bytes": 5738496,
+          "time_ratio": 1.0,
+          "memory_ratio": 1.0,
+          "debug_over_release": 1.7508265513535424
+        },
+        "reference-debug": {
+          "samples": [
+            [
+              30103047,
+              22575,
+              0,
+              5582848
+            ],
+            [
+              26339915,
+              16967,
+              8483,
+              5586944
+            ],
+            [
+              28822635,
+              25467,
+              0,
+              5734400
+            ],
+            [
+              28670940,
+              27748,
+              0,
+              5615616
+            ],
+            [
+              26455056,
+              14271,
+              7135,
+              5574656
+            ],
+            [
+              24459774,
+              19990,
+              0,
+              5574656
+            ],
+            [
+              26537400,
+              23811,
+              0,
+              5611520
+            ],
+            [
+              24180657,
+              15567,
+              7783,
+              5730304
+            ],
+            [
+              23725121,
+              15883,
+              0,
+              5586944
+            ],
+            [
+              23882710,
+              15396,
+              7698,
+              5574656
+            ],
+            [
+              25552505,
+              18443,
+              0,
+              5550080
+            ],
+            [
+              25035613,
+              15803,
+              7901,
+              5734400
+            ]
+          ],
+          "wall_ns": {
+            "median": 25294059.0,
+            "mad": 1202169.0
+          },
+          "peak_bytes": {
+            "median": 5599232.0,
+            "mad": 24576.0
+          },
+          "max_peak_bytes": 5734400,
+          "time_ratio": 1.0,
+          "memory_ratio": 1.0,
+          "debug_over_release": 1.7508265513535424
+        }
+      }
+    },
+    {
+      "n": 1000000,
+      "changes": 10000,
+      "queries": 10000,
+      "correct": true,
+      "stdin_bytes": 10787345,
+      "stdin_sha256": "5736766d421dd4d14904f77ec676b68d4b76e1c9929221ffb7bba09b77f99cb8",
+      "stdout_sha256": "ae9461f034f6e4a0d6560615790d32a965fe8bdd7902732695569bf7b2381421",
+      "schedule": [
+        [
+          "library-debug",
+          "reference-release",
+          "fenwick-release",
+          "manual-debug",
+          "manual-release",
+          "library-release",
+          "reference-debug",
+          "fenwick-debug"
+        ],
+        [
+          "fenwick-debug",
+          "reference-debug",
+          "library-release",
+          "manual-release",
+          "manual-debug",
+          "fenwick-release",
+          "reference-release",
+          "library-debug"
+        ],
+        [
+          "manual-debug",
+          "reference-debug",
+          "library-debug",
+          "reference-release",
+          "library-release",
+          "fenwick-release",
+          "manual-release",
+          "fenwick-debug"
+        ],
+        [
+          "fenwick-debug",
+          "manual-release",
+          "fenwick-release",
+          "library-release",
+          "reference-release",
+          "library-debug",
+          "reference-debug",
+          "manual-debug"
+        ],
+        [
+          "library-debug",
+          "library-release",
+          "manual-debug",
+          "reference-debug",
+          "fenwick-release",
+          "fenwick-debug",
+          "manual-release",
+          "reference-release"
+        ],
+        [
+          "reference-release",
+          "manual-release",
+          "fenwick-debug",
+          "fenwick-release",
+          "reference-debug",
+          "manual-debug",
+          "library-release",
+          "library-debug"
+        ],
+        [
+          "library-release",
+          "fenwick-release",
+          "manual-debug",
+          "library-debug",
+          "reference-debug",
+          "fenwick-debug",
+          "reference-release",
+          "manual-release"
+        ],
+        [
+          "manual-release",
+          "reference-release",
+          "fenwick-debug",
+          "reference-debug",
+          "library-debug",
+          "manual-debug",
+          "fenwick-release",
+          "library-release"
+        ],
+        [
+          "library-release",
+          "fenwick-release",
+          "manual-release",
+          "fenwick-debug",
+          "library-debug",
+          "reference-debug",
+          "reference-release",
+          "manual-debug"
+        ],
+        [
+          "manual-debug",
+          "reference-release",
+          "reference-debug",
+          "library-debug",
+          "fenwick-debug",
+          "manual-release",
+          "fenwick-release",
+          "library-release"
+        ],
+        [
+          "reference-debug",
+          "reference-release",
+          "manual-release",
+          "fenwick-release",
+          "manual-debug",
+          "fenwick-debug",
+          "library-release",
+          "library-debug"
+        ],
+        [
+          "library-debug",
+          "library-release",
+          "fenwick-debug",
+          "manual-debug",
+          "fenwick-release",
+          "manual-release",
+          "reference-release",
+          "reference-debug"
+        ]
+      ],
+      "results": {
+        "manual-release": {
+          "samples": [
+            [
+              61372158,
+              29582,
+              29582,
+              75149312
+            ],
+            [
+              54895732,
+              53005,
+              0,
+              75128832
+            ],
+            [
+              60386057,
+              38867,
+              19433,
+              75350016
+            ],
+            [
+              62168149,
+              30044,
+              30044,
+              75120640
+            ],
+            [
+              52063228,
+              33381,
+              16690,
+              75325440
+            ],
+            [
+              53088599,
+              34191,
+              17095,
+              75350016
+            ],
+            [
+              58048160,
+              44502,
+              8900,
+              75059200
+            ],
+            [
+              57334122,
+              35840,
+              17920,
+              75149312
+            ],
+            [
+              53988933,
+              37583,
+              9395,
+              75358208
+            ],
+            [
+              59450247,
+              43743,
+              8748,
+              75157504
+            ],
+            [
+              55054228,
+              45698,
+              9139,
+              75063296
+            ],
+            [
+              51422252,
+              35421,
+              8855,
+              75010048
+            ]
+          ],
+          "wall_ns": {
+            "median": 56194175.0,
+            "mad": 3180824.0
+          },
+          "peak_bytes": {
+            "median": 75153408.0,
+            "mad": 118784.0
+          },
+          "max_peak_bytes": 75358208,
+          "time_ratio": 0.6918448625277182,
+          "memory_ratio": 0.999291977561135,
+          "debug_over_release": 3.244840519502244,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true
+        },
+        "manual-debug": {
+          "samples": [
+            [
+              201648234,
+              185312,
+              9753,
+              75026432
+            ],
+            [
+              187241171,
+              153580,
+              19197,
+              75067392
+            ],
+            [
+              195897430,
+              148823,
+              37205,
+              75161600
+            ],
+            [
+              214186407,
+              170080,
+              28346,
+              75059200
+            ],
+            [
+              173005842,
+              139488,
+              27897,
+              75161600
+            ],
+            [
+              142696708,
+              124680,
+              9590,
+              75354112
+            ],
+            [
+              179925561,
+              154770,
+              19346,
+              75165696
+            ],
+            [
+              187515564,
+              162238,
+              19086,
+              75018240
+            ],
+            [
+              177935547,
+              163103,
+              9594,
+              75018240
+            ],
+            [
+              177443094,
+              147657,
+              29531,
+              75333632
+            ],
+            [
+              185893034,
+              164821,
+              19390,
+              75075584
+            ],
+            [
+              184756711,
+              151809,
+              17859,
+              75132928
+            ]
+          ],
+          "wall_ns": {
+            "median": 182341136.0,
+            "mad": 5036235.0
+          },
+          "peak_bytes": {
+            "median": 75147264.0,
+            "mad": 79872.0
+          },
+          "max_peak_bytes": 75354112,
+          "time_ratio": 1.532810699755669,
+          "memory_ratio": 0.9988022974113292,
+          "debug_over_release": 3.244840519502244
+        },
+        "library-release": {
+          "samples": [
+            [
+              65763032,
+              54024,
+              9004,
+              75358208
+            ],
+            [
+              62180982,
+              56746,
+              0,
+              75063296
+            ],
+            [
+              58785679,
+              56732,
+              0,
+              75132928
+            ],
+            [
+              69327910,
+              47878,
+              19151,
+              75419648
+            ],
+            [
+              56878395,
+              43898,
+              10974,
+              75218944
+            ],
+            [
+              49208112,
+              38010,
+              9502,
+              75055104
+            ],
+            [
+              47003628,
+              45383,
+              0,
+              75345920
+            ],
+            [
+              63845098,
+              51400,
+              10280,
+              75157504
+            ],
+            [
+              59397468,
+              43372,
+              8674,
+              75362304
+            ],
+            [
+              62192679,
+              41298,
+              20649,
+              75161600
+            ],
+            [
+              60432517,
+              40954,
+              8190,
+              75063296
+            ],
+            [
+              56071758,
+              28413,
+              18942,
+              75276288
+            ]
+          ],
+          "wall_ns": {
+            "median": 59091573.5,
+            "mad": 3060460.5
+          },
+          "peak_bytes": {
+            "median": 75190272.0,
+            "mad": 106496.0
+          },
+          "max_peak_bytes": 75419648,
+          "time_ratio": 0.7275167140482809,
+          "memory_ratio": 0.9997821469418877,
+          "debug_over_release": 2.8517622059937193,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true
+        },
+        "library-debug": {
+          "samples": [
+            [
+              195002375,
+              153977,
+              28870,
+              75407360
+            ],
+            [
+              276750198,
+              248692,
+              19130,
+              75247616
+            ],
+            [
+              168526973,
+              163073,
+              0,
+              75112448
+            ],
+            [
+              176713825,
+              151788,
+              18973,
+              75063296
+            ],
+            [
+              167732166,
+              152088,
+              10139,
+              75128832
+            ],
+            [
+              133848101,
+              110980,
+              18496,
+              75227136
+            ],
+            [
+              161508038,
+              139380,
+              9292,
+              75132928
+            ],
+            [
+              180175625,
+              164653,
+              9685,
+              75292672
+            ],
+            [
+              170692335,
+              155369,
+              9710,
+              75337728
+            ],
+            [
+              170242785,
+              150048,
+              20006,
+              75018240
+            ],
+            [
+              167991928,
+              131014,
+              30234,
+              75108352
+            ],
+            [
+              168503259,
+              153348,
+              0,
+              75333632
+            ]
+          ],
+          "wall_ns": {
+            "median": 168515116.0,
+            "mad": 1952444.0
+          },
+          "peak_bytes": {
+            "median": 75130880.0,
+            "mad": 81920.0
+          },
+          "max_peak_bytes": 75337728,
+          "time_ratio": 1.416585300178056,
+          "memory_ratio": 0.9985845333042981,
+          "debug_over_release": 2.8517622059937193
+        },
+        "fenwick-release": {
+          "samples": [
+            [
+              43860470,
+              18719,
+              18719,
+              43196416
+            ],
+            [
+              44023043,
+              42449,
+              0,
+              43225088
+            ],
+            [
+              51552034,
+              29858,
+              19905,
+              43081728
+            ],
+            [
+              42858120,
+              16534,
+              24801,
+              43225088
+            ],
+            [
+              37523678,
+              18095,
+              18095,
+              43196416
+            ],
+            [
+              32419398,
+              23682,
+              0,
+              43126784
+            ],
+            [
+              31989659,
+              20569,
+              10284,
+              43089920
+            ],
+            [
+              40015716,
+              28966,
+              9655,
+              43220992
+            ],
+            [
+              41803363,
+              23752,
+              7917,
+              43057152
+            ],
+            [
+              42395293,
+              33821,
+              8455,
+              43225088
+            ],
+            [
+              41180665,
+              26577,
+              8859,
+              43196416
+            ],
+            [
+              38112321,
+              25697,
+              8565,
+              43147264
+            ]
+          ],
+          "wall_ns": {
+            "median": 40598190.5,
+            "mad": 2372899.5
+          },
+          "peak_bytes": {
+            "median": 43171840.0,
+            "mad": 51200.0
+          },
+          "max_peak_bytes": 43225088,
+          "time_ratio": 0.4998320471000173,
+          "memory_ratio": 0.574042808125919,
+          "debug_over_release": 2.9909991678077374
+        },
+        "fenwick-debug": {
+          "samples": [
+            [
+              129146989,
+              124801,
+              0,
+              43085824
+            ],
+            [
+              129133797,
+              124929,
+              0,
+              43212800
+            ],
+            [
+              121973237,
+              107914,
+              8992,
+              43282432
+            ],
+            [
+              118783714,
+              105323,
+              9574,
+              43216896
+            ],
+            [
+              114774882,
+              100931,
+              10093,
+              43204608
+            ],
+            [
+              130893161,
+              116799,
+              9733,
+              43274240
+            ],
+            [
+              123102451,
+              119042,
+              0,
+              43094016
+            ],
+            [
+              120817922,
+              103764,
+              9433,
+              43139072
+            ],
+            [
+              126641220,
+              109986,
+              9165,
+              43200512
+            ],
+            [
+              120885071,
+              120681,
+              0,
+              43159552
+            ],
+            [
+              130905575,
+              91894,
+              27568,
+              43094016
+            ],
+            [
+              117760399,
+              103466,
+              9406,
+              43081728
+            ]
+          ],
+          "wall_ns": {
+            "median": 121429154.0,
+            "mad": 3157097.5
+          },
+          "peak_bytes": {
+            "median": 43180032.0,
+            "mad": 63488.0
+          },
+          "max_peak_bytes": 43282432,
+          "time_ratio": 1.020767505328468,
+          "memory_ratio": 0.5739173040803549,
+          "debug_over_release": 2.9909991678077374
+        },
+        "reference-release": {
+          "samples": [
+            [
+              90831264,
+              68324,
+              19521,
+              75042816
+            ],
+            [
+              179155922,
+              134840,
+              38525,
+              75206656
+            ],
+            [
+              76429077,
+              55827,
+              9304,
+              75407360
+            ],
+            [
+              88644914,
+              65514,
+              18718,
+              75206656
+            ],
+            [
+              79999335,
+              67611,
+              9658,
+              75411456
+            ],
+            [
+              79865528,
+              57879,
+              19293,
+              75206656
+            ],
+            [
+              87800235,
+              66022,
+              18863,
+              75059200
+            ],
+            [
+              78109800,
+              64955,
+              9279,
+              75059200
+            ],
+            [
+              87746685,
+              71156,
+              8894,
+              75067392
+            ],
+            [
+              83649819,
+              72980,
+              10425,
+              75272192
+            ],
+            [
+              82447994,
+              76909,
+              0,
+              75206656
+            ],
+            [
+              79422924,
+              61574,
+              8796,
+              75055104
+            ]
+          ],
+          "wall_ns": {
+            "median": 81223664.5,
+            "mad": 2770009.5
+          },
+          "peak_bytes": {
+            "median": 75206656.0,
+            "mad": 143360.0
+          },
+          "max_peak_bytes": 75411456,
+          "time_ratio": 1.0,
+          "memory_ratio": 1.0,
+          "debug_over_release": 1.464581532146952
+        },
+        "reference-debug": {
+          "samples": [
+            [
+              135595307,
+              110963,
+              20175,
+              75214848
+            ],
+            [
+              126216653,
+              94612,
+              18922,
+              75223040
+            ],
+            [
+              115470981,
+              111683,
+              0,
+              75014144
+            ],
+            [
+              130279536,
+              125925,
+              0,
+              75272192
+            ],
+            [
+              117626930,
+              85319,
+              28439,
+              75296768
+            ],
+            [
+              90436554,
+              77871,
+              0,
+              75071488
+            ],
+            [
+              118913787,
+              98024,
+              8911,
+              75411456
+            ],
+            [
+              119575665,
+              101380,
+              9216,
+              75276288
+            ],
+            [
+              126706134,
+              103591,
+              18834,
+              75268096
+            ],
+            [
+              119003571,
+              88751,
+              29583,
+              75206656
+            ],
+            [
+              124012195,
+              104037,
+              18915,
+              75091968
+            ],
+            [
+              113454029,
+              98892,
+              8990,
+              75046912
+            ]
+          ],
+          "wall_ns": {
+            "median": 118958679.0,
+            "mad": 4270607.0
+          },
+          "peak_bytes": {
+            "median": 75237376.0,
+            "mad": 102400.0
+          },
+          "max_peak_bytes": 75411456,
+          "time_ratio": 1.0,
+          "memory_ratio": 1.0,
+          "debug_over_release": 1.464581532146952
+        }
+      }
+    }
+  ]
+}

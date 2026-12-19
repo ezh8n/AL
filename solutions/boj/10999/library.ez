@@ -1,0 +1,14 @@
+import ez.ds
+
+read n, m, k: int
+read a: int[1..=n]
+tree: int[4*n+4] = 0
+pending: int[4*n+4] = 0
+ignored = lazy_build_wrap(a, tree, 1, 1, n+1)
+repeat m+k:
+    read op, l, r: int
+    if op == 1:
+        read x: int
+        ignored = lazy_add_wrap(tree, pending, 1, 1, n+1, l, r+1, x)
+    else:
+        print lazy_sum_wrap(tree, pending, 1, 1, n+1, l, r+1)

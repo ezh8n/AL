@@ -1,0 +1,13 @@
+read n: int
+read a: int[1..=n]
+change: fenwick[1..=n]
+read m: int
+repeat m:
+    read op, l: int
+    if op == 1:
+        read r, k: int
+        add(change, l, k)
+        if r < n:
+            add(change, r+1, -k)
+    else:
+        print a[l]+prefix(change, l+1)

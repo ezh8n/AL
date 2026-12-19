@@ -1,0 +1,460 @@
+{
+  "version": 1,
+  "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "ezc": "ezc 0.9.0",
+  "ezc_sha256": "b14d0dcaa0063ea7b6cd58194a6960b2c331517ee3d248a4a7c6a95923db0c1b",
+  "script_sha256": "b9a5b4f3a20052c37970b6601b730d7a9c28a5eeba48286dd8305f9b47b618d1",
+  "cxx": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+  "seed": 1099901,
+  "revision": null,
+  "flags": {
+    "debug": "-O0",
+    "release": "-O2"
+  },
+  "problems": [
+    {
+      "id": 10999,
+      "variants": [
+        "manual.ez",
+        "library.ez",
+        "fenwick.ez"
+      ],
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "correct": true,
+      "cases": {
+        "sample": 1,
+        "i64": 1,
+        "pairs": 1,
+        "small": 6,
+        "random": 20,
+        "limit": 1
+      },
+      "executions": {
+        "manual-release": 30,
+        "manual-debug": 29,
+        "library-release": 30,
+        "library-debug": 29,
+        "fenwick-release": 30,
+        "fenwick-debug": 29,
+        "reference-release": 30
+      },
+      "builds": {
+        "manual-release": {
+          "source_sha256": "ca6dc2df5b3c80023b11744adeaa9398038036551addd3901f47c47d332a5339",
+          "cpp_sha256": "ae2173a3f2367ee1806908841c4b31a88e8af996ef31d3b627fb2a57359724e4",
+          "binary_sha256": "3007497e3aba9c4f3ad5f72a66c1fabf0d61697eb52e6aba87813188c46112e3"
+        },
+        "manual-debug": {
+          "source_sha256": "ca6dc2df5b3c80023b11744adeaa9398038036551addd3901f47c47d332a5339",
+          "cpp_sha256": "dfa7d18e96d20da9c17fcf3078cf00cb36aae5c28b1a107501909d16071e289d",
+          "binary_sha256": "ced037bae7bba4ee6f0c2891076d4f70d505fa75a6f802b9c4c3c45f164b012b"
+        },
+        "library-release": {
+          "source_sha256": "dd6432c0816d481eba0ffd1643814d9dc6535ba2fdede9f92038021226d33f33",
+          "cpp_sha256": "9f62229a5a635304f9cfb3b7a6a0c8b40bd0b553e6191366a10d2c8c02e15de0",
+          "binary_sha256": "f69a9dbb3affa47a28a97753bfd4d3476067239561cf0a9bc66fad4f3e27566a"
+        },
+        "library-debug": {
+          "source_sha256": "dd6432c0816d481eba0ffd1643814d9dc6535ba2fdede9f92038021226d33f33",
+          "cpp_sha256": "3ea49f2e43792cd2e1c11cd9b85b44e55565c0854165c65e80d34fb1a2226c78",
+          "binary_sha256": "eaa3b4ce00430095c5459a9e10ed8b7af483d063df4171568380519150a6a7b0"
+        },
+        "fenwick-release": {
+          "source_sha256": "32fabe4cdcc7eba17831fba18a3dad266f82a79aeb67aef372b8d86c75c60f09",
+          "cpp_sha256": "b2725d6cce6dea881823d1ee5706e9e87e8ff8c60df04aec9a4a4c13e03d8dc9",
+          "binary_sha256": "6ffce615a53b248a20660ab659e655ab9fc9f03db1089dd1e8fd0b007ff6efc8"
+        },
+        "fenwick-debug": {
+          "source_sha256": "32fabe4cdcc7eba17831fba18a3dad266f82a79aeb67aef372b8d86c75c60f09",
+          "cpp_sha256": "e763db7b60955f1b140e870c5a8f91561edf950838106719f1803317231eb53d",
+          "binary_sha256": "a610e04bd0f7bfd3867c8f65990691bccdf41c82aa0854dbaf4650dcb3339675"
+        },
+        "reference-release": {
+          "source_sha256": "4c4ba7da626dd9520513df92805e7a0d1b87d775082ada685c090894929ee6da",
+          "cpp_sha256": "4c4ba7da626dd9520513df92805e7a0d1b87d775082ada685c090894929ee6da",
+          "binary_sha256": "fbca98781729e66bfc728e808b1399780afc6ba9dda41b7a637df29ceea5c4c3"
+        }
+      },
+      "maximum": {
+        "n": 1000000,
+        "operations": 20000,
+        "queries": 10000,
+        "stdin_bytes": 10787345,
+        "stdin_sha256": "5736766d421dd4d14904f77ec676b68d4b76e1c9929221ffb7bba09b77f99cb8",
+        "stdout_sha256": "ae9461f034f6e4a0d6560615790d32a965fe8bdd7902732695569bf7b2381421",
+        "runs": {
+          "manual-release": {
+            "wall_ns": 71546479,
+            "peak_bytes": 75354112,
+            "user_us": 34340,
+            "system_us": 25755,
+            "within_time": true,
+            "within_memory": true
+          },
+          "library-release": {
+            "wall_ns": 55942192,
+            "peak_bytes": 75235328,
+            "user_us": 23748,
+            "system_us": 23748,
+            "within_time": true,
+            "within_memory": true
+          },
+          "fenwick-release": {
+            "wall_ns": 42248537,
+            "peak_bytes": 43106304,
+            "user_us": 23183,
+            "system_us": 7727,
+            "within_time": true,
+            "within_memory": true
+          },
+          "reference-release": {
+            "wall_ns": 95579915,
+            "peak_bytes": 75112448,
+            "user_us": 74572,
+            "system_us": 9321,
+            "within_time": true,
+            "within_memory": true
+          }
+        }
+      },
+      "corpus_sha256": "40208d86f12c664bb37cc7f69d4001ed2615349bbeed956b676e82ad54681b86",
+      "empty_interval_checks": 2
+    },
+    {
+      "id": 2042,
+      "variants": [
+        "manual.ez",
+        "library.ez"
+      ],
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "correct": true,
+      "cases": {
+        "sample": 1,
+        "i64": 1,
+        "pairs": 1,
+        "small": 6,
+        "random": 20,
+        "limit": 1
+      },
+      "executions": {
+        "manual-release": 30,
+        "manual-debug": 29,
+        "library-release": 30,
+        "library-debug": 29,
+        "reference-release": 29
+      },
+      "builds": {
+        "manual-release": {
+          "source_sha256": "1e62afe4e66ac0d4bcce17a8e01d014f69977b7eb266f1d14d7f6b60bc23838d",
+          "cpp_sha256": "3250b42adb883cdbaf3414283d87dab070a969a9ef29b0e9da91571fefbde12f",
+          "binary_sha256": "474e26d992f001883b2a906e7618ed069285ecef5ccdbe00a5d1601e86051be0"
+        },
+        "manual-debug": {
+          "source_sha256": "1e62afe4e66ac0d4bcce17a8e01d014f69977b7eb266f1d14d7f6b60bc23838d",
+          "cpp_sha256": "1562120e851a3701aacc4ad58ca8e9da5a896f32dba4dc50f134a495818c610f",
+          "binary_sha256": "431f18947450cc4c87442d93199086b090fad30e789ead3687e9963db22dd689"
+        },
+        "library-release": {
+          "source_sha256": "f874ab07cd19ed6d66ab52f167f4179b3464214d8804f0735c884b3119d8ea4c",
+          "cpp_sha256": "4b2a8d275c3a2d7054b80569d860307eb77c6e9a2670935ccffdb7e7a7dd66b0",
+          "binary_sha256": "e66e3829fabcd5fb88fc7f0a16123dc221fbc029cebccde1776a1b6ea7a56651"
+        },
+        "library-debug": {
+          "source_sha256": "f874ab07cd19ed6d66ab52f167f4179b3464214d8804f0735c884b3119d8ea4c",
+          "cpp_sha256": "ab3c434392b6191ac23d2947d1f3e7e8f8acb59d9c085c64302cd60adb1e1b38",
+          "binary_sha256": "364fe739c2661d4e49091c60c82920fb5102d9127a4cd11270684d9347a58784"
+        },
+        "reference-release": {
+          "source_sha256": "687883961ca4917fe7cf8952a9b0d45b888d6564f6924d2c9c880071a7730c0e",
+          "cpp_sha256": "687883961ca4917fe7cf8952a9b0d45b888d6564f6924d2c9c880071a7730c0e",
+          "binary_sha256": "3f6499f23d5f17e119ed957d61246fe5fb1550e027c6936703a60c6f5bcf3665"
+        }
+      },
+      "maximum": {
+        "n": 1000000,
+        "operations": 20000,
+        "queries": 10000,
+        "stdin_bytes": 10725248,
+        "stdin_sha256": "14ebd6a8b76025fffb60d9f96b95a2f052d7e697b9bd9703bb5e98e66be34eb3",
+        "stdout_sha256": "3d23c46c771de49142edf734284c9951336e01084b36b680330190babb295e35",
+        "runs": {
+          "manual-release": {
+            "wall_ns": 39894403,
+            "peak_bytes": 19259392,
+            "user_us": 29050,
+            "system_us": 9683,
+            "within_time": true,
+            "within_memory": true
+          },
+          "library-release": {
+            "wall_ns": 41492207,
+            "peak_bytes": 28004352,
+            "user_us": 40570,
+            "system_us": 0,
+            "within_time": true,
+            "within_memory": true
+          }
+        }
+      },
+      "corpus_sha256": "1a44fca6a4b1a17fe1ac7c59d0db1cc458ed7c2abd5ac7201e42e11fabb7b38c",
+      "empty_interval_checks": 0
+    },
+    {
+      "id": 1395,
+      "variants": [
+        "manual.ez"
+      ],
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "correct": true,
+      "cases": {
+        "sample": 1,
+        "pairs": 1,
+        "small": 1,
+        "random": 20,
+        "limit": 1
+      },
+      "executions": {
+        "manual-release": 24,
+        "manual-debug": 23,
+        "reference-release": 23
+      },
+      "builds": {
+        "manual-release": {
+          "source_sha256": "30d069c0cf42a3f86e8885d73b12f11e809031d785a3f321fd7a0c82d0eae5e5",
+          "cpp_sha256": "f05d2cfa03985bb9852ec4fd4497bd4976c88db22d31bd8486e49913d841610a",
+          "binary_sha256": "9eeb806b77409e5ed4fc3557c5ee629161a6910815be97183968660449d5982e"
+        },
+        "manual-debug": {
+          "source_sha256": "30d069c0cf42a3f86e8885d73b12f11e809031d785a3f321fd7a0c82d0eae5e5",
+          "cpp_sha256": "42a0140856b786ef03b06e46caf0676475187219ba6088861d1da5c131ed6773",
+          "binary_sha256": "ce0441a85ea19b359568cb3bb09710b1bc80d8b51ab61c989292b9e8f469cb2e"
+        },
+        "reference-release": {
+          "source_sha256": "dc24755344b1e02de33af8964f022e7f88c9dda8c17411a9a68cd0e55cd5a630",
+          "cpp_sha256": "dc24755344b1e02de33af8964f022e7f88c9dda8c17411a9a68cd0e55cd5a630",
+          "binary_sha256": "a0c02b810edae405a53fb53d024a10f4c6d6dbed83bb5b552651e4409fd05376"
+        }
+      },
+      "maximum": {
+        "n": 100000,
+        "operations": 100000,
+        "queries": 50000,
+        "stdin_bytes": 1364945,
+        "stdin_sha256": "b40c2e1b8dcdaae8b485ebdd0d58df381e4809d990c347071691d329485c8cb4",
+        "stdout_sha256": "48fa662ade2cf10a7ff665abb0c97fe14d5e4f7e3db62800acd0f793bc747494",
+        "runs": {
+          "manual-release": {
+            "wall_ns": 77094785,
+            "peak_bytes": 9687040,
+            "user_us": 75579,
+            "system_us": 0,
+            "within_time": true,
+            "within_memory": true
+          }
+        }
+      },
+      "corpus_sha256": "25586b34159cdca1d8a9f7b85c1bbc28af87cf28597e883f5ec84c64bc993a60",
+      "empty_interval_checks": 0
+    },
+    {
+      "id": 12844,
+      "variants": [
+        "manual.ez"
+      ],
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "correct": true,
+      "cases": {
+        "sample": 1,
+        "pairs": 1,
+        "small": 6,
+        "random": 20,
+        "limit": 1
+      },
+      "executions": {
+        "manual-release": 29,
+        "manual-debug": 28,
+        "reference-release": 28
+      },
+      "builds": {
+        "manual-release": {
+          "source_sha256": "49508cb89a81d519ee5bda6dde955a8f99abb53dfabc65335cade5a234af8c1b",
+          "cpp_sha256": "84bf1077ed4720b8fc4771e0246e30272f059434a3d27edc7766fabe48d81c4b",
+          "binary_sha256": "007f2b1cdddc9786f04dc0731b6dcc5c87f495582b76017c7959c4d2d0201328"
+        },
+        "manual-debug": {
+          "source_sha256": "49508cb89a81d519ee5bda6dde955a8f99abb53dfabc65335cade5a234af8c1b",
+          "cpp_sha256": "29d5ec228342e465b1871f87e3c651b196f955dc69cef709ad6994fef41e6aac",
+          "binary_sha256": "1561849c2e6284bda7057ade4261d7d5101a6883882368bfe15a96fb1d857f2f"
+        },
+        "reference-release": {
+          "source_sha256": "49d679b05cfcc7ac723db400058148b758342fd5b2882024d6a256edae31453e",
+          "cpp_sha256": "49d679b05cfcc7ac723db400058148b758342fd5b2882024d6a256edae31453e",
+          "binary_sha256": "0b5cc27d2ba33ad431df40ecd085fa49629329f2e436e19581c656923fa74d40"
+        }
+      },
+      "maximum": {
+        "n": 500000,
+        "operations": 500000,
+        "queries": 250000,
+        "stdin_bytes": 11966752,
+        "stdin_sha256": "480f10884e1938660e4d3ecdd599b9ed1bcf305bcbfdb9de5fed6581e62f1528",
+        "stdout_sha256": "49a09f3984e30966bb7b1670dbcc2059416fe4142b1f543ae39ef948203ad7ff",
+        "runs": {
+          "manual-release": {
+            "wall_ns": 772887923,
+            "peak_bytes": 39325696,
+            "user_us": 653961,
+            "system_us": 86553,
+            "within_time": true,
+            "within_memory": true
+          }
+        }
+      },
+      "corpus_sha256": "06c56d9dd3b29b00a1c32abeeb20af7d3c74836e98679f0a3a70701820d3d273",
+      "empty_interval_checks": 0
+    },
+    {
+      "id": 13925,
+      "variants": [
+        "manual.ez"
+      ],
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "correct": true,
+      "cases": {
+        "sample": 1,
+        "pairs": 1,
+        "small": 6,
+        "composition": 1,
+        "random": 20,
+        "limit": 1
+      },
+      "executions": {
+        "manual-release": 30,
+        "manual-debug": 29,
+        "reference-release": 29
+      },
+      "builds": {
+        "manual-release": {
+          "source_sha256": "22294b76e99cb611d78658fc444e3ee5abcfe1c335f0278056d72669397d8fb4",
+          "cpp_sha256": "f2a597584f62064da59949986d33106df3f70eec187f5f435d26b3ddc6de80cd",
+          "binary_sha256": "1647bf86f6ba530150fa0ef12cdf51be05af4fb71df1d136fb4261f9cba70392"
+        },
+        "manual-debug": {
+          "source_sha256": "22294b76e99cb611d78658fc444e3ee5abcfe1c335f0278056d72669397d8fb4",
+          "cpp_sha256": "e1ae781bc2b8e60146feb5f354e54dc8f148717593c688ee8c7c2c09e4b958a4",
+          "binary_sha256": "93214caeb2e9fdf2ec7bc2aee2536868af31199c284d1e20d1cea80c06af0e66"
+        },
+        "reference-release": {
+          "source_sha256": "3b15e7dd4b647f13d9906b6ed00440a656651c71ae8e1ffe9363a6eb011e4d36",
+          "cpp_sha256": "3b15e7dd4b647f13d9906b6ed00440a656651c71ae8e1ffe9363a6eb011e4d36",
+          "binary_sha256": "3605e225e13f195bc1469cba04f4991f82479b41a7328016cb1c905d7674913b"
+        }
+      },
+      "maximum": {
+        "n": 100000,
+        "operations": 100000,
+        "queries": 50000,
+        "stdin_bytes": 2833390,
+        "stdin_sha256": "c134a448e8e8eaf28fee61ca79f27714f2ad39daf234d234a5c8bd9bcd6e91ec",
+        "stdout_sha256": "bac35f299bb2b3c2d1c56bb0ba48076d8c14498311906184c1af89d59da27adb",
+        "runs": {
+          "manual-release": {
+            "wall_ns": 131600950,
+            "peak_bytes": 13549568,
+            "user_us": 117162,
+            "system_us": 9763,
+            "within_time": true,
+            "within_memory": true
+          }
+        }
+      },
+      "corpus_sha256": "d5a4265cbb5a7011935a7051471a28003a4eac4edb4476fe00dfd2ed821b834c",
+      "empty_interval_checks": 0
+    },
+    {
+      "id": 16975,
+      "variants": [
+        "manual.ez",
+        "library.ez"
+      ],
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "correct": true,
+      "cases": {
+        "sample": 1,
+        "pairs": 1,
+        "small": 6,
+        "random": 20,
+        "limit": 1
+      },
+      "executions": {
+        "manual-release": 29,
+        "manual-debug": 28,
+        "library-release": 29,
+        "library-debug": 28,
+        "reference-release": 28
+      },
+      "builds": {
+        "manual-release": {
+          "source_sha256": "ea9187ca97f29319c6c2819f3de97b0df429fb38a446c2c123c334b99c576842",
+          "cpp_sha256": "b1c7ff9b92095a2573aa1ce86734ac2917ff3159f5fa3f89f60bd145a434d9f3",
+          "binary_sha256": "e5988dab0633643a22b2010a864684c3b5074db0a6cc2392c1a30a28d4159306"
+        },
+        "manual-debug": {
+          "source_sha256": "ea9187ca97f29319c6c2819f3de97b0df429fb38a446c2c123c334b99c576842",
+          "cpp_sha256": "db38a8d2f77c76d062703ecddc06d36237f9b87dd54dbf9f0916887277d85f83",
+          "binary_sha256": "9a1373aeb826e44320c7978cfe5cdbf688fb726b6926bfd9e6b49c39064dfa21"
+        },
+        "library-release": {
+          "source_sha256": "f24bf5eb536e21354df84d32fa8b0f28d107614e1ae7993d439cac47db20d340",
+          "cpp_sha256": "baf168f9574a841be6d26e93e4cc0ed5d65cb118870382bf687bb3b7daf7171f",
+          "binary_sha256": "2ba948b658ed0a31c240aae3a98ae0ea43beab5cb142c542aae3f2731caa679d"
+        },
+        "library-debug": {
+          "source_sha256": "f24bf5eb536e21354df84d32fa8b0f28d107614e1ae7993d439cac47db20d340",
+          "cpp_sha256": "7bf29b865bccdd1f0110445eb394ae2e141e0c8cbaf27b07b1cd8384e9134347",
+          "binary_sha256": "d74f05cba49c6f69fe41eca2466c7eccf60560f868fcb58be52e927e7d7795fe"
+        },
+        "reference-release": {
+          "source_sha256": "367734f0beb9515b66789a843642396a431d7d4314e1d86bc2bc8bce343116c5",
+          "cpp_sha256": "367734f0beb9515b66789a843642396a431d7d4314e1d86bc2bc8bce343116c5",
+          "binary_sha256": "0f78c0159d470e4a1d2ec70366aa97e61ad2a44d119bd8073298d0c57cce8f1e"
+        }
+      },
+      "maximum": {
+        "n": 100000,
+        "operations": 100000,
+        "queries": 50000,
+        "stdin_bytes": 2114861,
+        "stdin_sha256": "b6b3195f40e6b1b316efcb9035aeae8202825bfc677450faf08b26ef56be903d",
+        "stdout_sha256": "22fe78a8e2ed4ba23603def203295134b2f1a109bfe268c1389dae38c18498f0",
+        "runs": {
+          "manual-release": {
+            "wall_ns": 17616746,
+            "peak_bytes": 4829184,
+            "user_us": 16517,
+            "system_us": 0,
+            "within_time": true,
+            "within_memory": true
+          },
+          "library-release": {
+            "wall_ns": 17092362,
+            "peak_bytes": 4886528,
+            "user_us": 16160,
+            "system_us": 0,
+            "within_time": true,
+            "within_memory": true
+          }
+        }
+      },
+      "corpus_sha256": "b84b3022628e21bfacb049b1ddeeeaf8dbf8021e83248440a65a963bc24b88c1",
+      "empty_interval_checks": 0
+    }
+  ]
+}

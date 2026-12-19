@@ -1,0 +1,12 @@
+fn merge(a: int, b: int) -> int:
+    return wrapping_add(a, b)
+
+read n, m, k: int
+read a: int[1..=n]
+tree: segtree[1..=n] using merge, 0 = a
+repeat m+k:
+    read op, b, c: int
+    if op == 1:
+        set(tree, b, c)
+    else:
+        print query(tree, b, c+1)

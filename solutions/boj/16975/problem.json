@@ -1,0 +1,32 @@
+{
+  "id": 16975,
+  "title": "수열과 쿼리 21",
+  "source": "https://acmicpc.net/problem/16975",
+  "checked_on": "2026-12-19",
+  "difficulty": "Platinum",
+  "level": 17,
+  "tier": "Platinum IV",
+  "tier_source": "https://github.com/Hiyabye/solvedac/blob/4c67dbc6dcec323dd3af0c03d639077aabb66389/data/16xxx/16975.json",
+  "time_ms": 2000,
+  "memory_mb": 512,
+  "min_n": 1,
+  "max_n": 100000,
+  "min_operations": 1,
+  "max_operations": 100000,
+  "index_base": 1,
+  "right_inclusive": true,
+  "input": "N, 초깃값 N개, M, 1 l r x는 구간 가산, 2 i는 한 원소 질의",
+  "output": "질의별 해당 위치의 값",
+  "constraints": "초깃값은 1..1000000이고 갱신 인수는 -1000000..1000000이다. 질의는 하나 이상이다.",
+  "variants": [
+    "manual.ez",
+    "library.ez"
+  ],
+  "sample": {
+    "number": 1,
+    "input": "tests/sample.in",
+    "output": "tests/sample.out"
+  },
+  "reference": "reference.cpp",
+  "reference_scope": "small"
+}

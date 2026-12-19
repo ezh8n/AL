@@ -1,0 +1,31 @@
+{
+  "id": 12844,
+  "title": "XOR",
+  "source": "https://acmicpc.net/problem/12844",
+  "checked_on": "2026-12-19",
+  "difficulty": "Platinum",
+  "level": 18,
+  "tier": "Platinum III",
+  "tier_source": "https://github.com/Hiyabye/solvedac/blob/4c67dbc6dcec323dd3af0c03d639077aabb66389/data/12xxx/12844.json",
+  "time_ms": 2000,
+  "memory_mb": 512,
+  "min_n": 1,
+  "max_n": 500000,
+  "min_operations": 1,
+  "max_operations": 500000,
+  "index_base": 0,
+  "right_inclusive": true,
+  "input": "N, 초깃값 N개, M, 1 l r x는 구간 XOR 갱신, 2 l r은 구간 XOR 질의",
+  "output": "질의별 XOR",
+  "constraints": "모든 초깃값과 갱신 마스크는 0..100000이다.",
+  "variants": [
+    "manual.ez"
+  ],
+  "sample": {
+    "number": 1,
+    "input": "tests/sample.in",
+    "output": "tests/sample.out"
+  },
+  "reference": "reference.cpp",
+  "reference_scope": "small"
+}

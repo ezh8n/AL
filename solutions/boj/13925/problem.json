@@ -1,0 +1,31 @@
+{
+  "id": 13925,
+  "title": "수열과 쿼리 13",
+  "source": "https://acmicpc.net/problem/13925",
+  "checked_on": "2026-12-19",
+  "difficulty": "Platinum",
+  "level": 20,
+  "tier": "Platinum I",
+  "tier_source": "https://github.com/Hiyabye/solvedac/blob/4c67dbc6dcec323dd3af0c03d639077aabb66389/data/13xxx/13925.json",
+  "time_ms": 2000,
+  "memory_mb": 512,
+  "min_n": 1,
+  "max_n": 100000,
+  "min_operations": 1,
+  "max_operations": 100000,
+  "index_base": 1,
+  "right_inclusive": true,
+  "input": "N, 초깃값 N개, M, 1/2/3 l r x는 차례로 구간 가산·곱셈·대입, 4 l r은 합 질의",
+  "output": "구간 합을 1000000007로 나눈 나머지",
+  "constraints": "초깃값과 갱신 인수는 1..1000000000이다.",
+  "variants": [
+    "manual.ez"
+  ],
+  "sample": {
+    "number": 1,
+    "input": "tests/sample.in",
+    "output": "tests/sample.out"
+  },
+  "reference": "reference.cpp",
+  "reference_scope": "small"
+}

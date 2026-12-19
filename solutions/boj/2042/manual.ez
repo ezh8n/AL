@@ -1,0 +1,30 @@
+# Leaves are stored at n..2*n. Summation is associative modulo 2^64.
+read n, m, k: int
+tree: int[2*n] = 0
+for i in n..<2*n:
+    read x: int
+    tree[i] = x
+for step in 1..<n:
+    i = n-step
+    tree[i] = wrapping_add(tree[2*i], tree[2*i+1])
+repeat m+k:
+    read op, b, c: int
+    l = n+b-1
+    if op == 1:
+        tree[l] = c
+        while l > 1:
+            l /= 2
+            tree[l] = wrapping_add(tree[2*l], tree[2*l+1])
+    else:
+        r = n+c
+        result = 0
+        while l < r:
+            if l%2 == 1:
+                result = wrapping_add(result, tree[l])
+                l += 1
+            if r%2 == 1:
+                r -= 1
+                result = wrapping_add(result, tree[r])
+            l /= 2
+            r /= 2
+        print result

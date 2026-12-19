@@ -1,0 +1,38 @@
+# flip[v] describes the inversion still missing from the two children.
+fn toggle(on: mut int[], flip: mut int[], v: int, l: int, r: int, a: int, b: int) -> int:
+    if a <= l and r <= b:
+        flip[v] = 1-flip[v]
+        on[v] = r-l-on[v]
+    else:
+        mid = (l+r)/2
+        if a < mid:
+            ignored = toggle(on, flip, 2*v, l, mid, a, b)
+        if b > mid:
+            ignored = toggle(on, flip, 2*v+1, mid, r, a, b)
+        on[v] = on[2*v]+on[2*v+1]
+        if flip[v] == 1:
+            on[v] = r-l-on[v]
+    return on[v]
+
+fn count_on(on: int[], flip: int[], v: int, l: int, r: int, a: int, b: int) -> int:
+    if a <= l and r <= b:
+        return on[v]
+    mid = (l+r)/2
+    value = 0
+    if a < mid:
+        value += count_on(on, flip, 2*v, l, mid, a, b)
+    if b > mid:
+        value += count_on(on, flip, 2*v+1, mid, r, a, b)
+    if flip[v] == 1:
+        return min(b,r)-max(a,l)-value
+    return value
+
+read n, m: int
+on: int[4*n] = 0
+flip: int[4*n] = 0
+repeat m:
+    read op, a, b: int
+    if op == 0:
+        ignored = toggle(on, flip, 1, 1, n+1, a, b+1)
+    else:
+        print count_on(on, flip, 1, 1, n+1, a, b+1)

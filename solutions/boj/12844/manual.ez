@@ -1,0 +1,50 @@
+fn build(a: int[], t: mut int[], v: int, l: int, r: int) -> int:
+    if r-l == 1:
+        t[v] = a[l]
+    else:
+        mid = (l+r)/2
+        left = build(a, t, 2*v, l, mid)
+        right = build(a, t, 2*v+1, mid, r)
+        t[v] = bit_xor(left, right)
+    return t[v]
+
+# Even-length ranges still need a tag for future partial queries.
+fn change(t: mut int[], mask: mut int[], v: int, l: int, r: int, a: int, b: int, k: int) -> int:
+    if (min(r,b)-max(l,a))%2 == 1:
+        t[v] = bit_xor(t[v], k)
+    if a <= l and r <= b:
+        mask[v] = bit_xor(mask[v], k)
+    else:
+        mid = (l+r)/2
+        if a < mid:
+            ignored = change(t, mask, 2*v, l, mid, a, b, k)
+        if b > mid:
+            ignored = change(t, mask, 2*v+1, mid, r, a, b, k)
+    return t[v]
+
+fn collect(t: int[], mask: int[], v: int, l: int, r: int, a: int, b: int) -> int:
+    if a <= l and r <= b:
+        return t[v]
+    mid = (l+r)/2
+    value = 0
+    if (min(r,b)-max(l,a))%2 == 1:
+        value = mask[v]
+    if a < mid:
+        value = bit_xor(value, collect(t, mask, 2*v, l, mid, a, b))
+    if b > mid:
+        value = bit_xor(value, collect(t, mask, 2*v+1, mid, r, a, b))
+    return value
+
+read n: int
+read a: int[n]
+t: int[4*n] = 0
+mask: int[4*n] = 0
+ignored = build(a, t, 1, 0, n)
+read m: int
+repeat m:
+    read op, i, j: int
+    if op == 1:
+        read k: int
+        ignored = change(t, mask, 1, 0, n, i, j+1, k)
+    else:
+        print collect(t, mask, 1, 0, n, i, j+1)

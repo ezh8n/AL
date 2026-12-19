@@ -1,0 +1,33 @@
+{
+  "id": 10999,
+  "title": "구간 합 구하기 2",
+  "source": "https://acmicpc.net/problem/10999",
+  "checked_on": "2026-12-19",
+  "difficulty": "Platinum",
+  "level": 17,
+  "tier": "Platinum IV",
+  "tier_source": "https://github.com/Hiyabye/solvedac/blob/4c67dbc6dcec323dd3af0c03d639077aabb66389/data/10xxx/10999.json",
+  "time_ms": 2000,
+  "memory_mb": 256,
+  "min_n": 1,
+  "max_n": 1000000,
+  "min_operations": 2,
+  "max_operations": 20000,
+  "index_base": 1,
+  "right_inclusive": true,
+  "input": "N M K, 초깃값 N개, 1 l r x는 구간 가산, 2 l r은 구간 합",
+  "output": "K개 구간 합",
+  "constraints": "M과 K는 각각 1..10000이고 각 입력 수와 각 정답은 부호 있는 64비트 정수다. 중간 결과에 같은 한계가 주어지지 않는다.",
+  "variants": [
+    "manual.ez",
+    "library.ez",
+    "fenwick.ez"
+  ],
+  "sample": {
+    "number": 1,
+    "input": "tests/sample.in",
+    "output": "tests/sample.out"
+  },
+  "reference": "reference.cpp",
+  "reference_scope": "full"
+}

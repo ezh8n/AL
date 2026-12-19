@@ -1,0 +1,72 @@
+fn build(a: int[], t: mut int[], v: int, l: int, r: int) -> int:
+    if r-l == 1:
+        t[v] = a[l]
+    else:
+        mid = (l+r)/2
+        left = build(a, t, 2*v, l, mid)
+        right = build(a, t, 2*v+1, mid, r)
+        t[v] = (left+right)%1000000007
+    return t[v]
+
+# Apply x -> p*x+q after the transformation already pending at v.
+fn apply(t: mut int[], mul: mut int[], inc: mut int[], v: int, width: int, p: int, q: int) -> int:
+    t[v] = (p*t[v]+width*q)%1000000007
+    mul[v] = p*mul[v]%1000000007
+    inc[v] = (p*inc[v]+q)%1000000007
+    return t[v]
+
+fn push(t: mut int[], mul: mut int[], inc: mut int[], v: int, l: int, mid: int, r: int) -> int:
+    p = mul[v]
+    q = inc[v]
+    if p != 1 or q != 0:
+        ignored = apply(t, mul, inc, 2*v, mid-l, p, q)
+        ignored = apply(t, mul, inc, 2*v+1, r-mid, p, q)
+        mul[v] = 1
+        inc[v] = 0
+    return 0
+
+fn change(t: mut int[], mul: mut int[], inc: mut int[], v: int, l: int, r: int, a: int, b: int, p: int, q: int) -> int:
+    if a <= l and r <= b:
+        return apply(t, mul, inc, v, r-l, p, q)
+    mid = (l+r)/2
+    ignored = push(t, mul, inc, v, l, mid, r)
+    if a < mid:
+        ignored = change(t, mul, inc, 2*v, l, mid, a, b, p, q)
+    if b > mid:
+        ignored = change(t, mul, inc, 2*v+1, mid, r, a, b, p, q)
+    t[v] = (t[2*v]+t[2*v+1])%1000000007
+    return t[v]
+
+fn total(t: mut int[], mul: mut int[], inc: mut int[], v: int, l: int, r: int, a: int, b: int) -> int:
+    if a <= l and r <= b:
+        return t[v]
+    mid = (l+r)/2
+    ignored = push(t, mul, inc, v, l, mid, r)
+    value = 0
+    if a < mid:
+        value = total(t, mul, inc, 2*v, l, mid, a, b)
+    if b > mid:
+        value += total(t, mul, inc, 2*v+1, mid, r, a, b)
+    return value%1000000007
+
+read n: int
+read a: int[1..=n]
+t: int[4*n] = 0
+mul: int[4*n] = 1
+inc: int[4*n] = 0
+ignored = build(a, t, 1, 1, n+1)
+read m: int
+repeat m:
+    read op, l, r: int
+    if op == 4:
+        print total(t, mul, inc, 1, 1, n+1, l, r+1)
+    else:
+        read x: int
+        p = 1
+        q = x
+        if op == 2:
+            p = x
+            q = 0
+        if op == 3:
+            p = 0
+        ignored = change(t, mul, inc, 1, 1, n+1, l, r+1, p, q)
