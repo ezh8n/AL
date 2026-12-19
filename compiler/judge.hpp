@@ -4,7 +4,7 @@
 
 namespace jobs {
 struct Trial {
-    runner::Result actual{}, reference{};
+    runner::Result actual{}, reference{}, checker{};
     string verdict, property;
 };
 
@@ -15,7 +15,7 @@ struct Judge {
     Builds &builds;
     Report &report;
     Program &candidate;
-    Program *oracle = nullptr;
+    Program *oracle = nullptr, *checker = nullptr;
     std::optional<problem::ProblemSpec> external;
     const problem::ProblemSpec *spec = nullptr;
     string schemaText, expected;
@@ -26,6 +26,8 @@ struct Judge {
           seed(c.number("--seed", 1, 0, UINT64_MAX)), trials(c.number("--trials", 100, 1, SIZE_MAX - 1)) {
         if (cfg.has("--against"))
             oracle = &builds.build(cfg.get("--against"), "oracle");
+        if (cfg.has("--checker"))
+            checker = &builds.build(cfg.get("--checker"), "checker");
         if (cfg.has("--expected"))
             expected = read(cfg.get("--expected"));
         if (cfg.has("--schema")) {
@@ -75,6 +77,32 @@ struct Judge {
         return r;
     }
 
+    void custom(const string &input, Trial &t) {
+        // Each file carries raw bytes including NULs. The checker does not share
+        // stdin with the candidate and receives no stale answer from a prior run.
+        auto path = [&](const string &name, const string &bytes) {
+            auto p = builds.work.dir / name;
+            write(p, bytes);
+            return p.string();
+        };
+        vector<string> args = {checker->exe.string(), path("input.in", input),
+                               path("actual.txt", t.actual.out)};
+        if (oracle || cfg.has("--expected"))
+            args.push_back(path("expected.txt", t.reference.out));
+        t.checker = run(args, "", "checker");
+        auto &r = t.checker;
+        if (r.status == "OK")
+            t.verdict = "AC";
+        else if (r.status == "RE" && r.exitCode == 1)
+            t.verdict = "WA";
+        else
+            throw Failure("TOOL_ERROR", "checker",
+                          r.status + " (" + to_string(r.exitCode) + "): " + r.err + r.out);
+        t.property = r.out.substr(0, r.out.find_first_of("\r\n"));
+        if (t.property.empty())
+            t.property = "checker";
+    }
+
     Trial judge(const string &input) {
         validate(input);
         Trial t;
@@ -87,6 +115,10 @@ struct Judge {
         t.actual = run({candidate.exe.string()}, input, "candidate");
         if (t.actual.status != "OK") {
             t.verdict = t.actual.status;
+            return t;
+        }
+        if (checker) {
+            custom(input, t);
             return t;
         }
         bool exact = cfg.has("--exact");
@@ -104,7 +136,8 @@ struct Judge {
         report.result = t.actual;
         if (t.verdict == "AC")
             return true;
-        report.message = "case " + to_string(report.cases) + " failed";
+        report.message = "case " + to_string(report.cases) + " failed " + t.property;
+        report.extra += ",\"property\":" + quote(t.property) + ",\"reason\":" + quote(t.checker.out);
         report.extra += ",\"input\":" + quote(input) + ",\"expected\":" + quote(t.reference.out);
         return false;
     }

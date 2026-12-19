@@ -153,7 +153,7 @@ struct Config {
             values.insert({"--time-ms", "--memory-mib", "--output-bytes", "--input", "--expected"});
         }
         if (cmd == "verify" || cmd == "stress") {
-            values.insert({"--against", "--schema"});
+            values.insert({"--against", "--schema", "--checker"});
             values.erase("--export-cpp");
             if (cmd == "stress") {
                 values.erase("--input");
@@ -175,8 +175,11 @@ struct Config {
         }
         if (has("--debug") && has("--release"))
             throw Error("conflicting profiles");
-        if ((cmd == "verify" || cmd == "stress") && has("--against") == has("--expected"))
+        if ((cmd == "verify" || cmd == "stress") &&
+            (has("--against") == has("--expected") && (!has("--checker") || has("--against"))))
             throw Error("choose one of --against and --expected");
+        if (has("--checker") && has("--exact"))
+            throw Error("--checker conflicts with --exact");
         if (has("--exact") && !has("--expected") && !has("--against"))
             throw Error("--exact requires --expected");
         limits(nullptr);
