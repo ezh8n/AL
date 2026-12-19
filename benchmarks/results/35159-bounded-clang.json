@@ -1,0 +1,683 @@
+{
+  "version": 1,
+  "id": 35159,
+  "seed": 3515901,
+  "correct": true,
+  "accepted_boj": false,
+  "builds": {
+    "reference": {
+      "source": {
+        "bytes": 941,
+        "lines": 36,
+        "tokens": 265,
+        "sha256": "479a37ebe6adca2abc7053150699d3b189e79505d1b23b14dd7014a23eb22554"
+      },
+      "generated": null,
+      "binary_bytes": 17000,
+      "binary_sha256": "0d1a903b0a572fced9065c60e5dc265df526589c7938a437df993ebb6f473a4f",
+      "export_ns": 0,
+      "cxx_ns": 2787557410,
+      "total_ns": 2787557410
+    },
+    "imperative": {
+      "source": {
+        "bytes": 678,
+        "lines": 27,
+        "tokens": 189,
+        "sha256": "531e3ac1238c35967dec6908bc68bd7621ac346ca0c1b55a715589c65abdc285"
+      },
+      "generated": {
+        "bytes": 2440,
+        "lines": 54,
+        "tokens": 801,
+        "sha256": "1e7d9504524855f5a26cf42b3e897c572dd1cffb36487e35e277ef4ff1b57ff5"
+      },
+      "binary_bytes": 17336,
+      "binary_sha256": "c6ba1769400652cac035359edc19f07fdf22d15a0d492f1af2d2a1bacf2a1bf8",
+      "release_audit": {
+        "input_string_declarations": 1,
+        "array_or_slice_markers": 0,
+        "trace_markers": 0
+      },
+      "export_ns": 6531810,
+      "cxx_ns": 2462312981,
+      "total_ns": 2468844791,
+      "explain": {
+        "version": 1,
+        "dp": [],
+        "aggregates": [],
+        "input_widths": [],
+        "time": "O(N)",
+        "extra_space": "O(1)",
+        "scope": "N = bytes in the input string, excluding input storage and output",
+        "default_int": "i64",
+        "fused_loops": 0
+      }
+    },
+    "imperative_bounded": {
+      "source": {
+        "bytes": 855,
+        "lines": 30,
+        "tokens": 227,
+        "sha256": "0e193a5aa06cec77228d1ea5308f88bb3918462900d0d154956b1e766a972771"
+      },
+      "generated": {
+        "bytes": 2711,
+        "lines": 58,
+        "tokens": 882,
+        "sha256": "b2fa5694d8b5fb988ef16a413bc9df6b9b04b33a5e2c6a9abdf5be76a3d4dbd2"
+      },
+      "binary_bytes": 17344,
+      "binary_sha256": "8b73ec253d6e17e803bf6138765e478111e03ff1311923df20035f1d7c2986ec",
+      "release_audit": {
+        "input_string_declarations": 1,
+        "array_or_slice_markers": 0,
+        "trace_markers": 0
+      },
+      "export_ns": 6337548,
+      "cxx_ns": 3110066355,
+      "total_ns": 3116403903,
+      "explain": {
+        "version": 1,
+        "dp": [],
+        "aggregates": [],
+        "input_widths": [],
+        "time": "UNKNOWN",
+        "extra_space": "UNKNOWN",
+        "scope": "N = bytes in the input string, excluding input storage and output",
+        "default_int": "i64",
+        "fused_loops": 0
+      }
+    }
+  },
+  "tests": {
+    "batch": {
+      "short": 39,
+      "unreachable": 3189,
+      "bfs": 6612,
+      "random": 160
+    },
+    "batch_input_sha256": "ee53a4c4233baf557784e28177eacd2cf6834d915ebcddf259582a7db9f29934",
+    "batch_output_sha256": "19f1a4d197a55d222ac77bc1c66175a325f7262b2602c7b2d5fea196af09456b",
+    "profiles": {
+      "reference-release": {
+        "correct": true,
+        "batch_cpp_sha256": "020d22c96c782e6dedda0e5f918eddc2e783c0e8470ce0355f4dcf0e91b91712",
+        "cpp_sha256": "479a37ebe6adca2abc7053150699d3b189e79505d1b23b14dd7014a23eb22554"
+      },
+      "imperative-release": {
+        "correct": true,
+        "batch_cpp_sha256": "45b9b0d0daea92fe1a07c6f31b31557c3a4c63400c8283a26cfff1c63d6be267",
+        "cpp_sha256": "1e7d9504524855f5a26cf42b3e897c572dd1cffb36487e35e277ef4ff1b57ff5"
+      },
+      "imperative_bounded-release": {
+        "correct": true,
+        "batch_cpp_sha256": "9a16be485ffd523f5d759e3032b146143fbc0f737a2c5551da8b23a1fa8a3ebe",
+        "cpp_sha256": "b2fa5694d8b5fb988ef16a413bc9df6b9b04b33a5e2c6a9abdf5be76a3d4dbd2"
+      },
+      "imperative_bounded-debug": {
+        "correct": true,
+        "batch_cpp_sha256": "e17fa6e25dbd4fd2adec7c07d6c9f14456e9fa61277603d6b22914c9f47ac6fc",
+        "cpp_sha256": "774549dca243b0c461913310fa6cbeeedf06765e9a49443cc4b1a8998b1e9dcd"
+      }
+    },
+    "single": [
+      {
+        "kind": "sample",
+        "length": 4,
+        "sha256": "3280fb3ec633d5ef8e999bd49862b19993ca9e263516f26e30baab95c3b1847d",
+        "answer": 0
+      },
+      {
+        "kind": "sample",
+        "length": 4,
+        "sha256": "8318780a434485264eeb7d1fd2327106c8e7c0699b54261e25e8e59998ff6c7e",
+        "answer": 3
+      },
+      {
+        "kind": "sample",
+        "length": 8,
+        "sha256": "c09ccce8d19763a5b537f789beff7ca538ca6b167ad7b6a7a53c41094b5ce44c",
+        "answer": 5
+      },
+      {
+        "kind": "sample",
+        "length": 22,
+        "sha256": "1eb777036fb8cd240afe910ca761e38c4284111c074fa4ab87b39bc4d60b9f03",
+        "answer": 48
+      },
+      {
+        "kind": "boundary",
+        "length": 4,
+        "sha256": "37c11585915b9ce488a115792994d17fb529b155347bdd483be4c440b1b4ddcd",
+        "answer": 1
+      },
+      {
+        "kind": "boundary",
+        "length": 4,
+        "sha256": "71f42d9e27578464539145d6befbd738eed9ea5ef32e7cc9e1a77c91f978c245",
+        "answer": 1
+      },
+      {
+        "kind": "boundary",
+        "length": 5,
+        "sha256": "245d1e499902601a8ddcddd7fb401198a7e66fd1eaf3f3f31d0192c01ec382dc",
+        "answer": 5
+      },
+      {
+        "kind": "boundary",
+        "length": 10,
+        "sha256": "0359d8b8f8738c61ff2c2aca7587e2b17596b105fe81df2bb5a081e69bbb4fe5",
+        "answer": 21
+      },
+      {
+        "kind": "boundary",
+        "length": 7,
+        "sha256": "e8fdde400dcb281e6df9f7d17f5ade8dacbe732d4ddc38b3edf0466c9eb8fa91",
+        "answer": 2
+      },
+      {
+        "kind": "boundary",
+        "length": 10,
+        "sha256": "c0526c3d6baac6c0158a65e17a6d31d9a1c6cbbd55bd4d49a12b5639ec4c9f8e",
+        "answer": 1
+      },
+      {
+        "kind": "boundary",
+        "length": 4,
+        "sha256": "7732ac18c75f6ee1ff04bd20cc0717becc77c2d693010df5c8a115b9806dd327",
+        "answer": 4
+      },
+      {
+        "kind": "unreachable",
+        "length": 4,
+        "sha256": "bb0423110c09eff0fac8cd5fb76e922a771b9be066ffa3bf672ae4d31b2696c8",
+        "answer": -1
+      },
+      {
+        "kind": "unreachable",
+        "length": 4,
+        "sha256": "bb59a87feb2836e66ea8034f62f4fe9d8e77bcd1d7e4cc89d648f701d3c03031",
+        "answer": -1
+      },
+      {
+        "kind": "unreachable",
+        "length": 4,
+        "sha256": "b5f2b0c4ed382c497a9203dad8715d462ae48c81b7429ff18e7de02e7418620c",
+        "answer": -1
+      },
+      {
+        "kind": "unreachable",
+        "length": 4,
+        "sha256": "d1330492a3c533367df174cf4db86eb7253ac8048db2b39b547e2bd5a16507f8",
+        "answer": -1
+      },
+      {
+        "kind": "scale",
+        "length": 1024,
+        "sha256": "5bb82e220858c0b5eff2a7eff230e1538dbfd74a4cb412ee9fd67d16510cf2b1",
+        "answer": 143456
+      },
+      {
+        "kind": "scale",
+        "length": 4096,
+        "sha256": "456d52dc6851cbc75c536cb3afd21334390f23e8af640a9a3e9bd79ce02cec68",
+        "answer": 2356798
+      },
+      {
+        "kind": "maximum",
+        "length": 1000000,
+        "sha256": "ccfbe3b90225d302657f4fa45a2da67a02530bae1e0619c7cccd95c4eb3f79e6",
+        "answer": 138762777469
+      },
+      {
+        "kind": "maximum",
+        "length": 1000000,
+        "sha256": "54504a5b0baaef4558ebcefb1d2fee50874af2c20f8dc52215f0aaf895d6e59f",
+        "answer": 250000250000
+      },
+      {
+        "kind": "maximum",
+        "length": 1000000,
+        "sha256": "672c0b327498312ac5c281665f858d2ba3cf1a41898db24a6562d520315aa064",
+        "answer": 0
+      },
+      {
+        "kind": "maximum",
+        "length": 1000000,
+        "sha256": "d5949b0ecb0975d719bb5aa4b1a03b92464a5d6f24b71989ac9cd16602662297",
+        "answer": 1499998
+      }
+    ]
+  },
+  "benchmark": {
+    "length": 1000000,
+    "stdin_sha256": "ccfbe3b90225d302657f4fa45a2da67a02530bae1e0619c7cccd95c4eb3f79e6",
+    "stdout_sha256": "35182ab5c0c783ae25e3fa3c944076b6cbf851dd0e40f990eb52eeeb9f1ddefe",
+    "answer": 138762777469,
+    "correct": true,
+    "results": {
+      "reference": {
+        "samples": [
+          [
+            28494669,
+            17972,
+            8986,
+            4227072
+          ],
+          [
+            20762216,
+            7878,
+            7878,
+            4239360
+          ],
+          [
+            22583157,
+            10773,
+            10773,
+            4292608
+          ],
+          [
+            19583918,
+            9108,
+            0,
+            4288512
+          ],
+          [
+            15430901,
+            5079,
+            0,
+            4337664
+          ],
+          [
+            22194002,
+            21025,
+            0,
+            4243456
+          ],
+          [
+            41144887,
+            19605,
+            19605,
+            4235264
+          ],
+          [
+            27467926,
+            8299,
+            8299,
+            4227072
+          ],
+          [
+            15371320,
+            14440,
+            0,
+            4354048
+          ],
+          [
+            29074084,
+            26724,
+            0,
+            4227072
+          ],
+          [
+            17877460,
+            8408,
+            8408,
+            4284416
+          ],
+          [
+            37682490,
+            17790,
+            17790,
+            4358144
+          ],
+          [
+            15530962,
+            5588,
+            5588,
+            4247552
+          ],
+          [
+            16599537,
+            4902,
+            4902,
+            4288512
+          ]
+        ],
+        "wall_ns": {
+          "median": 20888960.0,
+          "mad": 5408028.5
+        },
+        "peak_bytes": {
+          "median": 4286464.0,
+          "mad": 47104.0
+        },
+        "max_peak_bytes": 4358144,
+        "time_ratio": 1.0,
+        "memory_ratio": 1.0,
+        "cpu_us": {
+          "median": 16707.0,
+          "mad": 6217.0
+        }
+      },
+      "imperative": {
+        "samples": [
+          [
+            30124321,
+            17423,
+            8711,
+            4247552
+          ],
+          [
+            29938408,
+            14178,
+            7089,
+            4202496
+          ],
+          [
+            30623660,
+            19019,
+            9509,
+            4243456
+          ],
+          [
+            20115158,
+            14006,
+            0,
+            4325376
+          ],
+          [
+            22852397,
+            21821,
+            0,
+            4198400
+          ],
+          [
+            22483052,
+            7085,
+            14171,
+            4243456
+          ],
+          [
+            22147482,
+            20948,
+            0,
+            4222976
+          ],
+          [
+            22688703,
+            10761,
+            10761,
+            4292608
+          ],
+          [
+            28910608,
+            18307,
+            9153,
+            4235264
+          ],
+          [
+            26809538,
+            16732,
+            8366,
+            4304896
+          ],
+          [
+            26885446,
+            25414,
+            0,
+            4354048
+          ],
+          [
+            25563480,
+            16188,
+            8094,
+            4145152
+          ],
+          [
+            24603260,
+            11748,
+            11748,
+            4202496
+          ],
+          [
+            23578986,
+            22530,
+            0,
+            4386816
+          ]
+        ],
+        "wall_ns": {
+          "median": 24091123.0,
+          "mad": 1775856.0
+        },
+        "peak_bytes": {
+          "median": 4243456.0,
+          "mad": 47104.0
+        },
+        "max_peak_bytes": 4386816,
+        "time_ratio": 1.153294515380373,
+        "memory_ratio": 0.9899665551839465,
+        "time_goal_1_2": true,
+        "memory_goal_1_2": true,
+        "cpu_us": {
+          "median": 23013.0,
+          "mad": 1911.0
+        }
+      },
+      "imperative_bounded": {
+        "samples": [
+          [
+            23272011,
+            10136,
+            10136,
+            4243456
+          ],
+          [
+            19401042,
+            14570,
+            0,
+            4284416
+          ],
+          [
+            20159226,
+            19048,
+            0,
+            4292608
+          ],
+          [
+            13427172,
+            7892,
+            0,
+            4141056
+          ],
+          [
+            22487029,
+            18767,
+            0,
+            4382720
+          ],
+          [
+            25489067,
+            20718,
+            0,
+            4251648
+          ],
+          [
+            32230777,
+            27051,
+            0,
+            4300800
+          ],
+          [
+            30115165,
+            25630,
+            0,
+            4382720
+          ],
+          [
+            33506531,
+            21368,
+            10684,
+            4354048
+          ],
+          [
+            14317828,
+            13441,
+            0,
+            4145152
+          ],
+          [
+            23298854,
+            19186,
+            0,
+            4325376
+          ],
+          [
+            16659306,
+            6555,
+            6555,
+            4325376
+          ],
+          [
+            18061677,
+            5495,
+            5495,
+            4251648
+          ],
+          [
+            20922809,
+            11445,
+            0,
+            4321280
+          ]
+        ],
+        "wall_ns": {
+          "median": 21704919.0,
+          "mad": 4414880.5
+        },
+        "peak_bytes": {
+          "median": 4311040.0,
+          "mad": 51200.0
+        },
+        "max_peak_bytes": 4382720,
+        "time_ratio": 1.0390617340451607,
+        "memory_ratio": 1.005733397037745,
+        "time_goal_1_2": true,
+        "memory_goal_1_2": true,
+        "cpu_us": {
+          "median": 18907.5,
+          "mad": 6260.0
+        }
+      }
+    },
+    "schedule": [
+      [
+        "reference",
+        "imperative",
+        "imperative_bounded"
+      ],
+      [
+        "imperative_bounded",
+        "imperative",
+        "reference"
+      ],
+      [
+        "reference",
+        "imperative_bounded",
+        "imperative"
+      ],
+      [
+        "imperative",
+        "imperative_bounded",
+        "reference"
+      ],
+      [
+        "reference",
+        "imperative",
+        "imperative_bounded"
+      ],
+      [
+        "imperative_bounded",
+        "imperative",
+        "reference"
+      ],
+      [
+        "imperative_bounded",
+        "reference",
+        "imperative"
+      ],
+      [
+        "imperative",
+        "reference",
+        "imperative_bounded"
+      ],
+      [
+        "imperative",
+        "reference",
+        "imperative_bounded"
+      ],
+      [
+        "imperative_bounded",
+        "reference",
+        "imperative"
+      ],
+      [
+        "imperative",
+        "imperative_bounded",
+        "reference"
+      ],
+      [
+        "reference",
+        "imperative_bounded",
+        "imperative"
+      ],
+      [
+        "imperative_bounded",
+        "imperative",
+        "reference"
+      ],
+      [
+        "reference",
+        "imperative",
+        "imperative_bounded"
+      ]
+    ]
+  },
+  "flags": [
+    "-std=c++20",
+    "-O2"
+  ],
+  "warmups": 2,
+  "trials": 12,
+  "sample_columns": [
+    "wall_ns",
+    "user_us",
+    "system_us",
+    "peak_bytes"
+  ],
+  "ezc": "ezc 0.9.0",
+  "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+  "ezc_sha256": "fd300461e74f8656963b240224c326a919b51bdc03caff81395b6a29ccfc0260",
+  "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "cores": 18,
+  "linux_loadavg_before": [
+    4.13720703125,
+    4.01806640625,
+    4.12451171875
+  ],
+  "linux_loadavg_after": [
+    4.1259765625,
+    4.017578125,
+    4.12353515625
+  ],
+  "helpers_sha256": {
+    "kcpc_bounded.py": "6f9cd63bda34860804dba044950520777afca35bc0ab12410fd7c5e2b01112d6",
+    "kcpc.py": "2d8b40a672284220ac55ec1cb5d3f56e3894fa5e8b6605e6be01c43bbcf1954f",
+    "intervals.py": "1b5df71272545b072a927a8030bfab34c881baa443dc82146227f2c1a2fa6b2a",
+    "measure.cpp": "ad01d1392d05487c6858f1f11b1f16d58d9cdf0f59e0c735d35b53e9d053b768",
+    "test_35159.py": "d3f83041066159fd267bdd39eb554ba6e72e0b1dd9c1b369281677ca67d4d290",
+    "oracle.py": "9eeb4a24cae6158d002bab0fd7cd9bbad33be610a15815c9b3716ed4f2443d17"
+  }
+}
