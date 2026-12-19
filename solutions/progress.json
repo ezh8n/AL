@@ -1,0 +1,7102 @@
+{
+  "version": 1,
+  "states": [
+    "SELECTED",
+    "ANALYZED",
+    "BLOCKED",
+    "IMPLEMENTED",
+    "COMPILED",
+    "SAMPLE_PASSED",
+    "DIFFERENTIAL_PASSED",
+    "LIMIT_TESTED",
+    "VERIFIED_LOCAL",
+    "ACCEPTED_BOJ"
+  ],
+  "problems": [
+    {
+      "id": 1000,
+      "difficulty": "Bronze",
+      "category": "수학·정수론·조합론",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32011999,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1001,
+      "difficulty": "Bronze",
+      "category": "수학·정수론·조합론",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012000,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1002,
+      "difficulty": "Silver",
+      "category": "계산기하",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012001,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1003,
+      "difficulty": "Silver",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012002,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1004,
+      "difficulty": "Silver",
+      "category": "계산기하",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012003,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1005,
+      "difficulty": "Gold",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012004,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1008,
+      "difficulty": "Bronze",
+      "category": "수학·정수론·조합론",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012007,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1010,
+      "difficulty": "Silver",
+      "category": "수학·정수론·조합론",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012009,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1012,
+      "difficulty": "Silver",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012011,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1018,
+      "difficulty": "Silver",
+      "category": "완전탐색·백트래킹",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012017,
+      "cases": {
+        "sample": 7,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1026,
+      "difficulty": "Silver",
+      "category": "그리디·이분 탐색",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32012025,
+      "cases": {
+        "sample": 3,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1065,
+      "difficulty": "Silver",
+      "category": "완전탐색·백트래킹",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012064,
+      "cases": {
+        "sample": 5,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1067,
+      "difficulty": "Platinum",
+      "category": "고급 알고리즘 및 복합 문제",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012066,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 8,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1068,
+      "difficulty": "Gold",
+      "category": "트리",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012067,
+      "cases": {
+        "sample": 3,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1085,
+      "difficulty": "Bronze",
+      "category": "계산기하",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012084,
+      "cases": {
+        "sample": 4,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1120,
+      "difficulty": "Silver",
+      "category": "문자열",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012119,
+      "cases": {
+        "sample": 5,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1149,
+      "difficulty": "Silver",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012148,
+      "cases": {
+        "sample": 5,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1167,
+      "difficulty": "Gold",
+      "category": "트리",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012166,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1181,
+      "difficulty": "Silver",
+      "category": "정렬·탐색·누적합·투 포인터",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32012180,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1182,
+      "difficulty": "Silver",
+      "category": "완전탐색·백트래킹",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012181,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1197,
+      "difficulty": "Gold",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32012196,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1202,
+      "difficulty": "Gold",
+      "category": "그리디·이분 탐색",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32012201,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1208,
+      "difficulty": "Gold",
+      "category": "완전탐색·백트래킹",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012207,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1213,
+      "difficulty": "Silver",
+      "category": "문자열",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012212,
+      "cases": {
+        "sample": 4,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1238,
+      "difficulty": "Gold",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012237,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1253,
+      "difficulty": "Gold",
+      "category": "정렬·탐색·누적합·투 포인터",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32012252,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1260,
+      "difficulty": "Silver",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012259,
+      "cases": {
+        "sample": 3,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1275,
+      "difficulty": "Gold",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012274,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1300,
+      "difficulty": "Gold",
+      "category": "그리디·이분 탐색",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012299,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1302,
+      "difficulty": "Silver",
+      "category": "문자열",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32012301,
+      "cases": {
+        "sample": 5,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1305,
+      "difficulty": "Platinum",
+      "category": "문자열",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012304,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1311,
+      "difficulty": "Gold",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012310,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1316,
+      "difficulty": "Silver",
+      "category": "문자열",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012315,
+      "cases": {
+        "sample": 6,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1330,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012329,
+      "cases": {
+        "sample": 3,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1389,
+      "difficulty": "Silver",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012388,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1395,
+      "difficulty": "Platinum",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 1099901,
+      "cases": {
+        "sample": 1,
+        "pairs": 1,
+        "small": 1,
+        "random": 20,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1396,
+      "difficulty": "Platinum",
+      "category": "고급 알고리즘 및 복합 문제",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32012395,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1436,
+      "difficulty": "Silver",
+      "category": "완전탐색·백트래킹",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012435,
+      "cases": {
+        "sample": 5,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1463,
+      "difficulty": "Silver",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012462,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1504,
+      "difficulty": "Gold",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012503,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1517,
+      "difficulty": "Platinum",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012516,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1520,
+      "difficulty": "Gold",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012519,
+      "cases": {
+        "sample": 1,
+        "boundary": 2,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1541,
+      "difficulty": "Silver",
+      "category": "그리디·이분 탐색",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012540,
+      "cases": {
+        "sample": 3,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1543,
+      "difficulty": "Silver",
+      "category": "문자열",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012542,
+      "cases": {
+        "sample": 4,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1546,
+      "difficulty": "Bronze",
+      "category": "수학·정수론·조합론",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012545,
+      "cases": {
+        "sample": 8,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1629,
+      "difficulty": "Silver",
+      "category": "수학·정수론·조합론",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012628,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1644,
+      "difficulty": "Gold",
+      "category": "정렬·탐색·누적합·투 포인터",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012643,
+      "cases": {
+        "sample": 3,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1647,
+      "difficulty": "Gold",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012646,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1654,
+      "difficulty": "Silver",
+      "category": "그리디·이분 탐색",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012653,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1655,
+      "difficulty": "Gold",
+      "category": "기본 자료구조",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012654,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [
+        "gcc/manual.ez/time",
+        "clang/manual.ez/time"
+      ],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1676,
+      "difficulty": "Silver",
+      "category": "수학·정수론·조합론",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012675,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1697,
+      "difficulty": "Silver",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012696,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1699,
+      "difficulty": "Silver",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012698,
+      "cases": {
+        "sample": 5,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1700,
+      "difficulty": "Gold",
+      "category": "그리디·이분 탐색",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012699,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1701,
+      "difficulty": "Gold",
+      "category": "문자열",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012700,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1707,
+      "difficulty": "Gold",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012706,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1708,
+      "difficulty": "Platinum",
+      "category": "계산기하",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez",
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": true,
+      "seed": 32012707,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1715,
+      "difficulty": "Gold",
+      "category": "그리디·이분 탐색",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012714,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1717,
+      "difficulty": "Gold",
+      "category": "기본 자료구조",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012716,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1744,
+      "difficulty": "Gold",
+      "category": "그리디·이분 탐색",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32012743,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1753,
+      "difficulty": "Gold",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez",
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": true,
+      "seed": 32012752,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1759,
+      "difficulty": "Gold",
+      "category": "완전탐색·백트래킹",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32012758,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1761,
+      "difficulty": "Platinum",
+      "category": "트리",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012760,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1764,
+      "difficulty": "Silver",
+      "category": "문자열",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32012763,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1766,
+      "difficulty": "Gold",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012765,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1786,
+      "difficulty": "Platinum",
+      "category": "문자열",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez",
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": true,
+      "seed": 32012785,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1789,
+      "difficulty": "Silver",
+      "category": "그리디·이분 탐색",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012788,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1806,
+      "difficulty": "Gold",
+      "category": "정렬·탐색·누적합·투 포인터",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012805,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [
+        "gcc/manual.ez/time"
+      ],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1865,
+      "difficulty": "Gold",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012864,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1874,
+      "difficulty": "Silver",
+      "category": "기본 자료구조",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012873,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1912,
+      "difficulty": "Silver",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012911,
+      "cases": {
+        "sample": 3,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1916,
+      "difficulty": "Gold",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012915,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1918,
+      "difficulty": "Gold",
+      "category": "기본 자료구조",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012917,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1920,
+      "difficulty": "Silver",
+      "category": "정렬·탐색·누적합·투 포인터",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32012919,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1926,
+      "difficulty": "Silver",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012925,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1927,
+      "difficulty": "Silver",
+      "category": "기본 자료구조",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012926,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1929,
+      "difficulty": "Silver",
+      "category": "수학·정수론·조합론",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012928,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1931,
+      "difficulty": "Gold",
+      "category": "그리디·이분 탐색",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32012930,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1932,
+      "difficulty": "Silver",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012931,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1937,
+      "difficulty": "Gold",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012936,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1940,
+      "difficulty": "Silver",
+      "category": "정렬·탐색·누적합·투 포인터",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32012939,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1949,
+      "difficulty": "Gold",
+      "category": "트리",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012948,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1967,
+      "difficulty": "Gold",
+      "category": "트리",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012966,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1976,
+      "difficulty": "Gold",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012975,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1978,
+      "difficulty": "Bronze",
+      "category": "수학·정수론·조합론",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012977,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1987,
+      "difficulty": "Gold",
+      "category": "완전탐색·백트래킹",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012986,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 1991,
+      "difficulty": "Silver",
+      "category": "트리",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32012990,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2003,
+      "difficulty": "Silver",
+      "category": "정렬·탐색·누적합·투 포인터",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013002,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2042,
+      "difficulty": "Gold",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez",
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": true,
+      "seed": 1099901,
+      "cases": {
+        "sample": 1,
+        "i64": 1,
+        "pairs": 1,
+        "small": 6,
+        "random": 20,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2098,
+      "difficulty": "Gold",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013097,
+      "cases": {
+        "sample": 1,
+        "boundary": 2,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2110,
+      "difficulty": "Gold",
+      "category": "그리디·이분 탐색",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32013109,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2143,
+      "difficulty": "Gold",
+      "category": "정렬·탐색·누적합·투 포인터",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32013142,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2150,
+      "difficulty": "Platinum",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013149,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2156,
+      "difficulty": "Silver",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013155,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2162,
+      "difficulty": "Platinum",
+      "category": "계산기하",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013161,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2164,
+      "difficulty": "Silver",
+      "category": "기본 자료구조",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013163,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2166,
+      "difficulty": "Gold",
+      "category": "계산기하",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013165,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2178,
+      "difficulty": "Silver",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013177,
+      "cases": {
+        "sample": 4,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2188,
+      "difficulty": "Platinum",
+      "category": "고급 알고리즘 및 복합 문제",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013187,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2193,
+      "difficulty": "Silver",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013192,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2206,
+      "difficulty": "Gold",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013205,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2213,
+      "difficulty": "Gold",
+      "category": "트리",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013212,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2217,
+      "difficulty": "Silver",
+      "category": "그리디·이분 탐색",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013216,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2231,
+      "difficulty": "Bronze",
+      "category": "완전탐색·백트래킹",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013230,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2243,
+      "difficulty": "Platinum",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013242,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2252,
+      "difficulty": "Gold",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013251,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2261,
+      "difficulty": "Platinum",
+      "category": "계산기하",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013260,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [
+        "gcc/manual.ez/time"
+      ],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2263,
+      "difficulty": "Gold",
+      "category": "트리",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013262,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2268,
+      "difficulty": "Gold",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32013267,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [
+        "gcc/library.ez/time"
+      ],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2293,
+      "difficulty": "Gold",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013292,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2294,
+      "difficulty": "Gold",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013293,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2309,
+      "difficulty": "Bronze",
+      "category": "완전탐색·백트래킹",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32013308,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2343,
+      "difficulty": "Gold",
+      "category": "그리디·이분 탐색",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013342,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2357,
+      "difficulty": "Gold",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32013356,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2438,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013437,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2439,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013438,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2467,
+      "difficulty": "Gold",
+      "category": "정렬·탐색·누적합·투 포인터",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013466,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2468,
+      "difficulty": "Silver",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013467,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2470,
+      "difficulty": "Gold",
+      "category": "정렬·탐색·누적합·투 포인터",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32013469,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2477,
+      "difficulty": "Silver",
+      "category": "계산기하",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013476,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2480,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32013479,
+      "cases": {
+        "sample": 3,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2493,
+      "difficulty": "Gold",
+      "category": "기본 자료구조",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013492,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2512,
+      "difficulty": "Silver",
+      "category": "그리디·이분 탐색",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013511,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2525,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013524,
+      "cases": {
+        "sample": 3,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2533,
+      "difficulty": "Gold",
+      "category": "트리",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013532,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2557,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013556,
+      "cases": {
+        "sample": 1,
+        "exhaustive": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2559,
+      "difficulty": "Silver",
+      "category": "정렬·탐색·누적합·투 포인터",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013558,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2562,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013561,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2566,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013565,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2579,
+      "difficulty": "Silver",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013578,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2580,
+      "difficulty": "Gold",
+      "category": "완전탐색·백트래킹",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013579,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2588,
+      "difficulty": "Bronze",
+      "category": "수학·정수론·조합론",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013587,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2606,
+      "difficulty": "Silver",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013605,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2629,
+      "difficulty": "Gold",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013628,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2667,
+      "difficulty": "Silver",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013666,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2738,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013737,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2739,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013738,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2741,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013740,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2750,
+      "difficulty": "Bronze",
+      "category": "정렬·탐색·누적합·투 포인터",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013749,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2751,
+      "difficulty": "Silver",
+      "category": "정렬·탐색·누적합·투 포인터",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013750,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2752,
+      "difficulty": "Bronze",
+      "category": "정렬·탐색·누적합·투 포인터",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32013751,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2753,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013752,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2798,
+      "difficulty": "Bronze",
+      "category": "완전탐색·백트래킹",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013797,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2805,
+      "difficulty": "Silver",
+      "category": "그리디·이분 탐색",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013804,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2839,
+      "difficulty": "Silver",
+      "category": "그리디·이분 탐색",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013838,
+      "cases": {
+        "sample": 4,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2884,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013883,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 2941,
+      "difficulty": "Silver",
+      "category": "문자열",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32013940,
+      "cases": {
+        "sample": 4,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 3052,
+      "difficulty": "Bronze",
+      "category": "기본 자료구조",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32014051,
+      "cases": {
+        "sample": 3,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 3273,
+      "difficulty": "Silver",
+      "category": "정렬·탐색·누적합·투 포인터",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32014272,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 3653,
+      "difficulty": "Platinum",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32014652,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 4008,
+      "difficulty": "Diamond",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32015007,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 12,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 4149,
+      "difficulty": "Platinum",
+      "category": "수학·정수론·조합론",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32015148,
+      "cases": {
+        "sample": 1,
+        "boundary": 3,
+        "random": 15,
+        "limit": 1
+      },
+      "resource_warnings": [
+        "gcc/manual.ez/time",
+        "clang/manual.ez/time"
+      ],
+      "remaining_warnings": []
+    },
+    {
+      "id": 4949,
+      "difficulty": "Silver",
+      "category": "기본 자료구조",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32015948,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 5052,
+      "difficulty": "Gold",
+      "category": "문자열",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32016051,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 5430,
+      "difficulty": "Gold",
+      "category": "기본 자료구조",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32016429,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 5597,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32016596,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 5639,
+      "difficulty": "Gold",
+      "category": "트리",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32016638,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 5820,
+      "difficulty": "Diamond",
+      "category": "트리",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32016819,
+      "cases": {
+        "sample": 2,
+        "boundary": 3,
+        "random": 5,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 6064,
+      "difficulty": "Silver",
+      "category": "수학·정수론·조합론",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32017063,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 6086,
+      "difficulty": "Gold",
+      "category": "고급 알고리즘 및 복합 문제",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32017085,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 6549,
+      "difficulty": "Platinum",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32017548,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 6603,
+      "difficulty": "Silver",
+      "category": "완전탐색·백트래킹",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32017602,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 7420,
+      "difficulty": "Platinum",
+      "category": "계산기하",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32018419,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 7453,
+      "difficulty": "Gold",
+      "category": "정렬·탐색·누적합·투 포인터",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32018452,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 7562,
+      "difficulty": "Silver",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32018561,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 7568,
+      "difficulty": "Silver",
+      "category": "완전탐색·백트래킹",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32018567,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 7569,
+      "difficulty": "Gold",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32018568,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 7576,
+      "difficulty": "Gold",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32018575,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 7578,
+      "difficulty": "Platinum",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32018577,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 7662,
+      "difficulty": "Gold",
+      "category": "기본 자료구조",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32018661,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 8217,
+      "difficulty": "Diamond",
+      "category": "고급 알고리즘 및 복합 문제",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32019216,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [
+        "clang/library.ez/time"
+      ],
+      "remaining_warnings": []
+    },
+    {
+      "id": 8393,
+      "difficulty": "Bronze",
+      "category": "수학·정수론·조합론",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32019392,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 8464,
+      "difficulty": "Diamond",
+      "category": "수학·정수론·조합론",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32019463,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 9012,
+      "difficulty": "Silver",
+      "category": "기본 자료구조",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32020011,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 9095,
+      "difficulty": "Silver",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32020094,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 9248,
+      "difficulty": "Platinum",
+      "category": "문자열",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32020247,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 9250,
+      "difficulty": "Platinum",
+      "category": "문자열",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32020249,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 9251,
+      "difficulty": "Gold",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez",
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": true,
+      "seed": 32020250,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 9252,
+      "difficulty": "Gold",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32020251,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 9372,
+      "difficulty": "Silver",
+      "category": "트리",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32020371,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 9461,
+      "difficulty": "Silver",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32020460,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 9498,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32020497,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 9663,
+      "difficulty": "Gold",
+      "category": "완전탐색·백트래킹",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32020662,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 9934,
+      "difficulty": "Silver",
+      "category": "트리",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32020933,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 9935,
+      "difficulty": "Gold",
+      "category": "문자열",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32020934,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10026,
+      "difficulty": "Gold",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32021025,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10039,
+      "difficulty": "Bronze",
+      "category": "수학·정수론·조합론",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32021038,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10067,
+      "difficulty": "Diamond",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32021066,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 12,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10250,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32021249,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10254,
+      "difficulty": "Platinum",
+      "category": "계산기하",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32021253,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10430,
+      "difficulty": "Bronze",
+      "category": "수학·정수론·조합론",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32021429,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10531,
+      "difficulty": "Platinum",
+      "category": "고급 알고리즘 및 복합 문제",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32021530,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 8,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10773,
+      "difficulty": "Silver",
+      "category": "기본 자료구조",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32021772,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10807,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32021806,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10810,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32021809,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10811,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32021810,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10813,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32021812,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10814,
+      "difficulty": "Silver",
+      "category": "정렬·탐색·누적합·투 포인터",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32021813,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10816,
+      "difficulty": "Silver",
+      "category": "정렬·탐색·누적합·투 포인터",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32021815,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [
+        "gcc/library.ez/time",
+        "clang/library.ez/time"
+      ],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10817,
+      "difficulty": "Bronze",
+      "category": "정렬·탐색·누적합·투 포인터",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32021816,
+      "cases": {
+        "sample": 4,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10818,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32021817,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [
+        "clang/manual.ez/time"
+      ],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10828,
+      "difficulty": "Silver",
+      "category": "기본 자료구조",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32021827,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10830,
+      "difficulty": "Gold",
+      "category": "수학·정수론·조합론",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32021829,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10844,
+      "difficulty": "Silver",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32021843,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10845,
+      "difficulty": "Silver",
+      "category": "기본 자료구조",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32021844,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10866,
+      "difficulty": "Silver",
+      "category": "기본 자료구조",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32021865,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10869,
+      "difficulty": "Bronze",
+      "category": "수학·정수론·조합론",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32021868,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10871,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32021870,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10950,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32021949,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10951,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32021950,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10952,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32021951,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10986,
+      "difficulty": "Gold",
+      "category": "정렬·탐색·누적합·투 포인터",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32021985,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10998,
+      "difficulty": "Bronze",
+      "category": "수학·정수론·조합론",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32021997,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 10999,
+      "difficulty": "Platinum",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "fenwick.ez",
+        "library.ez",
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": true,
+      "seed": 1099901,
+      "cases": {
+        "sample": 1,
+        "i64": 1,
+        "pairs": 1,
+        "small": 6,
+        "random": 20,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11000,
+      "difficulty": "Gold",
+      "category": "그리디·이분 탐색",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32021999,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11003,
+      "difficulty": "Gold",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022002,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11021,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022020,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11022,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022021,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11047,
+      "difficulty": "Silver",
+      "category": "그리디·이분 탐색",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022046,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11049,
+      "difficulty": "Gold",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022048,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11052,
+      "difficulty": "Silver",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022051,
+      "cases": {
+        "sample": 6,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11053,
+      "difficulty": "Silver",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022052,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11054,
+      "difficulty": "Gold",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022053,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11066,
+      "difficulty": "Gold",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022065,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11266,
+      "difficulty": "Platinum",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022265,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11279,
+      "difficulty": "Silver",
+      "category": "기본 자료구조",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022278,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11281,
+      "difficulty": "Platinum",
+      "category": "고급 알고리즘 및 복합 문제",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022280,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 3,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11286,
+      "difficulty": "Silver",
+      "category": "기본 자료구조",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022285,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11375,
+      "difficulty": "Platinum",
+      "category": "고급 알고리즘 및 복합 문제",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022374,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11385,
+      "difficulty": "Diamond",
+      "category": "고급 알고리즘 및 복합 문제",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32022384,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 8,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11399,
+      "difficulty": "Silver",
+      "category": "그리디·이분 탐색",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32022398,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11400,
+      "difficulty": "Platinum",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32022399,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11401,
+      "difficulty": "Gold",
+      "category": "수학·정수론·조합론",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez",
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": true,
+      "seed": 32022400,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11403,
+      "difficulty": "Silver",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022402,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11404,
+      "difficulty": "Gold",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022403,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11408,
+      "difficulty": "Platinum",
+      "category": "고급 알고리즘 및 복합 문제",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022407,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11437,
+      "difficulty": "Gold",
+      "category": "트리",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022436,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11438,
+      "difficulty": "Platinum",
+      "category": "트리",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez",
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": true,
+      "seed": 32022437,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11444,
+      "difficulty": "Gold",
+      "category": "수학·정수론·조합론",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022443,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11478,
+      "difficulty": "Silver",
+      "category": "문자열",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32022477,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11505,
+      "difficulty": "Gold",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32022504,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11650,
+      "difficulty": "Silver",
+      "category": "정렬·탐색·누적합·투 포인터",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32022649,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11651,
+      "difficulty": "Silver",
+      "category": "정렬·탐색·누적합·투 포인터",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32022650,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11656,
+      "difficulty": "Silver",
+      "category": "문자열",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32022655,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11657,
+      "difficulty": "Gold",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022656,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11658,
+      "difficulty": "Platinum",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022657,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11659,
+      "difficulty": "Silver",
+      "category": "정렬·탐색·누적합·투 포인터",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022658,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11660,
+      "difficulty": "Silver",
+      "category": "정렬·탐색·누적합·투 포인터",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022659,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11689,
+      "difficulty": "Gold",
+      "category": "수학·정수론·조합론",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022688,
+      "cases": {
+        "sample": 4,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11723,
+      "difficulty": "Silver",
+      "category": "기본 자료구조",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022722,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [
+        "gcc/manual.ez/time"
+      ],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11724,
+      "difficulty": "Silver",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32022723,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11725,
+      "difficulty": "Silver",
+      "category": "트리",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022724,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11726,
+      "difficulty": "Silver",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022725,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11727,
+      "difficulty": "Silver",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022726,
+      "cases": {
+        "sample": 3,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11758,
+      "difficulty": "Gold",
+      "category": "계산기하",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022757,
+      "cases": {
+        "sample": 3,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 11779,
+      "difficulty": "Gold",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32022778,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 12015,
+      "difficulty": "Gold",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez",
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": true,
+      "seed": 32023014,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 12837,
+      "difficulty": "Gold",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32023836,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 12844,
+      "difficulty": "Platinum",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 1099901,
+      "cases": {
+        "sample": 1,
+        "pairs": 1,
+        "small": 6,
+        "random": 20,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 12865,
+      "difficulty": "Gold",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez",
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": true,
+      "seed": 32023864,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 12899,
+      "difficulty": "Platinum",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32023898,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 13263,
+      "difficulty": "Platinum",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32024262,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 13275,
+      "difficulty": "Platinum",
+      "category": "문자열",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez",
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": true,
+      "seed": 32024274,
+      "cases": {
+        "sample": 4,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 13305,
+      "difficulty": "Silver",
+      "category": "그리디·이분 탐색",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32024304,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 13306,
+      "difficulty": "Platinum",
+      "category": "고급 알고리즘 및 복합 문제",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32024305,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 13510,
+      "difficulty": "Platinum",
+      "category": "트리",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32024509,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 13511,
+      "difficulty": "Platinum",
+      "category": "트리",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32024510,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 13514,
+      "difficulty": "Diamond",
+      "category": "트리",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32024513,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 13517,
+      "difficulty": "Diamond",
+      "category": "트리",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32024516,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 13518,
+      "difficulty": "Diamond",
+      "category": "트리",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32024517,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 13537,
+      "difficulty": "Platinum",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32024536,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 13538,
+      "difficulty": "Diamond",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32024537,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 13546,
+      "difficulty": "Diamond",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32024545,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 13547,
+      "difficulty": "Platinum",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32024546,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 13548,
+      "difficulty": "Platinum",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32024547,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 13549,
+      "difficulty": "Gold",
+      "category": "그래프",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32024548,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 13554,
+      "difficulty": "Diamond",
+      "category": "고급 알고리즘 및 복합 문제",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32024553,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 13925,
+      "difficulty": "Platinum",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 1099901,
+      "cases": {
+        "sample": 1,
+        "pairs": 1,
+        "small": 6,
+        "composition": 1,
+        "random": 20,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 13926,
+      "difficulty": "Diamond",
+      "category": "수학·정수론·조합론",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32024925,
+      "cases": {
+        "sample": 4,
+        "boundary": 2,
+        "random": 15,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 13977,
+      "difficulty": "Platinum",
+      "category": "수학·정수론·조합론",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32024976,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 14003,
+      "difficulty": "Platinum",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32025002,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 14245,
+      "difficulty": "Platinum",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32025244,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 14267,
+      "difficulty": "Gold",
+      "category": "트리",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32025266,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 14425,
+      "difficulty": "Silver",
+      "category": "문자열",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32025424,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 14427,
+      "difficulty": "Gold",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32025426,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 14428,
+      "difficulty": "Gold",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32025427,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 14438,
+      "difficulty": "Gold",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32025437,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 14501,
+      "difficulty": "Silver",
+      "category": "동적 계획법 및 최적화",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32025500,
+      "cases": {
+        "sample": 4,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 14502,
+      "difficulty": "Gold",
+      "category": "완전탐색·백트래킹",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32025501,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 14675,
+      "difficulty": "Silver",
+      "category": "트리",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32025674,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 14681,
+      "difficulty": "Bronze",
+      "category": "계산기하",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32025680,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 14725,
+      "difficulty": "Gold",
+      "category": "문자열",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32025724,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 14854,
+      "difficulty": "Diamond",
+      "category": "수학·정수론·조합론",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32025853,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 14888,
+      "difficulty": "Silver",
+      "category": "완전탐색·백트래킹",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32025887,
+      "cases": {
+        "sample": 3,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 14889,
+      "difficulty": "Silver",
+      "category": "완전탐색·백트래킹",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32025888,
+      "cases": {
+        "sample": 3,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 15552,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32026551,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 15649,
+      "difficulty": "Silver",
+      "category": "완전탐색·백트래킹",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32026648,
+      "cases": {
+        "sample": 3,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 15650,
+      "difficulty": "Silver",
+      "category": "완전탐색·백트래킹",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32026649,
+      "cases": {
+        "sample": 3,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 15681,
+      "difficulty": "Gold",
+      "category": "트리",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32026680,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 15686,
+      "difficulty": "Gold",
+      "category": "완전탐색·백트래킹",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32026685,
+      "cases": {
+        "sample": 3,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 16903,
+      "difficulty": "Platinum",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32027902,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 16911,
+      "difficulty": "Diamond",
+      "category": "고급 알고리즘 및 복합 문제",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32027910,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 16975,
+      "difficulty": "Platinum",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez",
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": true,
+      "seed": 1099901,
+      "cases": {
+        "sample": 1,
+        "pairs": 1,
+        "small": 6,
+        "random": 20,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 16978,
+      "difficulty": "Platinum",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32027977,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 17104,
+      "difficulty": "Diamond",
+      "category": "고급 알고리즘 및 복합 문제",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32028103,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 8,
+        "limit": 1
+      },
+      "resource_warnings": [
+        "gcc/library.ez/time",
+        "clang/library.ez/time"
+      ],
+      "remaining_warnings": []
+    },
+    {
+      "id": 17298,
+      "difficulty": "Gold",
+      "category": "기본 자료구조",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32028297,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 17386,
+      "difficulty": "Gold",
+      "category": "계산기하",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32028385,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 17387,
+      "difficulty": "Gold",
+      "category": "계산기하",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32028386,
+      "cases": {
+        "sample": 7,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 17408,
+      "difficulty": "Platinum",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32028407,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 17410,
+      "difficulty": "Diamond",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32028409,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 17412,
+      "difficulty": "Platinum",
+      "category": "고급 알고리즘 및 복합 문제",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez",
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": true,
+      "seed": 32028411,
+      "cases": {
+        "sample": 3,
+        "boundary": 2,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 17413,
+      "difficulty": "Silver",
+      "category": "문자열",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32028412,
+      "cases": {
+        "sample": 7,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 17429,
+      "difficulty": "Diamond",
+      "category": "트리",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32028428,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 17474,
+      "difficulty": "Diamond",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32028473,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 17476,
+      "difficulty": "Diamond",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32028475,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 18436,
+      "difficulty": "Gold",
+      "category": "고급 자료구조·구간 질의",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32029435,
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 18870,
+      "difficulty": "Silver",
+      "category": "정렬·탐색·누적합·투 포인터",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "library.ez"
+      ],
+      "manual": false,
+      "library": true,
+      "seed": 32029869,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 20149,
+      "difficulty": "Platinum",
+      "category": "계산기하",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32031148,
+      "cases": {
+        "sample": 8,
+        "boundary": 3,
+        "random": 8,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 25083,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32036082,
+      "cases": {
+        "sample": 1,
+        "exhaustive": 1,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    },
+    {
+      "id": 25304,
+      "difficulty": "Bronze",
+      "category": "입출력·구현·시뮬레이션",
+      "status": "VERIFIED_LOCAL",
+      "accepted_boj": false,
+      "reason": "",
+      "files": [
+        "manual.ez"
+      ],
+      "manual": true,
+      "library": false,
+      "seed": 32036303,
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 7,
+        "limit": 1
+      },
+      "resource_warnings": [],
+      "remaining_warnings": []
+    }
+  ]
+}

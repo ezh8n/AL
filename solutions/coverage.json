@@ -1,0 +1,407 @@
+{
+  "version": 1,
+  "total": 320,
+  "verified_local": 320,
+  "unresolved": 0,
+  "accepted_boj": 0,
+  "manual": 265,
+  "library": 68,
+  "dual": 13,
+  "cases_per_compiler": 2507,
+  "regression": {
+    "passed": 320,
+    "total": 320
+  },
+  "resource_warnings": [
+    1655,
+    1806,
+    2261,
+    2268,
+    4149,
+    8217,
+    10816,
+    10818,
+    11723,
+    17104
+  ],
+  "remaining_warnings": [],
+  "language_blocked": [],
+  "library_blocked": [],
+  "states": {
+    "VERIFIED_LOCAL": 320
+  },
+  "difficulty": {
+    "Bronze": {
+      "total": 50,
+      "manual": 46,
+      "library": 4,
+      "verified_local": 50,
+      "accepted_boj": 0
+    },
+    "Silver": {
+      "total": 100,
+      "manual": 84,
+      "library": 16,
+      "verified_local": 100,
+      "accepted_boj": 0
+    },
+    "Gold": {
+      "total": 100,
+      "manual": 80,
+      "library": 26,
+      "verified_local": 100,
+      "accepted_boj": 0
+    },
+    "Platinum": {
+      "total": 50,
+      "manual": 40,
+      "library": 17,
+      "verified_local": 50,
+      "accepted_boj": 0
+    },
+    "Diamond": {
+      "total": 20,
+      "manual": 15,
+      "library": 5,
+      "verified_local": 20,
+      "accepted_boj": 0
+    }
+  },
+  "category": {
+    "수학·정수론·조합론": {
+      "total": 25,
+      "manual": 25,
+      "library": 1,
+      "verified_local": 25,
+      "accepted_boj": 0
+    },
+    "계산기하": {
+      "total": 15,
+      "manual": 15,
+      "library": 1,
+      "verified_local": 15,
+      "accepted_boj": 0
+    },
+    "동적 계획법 및 최적화": {
+      "total": 35,
+      "manual": 35,
+      "library": 3,
+      "verified_local": 35,
+      "accepted_boj": 0
+    },
+    "그래프": {
+      "total": 35,
+      "manual": 32,
+      "library": 4,
+      "verified_local": 35,
+      "accepted_boj": 0
+    },
+    "완전탐색·백트래킹": {
+      "total": 20,
+      "manual": 18,
+      "library": 2,
+      "verified_local": 20,
+      "accepted_boj": 0
+    },
+    "그리디·이분 탐색": {
+      "total": 20,
+      "manual": 13,
+      "library": 7,
+      "verified_local": 20,
+      "accepted_boj": 0
+    },
+    "고급 알고리즘 및 복합 문제": {
+      "total": 15,
+      "manual": 9,
+      "library": 7,
+      "verified_local": 15,
+      "accepted_boj": 0
+    },
+    "트리": {
+      "total": 25,
+      "manual": 24,
+      "library": 2,
+      "verified_local": 25,
+      "accepted_boj": 0
+    },
+    "문자열": {
+      "total": 20,
+      "manual": 14,
+      "library": 8,
+      "verified_local": 20,
+      "accepted_boj": 0
+    },
+    "정렬·탐색·누적합·투 포인터": {
+      "total": 25,
+      "manual": 12,
+      "library": 13,
+      "verified_local": 25,
+      "accepted_boj": 0
+    },
+    "고급 자료구조·구간 질의": {
+      "total": 35,
+      "manual": 20,
+      "library": 18,
+      "verified_local": 35,
+      "accepted_boj": 0
+    },
+    "입출력·구현·시뮬레이션": {
+      "total": 30,
+      "manual": 29,
+      "library": 1,
+      "verified_local": 30,
+      "accepted_boj": 0
+    },
+    "기본 자료구조": {
+      "total": 20,
+      "manual": 19,
+      "library": 1,
+      "verified_local": 20,
+      "accepted_boj": 0
+    }
+  },
+  "algorithms": {
+    "version": 1,
+    "pages": 15,
+    "headings": 115,
+    "total": 161,
+    "teamnote": {
+      "total": 139,
+      "manual": 61,
+      "library": 22,
+      "partial": 4,
+      "strategy": 0,
+      "verified": 63,
+      "measured": 6
+    },
+    "all": {
+      "total": 161,
+      "manual": 79,
+      "library": 31,
+      "partial": 7,
+      "strategy": 1,
+      "verified": 85,
+      "measured": 8
+    },
+    "manual_targets": {
+      "total": 30,
+      "completed": 30
+    },
+    "modules": {
+      "ez.core": {
+        "total": 1,
+        "manual": 0,
+        "library": 0,
+        "partial": 1,
+        "strategy": 0,
+        "verified": 0,
+        "measured": 0
+      },
+      "ez.io": {
+        "total": 2,
+        "manual": 0,
+        "library": 0,
+        "partial": 1,
+        "strategy": 0,
+        "verified": 1,
+        "measured": 1
+      },
+      "ez.collections": {
+        "total": 5,
+        "manual": 5,
+        "library": 1,
+        "partial": 2,
+        "strategy": 0,
+        "verified": 5,
+        "measured": 0
+      },
+      "ez.algorithm": {
+        "total": 6,
+        "manual": 5,
+        "library": 4,
+        "partial": 0,
+        "strategy": 0,
+        "verified": 6,
+        "measured": 0
+      },
+      "ez.math": {
+        "total": 30,
+        "manual": 8,
+        "library": 3,
+        "partial": 2,
+        "strategy": 0,
+        "verified": 10,
+        "measured": 0
+      },
+      "ez.poly": {
+        "total": 5,
+        "manual": 2,
+        "library": 2,
+        "partial": 0,
+        "strategy": 0,
+        "verified": 2,
+        "measured": 0
+      },
+      "ez.geometry": {
+        "total": 19,
+        "manual": 6,
+        "library": 3,
+        "partial": 0,
+        "strategy": 0,
+        "verified": 6,
+        "measured": 0
+      },
+      "ez.ds": {
+        "total": 24,
+        "manual": 14,
+        "library": 4,
+        "partial": 0,
+        "strategy": 0,
+        "verified": 14,
+        "measured": 5
+      },
+      "ez.graph": {
+        "total": 15,
+        "manual": 12,
+        "library": 2,
+        "partial": 0,
+        "strategy": 0,
+        "verified": 12,
+        "measured": 0
+      },
+      "ez.flow": {
+        "total": 12,
+        "manual": 3,
+        "library": 1,
+        "partial": 0,
+        "strategy": 0,
+        "verified": 3,
+        "measured": 0
+      },
+      "ez.tree": {
+        "total": 13,
+        "manual": 7,
+        "library": 1,
+        "partial": 0,
+        "strategy": 0,
+        "verified": 7,
+        "measured": 0
+      },
+      "ez.dp": {
+        "total": 14,
+        "manual": 8,
+        "library": 4,
+        "partial": 1,
+        "strategy": 1,
+        "verified": 9,
+        "measured": 2
+      },
+      "ez.string": {
+        "total": 12,
+        "manual": 8,
+        "library": 4,
+        "partial": 0,
+        "strategy": 0,
+        "verified": 8,
+        "measured": 0
+      },
+      "ez.bit": {
+        "total": 1,
+        "manual": 0,
+        "library": 1,
+        "partial": 0,
+        "strategy": 0,
+        "verified": 1,
+        "measured": 0
+      },
+      "ez.util": {
+        "total": 2,
+        "manual": 1,
+        "library": 1,
+        "partial": 0,
+        "strategy": 0,
+        "verified": 1,
+        "measured": 0
+      },
+      "ez.testing": {
+        "total": 0,
+        "manual": 0,
+        "library": 0,
+        "partial": 0,
+        "strategy": 0,
+        "verified": 0,
+        "measured": 0
+      }
+    }
+  },
+  "representative_targets": {
+    "passed": 4,
+    "total": 8,
+    "results": [
+      {
+        "id": 10999,
+        "compiler": "gcc",
+        "variant": "manual-release",
+        "time_ratio": 0.6918448625277182,
+        "memory_ratio": 0.999291977561135,
+        "passed": true
+      },
+      {
+        "id": 10999,
+        "compiler": "gcc",
+        "variant": "library-release",
+        "time_ratio": 0.7275167140482809,
+        "memory_ratio": 0.9997821469418877,
+        "passed": true
+      },
+      {
+        "id": 12865,
+        "compiler": "gcc",
+        "variant": "manual-release",
+        "time_ratio": 2.5793565407906414,
+        "memory_ratio": 1.0170454545454546,
+        "passed": false
+      },
+      {
+        "id": 12865,
+        "compiler": "gcc",
+        "variant": "library-release",
+        "time_ratio": 2.6018852770777805,
+        "memory_ratio": 1.0025826446280992,
+        "passed": false
+      },
+      {
+        "id": 10999,
+        "compiler": "clang",
+        "variant": "manual-release",
+        "time_ratio": 0.5811995724929347,
+        "memory_ratio": 1.0006542896867587,
+        "passed": true
+      },
+      {
+        "id": 10999,
+        "compiler": "clang",
+        "variant": "library-release",
+        "time_ratio": 0.6482390840544534,
+        "memory_ratio": 1.0009541724598565,
+        "passed": true
+      },
+      {
+        "id": 12865,
+        "compiler": "clang",
+        "variant": "manual-release",
+        "time_ratio": 2.874198239723292,
+        "memory_ratio": 1.0040899795501022,
+        "passed": false
+      },
+      {
+        "id": 12865,
+        "compiler": "clang",
+        "variant": "library-release",
+        "time_ratio": 2.636621810341698,
+        "memory_ratio": 1.006646216768916,
+        "passed": false
+      }
+    ]
+  }
+}
