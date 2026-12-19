@@ -1,5 +1,7 @@
 # 분석과 실행 비용의 구분
 
+[반복 탐색 예제](../examples/algorithm/membership.ez)는 N회 순회하며 매번 최대 M개를 검사한다. 7행에서 탐색 비용 후보를 알리고 전체 프로그램에 선언한 N log N 목표는 UNKNOWN으로 표시한다. M의 제약이 없으므로 N만으로 단정하지 않는다.
+
 ## 목표와 판정
 
 [구간 합](../examples/algorithm/range.ez)의 cost update log, cost query log, cost space linear는 인스턴스 크기 N에 대한 최악 연산과 상태 저장 상계를 요청한다. 최상위 cost time linear 또는 cost space constant는 아래의 제한된 프로그램 분석을 요청한다. 허용하는 증가율은 constant, log, linear, nlogn, quadratic이다. 후보마다 build도 별도로 보고한다. 버전의 갱신 수 U처럼 목표 언어로 표현할 수 없는 차원은 UNKNOWN으로 남긴다.

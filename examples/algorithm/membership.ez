@@ -1,0 +1,9 @@
+cost time nlogn
+read n, m: int
+read a: int[n]
+read b: int[m]
+found = 0
+for i in indices(a):
+    if any(x in b where x==a[i]):
+        found += 1
+print found

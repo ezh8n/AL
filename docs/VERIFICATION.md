@@ -1,5 +1,9 @@
 # ez 검증과 재현
 
+## 틀린 갱신을 찾아 줄이기
+
+[추가 검사](../tests/test_plan_verification.py)는 [배열 명세](../examples/algorithm/check.ez)에서 덧셈 인자를 1 증가시킨 오답과 원본을 비교한다. 두 제출본을 빌드한 뒤 10토큰 입력을 5회 검사로 2토큰까지 줄였다. 오답을 재생하면 원본과 축소본에서 모두 WA, 올바른 구현으로 재생하면 둘 다 AC였다. 참조 전개도 축소본에서 일치했다. 빌드부터 실패 확인과 축소까지 [GCC](../benchmarks/results/plan-shrink-gcc.json) 약 2.38초, [Clang](../benchmarks/results/plan-shrink-clang.json) 약 3.72초였다. 이미 실패하는 입력에서 시작한 단일 실험이며 임의 오답 발견률이나 최소 반례 보장을 제공하지 않는다.
+
 ## 내장 참조 실행
 
 [명령 예시](EXECUTION_PLAN.md)처럼 검증 대상을 선언해 두면 모든 활성 컬렉션이 verify reference Direct를 가진 프로그램의 verify, stress, replay는 정답기 인자를 생략할 수 있다. 외부 판정 설정이 우선한다. --reference로 DP, 집계와 컬렉션의 참조 계획을 지정할 수도 있다. --against나 --expected와 동시에 지정하지 않는다. 동일 번역 단위에서 독립 빌드하므로 프런트엔드 결함은 공유될 수 있다. 별도 Python 정답기 및 [IR 연산 대조](../tests/test_algorithm.py)를 유지한다. 비교 결과가 같은 계획의 재실행인지 확인하고 큰 입력에서는 참조 계산량을 먼저 확인한다.
