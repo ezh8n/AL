@@ -174,7 +174,12 @@ struct Config {
         source = args[2];
         std::set<string> flags = {"--release", "--debug", "--opt", "--json"};
         std::set<string> values = {"--cxx", "--export-cpp"};
-        if (cmd == "profile") {
+        if (cmd == "interact") {
+            flags.insert("--sweep");
+            values.erase("--export-cpp");
+            values.insert({"--protocol", "--seed", "--hidden", "--lie-at", "--lie-value",
+                           "--time-ms", "--memory-mib", "--output-bytes", "--delay-ms", "--idle-ms"});
+        } else if (cmd == "profile") {
             flags = {"--static", "--opt", "--json"};
             values = {"--cxx", "--input", "--time-ms", "--memory-mib", "--output-bytes"};
         } else if (cmd == "trace") {

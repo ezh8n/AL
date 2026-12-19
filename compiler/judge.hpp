@@ -2,6 +2,7 @@
 #include "cases.hpp"
 #include "shrink.hpp"
 #include "generate.hpp"
+#include "interactive.hpp"
 
 namespace jobs {
 // One invocation owns its build cache and its generation stream. Tool failures
@@ -269,14 +270,17 @@ inline int cli(int argc, char **argv) {
     runner::installCancellation();
     Config cfg;
     Report report;
-    bool jsonMode = argc >= 2 && (string(argv[1]) == "trace" || string(argv[1]) == "profile");
+    bool jsonMode = argc >= 2 && (string(argv[1]) == "trace" || string(argv[1]) == "profile" ||
+                                  string(argv[1]) == "interact");
     for (int i = 3; i < argc; ++i)
         jsonMode |= string(argv[i]) == "--json";
     try {
         cfg.parse(argc, argv);
         Builds builds(cfg);
         try {
-            if (cfg.cmd == "verify" || cfg.cmd == "stress" || cfg.cmd == "replay")
+            if (cfg.cmd == "interact")
+                interactive::run(cfg, builds, report, interactive::self(argv[0]));
+            else if (cfg.cmd == "verify" || cfg.cmd == "stress" || cfg.cmd == "replay")
                 Judge(cfg, builds, report).execute();
             else
                 execute(cfg, builds, report);

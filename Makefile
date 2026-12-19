@@ -6,6 +6,11 @@ build/ezc: compiler/ezc.cpp $(wildcard compiler/*.hpp)
 	mkdir -p build
 	$(CXX) $(CXXFLAGS) $< -o $@
 test: build/ezc
+	$(CXX) $(CXXFLAGS) -pthread tests/duplex.cpp -o build/duplex
+	build/duplex
+	$(CXX) $(CXXFLAGS) tests/protocol.cpp -o build/protocol
+	build/protocol
+	python3 tests/test_interactive.py --ezc build/ezc --cxx "$(CXX)"
 	python3 tests/test_cost.py --ezc build/ezc --cxx "$(CXX)"
 	python3 tests/test_contracts.py --ezc build/ezc --cxx "$(CXX)"
 	python3 tests/test_trace.py --ezc build/ezc --cxx "$(CXX)"

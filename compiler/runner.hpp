@@ -1,7 +1,7 @@
 #pragma once
 
 // Process runner for trusted, local batch jobs. An execution limit is not
-// a sandbox. Only this header depends on OS process APIs.
+// a sandbox. The interactive transport in duplex.hpp shares these OS helpers.
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -178,18 +178,14 @@ inline void prepareInput(Handle &file, SECURITY_ATTRIBUTES &sa, const std::strin
     if (!SetFilePointerEx(file.value, {}, nullptr, FILE_BEGIN)) error("rewind input");
 }
 
-inline void execute(Job &job, const std::vector<std::string> &argv, const std::string &input,
-                    const fs::path &cwd) {
+inline void startWindows(Job &job, const std::vector<std::string> &argv, const fs::path &cwd,
+                         Handle &in, Pipe &out, Pipe &err, Handle &group, Handle &process) {
     std::wstring cmd;
     for (const auto &arg : argv) {
         if (!cmd.empty()) cmd += L' ';
         cmd += quote(arg);
     }
-    SECURITY_ATTRIBUTES sa{sizeof(sa), nullptr, TRUE};
-    Handle in;
-    prepareInput(in, sa, input);
-    Pipe out(sa), err(sa);
-    Handle group(CreateJobObjectW(nullptr, nullptr));
+    group.value = CreateJobObjectW(nullptr, nullptr);
     if (!group.value) error("CreateJobObject");
     JOBOBJECT_EXTENDED_LIMIT_INFORMATION info{};
     info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
@@ -223,7 +219,8 @@ inline void execute(Job &job, const std::vector<std::string> &argv, const std::s
                         EXTENDED_STARTUPINFO_PRESENT | CREATE_NO_WINDOW | CREATE_SUSPENDED,
                         nullptr, cwd.c_str(), &si.StartupInfo, &pi))
         error("CreateProcess");
-    Handle process(pi.hProcess), thread(pi.hThread);
+    process.value = pi.hProcess;
+    Handle thread(pi.hThread);
     out.writer.close();
     err.writer.close();
     in.close();
@@ -234,7 +231,16 @@ inline void execute(Job &job, const std::vector<std::string> &argv, const std::s
         throw std::system_error(int(code), std::system_category(), "assign job");
     }
     if (ResumeThread(thread.value) == DWORD(-1)) error("resume child");
+}
 
+inline void execute(Job &job, const std::vector<std::string> &argv, const std::string &input,
+                    const fs::path &cwd) {
+    SECURITY_ATTRIBUTES sa{sizeof(sa), nullptr, TRUE};
+    Handle in, group, process;
+    prepareInput(in, sa, input);
+    Pipe out(sa), err(sa);
+    startWindows(job, argv, cwd, in, out, err, group, process);
+    JOBOBJECT_EXTENDED_LIMIT_INFORMATION info{};
     DWORD delay = 0;
     for (;;) {
         DWORD state = WaitForSingleObject(process.value, delay);

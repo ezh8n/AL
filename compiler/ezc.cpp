@@ -34,7 +34,8 @@ Options parse_options(int argc, char **argv) {
         throw Error("usage: ezc check FILE [--contracts] | ezc emit FILE [-o FILE] [--debug|--release|--trace] [--opt] | ezc "
                     "export FILE --target cpp | ezc validate FILE [--count N] [--stats] | ezc generate "
                     "FILE [--count N] [--seed S] [--boundary] | ezc build FILE [-o PROGRAM] | ezc run FILE "
-                    "| ezc verify FILE | ezc stress FILE | ezc replay FILE | ezc trace FILE [--trace-limit N] | ezc profile FILE [--static|--input FILE]");
+                    "| ezc verify FILE | ezc stress FILE | ezc replay FILE | ezc trace FILE [--trace-limit N] | ezc profile FILE [--static|--input FILE]"
+                    " | ezc interact FILE --protocol cf1167b|sphinx [--sweep]");
     const string cmd = argv[1];
     if (cmd != "check" && cmd != "emit" && cmd != "export" && cmd != "validate" && cmd != "generate")
         throw Error("unknown command: " + cmd);
@@ -119,13 +120,16 @@ void write_cpp(const Options &options, const string &code, bool verbatim = false
 
 int main(int argc, char **argv) {
     try {
+        if (argc == 3 && string(argv[1]) == "--ez-interactor")
+            return interactive::child(argv[2]);
         if (argc == 2 && string(argv[1]) == "--version") {
             cout << "ezc " << jobs::version << "\n";
             return 0;
         }
         if (argc >= 2 &&
             (string(argv[1]) == "build" || string(argv[1]) == "run" || string(argv[1]) == "verify" ||
-             string(argv[1]) == "profile" || string(argv[1]) == "stress" || string(argv[1]) == "trace" || string(argv[1]) == "replay"))
+             string(argv[1]) == "interact" || string(argv[1]) == "profile" ||
+             string(argv[1]) == "stress" || string(argv[1]) == "trace" || string(argv[1]) == "replay"))
             return jobs::cli(argc, argv);
         const auto options = parse_options(argc, argv);
         jobs::requireProgram(options.input, false);
