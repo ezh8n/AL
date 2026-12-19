@@ -135,6 +135,11 @@ class CppEmitter {
                 if (groupComparison)
                     code = "(" + code + ")";
             }
+        } else if (!e.args.empty() && isStructure(e.args[0].type)) {
+            code = a[0] + "." + op + "(";
+            for (size_t i = 1; i < a.size(); ++i)
+                code += a[i] + ", ";
+            code += line + ")";
         } else if (op == "index") {
             runtime.use("index");
             code = a[0] + ".index(" + a[1] + ", " + line + ")";
@@ -179,6 +184,12 @@ class CppEmitter {
                 return rule + ".next(" + line + ")";
             };
             switch (s.kind) {
+            case K::Structure: {
+                auto container = runtime.use("DSU");
+                auto lo = arg(0), hi = arg(1);
+                emit(container + " " + v + "{" + lo + ", " + hi + ", " + line + "};", l);
+                break;
+            }
             case K::Effect:
                 emit(arg(0) + ";", l);
                 break;

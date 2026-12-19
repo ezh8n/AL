@@ -45,6 +45,7 @@ enum class Kind {
     Break,
     Continue,
     Store,
+    Structure,
     Effect,
     Return
 };
@@ -397,6 +398,15 @@ class Parser {
             t.need(":");
             auto ty = t.next();
             s.type = ty.text;
+            if (s.type == "dsu") {
+                s.kind = Kind::Structure;
+                t.need("[");
+                domain(t, s, true);
+                s.dimensions.push_back(s.shape);
+                t.need("]");
+                t.end();
+                return s;
+            }
             if (s.type != "int" && s.type != "bool")
                 fail(ty.span, "expected int or bool");
             if (t.eat("[")) {

@@ -34,6 +34,7 @@ enum class Kind {
     Break,
     Continue,
     Store,
+    Structure,
     Effect,
     Return
 };
@@ -48,6 +49,8 @@ struct Stmt {
     int valueRule = -1;
     bool closed = false;
     std::vector<int> axes{};
+    int merge = -1;
+    std::int64_t identity = 0;
 };
 using Block = std::vector<Stmt>;
 struct Function {

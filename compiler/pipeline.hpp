@@ -62,6 +62,11 @@ inline ir::Block lower(const hir::Block &block, bool debug) {
         const bool array = s.shape != ast::Shape::None;
         r.axes = s.axes;
         switch (s.kind) {
+        case H::Structure:
+            r.kind = K::Structure;
+            r.merge = s.merge;
+            r.identity = s.identity;
+            break;
         case H::Effect:
             r.kind = K::Effect;
             break;

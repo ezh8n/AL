@@ -11,6 +11,7 @@
 #include <ostream>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace reference {
@@ -72,12 +73,29 @@ struct Array {
     std::map<std::vector<I>, I> cells;
 };
 
+// DSU maps each coordinate directly to its component label. Fenwick and
+// SegTree store individual values and fold in logical order. Differential
+// fixtures must avoid overflow in any grouping of partial aggregates.
+struct Structure {
+    I lo, end, identity;
+    int merge;
+    std::map<I, I> cells;
+
+    I size(I label) const {
+        I count = 0;
+        for (const auto &[index, value] : cells)
+            if (value == label) ++count;
+        return count;
+    }
+};
+
 // Resolved symbol IDs are unique within an invocation, including shadowed
 // names. Each recursive call has its own frame, and declarations reset slots.
 struct Frame {
     std::map<int, I> scalar;
     std::map<int, Array> arrays;
     std::map<int,std::pair<I,I>> domains;
+    std::map<int, Structure> structures;
 };
 
 struct Flow {
@@ -108,10 +126,60 @@ class Interpreter {
         return a.cells.at(i);
     }
 
+    I call(const ir::Function &fn, Frame &local) {
+        auto flow = block(fn.body, local);
+        if (flow.state != Flow::Return) throw std::logic_error("missing return");
+        return flow.value;
+    }
+
+    I structure(const Expr &e, Frame &f) {
+        const auto &name = e.text;
+        const auto &receiver = e.args.at(0);
+        auto &s = f.structures.at(receiver.id);
+        const int line = e.span.line;
+        I x = eval(e.args.at(1), f);
+        I y = e.args.size() == 3 ? eval(e.args.at(2), f) : 0;
+        if (name == "prefix" || name == "query") {
+            I lo = name == "prefix" ? s.lo : x;
+            I end = name == "prefix" ? x : y;
+            if (lo < s.lo || lo > end || end > s.end) throw Failure{line, "invalid range"};
+            I result = s.identity;
+            for (auto it = s.cells.lower_bound(lo); it != s.cells.end() && it->first < end; ++it) {
+                if (s.merge < 0) result = binary("+", result, it->second, line);
+                else {
+                    const auto &fn = *functions.at(s.merge);
+                    Frame local;
+                    local.scalar[fn.params.at(0)] = result;
+                    local.scalar[fn.params.at(1)] = it->second;
+                    result = call(fn, local);
+                }
+            }
+            return result;
+        }
+        if (!s.cells.contains(x)) throw Failure{line, "invalid index"};
+        auto &value = s.cells.at(x);
+        if (name == "find") return value;
+        if (name == "size") return s.size(value);
+        if (name == "add") return value = binary("+", value, y, line);
+        if (name == "set") return value = y;
+        if (name != "same" && name != "unite")
+            throw std::logic_error("unexpected structure operation " + name);
+        if (!s.cells.contains(y)) throw Failure{line, "invalid index"};
+        I a = value, b = s.cells.at(y);
+        if (name == "same") return a == b;
+        if (a == b) return false;
+        if (s.size(a) < s.size(b)) std::swap(a, b);
+        for (auto &[index, label] : s.cells)
+            if (label == b) label = a;
+        return true;
+    }
+
     I builtin(const Expr &e, Frame &f) {
         const auto &name = e.text;
         const auto &arg = e.args.at(0);
         const int line = e.span.line;
+        if (arg.type == Type::DSU || arg.type == Type::Fenwick || arg.type == Type::SegTree)
+            return structure(e, f);
         if(arg.type==Type::Domain) {
             const auto [lo,hi]=f.domains.at(arg.id);
             if(name=="lo") return lo;
@@ -178,9 +246,7 @@ class Interpreter {
             Frame local;
             for (std::size_t i = 0; i < fn.params.size(); ++i)
                 local.scalar[fn.params[i]] = eval(e.args.at(i), f);
-            auto flow = block(fn.body, local);
-            if (flow.state != Flow::Return) throw std::logic_error("missing return");
-            return flow.value;
+            return call(fn, local);
         }
         }
         throw std::logic_error("unexpected expression");
@@ -202,11 +268,32 @@ class Interpreter {
                 return v;
             };
             switch (s.kind) {
-            case Kind::Effect: throw std::logic_error("C++ calls require AL2CPP");
             case Kind::Domain: {
                 I lo=arg(0),hi=arg(1);
                 if(hi<lo) throw Failure{line,"reversed domain"};
                 f.domains[s.id]={lo,hi};
+                break;
+            }
+            case Kind::Effect:
+                eval(s.args.at(0), f);
+                break;
+            case Kind::Structure: {
+                I lo = arg(0), end = arg(1);
+                if (end < lo) throw Failure{line, "reversed domain"};
+                const __int128 width = static_cast<__int128>(end) - lo;
+                if (width > std::vector<I>{}.max_size()) throw Failure{line, "data structure too large"};
+                if (width > 1000000) throw std::logic_error("fixture exceeds reference structure budget");
+                Structure data{lo, end, s.identity, s.merge, {}};
+                if (s.args.size() == 3) {
+                    const auto &a = f.arrays.at(s.args.at(2).id);
+                    if (a.cells.size() != width) throw Failure{line, "initial length mismatch"};
+                    I i = lo;
+                    for (const auto &[index, value] : a.cells) data.cells.emplace(i++, value);
+                } else {
+                    for (I i = lo; i < end; ++i)
+                        data.cells.emplace(i, s.op == "dsu" ? i : s.identity);
+                }
+                f.structures[s.id] = std::move(data);
                 break;
             }
             case Kind::FinishInput:
@@ -306,7 +393,10 @@ class Interpreter {
         : input(in), output(out), debug(checks) {}
 
     void run(const ir::Program &program) {
-        for (const auto &fn : program.functions) functions.emplace(fn.id, &fn);
+        for (const auto &fn : program.functions) {
+            if (fn.external) throw std::logic_error("external functions unsupported by reference interpreter");
+            functions.emplace(fn.id, &fn);
+        }
         Frame main;
         if (block(program.main, main).state != Flow::Next)
             throw std::logic_error("invalid top-level flow");

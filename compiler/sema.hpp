@@ -34,6 +34,7 @@ enum class Kind {
     Break,
     Continue,
     Store,
+    Structure,
     Effect,
     Return
 };
@@ -46,6 +47,8 @@ struct Stmt {
     vector<Expr> args{};
     vector<Stmt> body{}, other{};
     vector<int> axes{};
+    int merge = -1;
+    std::int64_t identity = 0;
 };
 using Block = vector<Stmt>;
 struct Function {
@@ -64,6 +67,12 @@ struct Program {
 };
 
 inline string tn(Type t) {
+    if (t == Type::DSU)
+        return "dsu";
+    if (t == Type::Fenwick)
+        return "fenwick";
+    if (t == Type::SegTree)
+        return "segtree";
     if (t == Type::Void)
         return "void";
     if (t == Type::Domain)
@@ -147,6 +156,25 @@ class Analyzer {
             if (args[1].coordinate >= 0)
                 requireCoordinate(args[1], domain);
             return {Op::Builtin, Type::Int, name.span, n, -1, false, std::move(args), domain};
+        }
+        if (!args.empty() && isStructure(args[0].type)) {
+            auto ty = args[0].type;
+            int axis = arrays.at(args[0].id).front();
+            Type result = Type::Int;
+            int coordinate = -1;
+            if (ty == Type::DSU && (n == "unite" || n == "same" || n == "find" || n == "size")) {
+                arity(n == "unite" || n == "same" ? 3 : 2);
+                for (size_t i = 1; i < args.size(); ++i)
+                    requireCoordinate(args[i], axis);
+                if (n == "find")
+                    coordinate = axis;
+                if (n == "unite")
+                    result = Type::Void;
+                if (n == "same")
+                    result = Type::Bool;
+            } else
+                fail(name.span, "unsupported operation '" + n + "' on " + tn(ty));
+            return {Op::Builtin, result, name.span, n, -1, false, std::move(args), coordinate};
         }
         if (auto it = signatures.find(n); it != signatures.end()) {
             const auto &sig = it->second;
@@ -243,7 +271,7 @@ class Analyzer {
         if (a[0].coordinate >= 0 && a[1].coordinate >= 0)
             requireCoordinate(a[1], a[0].coordinate);
         if (p == 3) {
-            if (a[0].type != a[1].type || a[0].type == Type::Array || a[0].type == Type::Domain)
+            if (a[0].type != a[1].type || !isScalar(a[0].type))
                 fail(at, "equality requires matching scalar types");
         } else {
             Type required = p <= 2 ? Type::Bool : Type::Int;
@@ -314,6 +342,8 @@ class Analyzer {
                     if (ast::reserved(name.text))
                         fail(name.span, "expected a variable name, got '" + name.text + "'");
                     auto init = expr(x.args[1]);
+                    if (isStructure(init.type))
+                        fail(init.span, "cannot copy a data structure");
                     if (init.type == Type::Domain)
                         fail(init.span, "cannot copy a domain");
                     if (init.type == Type::Array)
@@ -328,6 +358,15 @@ class Analyzer {
                 s.args.push_back(expr(arg, x.kind == A::Effect));
             auto &a = s.args;
             switch (x.kind) {
+            case A::Structure: {
+                resolveAxes(x, s);
+                s.kind = Kind::Structure;
+                s.op = x.type;
+                auto ty = Type::DSU;
+                s.id = declare(x.names.front(), ty, false);
+                arrays.emplace(s.id, s.axes);
+                break;
+            }
             case A::Effect:
                 expect(a[0], Type::Void);
                 s.kind = Kind::Effect;
@@ -356,7 +395,9 @@ class Analyzer {
             case A::Print:
                 s.kind = Kind::Print;
                 for (auto &v : a)
-                    if (v.type == Type::Domain)
+                    if (isStructure(v.type))
+                        fail(v.span, "cannot print a data structure");
+                    else if (v.type == Type::Domain)
                         fail(v.span, "cannot print a domain");
                     else if (v.type == Type::Array)
                         fail(v.span, "print array elements using a loop");
