@@ -1,0 +1,14 @@
+cost time linear
+cost space log
+problem:
+    n: int in 0..=1024
+fn levels(x: int) -> int:
+    if x <= 0:
+        return 0
+    return levels(x / 2) + 1
+fn pass_count(x: int) -> int:
+    total = 0
+    for i in 0..<x:
+        total += i
+    return total
+print pass_count(n), levels(n)

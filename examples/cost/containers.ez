@@ -1,0 +1,8 @@
+cost time linear
+read n: int
+seen = HashSet[int]()
+saved = Vector[int]()
+for i in 0..<n:
+    insert(seen, i)
+    push_back(saved, i)
+print contains(seen, 0)

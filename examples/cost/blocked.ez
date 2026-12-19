@@ -1,0 +1,14 @@
+cost time linear
+cost space linear
+problem:
+    n: int in 0..=128
+fn measure(a: int[]) -> int:
+    total = 0
+    for i in indices(a):
+        total += a[i]
+    return total
+total = 0
+for i in 0..<n:
+    row: int[n] = i
+    total += measure(row)
+print total

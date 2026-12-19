@@ -1,0 +1,10 @@
+cost time linear
+cost space linear
+problem:
+    n: int in 0..=256
+fn chain(x: int) -> int:
+    if x == 0:
+        return 0
+    item: int[1] = x
+    return chain(x - 1) + item[0]
+print chain(n)

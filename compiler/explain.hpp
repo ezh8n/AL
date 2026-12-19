@@ -66,9 +66,11 @@ inline string aggregates(const Program &p) {
 inline string explain(const Program &p, bool json) {
     ByteCost cost;
     bool bounded=cost.block(p.main) && cost.source>=0 && cost.degree<=2;
-    string time=bounded?(cost.degree==1?"O(N)":"O(N^2)"):"UNKNOWN";
-    string space=bounded?"O(1)":"UNKNOWN";
-    Plans plans(p,time,space);
+    inference::Analysis model(p);
+    string time=bounded?(cost.degree==1?"O(N)":"O(N^2)"):model.total.work.growth();
+    string space=bounded?"O(1)":model.total.space().growth();
+    string scope=bounded?"N = bytes in the input string, excluding input storage and output":model.scope();
+    Plans plans(p,time,space,bounded?nullptr:&model);
     string widths="[", description;
     if (p.spec) for (auto &f : p.spec->fields) if (f.axes.empty()) {
         string t=p.storage.contains(f.symbol)?numeric_type::name(p.storage.at(f.symbol)):"i64";
@@ -80,11 +82,12 @@ inline string explain(const Program &p, bool json) {
         return "{\"version\":1,\"dp\":"+jobs::decisionsJson(p.decisions)+",\"aggregates\":"+aggregates(p)+
                ",\"algorithms\":"+plans.algorithms+",\"costs\":"+plans.costs+
                ",\"diagnostics\":"+plans.diagnostics+"],\"input_widths\":"+widths+"],\"time\":"+quote(time)+",\"extra_space\":"+quote(space)+
-               ",\"scope\":\"N = bytes in the input string, excluding input storage and output\","
+               ",\"resources\":"+(bounded?"null":model.json())+",\"scope\":"+quote(scope)+","
                "\"default_int\":\"i64\",\"fused_loops\":"+std::to_string(p.fusions.size())+"}\n";
     string out="Time upper bound: "+time+"\nExtra space: "+space+"\nDefault int: i64\n";
     out+=description+plans.lines;
     if (bounded) out+="N = input bytes. Excludes input storage and output.\n";
+    else out+=model.text();
     for (auto &d : p.aggregates)
         out+="line "+std::to_string(d.span.line)+" "+d.operation+" "+d.requested+" -> "+d.selected+
             " ("+d.reason+"), "+d.time+", "+d.space+" extra\n";

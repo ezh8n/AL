@@ -1,0 +1,360 @@
+{
+  "version": 1,
+  "correct": true,
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "script_sha256": "2d8cd655c82cf38fbce3583a6f55578e821f3d12955af80ceb00bab9c8fe3158",
+  "static_cases": 32,
+  "profile_runs": 16,
+  "results": [
+    {
+      "example": "blocked",
+      "source_sha256": "4049787196a04a52dcd6328d5450aa663fea15e93a90b5f8260b774e944f11f4",
+      "resources": {
+        "version": 1,
+        "scope": "N = max(1, absolute first top-level int input), excludes input storage and external I/O",
+        "worst": "O(N^2)",
+        "extra_space": "O(N)",
+        "calls": {
+          "growth": "O(N)",
+          "upper": 128
+        },
+        "stack_frames": {
+          "growth": "O(1)",
+          "upper": 1
+        },
+        "iterations": {
+          "growth": "O(N^2)",
+          "upper": 16512
+        },
+        "array_allocations": {
+          "growth": "O(N)",
+          "upper": 128
+        },
+        "array_cells": {
+          "growth": "O(N^2)",
+          "upper": 16384
+        },
+        "auxiliary_cells": {
+          "growth": "O(N)",
+          "upper": 128
+        },
+        "array_payload_bytes": {
+          "growth": "O(N^2)",
+          "upper": 131072
+        },
+        "auxiliary_payload_bytes": {
+          "growth": "O(N)",
+          "upper": 1024
+        },
+        "operations": [],
+        "notes": []
+      },
+      "observations": [
+        {
+          "n": 0,
+          "actual": {
+            "iterations": 0,
+            "array_allocations": 0,
+            "array_cells": 0
+          },
+          "wall_us": 3823,
+          "peak_bytes": 3846144
+        },
+        {
+          "n": 1,
+          "actual": {
+            "iterations": 2,
+            "array_allocations": 1,
+            "array_cells": 1
+          },
+          "wall_us": 5596,
+          "peak_bytes": 3788800
+        },
+        {
+          "n": 42,
+          "actual": {
+            "iterations": 1806,
+            "array_allocations": 42,
+            "array_cells": 1764
+          },
+          "wall_us": 3039,
+          "peak_bytes": 3837952
+        },
+        {
+          "n": 128,
+          "actual": {
+            "iterations": 16512,
+            "array_allocations": 128,
+            "array_cells": 16384
+          },
+          "wall_us": 4392,
+          "peak_bytes": 3981312
+        }
+      ]
+    },
+    {
+      "example": "chain",
+      "source_sha256": "5f1adb2b14b30afe23e5523686f0fe751e95a16b3db4652fa49312e8f674e123",
+      "resources": {
+        "version": 1,
+        "scope": "N = max(1, absolute first top-level int input), excludes input storage and external I/O",
+        "worst": "O(N)",
+        "extra_space": "O(N)",
+        "calls": {
+          "growth": "O(N)",
+          "upper": 257
+        },
+        "stack_frames": {
+          "growth": "O(N)",
+          "upper": 257
+        },
+        "iterations": {
+          "growth": "O(1)",
+          "upper": 0
+        },
+        "array_allocations": {
+          "growth": "O(N)",
+          "upper": 257
+        },
+        "array_cells": {
+          "growth": "O(N)",
+          "upper": 257
+        },
+        "auxiliary_cells": {
+          "growth": "O(N)",
+          "upper": 257
+        },
+        "array_payload_bytes": {
+          "growth": "O(N)",
+          "upper": 2056
+        },
+        "auxiliary_payload_bytes": {
+          "growth": "O(N)",
+          "upper": 2056
+        },
+        "operations": [],
+        "notes": [
+          "line 10: chain direct recursion depth <= O(N)"
+        ]
+      },
+      "observations": [
+        {
+          "n": 0,
+          "actual": {
+            "iterations": 0,
+            "array_allocations": 0,
+            "array_cells": 0
+          },
+          "wall_us": 2462,
+          "peak_bytes": 3833856
+        },
+        {
+          "n": 1,
+          "actual": {
+            "iterations": 0,
+            "array_allocations": 1,
+            "array_cells": 1
+          },
+          "wall_us": 1796,
+          "peak_bytes": 3960832
+        },
+        {
+          "n": 85,
+          "actual": {
+            "iterations": 0,
+            "array_allocations": 85,
+            "array_cells": 85
+          },
+          "wall_us": 3381,
+          "peak_bytes": 3846144
+        },
+        {
+          "n": 256,
+          "actual": {
+            "iterations": 0,
+            "array_allocations": 256,
+            "array_cells": 256
+          },
+          "wall_us": 3354,
+          "peak_bytes": 3862528
+        }
+      ]
+    },
+    {
+      "example": "recursive",
+      "source_sha256": "334597ece9598fab5b7627157450669fa91f6b9813908d7c142dd0ec433e6e3b",
+      "resources": {
+        "version": 1,
+        "scope": "N = max(1, absolute first top-level int input), excludes input storage and external I/O",
+        "worst": "O(N)",
+        "extra_space": "O(log N)",
+        "calls": {
+          "growth": "O(log N)",
+          "upper": 13
+        },
+        "stack_frames": {
+          "growth": "O(log N)",
+          "upper": 12
+        },
+        "iterations": {
+          "growth": "O(N)",
+          "upper": 1024
+        },
+        "array_allocations": {
+          "growth": "O(1)",
+          "upper": 0
+        },
+        "array_cells": {
+          "growth": "O(1)",
+          "upper": 0
+        },
+        "auxiliary_cells": {
+          "growth": "O(1)",
+          "upper": 0
+        },
+        "array_payload_bytes": {
+          "growth": "O(1)",
+          "upper": 0
+        },
+        "auxiliary_payload_bytes": {
+          "growth": "O(1)",
+          "upper": 0
+        },
+        "operations": [],
+        "notes": [
+          "line 14: levels direct recursion depth <= O(log N)"
+        ]
+      },
+      "observations": [
+        {
+          "n": 0,
+          "actual": {
+            "iterations": 0,
+            "array_allocations": 0,
+            "array_cells": 0
+          },
+          "wall_us": 9000,
+          "peak_bytes": 3817472
+        },
+        {
+          "n": 1,
+          "actual": {
+            "iterations": 1,
+            "array_allocations": 0,
+            "array_cells": 0
+          },
+          "wall_us": 2810,
+          "peak_bytes": 3817472
+        },
+        {
+          "n": 341,
+          "actual": {
+            "iterations": 341,
+            "array_allocations": 0,
+            "array_cells": 0
+          },
+          "wall_us": 2736,
+          "peak_bytes": 3842048
+        },
+        {
+          "n": 1024,
+          "actual": {
+            "iterations": 1024,
+            "array_allocations": 0,
+            "array_cells": 0
+          },
+          "wall_us": 2640,
+          "peak_bytes": 3809280
+        }
+      ]
+    },
+    {
+      "example": "while",
+      "source_sha256": "a0ae1afbe61ac3374167954e5618d40bf06ca5a6eaba7aaa6dbb884958d32ce5",
+      "resources": {
+        "version": 1,
+        "scope": "N = max(1, absolute first top-level int input), excludes input storage and external I/O",
+        "worst": "O(log N)",
+        "extra_space": "O(1)",
+        "calls": {
+          "growth": "O(1)",
+          "upper": 0
+        },
+        "stack_frames": {
+          "growth": "O(1)",
+          "upper": 0
+        },
+        "iterations": {
+          "growth": "O(log N)",
+          "upper": 21
+        },
+        "array_allocations": {
+          "growth": "O(1)",
+          "upper": 0
+        },
+        "array_cells": {
+          "growth": "O(1)",
+          "upper": 0
+        },
+        "auxiliary_cells": {
+          "growth": "O(1)",
+          "upper": 0
+        },
+        "array_payload_bytes": {
+          "growth": "O(1)",
+          "upper": 0
+        },
+        "auxiliary_payload_bytes": {
+          "growth": "O(1)",
+          "upper": 0
+        },
+        "operations": [],
+        "notes": [
+          "line 7: monotone while bound O(log N)"
+        ]
+      },
+      "observations": [
+        {
+          "n": 0,
+          "actual": {
+            "iterations": 0,
+            "array_allocations": 0,
+            "array_cells": 0
+          },
+          "wall_us": 2884,
+          "peak_bytes": 3985408
+        },
+        {
+          "n": 1,
+          "actual": {
+            "iterations": 1,
+            "array_allocations": 0,
+            "array_cells": 0
+          },
+          "wall_us": 2928,
+          "peak_bytes": 3837952
+        },
+        {
+          "n": 349525,
+          "actual": {
+            "iterations": 19,
+            "array_allocations": 0,
+            "array_cells": 0
+          },
+          "wall_us": 1980,
+          "peak_bytes": 3731456
+        },
+        {
+          "n": 1048576,
+          "actual": {
+            "iterations": 21,
+            "array_allocations": 0,
+            "array_cells": 0
+          },
+          "wall_us": 1467,
+          "peak_bytes": 3842048
+        }
+      ]
+    }
+  ]
+}

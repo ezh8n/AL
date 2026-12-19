@@ -1,5 +1,6 @@
 #pragma once
 #include "jobs.hpp"
+#include "cost_inference.hpp"
 
 namespace report {
 using jobs::quote;
@@ -16,12 +17,13 @@ inline string bound(const string &name) {
 
 struct Plans {
     string costs="[", algorithms="[", lines;
-    void check(const algorithm::Cost &c,const string &owner,const string &derived,bool tight,string why) {
+    void check(const algorithm::Cost &c,const string &owner,const string &derived,bool tight,string why,int inferred=-1) {
         const std::vector<string> rank={"O(1)","O(log N)","O(N)","O(N log N)","O(N^2)"};
         const auto declared=bound(c.goal.text);
         auto upper=std::find(rank.begin(),rank.end(),derived);
-        string status=upper==rank.end()?"UNKNOWN":
-            upper<=std::find(rank.begin(),rank.end(),declared)?"PROVEN_WITHIN_BOUND":
+        const int index=inferred>=0 ? inferred : upper==rank.end()?-1:int(upper-rank.begin());
+        string status=index<0?"UNKNOWN":
+            index<=std::find(rank.begin(),rank.end(),declared)-rank.begin()?"PROVEN_WITHIN_BOUND":
             tight?"PROVEN_VIOLATION":"UPPER_BOUND_TOO_LOOSE";
         const auto line=to_string(c.metric.span.line);
         if (costs.size()>1) costs+=",";
@@ -31,10 +33,13 @@ struct Plans {
         lines+="line "+line+" "+owner+" "+c.metric.text+" target "+declared+", upper "+derived+
             " "+status+" ("+why+")\n";
     }
-    Plans(const ir::Program &p,const string &time,const string &space) {
-        for (const auto &c:p.plans.goals)
-            check(c,"program",c.metric.text=="time"?time:space,false,
-                  time=="UNKNOWN"?"unsupported control, data or effect":"byte traversal depth, excluding input and output");
+    Plans(const ir::Program &p,const string &time,const string &space,const inference::Analysis *model=nullptr) {
+        for (const auto &c:p.plans.goals) {
+            const bool work=c.metric.text=="time";
+            const int order=model?(work?model->total.work:model->total.space()).goalIndex():-1;
+            check(c,"program",work?time:space,false,
+                  model?model->reason(work):"byte traversal depth, excluding input and output",order);
+        }
         for (const auto &[_,i]:p.plans.declarations) {
             const auto &s=p.plans.spec(i.owner);
             const auto line=to_string(i.name.span.line);
