@@ -1,4 +1,4 @@
-# ez Core 0.8.0 개발 명세
+# ez Core 0.9.0 개발 명세
 
 ez 소스와 ProblemSpec 파일의 확장자는 `.ez`다. 명령 이름은 `ezc`다. 이전 확장자는 열거나 실행하지 않는다. M4의 언어 의미론과 판정 규칙을 유지한다. 아래 언어 규칙과 [M3 실행 및 판정 규칙](EXECUTION.md)이 현재 규범이다. `verify`·`stress`·`replay`는 CLI 명령이며 ez 구문에 예약어를 추가하지 않는다. 실제 구현·검증 여부는 [STATUS](STATUS.md), 문법은 [GRAMMAR](GRAMMAR.md), 타입 규칙은 [TYPE_SYSTEM](TYPE_SYSTEM.md)을 따른다.
 
@@ -41,6 +41,15 @@ UTF-8 텍스트에서 토큰은 ASCII다. 주석은 `#`부터 행 끝까지다. 
 `a: int[n] = 7`은 [0,n), `int[L..<R]`은 [L,R), `int[L..=R]`은 [L,R]이다. 선언 시 논리 경계를 고정하고 초기값을 한 번 계산하여 모든 원소를 채운다. 닫힌 끝은 검사된 `R+1`로 정규화한다. 이 값이 int를 벗어나면 실패한다. 정규화한 끝이 시작과 같으면 빈 배열, 작으면 오류다. 길이 표현 또는 할당 실패도 진단한다. 음수 인덱스는 논리 좌표다. `indices(a)`는 논리 인덱스를 오름차순으로 순회한다.
 
 `if`와 `while`의 조건은 bool이다. `for`의 범위와 `repeat` 횟수는 진입 시 한 번만 평가한다. 닫힌 끝 변환은 배열과 같다. 정규화한 끝이 시작 이하이거나 반복 횟수가 음수이면 0회다. `break`와 `continue`는 가장 가까운 반복문에만 작용한다. 복합 대입과 `maximize`, `minimize`는 변경 위치를 한 번 구한다. 배열 전체 대입·복사·출력은 금지한다.
+
+## 선언형 동적 계획법
+
+M8은 [DP 명세](DP.md)의 두 형태를 지원한다. `dp`는 현재 블록에 읽기 전용 정수 배열을 선언하고 그 자리에서 계산한다. 결과 이름을 생략하면 `dp`가 배열 이름이다. 함수 내부에서도 사용할 수 있다.
+
+- `dp d[i: indices(a)] = max(d[j]+1 where j in lo(a)..<i and a[j]<a[i] default 1) choice p`는 각 i에서 이전 좌표를 오름차순으로 검사한다. 조건이 참일 때만 후보를 평가한다. `min`도 같은 순서다. 동률이면 첫 후보가 이기며 `p[i]`에 그 좌표를 남긴다. 후보가 없을 때만 기본식을 평가하고 `p[i]`에는 i를 남긴다.
+- `dp g[i: r, j: c] = j then g[i-1,j]+1`은 0부터 시작하는 r행 c열 표를 행 우선으로 계산한다. 첫 행은 초기식만, 나머지 행은 전이식만 실행한다. 자체 표는 전이식에서 바로 앞 행만 읽을 수 있다.
+
+전략을 생략하면 `using reference`다. `using tails`, `using rolling`, `using auto`는 [변환 전제](OPTIMIZATION.md)를 만족할 때만 다른 구현을 선택한다. 문법·타입·의존성 오류는 전략과 무관하게 거부한다. 올바른 점화식이 변환 전제에 맞지 않으면 기준 구현을 사용한다. `--opt`의 상수 접기와 독립적이다.
 
 ## 문제 명세와 배열 축
 
@@ -102,7 +111,8 @@ repeat q:
 
 ```text
 ezc --version
-ezc check FILE [--cxx PATH] [--debug|--release] [--contracts]
+ezc doctor [--json] [--cxx PATH]
+ezc check FILE [--cxx PATH] [--debug|--release] [--opt] [--contracts|--explain]
 ezc validate FILE [--count N] [--stats]
 ezc generate FILE [--count N] [--seed S] [--boundary]
 ezc emit FILE [--cxx PATH] [-o FILE] [--debug|--release|--trace] [--opt]
@@ -119,11 +129,13 @@ ezc stress FILE (--against REF | --checker PROGRAM) [--trials N] [--seed S] [--b
 ezc replay FILE --case DIR (--against REF | --expected OUT | --checker PROGRAM)
 ```
 
-`build`부터 `replay`까지는 [실행 명세](EXECUTION.md)의 한도·프로필·조합·실패 규칙을 따른다. `--checker`에는 별도의 참조도 줄 수 있다. `--json`은 한 명령에 결과 객체 하나를 출력한다. CLI와 ez2cpp의 방출 버전은 모두 0.8.0이다.
+`build`부터 `replay`까지는 [실행 명세](EXECUTION.md)의 한도·프로필·조합·실패 규칙을 따른다. `--checker`에는 별도의 참조도 줄 수 있다. `--json`은 한 명령에 결과 객체 하나를 출력한다. CLI와 ez2cpp의 방출 버전은 모두 0.9.0이다.
+
+`check FILE.ez --explain`은 [DP 선택 기록](DP.md)을 JSON으로 출력한다. `--contracts`와 동시에 쓸 수 없다. `profile`은 같은 결정을 `profile.dp`로 보고한다. [도구 진단](TOOLCHAIN.md) 명령 `doctor`는 프로젝트 없이 C++20 컴파일·링크·실행을 검사한다. 성공은 0, 실패는 2다.
 
 `validate`는 입력을 검사하고 `--stats`에서 사례별 토큰·배열·예산 정보를 JSON 한 줄로 쓴다. `generate`는 스키마로 한 줄에 한 사례를 생성한다. 둘 다 컴파일 단계에서 전체 소스를 확인하고 풀이 본문을 실행하지 않는다. 실패는 종료 1이다. 기본 시드와 사례 수는 1이다. [지원 옵션·생성 예산·재현 규칙](PROBLEM_SPEC.md)을 따른다.
 
-`.cpp`·`.cc`·`.cxx`와 혼합 프로그램의 `check`는 네이티브 컴파일러로 구문과 타입까지 확인한다. 정의 누락 등 링크 오류는 실제 빌드 또는 제출본 생성에서 확인한다. 이들 소스의 `emit`과 `export`는 헤더를 펼친 뒤 임시 디렉터리에서 링크를 검증하고 출력한다. 기본 네이티브 컴파일러는 `g++`다. 순수 ez의 검사는 네이티브 도구 없이도 가능하다.
+`.cpp`·`.cc`·`.cxx`와 혼합 프로그램의 `check`는 네이티브 컴파일러로 구문과 타입까지 확인한다. 정의 누락 등 링크 오류는 실제 빌드 또는 제출본 생성에서 확인한다. 이들 소스의 `emit`과 `export`는 헤더를 펼친 뒤 임시 디렉터리에서 링크를 검증하고 출력한다. `--cxx`로 지정한 경로, Windows 내장 도구, 시스템 컴파일러 순으로 선택한다. 순수 ez의 검사는 네이티브 도구 없이도 가능하다.
 
 `export`는 `emit`과 동일한 C++20 백엔드를 사용한다. 대상 기본값은 `cpp`이며 다른 타깃은 거부한다. `--opt`는 안전한 정수 상수 접기를 추가한다. 함수 도달성 분석은 항상 적용한다. `check`는 구문·타입을 검사하며 출력 파일을 만들지 않는다. `emit`의 기본 프로필은 Release이며 프로필을 반복하면 마지막 선택을 쓴다. `-o`가 없으면 표준 출력이다. 소스 오류는 `ez:<행>:<열>: <이유>`로 표시한다. 명령·파일·컴파일 오류는 종료 1, 성공은 0이다. 출력 파일을 열기 전에 번역을 마치고 입력과 같은 파일을 가리키는 별칭(상대 경로와 하드 링크 포함)을 거부한다. 파일을 동시에 교체하는 다른 프로세스가 없다고 가정한다. 잘못된 프로그램으로 기존 출력물을 덮어쓰지 않는다. 쓰는 도중 발생한 장치 오류의 원자적 복구는 보장하지 않는다.
 
@@ -131,4 +143,4 @@ ezc replay FILE --case DIR (--against REF | --expected OUT | --checker PROGRAM)
 
 ### 이후 버전과의 경계
 
-언어 내부의 `verify` 블록과 `require`는 제안이다. 문자열·그래프·비트 연산·모듈·선언적 최적화는 지원 범위 밖이다.
+언어 내부의 `verify` 블록과 `require`는 제안이다. 문자열·그래프·비트 연산·모듈과 임의 점화식에 대한 최적화 합성은 지원 범위 밖이다.
