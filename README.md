@@ -1,6 +1,6 @@
 # AL · Algorithm Language
 
-알고리즘 문제의 입력 조건, 풀이, 검증, 분석과 제출을 한 작업 흐름으로 연결하는 언어다. 현재는 **Core 0.1.1 개발판**으로, 1차원 도메인 배열을 지원하고 독립 실행할 수 있는 C++20 파일을 생성한다. Rust 기반 AL Studio와 Python 차등 검사 도구가 함께 있다.
+알고리즘 문제의 입력 조건, 풀이, 검증, 분석과 제출을 한 작업 흐름으로 연결하는 언어다. 현재는 **Core 0.2.0 개발판**으로, 1차원 도메인 배열을 지원하고 독립 실행할 수 있는 C++20 파일을 생성한다. Rust 기반 AL Studio와 Python 차등 검사 도구가 함께 있다.
 
 [현재 동작과 미완료 항목](docs/STATUS.md) · [설계 목표](docs/VISION.md) · [로드맵](docs/ROADMAP.md) · [실행 기록](docs/TEST_REPORT.md)
 
@@ -18,7 +18,7 @@ g++ -std=c++20 -O2 build/sum.cpp -o build/sum.exe
 "5`n1 2 3 4 5" | .\build\sum.exe
 ```
 
-예상 출력은 `15`다. `--debug`로 바꾸면 배열 접근, 정수 연산과 단언을 검사한다. Linux에서는 GCC 또는 Clang을 사용한다.
+예상 출력은 `15`다. `--debug`는 단언과 상세 진단을 추가한다. 두 프로필 모두 잘못된 정수 연산과 배열 접근을 차단한다. Linux에서는 GCC 또는 Clang을 사용한다.
 
 ```sh
 make
@@ -43,7 +43,27 @@ repeat q:
     print p[r]-p[l-1]
 ```
 
-[예제](examples/prefix.al)는 1번부터 시작하는 배열을 읽고 0번 칸을 포함하는 누적합을 별도로 만든다. `int[-k..=k]`도 같은 규칙을 따른다. `problem`, `domain`, `verify`와 사용자 함수는 아직 설계 단계다. [명세](docs/SPEC.md)와 [문법](docs/GRAMMAR.md)에서 사용 가능한 범위를 확인한다.
+[예제](examples/prefix.al)는 1번부터 시작하는 배열을 읽고 0번 칸을 포함하는 누적합을 별도로 만든다. `int[-k..=k]`도 같은 규칙을 따른다. `problem`, `domain`, `verify`는 이후 단계다. [명세](docs/SPEC.md)와 [문법](docs/GRAMMAR.md)에서 사용 가능한 범위를 확인한다.
+
+## 함수와 재귀
+
+```text
+fn fact(n: int) -> int:
+    if n <= 1:
+        return 1
+    return n * fact(n - 1)
+print fact(6)
+```
+
+기대값은 `720`이다. [상호 재귀 예제](examples/recursion.al)는 0부터 20까지의 입력으로 팩토리얼과 짝수 여부를 계산한다. Windows에서는 다음 명령으로 제출 파일을 만들고 실행한다.
+
+```powershell
+.\build\alc.exe export examples/recursion.al --target cpp --release --opt -o build/recursion.cpp
+g++ -std=c++20 -O2 build/recursion.cpp -o build/recursion.exe
+"6" | .\build\recursion.exe
+```
+
+출력은 `720 1`이다. `--opt`는 안전한 정수 리터럴 식을 접는다. [아키텍처](docs/ARCHITECTURE.md)에서 구문·타입·IR·AL2CPP의 경계를, [검사 기록](docs/TEST_REPORT.md)에서 세 도구 체인과 구현 단계별 결과를 확인할 수 있다.
 
 ## Windows 검사
 
@@ -53,6 +73,13 @@ python tests/test_cpp_oracle.py --alc build/alc.exe
 python tests/test_cli.py --alc build/alc.exe
 python tests/test_numbers.py --alc build/alc.exe
 python tests/test_export.py --alc build/alc.exe
+python tests/test_spans.py --alc build/alc.exe
+python tests/test_functions.py --alc build/alc.exe
+python tests/test_optimization.py --alc build/alc.exe
+python tests/test_release.py --alc build/alc.exe
+python tests/test_differential.py --alc build/alc.exe
+g++ -std=c++20 -O2 tests/test_pipeline.cpp -o build/test_pipeline.exe
+.\build\test_pipeline.exe
 ```
 
 교차 검사는 정상 풀이와 C++ 완전 탐색을 대조한 후 의도적 오답으로 seed 32의 실패 축소와 재생을 확인한다. 직접 반례 폴더를 보려면 다음처럼 실행한다. `--out`에는 존재하지 않는 새 경로가 필요하다.

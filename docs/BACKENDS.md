@@ -20,4 +20,19 @@ Release에는 강제 GC, 필수 VM, 가상 호출 기반 숫자 객체, 배열 �
 
 ## 드라이버와 확장
 
+현재 [Backend::generate](../compiler/al2cpp.hpp)는 읽기 전용 `ir::Program`과 Debug 여부를 받아 단일 소스 문자열을 반환한다. 이 가상 함수의 호출은 컴파일러 안에서만 일어난다. 직접 평가가 필요한 테스트는 [별도 드라이버](../tests/reference.cpp)에서 같은 IR을 받아 입력·출력 스트림을 사용한다.
+
+두 번째 제품 백엔드가 필요해지면 공통 요청을 `Program + Profile + Target + Options`로 묶고, 결과를 소스·목적 파일·실행 세션 중 하나와 진단 목록으로 구분한다. 파일 쓰기, 네이티브 빌드, 프로세스 실행과 판정은 드라이버가 맡는다. 컴파일러가 프로필을 한 번만 결정하게 하여 IR의 단언 처리와 백엔드의 모드가 어긋나는 요청을 금지한다.
+
+|CLI|상태와 경계|
+|---|---|
+|`alc check main.al`|현재. 소스 진단과 타입 검사, 파일 출력 없음|
+|`alc emit main.al`, `alc export main.al --target cpp`|현재. 동일한 AL2CPP와 출력 보호 규칙|
+|`alc build main.al --release`, `alc run main.al`|M3 공통 실행기. 네이티브 빌드와 실행 상태 분리|
+|`alc verify main.al`, `alc stress main.al`|M3 판정·축소·재생. 현재는 별도 Python 도구|
+|`alc trace main.al`, `alc profile main.al`|각각 M6·M7. 이벤트와 측정 오버헤드는 제출본에서 제외|
+|`alc repl --lang cpp`|M9. 독립 C++ 세션에서 엔진 오류를 처리|
+
+이 명령의 빌드·실행 작업과 진단 형식은 Rust Studio와 공유할 계획이다. 현재 Studio는 기존 `emit` 명령을 호출한다.
+
 백엔드 경계는 IR을 읽는 컴파일러 내부 인터페이스다. 생성물의 언어·지원 프로필·도구 요구 사항을 구분한다. 타깃이 지원하지 않는 기능은 명시적으로 실패한다. AL2CPP 이외의 타깃을 구현한 것처럼 C++을 대신 출력하지 않는다. C++ 대화형 실행기는 AL IR을 받지 않는 별도 [JIT 작업자](CPP_INTEGRATION.md)다. 미래 백엔드에는 동일한 유효 출력, 단락·오류 순서, 런타임 종료 분류, 같은 테스트 입력과 허용된 자원 조건을 적용한다.

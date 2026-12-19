@@ -15,5 +15,6 @@ AL은 문제 제약을 풀이·검증·분석·제출에 일관되게 적용하�
 
 - Windows 우선, Linux GCC/Clang 회귀, macOS 후속이다. 빌드 명령은 [README](README.md)를 따른다. `make test`와 `make test-cross` 또는 대응 Python 명령을 둘 다 실행한다. Rust 변경은 `cargo check --workspace`와 `cargo test --workspace` 후 실제 Windows GUI 동선을 별도로 검증한다.
 - Debug 전용 단언과 두 프로필의 필수 검사를 구분한다. 유효한 입력과 연산에서 두 프로필 결과를 대조한다. 유한 실험은 증명이 아니다. 비용·메모리·온라인 AC·지원 OS는 관측 근거를 붙인다.
+- 심벌·도메인·순회 범위를 바꾸면 기존 접근 증거를 폐기하고 다시 분석한다. [Release 의존성 검사](tests/test_release.py)의 목록은 실제 필요한 도우미와 헤더를 확인한 뒤 변경한다. [M1 측정](docs/BENCHMARKS.md)의 입력·버전·실행 순서와 결과 검사 기록을 보존한다.
 - [검증](docs/VERIFICATION.md)과 [C++ 연동](docs/CPP_INTEGRATION.md)의 프로세스 경계를 지킨다. 로컬에서 신뢰하는 코드만 자식 프로세스로 실행한다. 직접 자식의 시간·출력 제한은 격리 보장이 없다. CLI가 GUI 없이 작동하게 한다. JIT는 선택 기능이다.
 - 저장소에 비밀키, 인증 정보, 개인 경로, 실행 파일, 캐시, 권리가 확인되지 않은 팀노트·문제 원문을 넣지 않는다. GitHub 소유자는 `ezh8n`, 프로젝트는 `AL`이다. 원격 생성·push·공개 전환·배포·온라인 제출·라이선스 선택은 소유자 승인 범위에서만 한다. 기존 저장소를 덮어쓰지 않는다.
