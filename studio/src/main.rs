@@ -1,311 +1,471 @@
+#![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
+mod client;
+mod editor;
+mod metrics;
+mod panels;
+#[cfg(feature = "gui-tests")]
+mod probe;
 mod runner;
-
-use eframe::egui;
-use runner::{Job, Report};
+mod workspace;
+use client::{Settings, Task};
+use eframe::egui::{self, Color32, Key, Modifiers, RichText};
+use runner::{Action, Report};
 use std::{
-    fs,
-    path::Path,
+    fs, io,
+    path::{Path, PathBuf},
     sync::mpsc::{self, Receiver},
     thread,
-    time::Duration,
+    time::{Duration, Instant},
 };
+use workspace::{Scan, Workspace};
 
-const SOURCE: &str = include_str!("../../examples/prefix.al");
-const SAMPLE: &str = "5 3\n1 2 3 4 5\n1 3\n2 5\n4 4\n";
-const EXPECTED: &str = "6\n14\n4\n";
+const MINT: Color32 = Color32::from_rgb(79, 222, 179);
+const SOFT: Color32 = Color32::from_rgb(151, 173, 199);
+const INK: Color32 = Color32::from_rgb(15, 22, 34);
+const PANEL: Color32 = Color32::from_rgb(22, 31, 46);
+const ALERT: Color32 = Color32::from_rgb(255, 163, 127);
+const BLUE: Color32 = Color32::from_rgb(122, 190, 254);
 
 struct Studio {
-    draft: Job,
-    path: String,
+    ws: Workspace,
+    cfg: Settings,
+    edit: editor::Editor,
     result: Report,
-    receiver: Option<Receiver<Report>>,
-    edited_during_job: bool,
-    page: usize,
+    revision: u64,
+    task: Option<Task>,
+    pending_exit: bool,
+    #[cfg(feature = "gui-tests")]
+    probe: Option<probe::Probe>,
+    last_scan: Instant,
+    scan: Option<Receiver<io::Result<Scan>>>,
+    folder: String,
+    new_file: String,
+    dialog: Option<&'static str>,
+    note: String,
+    case: client::Case,
+    cases: Vec<String>,
+    logs: Vec<String>,
+    metrics: metrics::Frames,
+    show_files: bool,
 }
 
-impl Default for Studio {
-    fn default() -> Self {
-        let local = if cfg!(windows) {
-            "build/alc.exe"
-        } else {
-            "build/alc"
-        };
-        Self {
-            draft: Job {
-                source: SOURCE.into(),
-                input: SAMPLE.into(),
-                expected: EXPECTED.into(),
-                compare: true,
-                compiler: if Path::new(local).exists() {
-                    local.into()
-                } else {
-                    "alc".into()
-                },
-                cxx: "g++".into(),
-                debug: true,
-            },
-            path: "main.al".into(),
-            result: Report {
-                status: "Ready · local trusted code only".into(),
-                ..Default::default()
-            },
-            receiver: None,
-            edited_during_job: false,
-            page: 0,
+fn native_path(p: &Path) -> String {
+    let s = p.to_string_lossy();
+    s.strip_prefix(r"\\?\").unwrap_or(&s).to_string()
+}
+fn runnable(p: &str) -> bool {
+    matches!(
+        Path::new(p).extension().and_then(|s| s.to_str()),
+        Some("ez" | "cpp" | "cc" | "cxx")
+    )
+}
+fn open_at(p: &Path) -> io::Result<Workspace> {
+    let mut ws = Workspace::open(if p.is_file() {
+        p.parent().unwrap_or(Path::new("."))
+    } else {
+        p
+    })?;
+    let first = if p.is_file() {
+        p.file_name().map(|s| s.to_string_lossy().into_owned())
+    } else if ws.files.iter().any(|s| s == "main.ez") {
+        Some("main.ez".into())
+    } else {
+        ws.files.iter().find(|s| runnable(s)).cloned()
+    };
+    if let Some(path) = first {
+        ws.open_file(&path)?;
+    }
+    Ok(ws)
+}
+
+fn initial() -> io::Result<(Workspace, Settings, String)> {
+    #[cfg(feature = "gui-tests")]
+    if let Some(test) = probe::setup()? {
+        return Ok(test);
+    }
+    let supplied = std::env::args_os().nth(1).map(PathBuf::from);
+    let mut note = "Ready  ·  Local trusted projects only".to_owned();
+    let restored = Workspace::restore();
+    if let Ok(Some((ws, settings))) = restored {
+        if supplied
+            .as_ref()
+            .is_none_or(|s| s.canonicalize().is_ok_and(|p| p == ws.root))
+        {
+            let mut cfg: Settings = serde_json::from_value(settings).unwrap_or_default();
+            if cfg.samples.is_empty() {
+                cfg.samples.push(Default::default());
+            }
+            cfg.selected = cfg.selected.min(cfg.samples.len() - 1);
+            cfg.tab = cfg.tab.min(3);
+            return Ok((ws, cfg, "Restored workspace".into()));
+        }
+    } else if let Err(e) = restored {
+        note = format!("Session: {e}");
+    }
+    if let Some(p) = supplied {
+        match open_at(&p) {
+            Ok(ws) => return Ok((ws, Settings::default(), note)),
+            Err(e) => note = format!("Open failed: {e}"),
         }
     }
+    let path = workspace::state_path()?
+        .parent()
+        .ok_or_else(|| io::Error::other("No local data folder"))?
+        .join("Practice");
+    fs::create_dir_all(&path)?;
+    let mut ws = open_at(&path)?;
+    if ws.tabs.is_empty() {
+        ws.create("main.ez", include_str!("../../examples/prefix.ez").into())?;
+    }
+    let mut cfg = Settings::default();
+    cfg.samples = vec![client::Sample {
+        input: "5 3\n1 2 3 4 5\n1 3\n2 5\n4 4\n".into(),
+        compare: true,
+        expected: "6\n14\n4\n".into(),
+    }];
+    Ok((ws, cfg, note))
 }
 
 impl Studio {
-    fn invalidate(&mut self) {
-        self.edited_during_job = self.receiver.is_some();
-        self.result = Report {
-            status: "Edited · run or generate again".into(),
-            ..Default::default()
+    fn new(ws: Workspace, cfg: Settings, note: String) -> Self {
+        let mut app = Self {
+            folder: native_path(&ws.root),
+            new_file: "main.ez".into(),
+            cases: client::cases(&ws.root),
+            ws,
+            cfg,
+            case: Default::default(),
+            edit: Default::default(),
+            result: Default::default(),
+            task: None,
+            revision: 0,
+            pending_exit: false,
+            #[cfg(feature = "gui-tests")]
+            probe: probe::Probe::new(),
+            last_scan: Instant::now(),
+            scan: None,
+            dialog: None,
+            note,
+            logs: vec![],
+            metrics: metrics::Frames::new(),
+            show_files: true,
         };
+        app.edit.reset();
+        if !app.cfg.case.is_empty() {
+            app.read_case();
+        }
+        app
     }
-
-    fn start(&mut self, run: bool) {
-        if self.receiver.is_some() {
+    fn persist(&self) -> io::Result<()> {
+        self.ws.session(serde_json::to_value(&self.cfg)?).save()
+    }
+    fn changed(&mut self) {
+        self.revision += 1;
+        self.result = Report::default();
+        self.note = if self.task.is_some() {
+            "Edited during execution · result will be discarded"
+        } else {
+            "Ready · previous output cleared"
+        }
+        .into();
+    }
+    fn select(&mut self, path: &str) {
+        if self.ws.active().is_some_and(|b| b.path == path) {
+            self.edit.focus = true;
             return;
         }
-        let job = self.draft.clone();
-        let (tx, rx) = mpsc::channel();
-        self.receiver = Some(rx);
-        self.edited_during_job = false;
-        self.result = Report {
-            status: "Working…".into(),
-            ..Default::default()
-        };
-        thread::spawn(move || {
-            let report = runner::execute(job, run).unwrap_or_else(|e| Report {
-                status: "Toolchain error".into(),
-                stderr: e.to_string(),
-                ..Default::default()
-            });
-            let _ = tx.send(report);
-        });
-    }
-
-    fn poll(&mut self, ctx: &egui::Context) {
-        if let Some(rx) = &self.receiver {
-            let report = match rx.try_recv() {
-                Ok(report) => report,
-                Err(mpsc::TryRecvError::Empty) => {
-                    ctx.request_repaint_after(Duration::from_millis(50));
-                    return;
-                }
-                Err(mpsc::TryRecvError::Disconnected) => Report {
-                    status: "Worker stopped".into(),
-                    ..Default::default()
-                },
-            };
-            self.receiver = None;
-            if !self.edited_during_job {
-                self.result = report;
+        match self.ws.open_file(path) {
+            Ok(()) => {
+                self.changed();
+                self.edit.reset();
             }
+            Err(e) => self.note = e.to_string(),
+        }
+    }
+    fn save(&mut self) {
+        match self.ws.save(self.ws.selected).and_then(|_| self.persist()) {
+            Ok(()) => self.note = "Saved".into(),
+            Err(e) => self.note = e.to_string(),
+        }
+    }
+    fn read_case(&mut self) {
+        self.case = match client::read_case(&self.ws.root, &self.cfg.case) {
+            Ok(c) => c,
+            Err(e) => {
+                self.note = e.to_string();
+                Default::default()
+            }
+        };
+    }
+    fn start(&mut self, ctx: &egui::Context, action: Action, all: bool) {
+        if self.task.is_some() {
+            return;
+        }
+        if self.ws.tabs.iter().any(|b| b.conflict) {
+            self.note = "Resolve external edits before starting".into();
+            return;
+        }
+        let Some(source) = self
+            .ws
+            .active()
+            .map(|b| b.path.as_str())
+            .filter(|s| runnable(s))
+        else {
+            self.note = "Select an ez or C++ solution".into();
+            return;
+        };
+        let job = self.cfg.job(source, &self.ws.root);
+        let batch = all.then(|| self.cfg.samples.clone());
+        self.task = Some(Task::start(
+            ctx,
+            self.revision,
+            action,
+            self.ws.snapshot(),
+            self.ws.fingerprint,
+            job,
+            batch,
+        ));
+        self.result = Report::default();
+        self.note = format!("{action:?} · {source}");
+        self.cfg.tab = match action {
+            Action::Sample => 0,
+            Action::Verify | Action::Stress => 1,
+            Action::Replay => 2,
+            Action::Export => 3,
+        };
+    }
+    fn poll(&mut self, ctx: &egui::Context) {
+        if let Some(rx) = &self.scan {
+            match rx.try_recv() {
+                Ok(value) => {
+                    self.scan = None;
+                    match value {
+                        Ok(s) => {
+                            if self.ws.apply_scan(s) {
+                                self.changed();
+                                self.note = "File changed on disk · check tabs".into();
+                            }
+                        }
+                        Err(e) => {
+                            self.changed();
+                            self.note = e.to_string();
+                        }
+                    }
+                }
+                Err(mpsc::TryRecvError::Disconnected) => self.scan = None,
+                Err(_) => {}
+            }
+        }
+        if self.scan.is_none() && self.last_scan.elapsed() > Duration::from_millis(750) {
+            let (tx, rx) = mpsc::channel();
+            let root = self.ws.root.clone();
+            let ui = ctx.clone();
+            self.scan = Some(rx);
+            self.last_scan = Instant::now();
+            thread::spawn(move || {
+                let _ = tx.send(workspace::scan(&root));
+                ui.request_repaint();
+            });
+        }
+        if let Some(t) = &self.task {
+            if let Some(r) = t.poll(self.revision) {
+                self.logs.push(format!(
+                    "{:?}    {}    {:.2}s",
+                    t.action,
+                    r.verdict,
+                    t.started.elapsed().as_secs_f32()
+                ));
+                if self.logs.len() > 32 {
+                    self.logs.remove(0);
+                }
+                self.task = None;
+                self.note = r.status.clone();
+                if let Some(dir) = &r.directory {
+                    self.cases = client::cases(&self.ws.root);
+                    if let Some(name) = dir.file_name().and_then(|n| n.to_str()) {
+                        self.cfg.case = name.to_owned();
+                        self.read_case();
+                        self.cfg.tab = 2;
+                    }
+                }
+                self.result = r;
+            }
+        }
+        ctx.request_repaint_after(Duration::from_millis(if self.task.is_some() {
+            65
+        } else {
+            775
+        }));
+    }
+    fn shortcuts(&mut self, ctx: &egui::Context) {
+        let key = |m, k| ctx.input_mut(|i| i.consume_key(m, k));
+        if key(Modifiers::NONE, Key::Escape) {
+            if self.dialog.take().is_none() {
+                if let Some(t) = &self.task {
+                    t.cancel();
+                    self.note = "Stopping…".into();
+                }
+            }
+            return;
+        }
+        if self.dialog.is_some() {
+            return;
+        }
+        let c = Modifiers::CTRL;
+        let shift = c | Modifiers::SHIFT;
+        if key(c, Key::S) {
+            self.save();
+        }
+        if key(c, Key::P) {
+            self.dialog = Some("Open workspace");
+        }
+        if key(c, Key::N) {
+            self.dialog = Some("New file");
+        }
+        if key(c, Key::B) {
+            self.show_files = !self.show_files;
+        }
+        if key(c, Key::Tab) && !self.ws.tabs.is_empty() {
+            self.ws.selected = (self.ws.selected + 1) % self.ws.tabs.len();
+            self.changed();
+            self.edit.reset();
+        }
+        if key(Modifiers::NONE, Key::F8) {
+            if let Some(line) = self
+                .result
+                .stderr
+                .split("ez:")
+                .nth(1)
+                .and_then(|s| s.split(':').next())
+                .and_then(|s| s.parse::<usize>().ok())
+            {
+                self.edit.jump(line);
+            }
+        }
+        if key(Modifiers::SHIFT, Key::F5) {
+            self.start(ctx, Action::Sample, true);
+        } else if key(Modifiers::NONE, Key::F5) {
+            self.start(ctx, Action::Sample, false);
+        }
+        if key(Modifiers::NONE, Key::F6) {
+            self.start(ctx, Action::Verify, false);
+        }
+        if key(Modifiers::NONE, Key::F7) {
+            self.start(ctx, Action::Stress, false);
+        }
+        if key(Modifiers::NONE, Key::F9) {
+            self.start(ctx, Action::Replay, false);
+        }
+        if key(shift, Key::T) {
+            self.cfg.tab = 1;
+        }
+        if key(shift, Key::R) {
+            self.cfg.tab = 2;
+        }
+        if key(shift, Key::E) {
+            self.start(ctx, Action::Export, false);
         }
     }
 }
+
 impl eframe::App for Studio {
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+        #[cfg(feature = "gui-tests")]
+        if let Some(mut p) = self.probe.take() {
+            p.input(self, ctx, raw);
+            self.probe = Some(p);
+        }
+        self.metrics.input(ctx, raw, self.task.is_some());
+    }
+    fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
         self.poll(ctx);
-        egui::TopBottomPanel::top("toolbar").show(ctx, |ui| {
-            ui.horizontal(|ui| {
-                ui.heading("AL Studio");
-                ui.label(concat!("v", env!("CARGO_PKG_VERSION"), " · prototype"));
-                ui.separator();
-                let idle = self.receiver.is_none();
-                if ui
-                    .add_enabled(idle, egui::Button::new("Generate release C++"))
-                    .clicked()
-                {
-                    self.start(false);
-                    self.page = 1;
-                }
-                if ui
-                    .add_enabled(idle, egui::Button::new("Run sample"))
-                    .clicked()
-                {
-                    self.start(true);
-                    self.page = 0;
-                }
-                if ui.checkbox(&mut self.draft.debug, "Debug checks").changed() {
-                    self.invalidate();
-                }
-                ui.label(&self.result.status);
-            });
-            ui.horizontal(|ui| {
-                ui.label("AL compiler");
-                if ui.text_edit_singleline(&mut self.draft.compiler).changed() {
-                    self.invalidate();
-                }
-                ui.label("C++ compiler");
-                if ui.text_edit_singleline(&mut self.draft.cxx).changed() {
-                    self.invalidate();
-                }
-                ui.label("AL file");
-                ui.text_edit_singleline(&mut self.path);
-                if ui.button("Open").clicked() {
-                    match fs::read_to_string(&self.path) {
-                        Ok(s) => {
-                            self.draft.source = s;
-                            self.invalidate();
-                            self.result.status = "Opened".into();
-                        }
-                        Err(e) => self.result.status = e.to_string(),
-                    }
-                }
-                if ui.button("Save").clicked() {
-                    self.result.status = match fs::write(&self.path, &self.draft.source) {
-                        Ok(()) => "Saved".into(),
-                        Err(e) => e.to_string(),
-                    };
-                }
-            });
-        });
-        egui::SidePanel::right("sample")
-            .resizable(true)
-            .default_width(400.0)
-            .show(ctx, |ui| {
-                ui.horizontal(|ui| {
-                    ui.selectable_value(&mut self.page, 0, "Sample");
-                    ui.selectable_value(&mut self.page, 1, "Generated C++");
-                });
-                ui.separator();
-                egui::ScrollArea::vertical().show(ui, |ui| {
-                    if self.page == 0 {
-                        ui.label("Input");
-                        if ui
-                            .add(
-                                egui::TextEdit::multiline(&mut self.draft.input)
-                                    .code_editor()
-                                    .desired_rows(6)
-                                    .desired_width(f32::INFINITY),
-                            )
-                            .changed()
-                        {
-                            self.invalidate();
-                        }
-                        if ui
-                            .checkbox(
-                                &mut self.draft.compare,
-                                "Compare whitespace-delimited output",
-                            )
-                            .changed()
-                        {
-                            self.invalidate();
-                        }
-                        ui.label("Expected");
-                        if ui
-                            .add(
-                                egui::TextEdit::multiline(&mut self.draft.expected)
-                                    .code_editor()
-                                    .desired_rows(4)
-                                    .desired_width(f32::INFINITY),
-                            )
-                            .changed()
-                        {
-                            self.invalidate();
-                        }
-                        ui.label("Actual");
-                        ui.add(
-                            egui::TextEdit::multiline(&mut self.result.stdout)
-                                .code_editor()
-                                .interactive(false)
-                                .desired_rows(5)
-                                .desired_width(f32::INFINITY),
-                        );
-                        ui.label("Diagnostics");
-                        ui.add(
-                            egui::TextEdit::multiline(&mut self.result.stderr)
-                                .code_editor()
-                                .interactive(false)
-                                .desired_rows(5)
-                                .desired_width(f32::INFINITY),
-                        );
-                    } else {
-                        if self.result.cpp.is_empty() && !self.result.stderr.is_empty() {
-                            ui.label(&self.result.stderr);
-                        }
-                        if self.result.debug {
-                            ui.label("Debug translation. Generate release C++ before exporting.");
-                        }
-                        if ui
-                            .add_enabled(
-                                !self.result.debug
-                                    && !self.result.cpp.is_empty()
-                                    && self.receiver.is_none(),
-                                egui::Button::new("Copy release C++"),
-                            )
-                            .clicked()
-                        {
-                            ui.ctx().copy_text(self.result.cpp.clone());
-                        }
-                        ui.add(
-                            egui::TextEdit::multiline(&mut self.result.cpp)
-                                .code_editor()
-                                .interactive(false)
-                                .desired_width(f32::INFINITY)
-                                .desired_rows(30),
-                        );
-                    }
-                });
-            });
+        if ctx.input(|i| i.viewport().close_requested()) || self.pending_exit {
+            if let Some(t) = &self.task {
+                t.cancel();
+                self.pending_exit = true;
+                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            } else if let Err(e) = self.persist() {
+                self.pending_exit = false;
+                ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+                self.note = format!("Session not saved: {e}");
+                self.dialog = Some("Exit without recovery?");
+            } else if self.pending_exit {
+                self.pending_exit = false;
+                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            }
+        }
+        self.shortcuts(ctx);
+        self.toolbar(ctx);
+        self.bottom(ctx);
+        if self.show_files {
+            self.files(ctx);
+        }
+        self.tools(ctx);
         egui::CentralPanel::default().show(ctx, |ui| {
-            ui.label("AL source");
-            egui::ScrollArea::both().show(ui, |ui| {
-                if ui
-                    .add(
-                        egui::TextEdit::multiline(&mut self.draft.source)
-                            .code_editor()
-                            .desired_width(f32::INFINITY)
-                            .desired_rows(35),
-                    )
-                    .changed()
-                {
-                    self.invalidate();
+            if let Some(b) = self.ws.active_mut() {
+                if self.edit.show(ui, &b.path, &mut b.text) {
+                    self.metrics.edited(ctx);
+                    self.changed();
                 }
-            });
+            } else {
+                ui.vertical_centered(|ui| {
+                    ui.add_space(90.);
+                    ui.heading("Open a solution to begin");
+                    ui.label("Ctrl+P   Open folder     ·     Ctrl+N   New file");
+                });
+            }
         });
+        self.popup(ctx);
+    }
+    fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        let _ = self.persist();
+        self.metrics.finish();
+    }
+}
+
+fn style(ctx: &egui::Context) {
+    let mut v = egui::Visuals::dark();
+    v.panel_fill = PANEL;
+    v.window_fill = PANEL;
+    v.extreme_bg_color = INK;
+    v.selection.bg_fill = Color32::from_rgb(32, 93, 114);
+    v.selection.stroke.color = Color32::WHITE;
+    v.widgets.inactive.bg_fill = Color32::from_rgb(37, 51, 70);
+    v.widgets.hovered.bg_fill = Color32::from_rgb(50, 76, 92);
+    v.override_text_color = Some(Color32::from_rgb(222, 234, 244));
+    ctx.set_visuals(v);
+    ctx.style_mut(|s| {
+        s.spacing.item_spacing = egui::vec2(7., 7.);
+        s.spacing.button_padding = egui::vec2(9., 6.);
+        s.spacing.interact_size.y = 25.;
+        s.spacing.scroll.floating = false;
+    });
+    #[cfg(windows)]
+    if let Ok(font) = fs::read(r"C:\Windows\Fonts\malgun.ttf") {
+        let mut fonts = egui::FontDefinitions::default();
+        fonts
+            .font_data
+            .insert("KR".to_owned(), egui::FontData::from_owned(font).into());
+        for names in fonts.families.values_mut() {
+            names.push("KR".to_owned());
+        }
+        ctx.set_fonts(fonts);
     }
 }
 fn main() -> eframe::Result {
-    let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default().with_inner_size([1280.0, 820.0]),
+    let (ws, cfg, note) = initial().map_err(|e| eframe::Error::AppCreation(Box::new(e)))?;
+    let opts = eframe::NativeOptions {
+        viewport: egui::ViewportBuilder::default()
+            .with_inner_size([1270., 805.])
+            .with_min_inner_size([920., 590.]),
         ..Default::default()
     };
     eframe::run_native(
-        "AL Studio",
-        options,
-        Box::new(|_| Ok(Box::new(Studio::default()))),
+        "ez Studio",
+        opts,
+        Box::new(move |cc| {
+            style(&cc.egui_ctx);
+            Ok(Box::new(Studio::new(ws, cfg, note)))
+        }),
     )
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn editing_invalidates_finished_and_inflight_exports() {
-        let mut studio = Studio::default();
-        studio.result.cpp = "old.cpp".into();
-        studio.invalidate();
-        assert!(studio.result.cpp.is_empty());
-
-        let (tx, rx) = mpsc::channel();
-        studio.receiver = Some(rx);
-        studio.draft.source = "print 10".into();
-        studio.invalidate();
-        tx.send(Report {
-            cpp: "old.cpp".into(),
-            status: "AC (sample)".into(),
-            ..Default::default()
-        })
-        .unwrap();
-        studio.poll(&egui::Context::default());
-        assert!(studio.receiver.is_none());
-        assert!(studio.result.cpp.is_empty());
-        assert!(studio.result.status.starts_with("Edited"));
-    }
 }

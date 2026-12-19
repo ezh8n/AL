@@ -1,0 +1,627 @@
+use super::*;
+
+fn label(ui: &mut egui::Ui, s: &str) {
+    ui.label(RichText::new(s).size(12.).color(SOFT).strong());
+}
+fn field(ui: &mut egui::Ui, k: &str, v: &mut String) -> bool {
+    ui.horizontal(|ui| {
+        ui.add_sized([79., 23.], egui::Label::new(k));
+        ui.add(egui::TextEdit::singleline(v).desired_width(f32::INFINITY))
+            .changed()
+    })
+    .inner
+}
+fn number(ui: &mut egui::Ui, l: &str, n: &mut u64) -> bool {
+    ui.label(l);
+    ui.add(egui::DragValue::new(n).speed(1.)).changed()
+}
+fn view(ui: &mut egui::Ui, id: &str, text: &str, h: f32) {
+    label(ui, id);
+    egui::Frame::new()
+        .fill(INK)
+        .inner_margin(8)
+        .corner_radius(4)
+        .show(ui, |ui| {
+            ui.set_min_width(ui.available_width());
+            egui::ScrollArea::both()
+                .id_salt(id)
+                .max_height(h)
+                .auto_shrink([false, true])
+                .show(ui, |ui| {
+                    let mut sample = text;
+                    let cut = sample.char_indices().nth(32000).map(|(i, _)| i);
+                    if let Some(i) = cut {
+                        sample = &sample[..i];
+                    }
+                    ui.add(
+                        egui::Label::new(RichText::new(sample).monospace())
+                            .selectable(true)
+                            .extend(),
+                    );
+                    if cut.is_some() {
+                        ui.small("Preview limited to 32,000 characters");
+                    }
+                });
+        });
+}
+impl Studio {
+    pub fn toolbar(&mut self, ctx: &egui::Context) {
+        egui::TopBottomPanel::top("toolbar")
+            .frame(egui::Frame::new().fill(INK).inner_margin(10))
+            .show(ctx, |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.label(RichText::new("ez").size(24.).color(MINT).strong());
+                    ui.label(RichText::new("Studio").size(19.).strong());
+                    ui.separator();
+                    if ui
+                        .button("Open")
+                        .on_hover_text("Open project  Ctrl+P")
+                        .clicked()
+                    {
+                        self.dialog = Some("Open workspace");
+                    }
+                    if ui
+                        .button("Save")
+                        .on_hover_text("Save file  Ctrl+S")
+                        .clicked()
+                    {
+                        self.save();
+                    }
+                    if ui.button("Tools").clicked() {
+                        self.dialog = Some("Toolchain");
+                    }
+                    ui.separator();
+                    let idle = self.task.is_none();
+                    if ui
+                        .add_enabled(
+                            idle,
+                            egui::Button::new(RichText::new("Run   F5").strong().color(INK))
+                                .fill(MINT),
+                        )
+                        .clicked()
+                    {
+                        self.start(ctx, Action::Sample, false);
+                    }
+                    for (title, act) in [
+                        ("Verify   F6", Action::Verify),
+                        ("Stress   F7", Action::Stress),
+                        ("Replay   F9", Action::Replay),
+                        ("Export", Action::Export),
+                    ] {
+                        if ui.add_enabled(idle, egui::Button::new(title)).clicked() {
+                            self.start(ctx, act, false);
+                        }
+                    }
+                    if ui
+                        .add_enabled(
+                            !idle,
+                            egui::Button::new(RichText::new("Stop  Esc").color(ALERT)),
+                        )
+                        .clicked()
+                    {
+                        if let Some(t) = &self.task {
+                            t.cancel();
+                            self.note = "Stopping…".into();
+                        }
+                    }
+                    if ui.checkbox(&mut self.cfg.debug, "Debug").changed() {
+                        self.changed();
+                    }
+                });
+            });
+    }
+    pub fn bottom(&mut self, ctx: &egui::Context) {
+        egui::TopBottomPanel::bottom("status")
+            .exact_height(31.)
+            .frame(egui::Frame::new().fill(INK).inner_margin(4))
+            .show(ctx, |ui| {
+                ui.horizontal(|ui| {
+                    if let Some(t) = &self.task {
+                        ui.spinner();
+                        ui.colored_label(
+                            MINT,
+                            format!("{:?}   {:.1}s", t.action, t.started.elapsed().as_secs_f32()),
+                        );
+                    } else {
+                        let v = self.result.verdict.as_str();
+                        ui.colored_label(
+                            if matches!(v, "OK" | "AC" | "") {
+                                MINT
+                            } else {
+                                ALERT
+                            },
+                            if v.is_empty() { "READY" } else { v },
+                        );
+                    }
+                    ui.separator();
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        ui.small(format!(
+                            "Ln {}    ·    UTF-8    ·    v{}",
+                            self.edit.cursor,
+                            env!("CARGO_PKG_VERSION")
+                        ));
+                        ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                            ui.add(egui::Label::new(&self.note).truncate())
+                                .on_hover_text(&self.note);
+                        });
+                    });
+                });
+            });
+        egui::TopBottomPanel::bottom("console")
+            .resizable(true)
+            .default_height(133.)
+            .height_range(66.0..=320.)
+            .show(ctx, |ui| {
+                ui.add_space(3.);
+                ui.horizontal(|ui| {
+                    label(ui, "OUTPUT");
+                    if !self.result.verdict.is_empty() {
+                        ui.label(RichText::new(&self.result.status).color(BLUE));
+                    }
+                    if let Some(a) = self.result.json["shared_headers"]
+                        .as_array()
+                        .filter(|a| !a.is_empty())
+                    {
+                        ui.colored_label(ALERT, format!("{} shared header(s)", a.len()))
+                            .on_hover_text(format!("{a:?}"));
+                    }
+                    if let Some(v) = self.result.json["cases"].as_u64() {
+                        ui.small(format!("{v} cases"));
+                    }
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ui.small_button("History").clicked() {
+                            self.dialog = Some("Run history");
+                        }
+                        if !self.result.json.is_null() && ui.small_button("JSON").clicked() {
+                            self.dialog = Some("Engine report");
+                        }
+                    });
+                });
+                ui.separator();
+                egui::ScrollArea::both()
+                    .id_salt("stdout")
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| {
+                        let r = &self.result;
+                        if r.stdout.is_empty() && r.stderr.is_empty() {
+                            ui.colored_label(
+                                SOFT,
+                                if self.task.is_some() {
+                                    "Running in a separate process…"
+                                } else if r.verdict.is_empty() {
+                                    "Run a sample with F5 or choose a judge in Verify."
+                                } else {
+                                    "No standard output"
+                                },
+                            );
+                        }
+                        for (s, c) in [(&r.stdout, MINT), (&r.stderr, ALERT)] {
+                            if !s.is_empty() {
+                                let end = s.char_indices().nth(16000).map_or(s.len(), |(n, _)| n);
+                                ui.add(
+                                    egui::Label::new(RichText::new(&s[..end]).monospace().color(c))
+                                        .extend()
+                                        .selectable(true),
+                                );
+                                if end < s.len() {
+                                    ui.small("Preview limited to 16,000 characters");
+                                }
+                            }
+                        }
+                    });
+            });
+    }
+
+    pub fn files(&mut self, ctx: &egui::Context) {
+        egui::SidePanel::left("workspace")
+            .default_width(190.)
+            .width_range(135.0..=355.)
+            .resizable(true)
+            .show(ctx, |ui| {
+                ui.add_space(6.);
+                ui.horizontal(|ui| {
+                    label(ui, "WORKSPACE");
+                    if ui.small_button("+ New").clicked() {
+                        self.dialog = Some("New file");
+                    }
+                });
+                ui.add(
+                    egui::Label::new(
+                        RichText::new(
+                            self.ws
+                                .root
+                                .file_name()
+                                .unwrap_or_default()
+                                .to_string_lossy(),
+                        )
+                        .color(MINT)
+                        .strong(),
+                    )
+                    .truncate(),
+                )
+                .on_hover_text(&self.folder);
+                ui.separator();
+                let mut choose = None;
+                label(ui, "OPEN EDITORS");
+                for (i, b) in self.ws.tabs.iter().enumerate() {
+                    let sign = if b.conflict {
+                        "!  "
+                    } else if b.dirty() {
+                        "*  "
+                    } else {
+                        ""
+                    };
+                    if ui
+                        .add(
+                            egui::Button::selectable(
+                                i == self.ws.selected,
+                                format!("{sign}{}", b.path),
+                            )
+                            .truncate(),
+                        )
+                        .on_hover_text(&b.path)
+                        .clicked()
+                    {
+                        choose = Some(b.path.clone());
+                    }
+                }
+                if self.ws.active().is_some() {
+                    ui.horizontal(|ui| {
+                        if ui.small_button("Close").clicked() {
+                            if self.ws.close(self.ws.selected, false).is_ok() {
+                                self.changed();
+                                self.edit.reset();
+                            } else {
+                                self.dialog = Some("Discard tab?");
+                            }
+                        }
+                        if ui.small_button("Reload").clicked() {
+                            self.dialog = Some("Reload from disk?");
+                        }
+                    });
+                }
+                ui.separator();
+                label(ui, "PROJECT FILES");
+                egui::ScrollArea::vertical()
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| {
+                        for file in &self.ws.files {
+                            if !(runnable(file)
+                                || [
+                                    ".hpp", ".h", ".hh", ".hxx", ".inc", ".in", ".out", ".txt",
+                                    ".md",
+                                ]
+                                .iter()
+                                .any(|x| file.ends_with(x)))
+                            {
+                                continue;
+                            }
+                            let color = if file.ends_with(".ez") {
+                                MINT
+                            } else if runnable(file) {
+                                BLUE
+                            } else {
+                                SOFT
+                            };
+                            if ui
+                                .add(
+                                    egui::Button::new(RichText::new(file).color(color))
+                                        .frame(false)
+                                        .truncate(),
+                                )
+                                .on_hover_text(file)
+                                .clicked()
+                            {
+                                choose = Some(file.clone());
+                            }
+                        }
+                    });
+                if let Some(f) = choose {
+                    self.select(&f);
+                }
+            });
+    }
+    pub fn tools(&mut self, ctx: &egui::Context) {
+        egui::SidePanel::right("tests")
+            .default_width(355.)
+            .width_range(310.0..=590.)
+            .show(ctx, |ui| {
+                ui.add_space(5.);
+                ui.horizontal(|ui| {
+                    for (i, name) in ["Samples", "Verify", "Cases", "C++"].iter().enumerate() {
+                        ui.selectable_value(&mut self.cfg.tab, i, *name);
+                    }
+                });
+                ui.separator();
+                egui::ScrollArea::vertical()
+                    .id_salt(self.cfg.tab)
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| match self.cfg.tab {
+                        0 => self.samples(ui),
+                        1 => self.judge(ui),
+                        2 => self.explorer(ui),
+                        _ => self.export(ui),
+                    });
+            });
+    }
+    fn samples(&mut self, ui: &mut egui::Ui) {
+        let mut changed = false;
+        ui.horizontal_wrapped(|ui| {
+            for i in 0..self.cfg.samples.len() {
+                changed |= ui
+                    .selectable_value(&mut self.cfg.selected, i, (i + 1).to_string())
+                    .changed();
+            }
+            if ui.small_button("+ Add").clicked() {
+                self.cfg.samples.push(Default::default());
+                self.cfg.selected = self.cfg.samples.len() - 1;
+                changed = true;
+            }
+            if self.cfg.samples.len() > 1 && ui.small_button("Remove").clicked() {
+                self.cfg.samples.remove(self.cfg.selected);
+                self.cfg.selected = self.cfg.selected.saturating_sub(1);
+                changed = true;
+            }
+        });
+        let s = &mut self.cfg.samples[self.cfg.selected];
+        label(ui, "STANDARD INPUT");
+        changed |= ui
+            .add(
+                egui::TextEdit::multiline(&mut s.input)
+                    .code_editor()
+                    .desired_rows(6)
+                    .desired_width(f32::INFINITY),
+            )
+            .changed();
+        changed |= ui
+            .checkbox(&mut s.compare, "Compare expected output")
+            .changed();
+        if s.compare {
+            changed |= ui
+                .add(
+                    egui::TextEdit::multiline(&mut s.expected)
+                        .code_editor()
+                        .desired_rows(4)
+                        .desired_width(f32::INFINITY),
+                )
+                .changed();
+            changed |= ui.checkbox(&mut self.cfg.exact, "Exact bytes").changed();
+        }
+        if changed {
+            self.changed();
+        }
+        if ui
+            .add_enabled(
+                self.task.is_none(),
+                egui::Button::new("Run all samples    Shift+F5"),
+            )
+            .clicked()
+        {
+            self.start(ui.ctx(), Action::Sample, true);
+        }
+        if let Some(expected) = self.result.json["expected"].as_str() {
+            view(ui, "EXPECTED", expected, 100.);
+        }
+    }
+    fn judge(&mut self, ui: &mut egui::Ui) {
+        label(ui, "JUDGE  /  WORKSPACE PATHS");
+        let c = &mut self.cfg;
+        let mut changed = field(ui, "Oracle", &mut c.oracle);
+        changed |= field(ui, "Checker", &mut c.checker);
+        changed |= field(ui, "Schema", &mut c.schema);
+        ui.small(
+            "Verify uses the selected sample. Stress needs a schema or an embedded problem block.",
+        );
+        ui.separator();
+        label(ui, "STRESS");
+        ui.horizontal_wrapped(|ui| {
+            changed |= number(ui, "Seed", &mut c.seed);
+            changed |= number(ui, "Trials", &mut c.trials);
+        });
+        changed |= ui.checkbox(&mut c.boundary, "Boundary cases").changed();
+        ui.horizontal_wrapped(|ui| {
+            ui.label("Shrink");
+            egui::ComboBox::from_id_salt("shape")
+                .width(95.)
+                .selected_text(if c.shrink.is_empty() {
+                    "Off"
+                } else {
+                    &c.shrink
+                })
+                .show_ui(ui, |ui| {
+                    for name in [
+                        "",
+                        "array",
+                        "graph",
+                        "tree",
+                        "permutation",
+                        "string",
+                        "grid",
+                        "queries",
+                    ] {
+                        changed |= ui
+                            .selectable_value(
+                                &mut c.shrink,
+                                name.to_owned(),
+                                if name.is_empty() { "Off" } else { name },
+                            )
+                            .changed();
+                    }
+                });
+            changed |= number(ui, "Budget", &mut c.budget);
+        });
+        ui.separator();
+        label(ui, "LIMITS  /  0 USES DEFAULT");
+        ui.horizontal_wrapped(|ui| {
+            changed |= number(ui, "ms", &mut c.time_ms);
+            changed |= number(ui, "MiB", &mut c.memory_mib);
+        });
+        if changed {
+            self.changed();
+        }
+        ui.horizontal(|ui| {
+            for (act, title) in [
+                (Action::Verify, "Verify  F6"),
+                (Action::Stress, "Stress  F7"),
+            ] {
+                if ui
+                    .add_enabled(self.task.is_none(), egui::Button::new(title))
+                    .clicked()
+                {
+                    self.start(ui.ctx(), act, false);
+                }
+            }
+        });
+    }
+    fn explorer(&mut self, ui: &mut egui::Ui) {
+        ui.horizontal(|ui| {
+            label(ui, "SAVED CASES");
+            if ui.small_button("Refresh").clicked() {
+                self.cases = client::cases(&self.ws.root);
+            }
+        });
+        let mut change = false;
+        egui::ComboBox::from_id_salt("cases")
+            .width(ui.available_width() - 12.)
+            .selected_text(if self.cfg.case.is_empty() {
+                "Select a failure"
+            } else {
+                &self.cfg.case
+            })
+            .show_ui(ui, |ui| {
+                for p in &self.cases {
+                    change |= ui
+                        .selectable_value(&mut self.cfg.case, p.clone(), p)
+                        .changed();
+                }
+            });
+        if change {
+            self.changed();
+            self.read_case();
+        }
+        if self.cfg.case.is_empty() {
+            ui.small("Verify or stress a solution to save a failure.");
+            return;
+        }
+        if ui
+            .add_enabled(
+                self.task.is_none(),
+                egui::Button::new("Replay original + reduced   F9"),
+            )
+            .clicked()
+        {
+            self.start(ui.ctx(), Action::Replay, false);
+        }
+        for key in ["original", "reduced_result"] {
+            if let Some(v) = self.result.json[key]["verdict"].as_str() {
+                ui.colored_label(MINT, format!("{key}  {v}"));
+            }
+        }
+        view(ui, "ORIGINAL INPUT", &self.case.original, 83.);
+        view(ui, "REDUCED INPUT", &self.case.reduced, 83.);
+        if ui.small_button("Use reduced as new sample").clicked() {
+            self.cfg.samples.push(client::Sample {
+                input: self.case.reduced.clone(),
+                ..Default::default()
+            });
+            self.cfg.selected = self.cfg.samples.len() - 1;
+            self.cfg.tab = 0;
+            self.changed();
+        }
+        view(ui, "FAILURE & HISTORY", &self.case.details, 170.);
+    }
+    fn export(&mut self, ui: &mut egui::Ui) {
+        label(ui, "RELEASE  /  C++20");
+        if ui
+            .add_enabled(
+                self.task.is_none(),
+                egui::Button::new("Generate    Ctrl+Shift+E"),
+            )
+            .clicked()
+        {
+            self.start(ui.ctx(), Action::Export, false);
+        }
+        let ready = self.task.is_none() && !self.result.cpp.is_empty() && !self.result.debug;
+        ui.horizontal_wrapped(|ui| {
+            if ui
+                .add_enabled(ready, egui::Button::new("Copy C++"))
+                .clicked()
+            {
+                ui.ctx().copy_text(self.result.cpp.clone());
+                self.note = "Copied Release C++".into();
+            }
+            if ui
+                .add_enabled(ready, egui::Button::new("Save .cpp"))
+                .clicked()
+            {
+                self.note = match client::save_submission(&self.ws.root, &self.result.cpp) {
+                    Ok(p) => format!(
+                        "Saved .ez-export/{}",
+                        p.file_name().unwrap().to_string_lossy()
+                    ),
+                    Err(e) => e.to_string(),
+                };
+            }
+        });
+        if self.result.debug {
+            ui.colored_label(ALERT, "Debug preview · generate Release to submit");
+        }
+        if !self.result.cpp.is_empty() {
+            view(
+                ui,
+                "SUBMISSION",
+                &self.result.cpp,
+                ui.available_height().min(480.),
+            );
+        }
+    }
+    pub fn popup(&mut self, ctx: &egui::Context) {
+        let Some(name) = self.dialog else { return };
+        let mut close = false;
+        egui::Window::new(name).anchor(egui::Align2::CENTER_CENTER,[0.,0.]).default_width(510.).collapsible(false).show(ctx,|ui|{
+  match name{
+   "Open workspace"|"New file"=>{
+     let open=name=="Open workspace";
+     ui.label(if open{"Local folder or source file"}else{"Relative path including .ez, .cpp or .hpp"});
+     let f=ui.add(egui::TextEdit::singleline(if open{&mut self.folder}else{&mut self.new_file}).desired_width(f32::INFINITY));
+     f.request_focus();
+     if ui.button(if open{"Open"}else{"Create"}).clicked()||ui.input(|i|i.key_pressed(Key::Enter)){
+       let result=if open{
+          if self.ws.tabs.iter().any(|b|b.dirty()){Err(io::Error::other("Save or close edited tabs before switching projects"))}
+          else{open_at(Path::new(&self.folder)).map(|ws|{
+             self.ws=ws;self.folder=native_path(&self.ws.root);self.cases=client::cases(&self.ws.root);self.case=Default::default();
+             self.cfg=Settings{compiler:self.cfg.compiler.clone(),cxx:self.cfg.cxx.clone(),..Default::default()};
+             self.logs.clear();self.scan=None;
+          })}
+       }else{self.ws.create(&self.new_file,String::new())};
+       match result{Ok(())=>{self.changed();self.edit.reset();close=true;},Err(e)=>self.note=e.to_string()}
+     }
+     ui.small(&self.note);
+   }
+   "Toolchain"=>{
+      let mut ch=field(ui,"ezc",&mut self.cfg.compiler);
+      ch|=field(ui,"C++20",&mut self.cfg.cxx);
+      ch|=ui.checkbox(&mut self.cfg.opt,"Enable safe IR optimizations").changed();
+      if ch{self.changed();}
+      ui.small("Use trusted local code and compilers only.");
+      ui.label("Ctrl+P  Folder   ·   Ctrl+N  New   ·   Ctrl+Tab  Switch   ·   Ctrl+B  Sidebar");
+      ui.label("F8  Diagnostic   ·   Ctrl+PgUp / PgDn  Code pages   ·   Esc  Cancel");
+   }
+   "Run history"=>{for msg in self.logs.iter().rev().take(12){ui.monospace(msg);}}
+   "Engine report"=>{view(ui,"CLI JSON",&serde_json::to_string_pretty(&self.result.json).unwrap_or_default(),420.);}
+   "Exit without recovery?"=>{ui.label(&self.note);if ui.button("Exit anyway").clicked(){self.metrics.finish();std::process::exit(1);}}
+   _=>{
+      ui.label("Discard changes to this tab?");
+      if ui.button("Discard edits").clicked(){
+         let r=if name=="Discard tab?"{self.ws.close(self.ws.selected,true)}else{self.ws.reload(self.ws.selected)};
+         match r{Ok(())=>{self.changed();self.edit.reset();close=true;},Err(e)=>self.note=e.to_string()}
+      }
+   }
+  }
+  if ui.button("Close    Esc").clicked(){close=true;}
+ });
+        if close {
+            self.dialog = None;
+        }
+    }
+}
