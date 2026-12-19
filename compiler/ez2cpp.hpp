@@ -1,4 +1,5 @@
 #pragma once
+#include "number_runtime.hpp"
 #include "ir.hpp"
 #include "analysis.hpp"
 #include "runtime.hpp"
@@ -19,6 +20,23 @@ struct Backend {
 // A fresh emitter owns every compilation's dependency set and temporary IDs.
 class CppEmitter {
     Runtime runtime;
+    numeric_type::Support widths;
+    std::map<int,Type> storage;
+    void numeric() {
+        widths.active=true;
+        runtime.use("die");
+    }
+    string parseNumber(Type t,const string &source,const string &l) {
+        numeric();
+        widths.text=true;
+        auto f=t==Type::Char?"ez::parse_char":"ez::parse_number<"+type(t)+">";
+        return f+"("+source+", "+l+")";
+    }
+    string calculation(const string &op,const string &a,const string &b,const string &l) {
+        numeric();
+        widths.arithmetic=true;
+        return "ez::calculate<'"+op+"'>("+a+", "+b+", "+l+")";
+    }
     bool checked = true, profile = false, tracing = false;
     const analysis::DescendingRange *descending = nullptr;
     static string hit(cost::Metric m, const string &n = "1") {
@@ -64,6 +82,7 @@ class CppEmitter {
         out << '\n';
     }
     string type(Type t) {
+        if (numeric_type::is(t)) { numeric(); return numeric_type::cpp(t); }
         if (composite::is(t)) return compositeType(t);
         if (isRecord(t)) {
             runtime.use("record");
@@ -216,6 +235,7 @@ class CppEmitter {
         }
         if (e.op == O::Var) {
             auto v = variable(e.id);
+            if (storage.contains(e.id)) return "static_cast<ez::I>("+v+")";
             if (isView(e.type))
                 return type(e.type) + "{" + v + ".v, " + v + ".lo}";
             return v;
@@ -248,6 +268,8 @@ class CppEmitter {
         }
         if (e.op == O::Unary) {
             auto a = expr(e.args[0]);
+            if (numeric_type::is(e.type))
+                return calculation("-", "static_cast<"+type(e.type)+">(0)",a,line);
             if (op == "-")
                 return runtime.use("neg") + "(" + a + ", " + line + ")";
             return "(" + op + a + ")";
@@ -281,7 +303,9 @@ class CppEmitter {
             }
             code += ")";
         } else if (e.op == O::Binary) {
-            if (e.type == Type::Real) {
+            if (numeric_type::is(e.type)) {
+                code=calculation(op,a[0],a[1],line);
+            } else if (e.type == Type::Real) {
                 auto fn = op == "+" ? "fp_add" : op == "-" ? "fp_sub" : op == "*" ? "fp_mul" : "fp_div";
                 code = runtime.use(fn) + "(" + a[0] + ", " + a[1] + ", " + line + ")";
             } else if (e.type != Type::String && (op == "+" || op == "-" || op == "*" || op == "/" || op == "%"))
@@ -290,6 +314,19 @@ class CppEmitter {
                 code = a[0] + " " + op + " " + a[1];
                 if (groupComparison)
                     code = "(" + code + ")";
+            }
+        } else if (op=="ncast") {
+            numeric();
+            code=e.args[0].type==Type::String ? parseNumber(e.type,a[0],line) :
+                 "ez::convert<"+type(e.type)+">("+a[0]+", "+line+")";
+        } else if (op.starts_with("num:")) {
+            numeric();
+            if (op=="num:shl" || op=="num:shr") {
+                widths.shifts=true;
+                code="ez::shift("+a[0]+", "+a[1]+", "+(op=="num:shl"?"true":"false")+", "+line+")";
+            } else {
+                auto sign=op=="num:bit_and"?" & ":op=="num:bit_or"?" | ":" ^ ";
+                code="static_cast<"+type(e.type)+">("+(a.size()==1?"~"+a[0]:a[0]+sign+a[1])+")";
             }
         } else if (!e.args.empty() && isStructure(e.args[0].type)) {
             code = a[0] + "." + op + "(";
@@ -528,9 +565,14 @@ class CppEmitter {
                 emit(runtime.use("finish_input") + "(" + line + ");", l);
                 break;
             case K::Read:
-                if (!s.op.empty())
+                if (auto t=numeric_type::find(s.op))
+                    emit(type(*t)+" "+v+" = "+parseNumber(*t,runtime.use("read_word")+"("+line+")",line)+";",l);
+                else if (!s.op.empty())
                     emit("std::string " + v + " = " + runtime.use(s.op == "line" ? "read_line" : "read_word") + "(" + line + ");", l);
-                else
+                else if (storage.contains(s.id)) {
+                    const auto t=numeric_type::cpp(storage.at(s.id));
+                    emit("const "+t+" "+v+" = static_cast<"+t+">("+readValue()+");",l);
+                } else
                     emit("ez::I " + v + " = " + readValue() + ";", l);
                 break;
             case K::Let:
@@ -593,7 +635,19 @@ class CppEmitter {
                         runtime.use("real");
                         code += " << std::setprecision(18)";
                     }
-                    code += " << (" + arg(i) + ")";
+                    auto t=s.args[i].type;
+                    if (t==Type::I128 || t==Type::U128) {
+                        widths.output=true;
+                        code+=" << ez::Decimal{"+arg(i)+"}";
+                    } else if (t==Type::I8 || t==Type::U8)
+                        code+=" << static_cast<int>("+arg(i)+")";
+                    else {
+                        if (numeric_type::fp(t)) {
+                            runtime.use("real");
+                            code+=" << std::setprecision("+string(t==Type::F32?"9":"17")+")";
+                        }
+                        code += " << (" + arg(i) + ")";
+                    }
                 }
                 emit(code + (s.op == "write" ? ";" : s.op.empty() ? " << '\\n';" : " << '\\n' << std::flush;"), l);
                 break;
@@ -676,8 +730,10 @@ class CppEmitter {
                 }
                 if (s.op == "maximize" || s.op == "minimize") {
                     runtime.use("algorithm");
-                    rhs = "std::" + s.op.substr(0, 3) + "<ez::I>(" + dest + ", " + rhs + ")";
-                } else if (s.op != "=")
+                    rhs = "std::" + s.op.substr(0, 3) + "<"+type(s.args[0].type)+">(" + dest + ", " + rhs + ")";
+                } else if (s.op!="=" && numeric_type::is(s.args[0].type))
+                    rhs = calculation(s.op.substr(0,1),dest,rhs,line);
+                else if (s.op != "=")
                     rhs = arith(s.op.substr(0, 1), dest, rhs, l);
                 emit(pre + dest + " = " + rhs + ";", l);
                 break;
@@ -732,13 +788,14 @@ class CppEmitter {
         out << "    std::ios::sync_with_stdio(false); std::cin.tie(nullptr);\n";
         if (p.trace)
             emit("ez_trace::start(argc, argv);");
+        storage=p.storage;
         block(p.main);
         if (profile)
             emit("ez_cost::save();");
         if (p.trace)
             emit("ez_trace::finish();");
         out << "    return 0;\n}\n";
-        return runtime.prelude(debug) + compositeIncludes() + contractPrelude(p) + (p.trace ? tracePrelude() : "") +
+        return runtime.prelude(debug) + widths.prelude() + compositeIncludes() + contractPrelude(p) + (p.trace ? tracePrelude() : "") +
                (profile ? cost::prelude() : "") + foreign + out.str();
     }
 };

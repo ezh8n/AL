@@ -67,12 +67,20 @@ inline string explain(const Program &p, bool json) {
     bool bounded=cost.block(p.main) && cost.source>=0 && cost.degree<=2;
     string time=bounded?(cost.degree==1?"O(N)":"O(N^2)"):"UNKNOWN";
     string space=bounded?"O(1)":"UNKNOWN";
+    string widths="[", description;
+    if (p.spec) for (auto &f : p.spec->fields) if (f.axes.empty()) {
+        string t=p.storage.contains(f.symbol)?numeric_type::name(p.storage.at(f.symbol)):"i64";
+        if (widths.size()>1) widths+=",";
+        widths+="{\"field\":"+quote(f.name.text)+",\"storage\":"+quote(t)+",\"arithmetic\":\"i64\"}";
+        description+=f.name.text+" storage: "+t+", arithmetic: i64\n";
+    }
     if (json)
         return "{\"version\":1,\"dp\":"+jobs::decisionsJson(p.decisions)+",\"aggregates\":"+aggregates(p)+
-               ",\"time\":"+quote(time)+",\"extra_space\":"+quote(space)+
+               ",\"input_widths\":"+widths+"],\"time\":"+quote(time)+",\"extra_space\":"+quote(space)+
                ",\"scope\":\"N = bytes in the input string, excluding input storage and output\","
                "\"default_int\":\"i64\",\"fused_loops\":"+std::to_string(p.fusions.size())+"}\n";
     string out="Time upper bound: "+time+"\nExtra space: "+space+"\nDefault int: i64\n";
+    out+=description;
     if (bounded) out+="N = input bytes. Excludes input storage and output.\n";
     for (auto &d : p.aggregates)
         out+="line "+std::to_string(d.span.line)+" "+d.operation+" "+d.requested+" -> "+d.selected+

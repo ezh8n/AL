@@ -82,6 +82,7 @@ struct Program {
 };
 
 inline string tn(Type t) {
+    if (numeric_type::is(t)) return numeric_type::name(t);
     if (composite::is(t)) return "composite #"+std::to_string(-int(t));
     if (isRecord(t)) return "struct #" + std::to_string(int(t)/256);
     if (isRows(t)) return "struct array";
@@ -122,6 +123,7 @@ class Analyzer {
     std::map<string, Type> records;
     std::map<Type, std::map<string,int>> fields;
     Type declaredType(const string &name, Span span, bool signature = false) {
+        if (auto n=numeric_type::find(name)) return *n;
         if (auto it=records.find(name); it != records.end()) return it->second;
         if (catalog.accepts(name)) return catalog.resolve(name,span);
         if (signature && name!="mut int[]" && name.starts_with("mut ")) {
@@ -443,8 +445,9 @@ class Analyzer {
         if (x.form == Form::Chain) {
             string ops = "chain";
             for (size_t i=0; i<x.special.size(); ++i) {
-                expect(a[i],Type::Int);
-                expect(a[i+1],Type::Int);
+                Type t=numeric_type::is(a.front().type)?a.front().type:Type::Int;
+                expect(a[i],t);
+                expect(a[i+1],t);
                 if (a[i].coordinate >= 0 && a[i+1].coordinate >= 0)
                     requireCoordinate(a[i+1],a[i].coordinate);
                 ops += " " + x.special[i].text;
@@ -455,7 +458,7 @@ class Analyzer {
             if (a.size()!=3) fail(at,"when expects a condition and two values");
             expect(a[0],Type::Bool);
             expect(a[2],a[1].type);
-            if (!isScalar(a[1].type)) fail(at,"when expects int or bool branches");
+            if (!isScalar(a[1].type) && !numeric_type::is(a[1].type)) fail(at,"when expects scalar branches");
             if (a[1].coordinate != a[2].coordinate) fail(at,"when branches have different domains");
             auto ty = a[1].type;
             int coordinate = a[1].coordinate;
@@ -484,6 +487,21 @@ class Analyzer {
                 return call;
             }
             if (!signatures.contains(s)) {
+                auto target=numeric_type::find(s);
+                if (s=="int") target=Type::Int;
+                if (target) {
+                    if (a.size()!=1 || !(a[0].type==Type::String || a[0].type==Type::Int ||
+                        a[0].type==Type::Real || numeric_type::is(a[0].type)))
+                        fail(at,"numeric conversion expects one number or token");
+                    return {Op::Builtin,*target,at,"ncast",-1,false,std::move(a)};
+                }
+                if (!a.empty() && numeric_type::integer(a[0].type) && (s=="shl" || s=="shr" ||
+                    s=="bit_and" || s=="bit_or" || s=="bit_xor" || s=="bit_not")) {
+                    auto t=a[0].type;
+                    if (a.size()!=(s=="bit_not"?1u:2u)) fail(at,"wrong bit operation arity");
+                    if (a.size()==2) expect(a[1],s=="shl" || s=="shr"?Type::Int:t);
+                    return {Op::Builtin,t,at,"num:"+s,-1,false,std::move(a)};
+                }
                 if (catalog.accepts(s)) return constructor(token,std::move(a));
                 if (!a.empty() && composite::is(a.front().type))
                     return collection(token,std::move(a),effect);
@@ -525,12 +543,19 @@ class Analyzer {
         }
         if (x.form == Form::Unary) {
             Type ty = (s == "!" || s == "not") ? Type::Bool : Type::Int;
+            if (s=="-" && numeric_type::is(a[0].type) && a[0].type!=Type::Char) ty=a[0].type;
             expect(a[0], ty);
             return {Op::Unary, ty, at, s, -1, false, std::move(a)};
         }
         int p = ast::prec(s);
         if (a[0].coordinate >= 0 && a[1].coordinate >= 0)
             requireCoordinate(a[1], a[0].coordinate);
+        if (numeric_type::is(a[0].type) && p>=3) {
+            Type t=a[0].type;
+            expect(a[1],t);
+            if ((p>=5 && t==Type::Char) || (s=="%" && numeric_type::fp(t))) fail(at,"invalid numeric operator");
+            return {Op::Binary,p<5?Type::Bool:t,at,s,-1,false,std::move(a)};
+        }
         if (a[0].type == Type::Real && a[1].type == Type::Real && p >= 3 && s != "%")
             return {Op::Binary, p < 5 ? Type::Bool : Type::Real, at, s, -1, false, std::move(a)};
         if (a[0].type == Type::String && a[1].type == Type::String && (p == 3 || p == 4 || s == "+"))
@@ -811,7 +836,7 @@ class Analyzer {
                 fail(at, "return outside a function");
             if (x.kind == A::Read && x.shape == ast::Shape::None) {
                 for (const auto &n : x.names)
-                    out.push_back({Kind::Read, n.span, declare(n, x.type.empty() ? Type::Int : Type::String), x.type});
+                    out.push_back({Kind::Read, n.span, declare(n, numeric_type::find(x.type).value_or(x.type.empty() ? Type::Int : Type::String)), x.type});
                 continue;
             }
             // Only a bare identifier on the left of '=' can introduce a binding.
@@ -910,7 +935,7 @@ class Analyzer {
                     ty = declaredType(x.type,at);
                     matching(a.front(), ty);
                     own(a.front());
-                } else if (catalog.accepts(x.type) && !records.contains(x.type)) {
+                } else if ((catalog.accepts(x.type) || numeric_type::find(x.type)) && !records.contains(x.type)) {
                     if (x.shape!=ast::Shape::Size || x.dimensions.size()!=1 || x.kind!=A::Decl)
                         fail(at,"typed arrays require one zero-based size and initializer");
                     Token array{"Array<"+x.type+">",at,TokenKind::Name};
@@ -1077,8 +1102,8 @@ class Analyzer {
             case A::Store:
                 if (!a[0].place || isRows(a[0].type) || a[0].type == Type::Array || a[0].type == Type::Strings)
                     fail(a[0].span, "expected mutable scalar target");
-                if (op != "=")
-                    expect(a[0], Type::Int);
+                if (op != "=" && (!numeric_type::is(a[0].type) || a[0].type==Type::Char ||
+                    (numeric_type::fp(a[0].type) && op=="%="))) expect(a[0],Type::Int);
                 if (a[0].coordinate >= 0) {
                     if (op != "=")
                         fail(at, "arithmetic cannot preserve a nominal coordinate");

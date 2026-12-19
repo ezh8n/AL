@@ -92,5 +92,6 @@ struct Program {
     std::vector<Span> fusions{};
     std::vector<std::pair<std::string,Span>> assumed{};
     composite::Table composites{};
+    std::map<int,Type> storage{}; // immutable, checked ProblemSpec inputs only
 };
 } // namespace ir

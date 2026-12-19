@@ -74,7 +74,7 @@ inline bool proven(const ir::Expr &x, const Ranges &ranges) {
            (op == "<" && lt) || (op == ">" && gt) ||
            (op == "<=" && le) || (op == ">=" && ge);
 }
-inline void contracts(ir::Program &p) {
+inline Ranges inputs(const ir::Program &p) {
     Ranges ranges;
     if (p.spec) {
         for (const auto &field : p.spec->fields) {
@@ -87,6 +87,23 @@ inline void contracts(ir::Program &p) {
         }
         discardWrites(p.main, ranges);
     }
+    return ranges;
+}
+inline void selectStorage(ir::Program &p) {
+    for (auto [id,r] : inputs(p)) {
+        for (auto t : {Type::I8,Type::U8,Type::I16,Type::U16,Type::I32,Type::U32}) {
+            int bits=t==Type::I8 || t==Type::U8 ? 8 : t==Type::I16 || t==Type::U16 ? 16 : 32;
+            const bool sign=t<Type::U8;
+            std::int64_t cap=std::int64_t(1)<<(bits-sign);
+            if (r.lo>=(sign?-cap:0) && r.hi<cap) {
+                p.storage.emplace(id,t);
+                break;
+            }
+        }
+    }
+}
+inline void contracts(ir::Program &p) {
+    const auto ranges=inputs(p);
     auto visitBlock = [&](const auto &self, const ir::Block &block) -> void {
         for (const auto &s : block) {
             if (s.kind == ir::Kind::Contract) {

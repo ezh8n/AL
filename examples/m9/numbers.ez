@@ -1,0 +1,16 @@
+fn double_value<T: Integer>(x: T) -> T:
+    return x + x
+
+read tiny: i8
+read huge: u128
+read fraction: f32
+read letter: char
+print tiny, huge, fraction, letter, i128("-170141183460469231731687303715884105728")
+print shl(i16(1), 15), shr(i8(-1), 1), bit_not(u8(1))
+v: Vector<i32>
+push_back(v, double_value(i32(21)))
+a: u16[2] = u16(32)
+a[0] += a[1]
+x = f64(3)
+x *= x
+print v[0], a[0], x, int(u64(1))

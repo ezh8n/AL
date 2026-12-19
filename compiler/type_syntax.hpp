@@ -1,5 +1,6 @@
 #pragma once
 #include "source.hpp"
+#include "types.hpp"
 #include <map>
 #include <set>
 
@@ -63,10 +64,11 @@ inline string substitute(const string &name, const Bindings &env, Span at) {
 
 inline void constraint(const Token &param, const string &bound, const string &actual, Span at) {
     if (bound.empty()) return;
-    bool integer = actual == "int";
+    auto num=numeric_type::find(actual);
+    bool integer = actual == "int" || (num && numeric_type::integer(*num));
     bool ok = bound == "Integer" ? integer :
-              bound == "Ordered" ? integer || actual == "string" :
-              bound == "Scalar" && (integer || actual == "string" || actual == "bool");
+              bound == "Ordered" ? integer || num || actual == "string" :
+              bound == "Scalar" && (integer || num || actual == "string" || actual == "bool");
     if (!ok) fail(at, "type argument " + actual + " does not satisfy " + param.text + ": " + bound);
 }
 

@@ -17,7 +17,7 @@ class Catalog {
     std::map<Type,std::size_t> expanded;
     bool ordered(Type t) const {
         if (is(t)) return types.at(t).ordered;
-        return isScalar(t) || isRecord(t) || t==Type::String;
+        return isScalar(t) || numeric_type::is(t) || isRecord(t) || t==Type::String;
     }
     Info layout(const string &name, Span at) {
         auto k=type_syntax::base(name);
@@ -54,7 +54,7 @@ class Catalog {
             if ((map(k) || set(k) || k=="PriorityQueue") && !ordered(info.parts[0]))
                 fail(at,"key must have a static ordering");
             if ((k=="HashMap" || k=="HashSet") &&
-                !isScalar(info.parts[0]) && info.parts[0]!=Type::String)
+                !isScalar(info.parts[0]) && (!numeric_type::is(info.parts[0]) || info.parts[0]==Type::U128 || info.parts[0]==Type::I128) && info.parts[0]!=Type::String)
                 fail(at,"hash key must be int, bool or string");
             if (k=="Slice" && info.parts[0]==Type::Bool)
                 fail(at,"packed bool storage cannot be sliced");
@@ -87,6 +87,7 @@ class Catalog {
     }
     string name(Type t, Span at) const {
         if (is(t)) return types.at(value(t)).name;
+        if (numeric_type::is(t)) return numeric_type::name(t);
         if (t==Type::Int) return "int";
         if (t==Type::Bool) return "bool";
         if (t==Type::String) return "string";
@@ -101,6 +102,7 @@ class Catalog {
     bool record(const string &s) const { return declarations.contains(s); }
     bool generic(const string &s) const { return record(s) && !declarations.at(s)->generic.empty(); }
     Type resolve(const string &s, Span at) {
+        if (auto n=numeric_type::find(s)) return *n;
         if (s=="int") return Type::Int;
         if (s=="bool") return Type::Bool;
         if (s=="string") return Type::String;

@@ -1,6 +1,8 @@
 #pragma once
 
-enum class Type { Int, Bool, String, Strings, Real, Array, Domain, View, MutView, Void, DSU, Fenwick, SegTree };
+enum class Type { Int, Bool, String, Strings, Real, Array, Domain, View, MutView, Void, DSU, Fenwick, SegTree,
+                  I8, I16, I32, I64, I128, U8, U16, U32, U64, U128, F32, F64, Char };
+#include "numbers.hpp"
 
 inline bool isScalar(Type t) {
     return t == Type::Int || t == Type::Bool;

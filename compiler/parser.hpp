@@ -547,7 +547,7 @@ class Parser {
                 s.names.push_back(name(t));
             } while (t.eat(","));
             t.need(":");
-            if (t.at("string") || t.at("line"))
+            if (t.at("string") || t.at("line") || numeric_type::find(t.here().text))
                 s.type = t.take();
             else
                 t.need("int");
