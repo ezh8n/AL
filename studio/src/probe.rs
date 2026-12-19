@@ -84,6 +84,13 @@ pub fn setup() -> io::Result<Option<(Workspace, Settings, String)>> {
         project.join("team.hpp"),
         "#pragma once\n#include <cstdint>\ninline std::int64_t keep(std::int64_t x) {return x;}\n",
     )?;
+    let trace = "read n: int\nread a: int[n]\ncontract valid_count, n >= 0\n\
+                 for i in 0..<n:\n    x = a[i]\n    track values, i, x\n    observe prefix, i, x\nprint n\n";
+    fs::write(project.join("left.ez"), trace)?;
+    let peer = trace
+        .replace("x = a[i]", "x = a[i]\n    if i == 1:\n        x += 1")
+        .replace("print n", "observe tail, n, 0\nprint n");
+    fs::write(project.join("right.ez"), peer)?;
     let compiler = std::env::var("EZ_M5_EZC").map_err(|_| io::Error::other("Set EZ_M5_EZC"))?;
     let cfg = Settings {
         compiler,
@@ -154,6 +161,12 @@ impl Probe {
             events: vec![],
             revision: 0,
         })
+    }
+    // Only the synthetic workspace is captured, never the user's desktop.
+    pub fn capture_frame(&self, ctx: &egui::Context) {
+        if self.phase == 31 {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(Default::default()));
+        }
     }
     fn record(&mut self, line: &str) {
         self.events.push(format!("{} {}", self.phase, line));
@@ -338,6 +351,100 @@ impl Probe {
             }
             29 => {
                 assert_eq!(app.ws.active().unwrap().path, "team.hpp");
+                assert!(app.ws.active().unwrap().dirty());
+                assert!(app.case.reduced.contains("-1"));
+                app.select("left.ez");
+                app.cfg.trace_peer = "right.ez".into();
+                key(raw, Key::F10, none);
+            }
+            30 => {
+                self.expect(app, "OK");
+                let s = app.result.timeline.as_ref().unwrap();
+                let c = s.comparison.as_ref().unwrap();
+                assert_eq!((c.first_difference, s.rejoin), (Some(1), Some(2)));
+                assert_eq!((c.compared, c.differences, c.unmatched), (3, 1, 1));
+                assert_eq!(s.left.trace.contracts[0].status, "passed");
+                assert_eq!(s.applied, [2, 2]);
+                self.record("Trace pair · one differing observation, one missing peer");
+                key(raw, Key::F11, none);
+            }
+            31 => {
+                let Some(image) = raw.events.iter().find_map(|event| {
+                    if let Event::Screenshot { image, .. } = event {
+                        Some(image)
+                    } else {
+                        None
+                    }
+                }) else {
+                    return;
+                };
+                let pixels: Vec<_> = image.pixels.iter().flat_map(|p| p.to_array()).collect();
+                let output = fs::File::create_new(self.dir.join("comparison.png")).unwrap();
+                let mut encoder =
+                    png::Encoder::new(output, image.width() as u32, image.height() as u32);
+                encoder.set_color(png::ColorType::Rgba);
+                encoder.set_depth(png::BitDepth::Eight);
+                let mut writer = encoder.write_header().unwrap();
+                writer.write_image_data(&pixels).unwrap();
+                writer.finish().unwrap();
+                let s = app.result.timeline.as_ref().unwrap();
+                assert_eq!(s.cursor, 2);
+                assert_eq!(s.states[0].as_ref().unwrap().tracks["values"][&1], -11);
+                assert_eq!(s.states[1].as_ref().unwrap().tracks["values"][&1], -10);
+                key(raw, Key::ArrowRight, none);
+            }
+            32 => {
+                let s = app.result.timeline.as_ref().unwrap();
+                assert_eq!(s.cursor, 3);
+                for state in &s.states {
+                    assert_eq!(state.as_ref().unwrap().observations["prefix"], -1);
+                }
+                self.record("Trace first difference and rejoin");
+                key(raw, Key::Home, none);
+            }
+            33 => {
+                let s = app.result.timeline.as_ref().unwrap();
+                assert_eq!(s.applied, [0, 0]);
+                assert!(s.states[0].as_ref().unwrap().tracks.is_empty());
+                key(raw, Key::Space, none);
+            }
+            34 => {
+                assert!(app.result.timeline.as_ref().unwrap().cursor > 0);
+                key(raw, Key::Space, none);
+            }
+            35 => {
+                assert!(!app.trace_panel.playing());
+                let earlier = app.result.timeline.as_ref().unwrap().left.clone();
+                app.trace_panel.pin = Some(earlier);
+                app.cfg.trace_peer.clear();
+                app.cfg.trace_limit = 1;
+                app.changed();
+                key(raw, Key::F10, none);
+            }
+            36 => {
+                self.expect(app, "OK");
+                let s = app.result.timeline.as_ref().unwrap();
+                assert!(s.pinned && s.left.trace.truncated);
+                assert_eq!(s.left.trace.events.len(), 1);
+                let c = s.comparison.as_ref().unwrap();
+                assert_eq!((c.equal, c.unmatched, c.unavailable), (None, 0, 3));
+                self.record("Trace seek, play, pause and truncated prefix vs pinned capture");
+                app.trace_panel.pin = None;
+                app.cfg.trace_limit = 0;
+                app.changed();
+                key(raw, Key::F10, none);
+            }
+            37 => {
+                self.expect(app, "OK");
+                let s = app.result.timeline.as_ref().unwrap();
+                assert!(s.left.trace.events.is_empty());
+                assert_eq!(s.left.trace.contracts[0].checks, 1);
+                self.record("Trace evidence without events");
+                app.cfg.trace_limit = 10_000;
+                app.trace_panel.open = false;
+                app.select("team.hpp");
+            }
+            38 => {
                 assert!(app.ws.active().unwrap().dirty());
                 assert!(app.case.reduced.contains("-1"));
                 self.record("PASS");

@@ -46,6 +46,8 @@ pub struct Settings {
     pub selected: usize,
     pub case: String,
     pub tab: usize,
+    pub trace_peer: String,
+    pub trace_limit: u64,
 }
 
 impl Default for Settings {
@@ -79,6 +81,8 @@ impl Default for Settings {
             memory_mib: 0,
             selected: 0,
             tab: 0,
+            trace_peer: String::new(),
+            trace_limit: 10_000,
             case: String::new(),
             samples: vec![Sample::default()],
         }
@@ -114,6 +118,8 @@ impl Settings {
             opt: self.opt,
             exact: self.exact,
             boundary: self.boundary,
+            trace_limit: self.trace_limit,
+            reference: optional(&self.trace_peer).map(crate::playback::Reference::File),
         }
     }
 }
@@ -240,6 +246,8 @@ impl Task {
                         }
                         runner::execute(sample, Action::Sample, flag.clone())
                     })?
+                } else if action == Action::Trace {
+                    crate::playback::capture(job, flag.clone())?
                 } else {
                     runner::execute(job, action, flag.clone())?
                 };

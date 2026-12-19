@@ -1,12 +1,13 @@
 [package]
 name = "ez-studio"
-version = "0.6.0"
+version = "0.7.0"
 edition = "2021"
 
 [dependencies]
 eframe = "=0.32.0"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+png = { version = "0.18", optional = true }
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_System_Diagnostics_ToolHelp"] }
@@ -15,4 +16,4 @@ windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Secur
 libc = "0.2"
 
 [features]
-gui-tests = []
+gui-tests = ["dep:png"]

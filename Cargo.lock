@@ -933,10 +933,11 @@ dependencies = [
 
 [[package]]
 name = "ez-studio"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "eframe",
  "libc",
+ "png",
  "serde",
  "serde_json",
  "windows-sys 0.61.2",

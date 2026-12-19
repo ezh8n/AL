@@ -23,6 +23,7 @@ pub enum Action {
     Stress,
     Replay,
     Export,
+    Trace,
 }
 
 impl Action {
@@ -33,6 +34,7 @@ impl Action {
             Self::Stress => "stress",
             Self::Replay => "replay",
             Self::Export => "export",
+            Self::Trace => "trace",
         }
     }
 }
@@ -60,6 +62,8 @@ pub struct Job {
     pub opt: bool,
     pub exact: bool,
     pub boundary: bool,
+    pub trace_limit: u64,
+    pub reference: Option<crate::playback::Reference>,
 }
 
 impl Default for Job {
@@ -86,6 +90,8 @@ impl Default for Job {
             opt: false,
             exact: false,
             boundary: false,
+            trace_limit: 10_000,
+            reference: None,
         }
     }
 }
@@ -100,6 +106,7 @@ pub struct Report {
     pub debug: bool,
     pub directory: Option<PathBuf>,
     pub json: Value,
+    pub timeline: Option<Box<crate::playback::Session>>,
 }
 
 fn invalid(msg: impl Into<String>) -> io::Error {
@@ -120,7 +127,7 @@ fn tool_path(name: &str) -> io::Result<PathBuf> {
 
 // Discover a standard MSYS2 installation only for the default driver.
 // Keep the environment local to this job and its native children.
-fn configure_cxx(cmd: &mut Command, name: &str) -> io::Result<()> {
+pub(crate) fn configure_cxx(cmd: &mut Command, name: &str) -> io::Result<()> {
     let path = tool_path(name)?;
     #[cfg(windows)]
     let path = {
@@ -352,7 +359,7 @@ struct Request {
 }
 
 fn request(j: &Job, action: Action, scratch: &Scratch) -> io::Result<Request> {
-    source_path(&j.root, &j.source, false)?;
+    source_path(&j.root, &j.source, action == Action::Trace)?;
     let mut cmd = Command::new(tool_path(&j.compiler)?);
     cmd.current_dir(&j.root)
         .arg(if action == Action::Sample {
@@ -360,12 +367,14 @@ fn request(j: &Job, action: Action, scratch: &Scratch) -> io::Result<Request> {
         } else {
             action.label()
         })
-        .arg(&j.source)
-        .arg(if action != Action::Export && j.debug {
+        .arg(&j.source);
+    if action != Action::Trace {
+        cmd.arg(if action != Action::Export && j.debug {
             "--debug"
         } else {
             "--release"
         });
+    }
     configure_cxx(&mut cmd, &j.cxx)?;
     if j.opt {
         cmd.arg("--opt");
@@ -387,8 +396,17 @@ fn request(j: &Job, action: Action, scratch: &Scratch) -> io::Result<Request> {
     if let Some(mib) = j.memory_mib {
         cmd.arg("--memory-mib").arg(mib.to_string());
     }
-    if matches!(action, Action::Sample | Action::Verify) {
+    if matches!(action, Action::Sample | Action::Verify | Action::Trace) {
         cmd.arg("--input").arg(scratch.data("sample.in", &j.input)?);
+    }
+    if action == Action::Trace {
+        cmd.arg("--trace-limit").arg(j.trace_limit.to_string());
+        return Ok(Request {
+            cmd,
+            save: None,
+            compare: false,
+            preview: false,
+        });
     }
     let compare = action != Action::Sample || j.expected.is_some();
     if compare && j.exact {
@@ -605,6 +623,40 @@ mod tests {
             .get_args()
             .map(|a| a.to_string_lossy().into_owned())
             .collect()
+    }
+
+    #[test]
+    fn trace_uses_the_sample_and_limits_without_judging_or_exporting() {
+        let (_temp, mut j) = fixture();
+        let scratch = Scratch::create(&j.root).unwrap();
+        j.trace_limit = 314;
+        j.opt = true;
+        j.exact = true;
+        j.time_ms = Some(888);
+        j.memory_mib = Some(128);
+        j.oracle = Some("answer.cpp".into());
+        let argv = args(&j, Action::Trace, &scratch);
+        assert_eq!(&argv[..2], ["trace", "main.ez"]);
+        assert_eq!(
+            fs::read_to_string(scratch.0.join("sample.in")).unwrap(),
+            j.input
+        );
+        for pair in [
+            ["--trace-limit", "314"],
+            ["--time-ms", "888"],
+            ["--memory-mib", "128"],
+        ] {
+            assert!(argv.windows(2).any(|a| a == pair));
+        }
+        for flag in ["--json", "--input", "--opt", "--cxx"] {
+            assert!(argv.iter().any(|a| a == flag));
+        }
+        assert!(!argv.iter().any(|a| matches!(
+            a.as_str(),
+            "--against" | "--debug" | "--release" | "--expected" | "--exact" | "--export-cpp"
+        )));
+        j.source = "answer.cpp".into();
+        assert!(request(&j, Action::Trace, &scratch).is_err());
     }
 
     #[test]

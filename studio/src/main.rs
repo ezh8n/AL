@@ -3,9 +3,12 @@ mod client;
 mod editor;
 mod metrics;
 mod panels;
+mod playback;
 #[cfg(feature = "gui-tests")]
 mod probe;
 mod runner;
+mod timeline;
+mod trace;
 mod workspace;
 use client::{Settings, Task};
 use eframe::egui::{self, Color32, Key, Modifiers, RichText};
@@ -33,6 +36,7 @@ struct Studio {
     result: Report,
     revision: u64,
     task: Option<Task>,
+    trace_panel: timeline::Panel,
     pending_exit: bool,
     discard_session: bool,
     #[cfg(feature = "gui-tests")]
@@ -86,6 +90,7 @@ fn recovered(settings: serde_json::Value) -> Settings {
     }
     cfg.selected = cfg.selected.min(cfg.samples.len() - 1);
     cfg.tab = cfg.tab.min(3);
+    cfg.trace_limit = cfg.trace_limit.min(100_000);
     cfg
 }
 
@@ -167,6 +172,7 @@ impl Studio {
             edit: Default::default(),
             result: Default::default(),
             task: None,
+            trace_panel: Default::default(),
             revision: 0,
             pending_exit: false,
             discard_session: false,
@@ -204,6 +210,7 @@ impl Studio {
         let (ws, cfg) = load_project(Path::new(&self.folder), defaults)?;
         self.ws = ws;
         self.cfg = cfg;
+        self.trace_panel = Default::default();
         self.folder = native_path(&self.ws.root);
         self.cases = client::cases(&self.ws.root);
         self.case = Default::default();
@@ -218,6 +225,7 @@ impl Studio {
     }
     fn changed(&mut self) {
         self.revision += 1;
+        self.trace_panel.pause();
         self.result = Report::default();
         self.note = if self.task.is_some() {
             "Edited during execution · result will be discarded"
@@ -271,7 +279,27 @@ impl Studio {
             self.note = "Select an ez or C++ solution".into();
             return;
         };
-        let job = self.cfg.job(source, &self.ws.root);
+        let mut job = self.cfg.job(source, &self.ws.root);
+        if action == Action::Trace {
+            self.trace_panel.open = true;
+            if !source.ends_with(".ez") {
+                self.note = "Select an ez source to trace".into();
+                return;
+            }
+            if let Some(pin) = &self.trace_panel.pin {
+                if pin.input != job.input {
+                    self.note = "The pinned input differs. Select its sample or unpin.".into();
+                    return;
+                }
+                job.reference = Some(playback::Reference::Pinned(pin.clone()));
+            } else if self.cfg.trace_peer == source {
+                self.note = "Choose a different reference file or a single run".into();
+                return;
+            }
+        } else {
+            self.trace_panel.open = false;
+        }
+        self.trace_panel.pause();
         let batch = all.then(|| self.cfg.samples.clone());
         self.task = Some(Task::start(
             ctx,
@@ -289,6 +317,7 @@ impl Studio {
             Action::Verify | Action::Stress => 1,
             Action::Replay => 2,
             Action::Export => 3,
+            Action::Trace => self.cfg.tab,
         };
     }
     fn poll(&mut self, ctx: &egui::Context) {
@@ -337,6 +366,9 @@ impl Studio {
                 }
                 self.task = None;
                 self.note = r.status.clone();
+                if let Some(session) = r.timeline.as_deref() {
+                    self.trace_panel.attach(session);
+                }
                 if let Some(dir) = &r.directory {
                     self.cases = client::cases(&self.ws.root);
                     if let Some(name) = dir.file_name().and_then(|n| n.to_str()) {
@@ -413,10 +445,22 @@ impl Studio {
         if key(Modifiers::NONE, Key::F9) {
             self.start(ctx, Action::Replay, false);
         }
+        if key(Modifiers::NONE, Key::F10) {
+            self.start(ctx, Action::Trace, false);
+        }
+        if self.trace_panel.open {
+            if let Some(session) = self.result.timeline.as_deref_mut() {
+                self.trace_panel.shortcuts(ctx, session);
+            }
+        }
         if key(shift, Key::T) {
+            self.trace_panel.open = false;
+            self.trace_panel.pause();
             self.cfg.tab = 1;
         }
         if key(shift, Key::R) {
+            self.trace_panel.open = false;
+            self.trace_panel.pause();
             self.cfg.tab = 2;
         }
         if key(shift, Key::E) {
@@ -459,9 +503,13 @@ impl eframe::App for Studio {
         if self.show_files {
             self.files(ctx);
         }
-        self.tools(ctx);
+        if !self.trace_panel.open {
+            self.tools(ctx);
+        }
         egui::CentralPanel::default().show(ctx, |ui| {
-            if let Some(b) = self.ws.active_mut() {
+            if self.trace_panel.open {
+                self.trace_view(ui);
+            } else if let Some(b) = self.ws.active_mut() {
                 if self.edit.show(ui, &b.path, &mut b.text) {
                     self.metrics.edited(ctx);
                     self.changed();
@@ -475,6 +523,10 @@ impl eframe::App for Studio {
             }
         });
         self.popup(ctx);
+        #[cfg(feature = "gui-tests")]
+        if let Some(probe) = &self.probe {
+            probe.capture_frame(ctx);
+        }
     }
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
         if !self.discard_session {

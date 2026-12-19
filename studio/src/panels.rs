@@ -93,6 +93,14 @@ impl Studio {
                         }
                     }
                     if ui
+                        .selectable_label(self.trace_panel.open, "Trace")
+                        .on_hover_text("Inspect states and contracts  ·  F10 captures a trace")
+                        .clicked()
+                    {
+                        self.trace_panel.open = !self.trace_panel.open;
+                        self.trace_panel.pause();
+                    }
+                    if ui
                         .add_enabled(
                             !idle,
                             egui::Button::new(RichText::new("Stop  Esc").color(ALERT)),
@@ -620,13 +628,15 @@ impl Studio {
                     ui.small("Use trusted local code and compilers only.");
                     ui.label("Ctrl+P  Folder   ·   Ctrl+N  New   ·   Ctrl+Tab  Switch   ·   Ctrl+B  Sidebar");
                     ui.label("F8  Diagnostic   ·   Ctrl+PgUp / PgDn  Code pages   ·   Esc  Cancel");
+                    ui.label("F10  Trace   ·   F11  First difference   ·   Space  Play or pause");
                 }
                 "Run history" => {
                     for msg in self.logs.iter().rev().take(12) { ui.monospace(msg); }
                 }
                 "Engine report" => {
                     let text = serde_json::to_string_pretty(&self.result.json).unwrap_or_default();
-                    view(ui, "CLI JSON", &text, 420.);
+                    let title = if self.result.timeline.is_some() { "TRACE SUMMARY" } else { "CLI JSON" };
+                    view(ui, title, &text, 420.);
                 }
                 "Exit without recovery?" => {
                     ui.label(&self.note);
