@@ -5,6 +5,10 @@ std::set<string> headers;
 string compositeType(Type t) {
     const auto &info=layouts->at(composite::value(t));
     const auto &k=info.kind;
+    if (k=="Box") {
+        boxTypes.insert(composite::value(t));
+        return "ez_box<"+boxNode(t)+">";
+    }
     string library;
     if (!info.fields.empty()) library="tuple";
     else if (k=="Optional") library="optional";
@@ -32,7 +36,7 @@ string compositeType(Type t) {
 static bool stable(const ir::Expr &e) {
     if (e.op==ir::Op::Var) return true;
     if (e.op==ir::Op::Index || (e.op==ir::Op::Builtin && (e.text=="field" || e.text=="c:field" ||
-        e.text=="c:unwrap" || e.text=="c:unwrap_err")))
+        e.text=="c:unbox" || e.text=="c:unwrap" || e.text=="c:unwrap_err")))
         return stable(e.args.front());
     return false;
 }
@@ -67,6 +71,11 @@ string collectionExpr(const ir::Expr &e) {
         headers.insert("exception");
         return code+"try { "+body+" } catch (const std::exception&) { "+die("container allocation failed")+"} }())";
     };
+    if (name=="box") {
+        auto ty=type(e.type);
+        if (args.empty()) return ty+"{}";
+        return call("return "+ty+"{new "+boxNode(e.type)+"{"+expr(args[0])+"}};",true);
+    }
     if (name=="new") {
         const string container=type(e.type);
         string body="auto n = "+expr(args[0])+"; ";
@@ -78,6 +87,15 @@ string collectionExpr(const ir::Expr &e) {
     const auto &k=layouts->at(args[0].type).kind;
     const bool rooted=stable(args[0]);
     string body=string(rooted ? "auto&& c = " : "auto c = ")+expr(args[0])+"; ";
+    if (k=="Box" && name!="clone") {
+        if (name=="empty") return call(body+"return !c.ptr;");
+        if (name=="swap_boxes")
+            return call(body+"auto& other = "+expr(args[1])+"; c.ptr.swap(other.ptr);");
+        if (name!="unbox") throw std::logic_error("unknown box operation");
+        body+="if (!c.ptr) "+die("unbox of empty Box");
+        if (rooted) return call(body+"return (c.get());",false,true);
+        return call(body+"return std::move(c.get());");
+    }
     for (std::size_t i=1;i<args.size();++i) {
         body+=type(args[i].type)+(i==1 ? " x = " : " y = ")+expr(args[i])+"; ";
     }

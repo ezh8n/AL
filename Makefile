@@ -19,6 +19,7 @@ test: build/ezc
 	python3 -B tests/test_outcomes.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_history.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_plan_verification.py --ezc build/ezc --cxx "$(CXX)"
+	python3 -B tests/test_box.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_generics.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_sequences.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_numeric_types.py --ezc build/ezc --cxx "$(CXX)"

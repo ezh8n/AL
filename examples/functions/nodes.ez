@@ -1,0 +1,17 @@
+struct Node<T>:
+    item: T
+    next: Box<Node<T>>
+
+fn total(p: Box<Node<int>>) -> int:
+    if empty(p):
+        return 0
+    return unbox(p).item + total(unbox(p).next)
+
+head = Box[Node[int]]()
+for i in 1..=4:
+    fresh = Box(Node(i, Box[Node[int]]()))
+    swap_boxes(unbox(fresh).next, head)
+    swap_boxes(head, fresh)
+other = clone(head)
+unbox(other).item += 10
+print total(head), total(other)

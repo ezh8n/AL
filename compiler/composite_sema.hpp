@@ -28,7 +28,7 @@ void matching(const Expr &arg, Type expected) const {
 static int owner(const Expr &x) {
     if (x.op==Op::Var) return x.id;
     if (x.op==Op::Index || (x.op==Op::Builtin && (x.text=="field" ||
-        x.text=="c:field" || x.text=="c:slice" || x.text=="c:unwrap" ||
+        x.text=="c:field" || x.text=="c:slice" || x.text=="c:unbox" || x.text=="c:unwrap" ||
         x.text=="c:unwrap_err"))) return owner(x.args[0]);
     return -1;
 }
@@ -41,6 +41,17 @@ void own(const Expr &x) const {
 Expr constructor(const Token &tok, vector<Expr> a) {
     auto at=tok.span;
     const auto base=type_syntax::base(tok.text);
+    if (base=="Box" && catalog.builtinBox()) {
+        if (a.size()>1) fail(at,"Box expects at most one value");
+        auto ty=tok.text;
+        if (ty=="Box" && a.size()==1) ty=type_syntax::join(ty,{catalog.name(a[0].type,a[0].span)});
+        auto t=catalog.resolve(ty,at);
+        if (!a.empty()) {
+            matching(a[0],catalog.types.at(t).parts.at(0));
+            own(a[0]);
+        }
+        return {Op::Builtin,t,at,"c:box",-1,false,std::move(a)};
+    }
     if (catalog.tag(base) || (base=="Optional" && !catalog.record(base))) {
         const bool optional=base=="Some" || base=="None" || base=="Optional";
         const bool none=base=="None" || (base=="Optional" && a.empty());
@@ -123,6 +134,21 @@ Expr collection(const Token &tok, vector<Expr> a, bool effect) {
         return {Op::Builtin,resultType,at,"c:"+n,-1,false,std::move(a)};
     };
     if (n=="clone" && k!="Slice") return result(t,1);
+    if (k=="Box") {
+        if (n=="empty") return result(Type::Bool,1);
+        if (n=="unbox") {
+            arity(1);
+            return {Op::Builtin,item,at,"c:unbox",-1,a[0].place,std::move(a)};
+        }
+        if (n=="swap_boxes") {
+            arity(2);
+            matching(a[1],t);
+            if (!a[1].place || owner(a[0])<0 || owner(a[1])<0 || owner(a[0])==owner(a[1]))
+                fail(at,"box exchange requires distinct writable owners");
+            return result(Type::Void,2);
+        }
+        fail(at,"unsupported operation '"+n+"' on "+info.name);
+    }
     if (composite::outcome(k)) {
         if (k=="Optional" && (n=="is_some" || n=="is_none")) return result(Type::Bool,1);
         if (k=="Result" && (n=="is_ok" || n=="is_err")) return result(Type::Bool,1);

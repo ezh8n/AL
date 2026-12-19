@@ -45,6 +45,7 @@ class CppEmitter {
         return "ez_cost::hit(" + to_string(m) + ", " + n + ")";
     }
     std::map<int, string> functions;
+#include "box_cpp.hpp"
 #include "composite_cpp.hpp"
     string signature(const ir::Function &f) {
         string text = type(f.result) + " " + functions.at(f.id) + "(";
@@ -756,7 +757,7 @@ class CppEmitter {
                     break;
                 }
                 const bool access = s.args[0].op == ir::Op::Index || s.args[0].text == "field" ||
-                                    s.args[0].text == "c:field";
+                                    s.args[0].text == "c:field" || s.args[0].text == "c:unbox";
                 const bool needsRef = access && (s.op != "=" || mayFail(s.args[1]));
                 string pre;
                 if (needsRef) {
@@ -839,7 +840,8 @@ class CppEmitter {
         if (p.trace)
             emit("ez_trace::finish();");
         out << "    return 0;\n}\n";
-        return runtime.prelude(debug) + widths.prelude() + compositeIncludes() + contractPrelude(p) + (p.trace ? tracePrelude() : "") +
+        const auto boxes=boxDeclarations();
+        return runtime.prelude(debug) + widths.prelude() + compositeIncludes() + boxes + contractPrelude(p) + (p.trace ? tracePrelude() : "") +
                (profile ? cost::prelude() : "") + algorithm::cpp(p.plans) + foreign + out.str();
     }
 };

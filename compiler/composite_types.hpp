@@ -15,6 +15,9 @@ class Catalog {
     std::set<string> building;
     std::map<Type,string> simple;
     std::map<Type,std::size_t> expanded;
+    struct Payload { Type tag; string name; Span at; unsigned depth; };
+    std::vector<Payload> delayed;
+    unsigned indirection=0;
     bool ordered(Type t) const {
         if (is(t)) return types.at(t).ordered;
         return isScalar(t) || numeric_type::is(t) || isRecord(t) || t==Type::String;
@@ -107,7 +110,8 @@ class Catalog {
     }
     bool record(const string &s) const { return declarations.contains(s); }
     bool generic(const string &s) const { return record(s) && !declarations.at(s)->generic.empty(); }
-    Type resolve(const string &s, Span at) {
+  private:
+    Type intern(const string &s, Span at) {
         if (auto n=numeric_type::find(s)) return *n;
         if (s=="int") return Type::Int;
         if (s=="bool") return Type::Bool;
@@ -118,7 +122,10 @@ class Catalog {
             fail(at,"type nesting or instance limit exceeded");
         if (!building.insert(s).second)
             fail(at,"recursive value type '"+s+"', store node indices instead");
-        auto info=layout(s,at);
+        // A box is a fixed-size owner. Its pointee is checked after all
+        // enclosing by-value layouts have been interned.
+        const bool box=type_syntax::base(s)=="Box" && !record("Box") && !named.contains("Box");
+        auto info=box ? Info{s,"Box"} : layout(s,at);
         building.erase(s);
         Type id=Type(-10000-2*int(types.size()));
         // Expanding a DAG of repeated field types into a C++ type spelling
@@ -128,11 +135,33 @@ class Catalog {
             nodes+=is(part) ? expanded.at(part) : 1;
             if (nodes>4096) fail(at,"type expansion limit exceeded");
         }
+        if (box) {
+            const auto args=type_syntax::parts(s);
+            if (args.size()!=1) fail(at,"Box requires one type argument");
+            if (indirection>=48) fail(at,"recursive Box instantiation limit exceeded");
+            delayed.push_back({id,args.front(),at,indirection+1});
+        }
         expanded.emplace(id,nodes);
         types.emplace(id,std::move(info));
         named[s]=id;
         return id;
     }
+  public:
+    Type resolve(const string &s, Span at) {
+        auto id=intern(s,at);
+        if (!building.empty() || indirection) return id;
+        for (std::size_t i=0;i<delayed.size();++i) {
+            const auto pending=delayed[i]; // nested resolution may grow delayed
+            indirection=pending.depth;
+            auto child=intern(pending.name,pending.at);
+            if (slice(child)) fail(pending.at,"a borrowed slice cannot be stored");
+            types.at(pending.tag).parts.push_back(child);
+        }
+        delayed.clear();
+        indirection=0;
+        return id;
+    }
+    bool builtinBox() const { return !record("Box") && !named.contains("Box"); }
     Type construct(const string &s, const vector<string> &fields, Span at) {
         if (s=="Pair" || s=="Tuple") return resolve(type_syntax::join(s,fields),at);
         if (!generic(s)) return resolve(s,at);

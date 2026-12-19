@@ -29,6 +29,6 @@ inline bool sequence(const std::string &k) {
 }
 inline bool builtin(const std::string &k) {
     return sequence(k) || map(k) || set(k) || outcome(k) || k=="Stack" || k=="Queue" ||
-           k=="PriorityQueue" || k=="Pair" || k=="Tuple";
+           k=="PriorityQueue" || k=="Pair" || k=="Tuple" || k=="Box";
 }
 } // namespace composite
