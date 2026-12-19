@@ -1,0 +1,56 @@
+import ez.graph
+import ez.treemore
+
+read cases: int
+repeat cases:
+    read kind: int
+    if kind == 1:
+        # Scores of labelled elements. Commands are merge, add or inspect.
+        read n, q: int
+        read values: int[1..=n]
+        groups: int[group_storage(n)] = 0
+        group_init(groups,values)
+        repeat q:
+            read operation, u, v: int
+            if operation == 1:
+                linked = small_to_large_merge(groups,u,v)
+                write linked, " "
+            if operation == 2:
+                group_add(groups,u,v)
+            if operation == 3:
+                write group_count(groups,u), " ", group_value(groups,u), " "
+        for x in 0..<n:
+            write group_count(groups,x), " ", group_value(groups,x), " "
+        print ""
+    if kind == 2:
+        # Two unweighted trees with independent vertex labels.
+        read n, m: int
+        g: int[graph_size(n,2*(n-1))] = 0
+        h: int[graph_size(m,2*(m-1))] = 0
+        graph_init(g,n)
+        graph_init(h,m)
+        repeat n-1:
+            read u, v: int
+            add_undirected(g,u,v,1)
+        repeat m-1:
+            read u, v: int
+            add_undirected(h,u,v,1)
+        parent: int[n+1] = -2
+        centroid_decompose(g,parent)
+        for u in 1..=n:
+            write parent[u], " "
+        print tree_isomorphic(g,h)
+    if kind == 3:
+        # Component sizes, a fixed root count and an arbitrary modulus.
+        read c, k, modulus: int
+        read sizes: int[1..=c]
+        print forest_completions(sizes,modulus), rooted_forests(sum(sizes),k,modulus)
+    if kind == 4:
+        # Signed edge weights, parallel edges and self loops are allowed.
+        read n, m, prime: int
+        g: int[graph_size(n,2*m)] = 0
+        graph_init(g,n)
+        repeat m:
+            read u, v, w: int
+            add_undirected(g,u,v,w)
+        print matrix_tree(g,prime)

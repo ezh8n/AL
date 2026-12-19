@@ -1,0 +1,40 @@
+import ez.dialog
+
+# ICPC Sphinx. One of the five replies may be incorrect.
+d: int[dialog_size()] = 0
+dialog_begin(d,5)
+r: int[5] = 0
+for i in indices(r):
+    sent = dialog_request(d)
+    if not sent:
+        break
+    if i == 0:
+        query sphinx 1, 0, 0
+    if i == 1:
+        query sphinx 0, 1, 0
+    if i == 2:
+        query sphinx 0, 0, 1
+    if i == 3:
+        query sphinx 1, 1, 1
+    if i == 4:
+        query sphinx 1, 2, 3
+    read reply: int
+    accepted = dialog_reply(d,0 <= reply and reply <= 100000)
+    if not accepted:
+        break
+    r[i] = reply
+
+if dialog_state(d) == 0 and dialog_remaining(d) == 0:
+    delta = r[3]-r[0]-r[1]-r[2]
+    weighted = r[4]-r[0]-2*r[1]-3*r[2]
+    ready = delta == 0 or weighted == 0
+    if not ready:
+        for j in 0..<3:
+            if weighted == (j+1)*delta and r[j]+delta >= 0:
+                r[j] += delta
+                ready = true
+                break
+    if ready:
+        finished = dialog_finish(d)
+        if finished:
+            answer sphinx r[0], r[1], r[2]

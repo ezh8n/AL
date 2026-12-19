@@ -1,0 +1,222 @@
+# Integer PS identities. Closed-form periods apply only to the stated bases.
+from ez.comb import fibonacci
+from ez.math import floor_div, mod_normalize
+
+fn fibonacci_sum(n: int, m: int) -> int:
+    assert n >= 0 and m >= 1 and m <= 2000000000
+    if n == 0:
+        return 0
+    return (2*fibonacci(n,m)+fibonacci(n-1,m)+m-1)%m
+
+fn fibonacci_square_sum(n: int, m: int) -> int:
+    assert n >= 0 and m >= 1 and m <= 2000000000
+    if n == 0:
+        return 0
+    f = fibonacci(n,m)
+    return f*((f+fibonacci(n-1,m))%m)%m
+
+fn fibonacci_gcd(a: int, b: int, m: int) -> int:
+    assert a >= 0 and b >= 0 and m >= 1 and m <= 2000000000
+    return fibonacci(gcd(a,b),m)
+
+fn pisano_power(base: int, e: int) -> int:
+    assert (base == 2 or base == 5 or base == 10) and e > 0
+    if base == 10:
+        if e == 1:
+            return 60
+        if e == 2:
+            return 300
+        period = 1500
+        repeat e-3:
+            period *= 10
+        return period
+    result = 3
+    if base == 5:
+        result = 20
+    repeat e-1:
+        result *= base
+    return result
+
+# Return (g,x,y) with g >= 0 and a*x + b*y = g.
+fn extended_gcd(a: int, b: int) -> Tuple<int,int,int>:
+    assert abs(a) <= 1000000000 and abs(b) <= 1000000000
+    d = abs(a)
+    r = abs(b)
+    x = 1
+    y = 0
+    s = 0
+    t = 1
+    while r > 0:
+        q = d/r
+        d,r = r,d%r
+        x,s = s,x-q*s
+        y,t = t,y-q*t
+    if a < 0:
+        x = -x
+    if b < 0:
+        y = -y
+    return Tuple(d,x,y)
+
+fn mod_inverse(a: int, m: int) -> int:
+    assert m >= 1 and m <= 1000000000
+    z = extended_gcd(mod_normalize(a,m),m)
+    if z._0 != 1:
+        return -1
+    return mod_normalize(z._1,m)
+
+# Intersection of two periodic schedules. An empty intersection returns (-1,0).
+fn crt_merge(a: int, m: int, b: int, n: int) -> Pair<int,int>:
+    assert m >= 1 and m <= 1000000000 and n >= 1 and n <= 1000000000
+    first = mod_normalize(a,m)
+    delta = mod_normalize(b,n)-first
+    z = extended_gcd(m,n)
+    if delta%z._0 != 0:
+        return Pair(-1,0)
+    width = n/z._0
+    step = mod_normalize(delta/z._0*z._1,width)
+    return Pair(first+m*step,m*width)
+
+# Sum floor((a*i+b)/m), 0 <= i < n. Remove the signed integer parts first.
+fn floor_sum(n: int, m: int, a: int, b: int) -> int:
+    assert n >= 0 and n <= 1000000 and m >= 1 and m <= 1000000
+    assert abs(a) <= 1000000 and abs(b) <= 1000000
+    length = n
+    divisor = m
+    slope = a
+    offset = b
+    result = 0
+    while length > 0:
+        result += length*(length-1)/2*floor_div(slope,divisor)
+        result += length*floor_div(offset,divisor)
+        slope = mod_normalize(slope,divisor)
+        offset = mod_normalize(offset,divisor)
+        y = slope*length+offset
+        if y < divisor:
+            break
+        length = y/divisor
+        offset = y%divisor
+        divisor,slope = slope,divisor
+    return result
+
+# Zero-based tables through len(spf)-1. Index 0 is unused. Return the prime count.
+fn linear_sieve(spf: mut int[], phi: mut int[], mu: mut int[]) -> int:
+    assert lo(spf) == 0 and lo(phi) == 0 and lo(mu) == 0
+    assert len(spf) >= 1 and len(spf) == len(phi) and len(spf) == len(mu)
+    n = len(spf)-1
+    primes: int[n] = 0
+    for i in indices(spf):
+        spf[i] = 0
+    phi[0] = 0
+    mu[0] = 0
+    if n > 0:
+        phi[1] = 1
+        mu[1] = 1
+    count = 0
+    for i in 2..=n:
+        if spf[i] == 0:
+            primes[count] = i
+            count += 1
+            spf[i] = i
+            phi[i] = i-1
+            mu[i] = -1
+        for j in 0..<count:
+            p = primes[j]
+            if p > n/i:
+                break
+            k = p*i
+            spf[k] = p
+            if p == spf[i]:
+                phi[k] = phi[i]*p
+                mu[k] = 0
+                break
+            phi[k] = phi[i]*(p-1)
+            mu[k] = -mu[i]
+    return count
+
+fn dirichlet_convolution(f: int[], g: int[], out: mut int[]) -> void:
+    assert lo(f) == 0 and lo(g) == 0 and lo(out) == 0
+    assert len(out) >= 1 and len(f) == len(out) and len(g) == len(out)
+    n = len(out)-1
+    for i in indices(out):
+        out[i] = 0
+    for d in 1..=n:
+        for k in 1..=n/d:
+            out[d*k] += f[d]*g[k]
+
+# If sums[n] = sum(f[d] for d dividing n), recover f using the table of mu.
+fn mobius_invert(sums: int[], mu: int[], out: mut int[]) -> void:
+    dirichlet_convolution(sums,mu,out)
+
+fn quotient_end(n: int, left: int) -> int:
+    assert left >= 1 and left <= n
+    return n/(n/left)
+
+fn quotient_sum(n: int) -> int:
+    assert n >= 0 and n <= 1000000000
+    result = 0
+    left = 1
+    while left <= n:
+        right = quotient_end(n,left)
+        result += (right-left+1)*(n/left)
+        left = right+1
+    return result
+
+fn coprime_pairs(a: int, b: int, prefix_mu: int[]) -> int:
+    assert a > 0 and b > 0 and a <= 1000000000 and b <= 1000000000
+    assert lo(prefix_mu) == 0 and len(prefix_mu) > min(a,b)
+    left = 1
+    result = 0
+    while left <= min(a,b):
+        right = min(quotient_end(a,left),quotient_end(b,left))
+        result += (prefix_mu[right]-prefix_mu[left-1])*(a/left)*(b/left)
+        left = right+1
+    return result
+
+# For x = floor(n/k) above the cutoff, n/x uniquely identifies the quotient.
+fn _summatory(n: int, x: int, phi: int[], mu: int[], ps: mut int[], ms: mut int[]) -> Pair<int,int>:
+    if x < len(phi):
+        return Pair(phi[x],mu[x])
+    key = n/x
+    if ps[key] > 0:
+        return Pair(ps[key],ms[key])
+    p = x*(x+1)/2
+    m = 1
+    left = 2
+    while left <= x:
+        right = quotient_end(x,left)
+        child = _summatory(n,x/left,phi,mu,ps,ms)
+        p -= (right-left+1)*child.first
+        m -= (right-left+1)*child.second
+        left = right+1
+    ps[key] = p
+    ms[key] = m
+    return Pair(p,m)
+
+# Prefix sums of phi and mu, inclusive.
+fn dujiao(n: int) -> Pair<int,int>:
+    assert n >= 0 and n <= 100000000
+    if n == 0:
+        return Pair(0,0)
+    cut = 1
+    while cut*cut*cut < n*n:
+        cut += 1
+    spf: int[cut+1] = 0
+    phi: int[cut+1] = 0
+    mu: int[cut+1] = 0
+    ignored = linear_sieve(spf,phi,mu)
+    for i in 1..=cut:
+        phi[i] += phi[i-1]
+        mu[i] += mu[i-1]
+    ps: int[n/(cut+1)+1] = 0
+    ms: int[n/(cut+1)+1] = 0
+    return _summatory(n,n,phi,mu,ps,ms)
+
+# The caller supplies each distinct prime divisor once.
+fn totient_single(n: int, primes: int[]) -> int:
+    assert n > 0
+    result = n
+    for i in indices(primes):
+        p = primes[i]
+        assert p >= 2 and n%p == 0
+        result -= result/p
+    return result

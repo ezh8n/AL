@@ -1,0 +1,54 @@
+import ez.advanced
+
+read cases: int
+repeat cases:
+    read kind, n, q: int
+    if kind == 1:
+        # n is the maximum number of live elements, not the insertion count.
+        read seed: int
+        t: int[seq_storage(n)] = 0
+        seq_init(t,seed)
+        root = 0
+        parts: int[2] = 0
+        repeat q:
+            read op, l, r, x: int
+            if op == 1:
+                root = seq_insert(t,root,l,x)
+            if op == 2:
+                root = seq_erase(t,root,l)
+            if op == 3:
+                seq_add(t,root,l,r,x)
+            if op == 4:
+                seq_reverse(t,root,l,r)
+            if op == 5:
+                write seq_sum(t,root,l,r), " "
+            if op == 6:
+                seq_split(t,root,l,parts)
+                write seq_size(t,parts[0]), " ", seq_size(t,parts[1]), " "
+                root = seq_merge(t,parts[1],parts[0])
+        length = seq_size(t,root)
+        write length, " "
+        for i in 0..<length:
+            write seq_sum(t,root,i,i+1), " "
+        print ""
+    if kind == 2:
+        read values: int[1..=n]
+        t: int[clamp_storage(n)] = 0
+        clamp_init(t,values)
+        repeat q:
+            read op, l, r, x: int
+            if op == 1:
+                clamp_chmin(t,l,r,x)
+            if op == 2:
+                clamp_chmax(t,l,r,x)
+            if op == 3:
+                clamp_add(t,l,r,x)
+            if op == 4:
+                write clamp_sum(t,l,r), " "
+            if op == 5:
+                write clamp_min(t,l,r), " "
+            if op == 6:
+                write clamp_max(t,l,r), " "
+        for i in 0..<n:
+            write clamp_sum(t,i,i+1), " "
+        print ""

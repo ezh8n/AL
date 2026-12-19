@@ -1,0 +1,62 @@
+import ez.plane
+
+fn scaled(x: f64) -> int:
+    v = x*f64(1000000)
+    if v < f64(0):
+        return int(v-f64("0.5"))
+    return int(v+f64("0.5"))
+
+read cases: int
+repeat cases:
+    read n: int
+    x: Vector<f64>
+    y: Vector<f64>
+    repeat n:
+        read px, py: f64
+        push_back(x,px)
+        push_back(y,py)
+    read ax, ay, bx, by, cx, cy, dx, dy: f64
+    eps = f64("1e-10")
+    write scaled(plane_dot(ax,ay,bx,by)), " ", scaled(plane_cross(ax,ay,bx,by)), " "
+    write plane_turn(ax,ay,bx,by,cx,cy,eps), " "
+    write plane_segments(ax,ay,bx,by,cx,cy,dx,dy,eps,eps), " "
+    p: Vector<f64>
+    plane_intersection(ax,ay,bx,by,cx,cy,dx,dy,eps,p)
+    write len(p), " "
+    for i in indices(p):
+        write scaled(p[i]), " "
+    order: Vector<int>
+    plane_angles(x,y,order)
+    for i in indices(order):
+        write order[i], " "
+    plane_hull(x,y,order)
+    write len(order), " "
+    hx: Vector<f64>
+    hy: Vector<f64>
+    for i in indices(order):
+        j = order[i]
+        write j, " "
+        push_back(hx,x[j])
+        push_back(hy,y[j])
+    write scaled(plane_area2(hx,hy)), " "
+    sx: Vector<f64>
+    sy: Vector<f64>
+    clip_left(hx,hy,ax,ay,bx,by,sx,sy)
+    write scaled(plane_area2(sx,sy)), " "
+    enclosing_disk(x,y,eps,p)
+    write len(p), " "
+    for i in indices(p):
+        write scaled(p[i]), " "
+    read m: int
+    left: Vector<f64>
+    bottom: Vector<f64>
+    right: Vector<f64>
+    top: Vector<f64>
+    repeat m:
+        read a, b, c, d: f64
+        push_back(left,a)
+        push_back(bottom,b)
+        push_back(right,c)
+        push_back(top,d)
+    halfplanes(left,bottom,right,top,f64(8),sx,sy)
+    print empty(sx), scaled(plane_area2(sx,sy))

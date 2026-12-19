@@ -1,6 +1,6 @@
 # 문제 풀이용 표준 라이브러리
 
-[표준 모듈 원본](../stdlib/) 31개 파일에 순수 ez 공개 함수가 213개 있다. 이 문서의 기본 16개 모듈과 [M14 추가 모듈의 예제·전제·검증](M14_LIBRARY.md)을 함께 참고한다. `_`로 시작하는 내부 함수는 외부에 공개되지 않는다. [알고리즘별 공개 API](ALGORITHM_CATALOG.md)와 [팀 노트 139항목의 단계별 상태](TEAMNOTE_COVERAGE.md)를 구분해 확인할 수 있다.
+[표준 모듈 원본](../stdlib/) 40개 파일에 순수 ez 공개 함수가 321개 있다. 이 문서의 기본 16개 모듈과 [M14 추가 모듈의 예제·전제·검증](M14_LIBRARY.md)을 함께 참고한다. `_`로 시작하는 내부 함수는 외부에 공개되지 않는다. [알고리즘별 공개 API](ALGORITHM_CATALOG.md)와 [팀 노트 139항목의 단계별 상태](TEAMNOTE_COVERAGE.md)에서 각 구현의 범위와 증거를 확인할 수 있다.
 
 | 필요한 작업 | 모듈 |
 |---|---|
@@ -13,6 +13,11 @@
 | 성분, 최단 거리, 매칭, 컷과 트리 분해 | [paths, components, matching, networks, rooted](M14_LIBRARY.md#graphs) |
 | 연결성·구간 질의, 수열의 접미사, 오토마톤, 다각형 | [connect, ranges, textindex, automata, polygon](M14_LIBRARY.md#structures) |
 | 조합·행렬·게임, 분할점과 직선 최적화 | [comb, matrix, games, optimization](M14_LIBRARY.md#tools) |
+| 영속 트리, 동적 숲, 오프라인 질의, 구간 최댓값 제한·반전 | [data](M14_DATA.md) · [advanced](M14_ADVANCED.md) |
+| 작은 집합 병합, 센트로이드 분해, 동형과 생성 트리 수 | [treemore](M14_TREES.md) |
+| 누적 산술 함수, 나머지 연산, 합성곱 | [countmore](M14_COUNTMORE.md) · [residues](M14_RESIDUES.md) · [spectrum](M14_LIBRARY.md#spectrum) |
+| 실수 기하, 반평면 교집합, 최소 원 | [plane](M14_LIBRARY.md#plane) |
+| 타입 변환, 난수, 정수 토큰, 부분 문자열 비교, 대화 순서 | [toolbox](M14_LIBRARY.md#toolbox) · [dialog](M14_DIALOG.md) |
 
 ## 호출과 비용을 읽는 법
 

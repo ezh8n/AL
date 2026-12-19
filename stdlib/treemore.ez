@@ -1,0 +1,225 @@
+import ez.graph
+import ez.rooted
+import ez.math
+import ez.algorithm
+
+# Dense disjoint groups, element IDs 0..n-1. Fields are owner, next, tail,
+# size, group increment and element offset. The owner is the list head.
+fn group_storage(n: int) -> int:
+    assert n >= 0
+    return 6*n
+
+fn group_init(groups: mut int[], values: int[]) -> void:
+    n = len(values)
+    assert lo(groups) == 0 and len(groups) == group_storage(n)
+    for i in 0..<n:
+        groups[i] = i
+        groups[n+i] = -1
+        groups[2*n+i] = i
+        groups[3*n+i] = 1
+        groups[4*n+i] = 0
+        groups[5*n+i] = values[lo(values)+i]
+
+fn group_add(groups: mut int[], u: int, delta: int) -> void:
+    n = len(groups)/6
+    assert 0 <= u and u < n
+    groups[4*n+groups[u]] += delta
+
+fn group_count(groups: int[], u: int) -> int:
+    n = len(groups)/6
+    assert 0 <= u and u < n
+    return groups[3*n+groups[u]]
+
+fn group_value(groups: int[], u: int) -> int:
+    n = len(groups)/6
+    assert 0 <= u and u < n
+    return groups[5*n+u]+groups[4*n+groups[u]]
+
+fn small_to_large_merge(groups: mut int[], u: int, v: int) -> bool:
+    n = len(groups)/6
+    assert 0 <= u and u < n and 0 <= v and v < n
+    a = groups[u]
+    b = groups[v]
+    if a == b:
+        return false
+    if groups[3*n+a] < groups[3*n+b]:
+        tmp = a
+        a = b
+        b = tmp
+    x = b
+    while x >= 0:
+        groups[x] = a
+        groups[5*n+x] = groups[5*n+x]+groups[4*n+b]-groups[4*n+a]
+        x = groups[n+x]
+    tail = groups[2*n+a]
+    groups[n+tail] = b
+    groups[2*n+a] = groups[2*n+b]
+    groups[3*n+a] += groups[3*n+b]
+    groups[3*n+b] = 0
+    groups[4*n+b] = 0
+    return true
+
+# Decompose a connected tree. out[u] is its centroid parent, or zero.
+# Work items are pairs (vertex in a component, previously removed center).
+fn centroid_decompose(g: int[], out: mut int[]) -> void:
+    n = vertices(g)
+    assert lo(out) <= 1 and end(out) > n
+    work: int[n] = 0
+    above: int[n] = 0
+    parent: int[n+1] = 0
+    size: int[n+1] = 0
+    order: int[n] = 0
+    for u in 1..=n:
+        out[u] = -1
+    work[0] = 1
+    tasks = 1
+    for step in 0..<n:
+        assert step < tasks
+        start = work[step]
+        order[0] = start
+        parent[start] = 0
+        total = 1
+        pos = 0
+        while pos < total:
+            u = order[pos]
+            pos += 1
+            size[u] = 1
+            e = first_edge(g,u)
+            while e != 0:
+                v = edge_to(g,e)
+                if out[v] < 0 and v != parent[u]:
+                    parent[v] = u
+                    order[total] = v
+                    total += 1
+                e = next_edge(g,e)
+        for i in 1..<total:
+            u = order[total-i]
+            size[parent[u]] += size[u]
+        # The first vertex from the leaves with a strict majority has
+        # only smaller children. For even totals, half is also allowed.
+        center = start
+        for i in 1..=total:
+            u = order[total-i]
+            if 2*size[u] >= total:
+                center = u
+                break
+        out[center] = above[step]
+        e = first_edge(g,center)
+        while e != 0:
+            v = edge_to(g,e)
+            if out[v] < 0:
+                work[tasks] = v
+                above[tasks] = center
+                tasks += 1
+            e = next_edge(g,e)
+
+# Exact AHU labels. Code 0 is an empty child list. Each other code denotes
+# a distinct sorted list, interned one (prefix, child) edge at a time.
+fn _root_code(g: int[], root: int, trie: mut Map<Pair<int,int>,int>, result: mut int[]) -> void:
+    n = vertices(g)
+    parent: int[n+1] = 0
+    depth: int[n+1] = 0
+    size: int[n+1] = 0
+    order: int[n] = 0
+    tree_bfs(g,root,parent,depth,size,order)
+    children: int[n+1] = 0
+    code: int[n+1] = 0
+    for i in 1..<n:
+        children[parent[order[i]]] += 1
+    for i in 1..=n:
+        u = order[n-i]
+        labels: int[children[u]] = 0
+        at = 0
+        e = first_edge(g,u)
+        while e != 0:
+            v = edge_to(g,e)
+            if v != parent[u]:
+                labels[at] = code[v]
+                at += 1
+            e = next_edge(g,e)
+        sort(labels)
+        current = 0
+        for j in indices(labels):
+            key = Pair(current,labels[j])
+            if not contains(trie,key):
+                fresh = len(trie)+1
+                put(trie,key,fresh)
+            current = trie[key]
+        code[u] = current
+    result[0] = code[root]
+
+fn tree_isomorphic(g: int[], h: int[]) -> bool:
+    if vertices(g) != vertices(h):
+        return false
+    a: int[2] = 0
+    b: int[2] = 0
+    count_a = tree_centers(g,a)
+    count_b = tree_centers(h,b)
+    if count_a != count_b:
+        return false
+    trie: Map<Pair<int,int>,int>
+    label: int[1] = 0
+    _root_code(g,a[0],trie,label)
+    target = label[0]
+    for i in 0..<count_b:
+        _root_code(h,b[i],trie,label)
+        if label[0] == target:
+            return true
+    return false
+
+# Ways to join labelled tree components. No modular inverse is needed.
+fn forest_completions(sizes: int[], m: int) -> int:
+    assert len(sizes) > 0 and m > 0 and m <= 3037000500
+    n = 0
+    answer = 1%m
+    for i in indices(sizes):
+        assert sizes[i] > 0
+        n += sizes[i]
+        answer = answer*(sizes[i]%m)%m
+    if len(sizes) == 1:
+        return 1%m
+    return answer*mod_pow(n,len(sizes)-2,m)%m
+
+# Each component contains exactly one vertex from a fixed set of k roots.
+fn rooted_forests(n: int, k: int, m: int) -> int:
+    assert 1 <= k and k <= n and m > 0 and m <= 3037000500
+    if k == n:
+        return 1%m
+    return (k%m)*mod_pow(n,n-k-1,m)%m
+
+# Undirected weighted multigraph. Delete row and column n of its Laplacian,
+# then take a determinant over the prime field. Self loops contribute zero.
+fn matrix_tree(g: int[], prime: int) -> int:
+    assert prime >= 2 and prime <= 3037000500
+    n = vertices(g)
+    a: int[1..<n,1..<n] = 0
+    for u in 1..<n:
+        e = first_edge(g,u)
+        while e != 0:
+            v = edge_to(g,e)
+            if v != u:
+                w = mod_normalize(edge_weight(g,e),prime)
+                a[u,u] = (a[u,u]+w)%prime
+                if v < n:
+                    a[u,v] = mod_normalize(a[u,v]-w,prime)
+            e = next_edge(g,e)
+    determinant = 1
+    for col in 1..<n:
+        pivot = col
+        while pivot < n and a[pivot,col] == 0:
+            pivot += 1
+        if pivot == n:
+            return 0
+        if pivot != col:
+            determinant = prime-determinant
+            for j in col..<n:
+                old = a[pivot,j]
+                a[pivot,j] = a[col,j]
+                a[col,j] = old
+        determinant = determinant*a[col,col]%prime
+        inv = mod_pow(a[col,col],prime-2,prime)
+        for i in col+1..<n:
+            factor = a[i,col]*inv%prime
+            for j in col+1..<n:
+                a[i,j] = mod_normalize(a[i,j]-factor*a[col,j],prime)
+    return determinant

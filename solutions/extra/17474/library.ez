@@ -1,0 +1,16 @@
+from ez.advanced import clamp_storage, clamp_init, clamp_chmin, clamp_max, clamp_sum
+
+read n: int
+read a: int[n]
+tree: int[clamp_storage(n)] = 0
+clamp_init(tree,a)
+read queries: int
+repeat queries:
+    read kind, l, r: int
+    if kind == 1:
+        read cap: int
+        clamp_chmin(tree,l-1,r,cap)
+    if kind == 2:
+        print clamp_max(tree,l-1,r)
+    if kind == 3:
+        print clamp_sum(tree,l-1,r)

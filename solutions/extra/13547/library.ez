@@ -1,0 +1,22 @@
+from ez.data import mo_distinct
+from ez.util import compress
+
+read n: int
+read a: int[n]
+rank: int[n] = 0
+keys: int[n] = 0
+count = compress(a,rank,keys)
+read m: int
+left: int[m] = 0
+right: int[m] = 0
+answer: int[m] = 0
+for j in 0..<m:
+    read l, r: int
+    left[j] = l-1
+    right[j] = r
+width = 1
+while width*width < n:
+    width += 1
+mo_distinct(rank,left,right,width,answer)
+for i in indices(answer):
+    print answer[i]

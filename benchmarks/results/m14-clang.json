@@ -2,9 +2,46 @@
   "version": 1,
   "seed": 14035159,
   "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
-  "ezc_sha256": "c3239f8064e3fc1905ff80ea1fc7bf8df47e59b5bff90352f82757cedecbe492",
+  "ezc_sha256": "e5b949f2ecd476f46147ff8596182594f42c99090a7657eb70cf637200fd1250",
   "harness_sha256": "96efa678c642fce405c7844dc4030714f1c3c3a440d525c8a3c7967eee7d71cd",
   "groups": {
+    "advanced": {
+      "modules": {
+        "advanced": "8ca3a6fa606046be60f566e317209a36b4e8e41a529fc03e12b31eaaaa9345fc"
+      },
+      "oracle_sha256": "7e7037e91a4c7e3503eeaa5d22516734fd05bf63a9b558de72b059e46661b4bf",
+      "example_sha256": "26cc6b4525abe66ba4463d0e6fbc60832469edeb2912b3e63692f2e3330cd6ef",
+      "cases": {
+        "boundary": 4,
+        "random": 200,
+        "exhaustive": 947
+      },
+      "input_sha256": "e41655de703dc2b8ce314bab81938b9473fd3f0e12f99e346d6fd6f5d1f4afca",
+      "profiles": {
+        "debug": {
+          "build_ns": 3432876017,
+          "cpp_sha256": "5131204843959ec75fbf3a1802987fae12a0ddb1f3b93057decd14c4ca3f29bf",
+          "cpp_bytes": 29218,
+          "executable_bytes": 70168,
+          "wall_ns": 346057258,
+          "user_us": 326046,
+          "system_us": 0,
+          "peak_bytes": 3719168,
+          "stdout_sha256": "9e2a8dd11522c647fbbd28aaa44b7d3e4f28ea855afda4cab4b038941d39c567"
+        },
+        "release": {
+          "build_ns": 3552128114,
+          "cpp_sha256": "dc62082011f0ac45977326de2ff9b5938640e561a5c8a3915382411f5291ba23",
+          "cpp_bytes": 27048,
+          "executable_bytes": 35800,
+          "wall_ns": 66995357,
+          "user_us": 64417,
+          "system_us": 0,
+          "peak_bytes": 3817472,
+          "stdout_sha256": "9e2a8dd11522c647fbbd28aaa44b7d3e4f28ea855afda4cab4b038941d39c567"
+        }
+      }
+    },
     "counting": {
       "modules": {
         "comb": "de48bc613d6a62fcf6adb4ace923dc720442d659461180feb766bd551720b602",
@@ -20,26 +57,140 @@
       "input_sha256": "96eb0adac9f2b77b250586149b2d675b3104985e503cd2cadf77db4faaab4e5d",
       "profiles": {
         "debug": {
-          "build_ns": 1619307767,
+          "build_ns": 2982106136,
           "cpp_sha256": "af0b14922e76aed2c2be5163b43e39afa924421783bd99cf4fa4aa909d44c1b3",
           "cpp_bytes": 14732,
           "executable_bytes": 52240,
-          "wall_ns": 28916646,
-          "user_us": 22634,
+          "wall_ns": 52860132,
+          "user_us": 50769,
           "system_us": 0,
-          "peak_bytes": 3866624,
+          "peak_bytes": 3846144,
           "stdout_sha256": "189b9df346f8ab023bca62dd0fc59eb5a49f8159336a892b710ecd79816149fc"
         },
         "release": {
-          "build_ns": 1520128977,
+          "build_ns": 3861816544,
           "cpp_sha256": "fb331adcd2650c068a8a19072561f0f8645d6ce383cb2c8096c03399157fa086",
           "cpp_bytes": 13111,
           "executable_bytes": 26800,
-          "wall_ns": 8408690,
-          "user_us": 8232,
-          "system_us": 0,
-          "peak_bytes": 3768320,
+          "wall_ns": 28552974,
+          "user_us": 13114,
+          "system_us": 6557,
+          "peak_bytes": 3817472,
           "stdout_sha256": "189b9df346f8ab023bca62dd0fc59eb5a49f8159336a892b710ecd79816149fc"
+        }
+      }
+    },
+    "countmore": {
+      "modules": {
+        "countmore": "d35730e7dac83edfb68a9b930effc8cfbad0db7c677b388f3ac8e5f1dfcc4c24",
+        "comb": "de48bc613d6a62fcf6adb4ace923dc720442d659461180feb766bd551720b602",
+        "math": "d894cdd82c5de21d7157453e85a22e714d2355eb4eb352a303bac39af4392004"
+      },
+      "oracle_sha256": "8abce8b49acd33bd7de7db287bfe240d6dea3528f2e6ec4312639597d6ab20be",
+      "example_sha256": "16e98d0db1d881842b3ad467257671f005a14e3f847492005a9ed98132116ed4",
+      "cases": {
+        "boundary": 50,
+        "random": 545,
+        "exhaustive": 1296
+      },
+      "input_sha256": "d8d20af3acf7e4f024977543357864afa13994c473089e65d48f413d5ddf6fcd",
+      "profiles": {
+        "debug": {
+          "build_ns": 3767452659,
+          "cpp_sha256": "81ec579510f7308b6f786f0006ced304a839e6a0fb56cd21c154a17129c7c0c7",
+          "cpp_bytes": 24898,
+          "executable_bytes": 73600,
+          "wall_ns": 55296848,
+          "user_us": 42116,
+          "system_us": 10529,
+          "peak_bytes": 4083712,
+          "stdout_sha256": "af7384cda0d0c4070bf88680a798d18633650c45854a74c5b50182e5f056b798"
+        },
+        "release": {
+          "build_ns": 4325968904,
+          "cpp_sha256": "020c9b00fb0ac9625ef27361b7828fa3dbf4b16409e8be3351ef97a032ebed26",
+          "cpp_bytes": 22088,
+          "executable_bytes": 30984,
+          "wall_ns": 8527693,
+          "user_us": 0,
+          "system_us": 1017,
+          "peak_bytes": 3833856,
+          "stdout_sha256": "af7384cda0d0c4070bf88680a798d18633650c45854a74c5b50182e5f056b798"
+        }
+      }
+    },
+    "data": {
+      "modules": {
+        "data": "ad4596d3437f6b9777ba4427d37ba83f473c11ac3efcb49023d625d7340995c9",
+        "algorithm": "f0b6197034d50b128df6e7b21e14a607b9371de180713154067ecceda9a44d89"
+      },
+      "oracle_sha256": "1d3e4bae341538a2657959dbf68b7d41ef09cb2432dd8cf43902e75423968c1b",
+      "example_sha256": "c591f6d356598174804f1861d0af3485bff9f750157703b2e483482266f21bb2",
+      "cases": {
+        "boundary": 19,
+        "random": 250,
+        "exhaustive": 0
+      },
+      "input_sha256": "c02bad5a1fce138bcac979835bf6e3649235e69e6fc074bb79492758abf06cb8",
+      "profiles": {
+        "debug": {
+          "build_ns": 4208709100,
+          "cpp_sha256": "01fbab443faa406d11bfedb7ce8bd4ced6c40bc90bc14bc24b5f9630495d3e65",
+          "cpp_bytes": 57406,
+          "executable_bytes": 102304,
+          "wall_ns": 1089967061,
+          "user_us": 1013895,
+          "system_us": 39760,
+          "peak_bytes": 4182016,
+          "stdout_sha256": "89b9d7fc58d014d7acc587d382fcf8b4a755a6d395c3cafe80a7ad8aeb8b0c4f"
+        },
+        "release": {
+          "build_ns": 8873015406,
+          "cpp_sha256": "0cc1604e9cac4e50ede8a0d868a19a4fd57853c9a652e297b728e80f54fbf922",
+          "cpp_bytes": 50679,
+          "executable_bytes": 53088,
+          "wall_ns": 346271530,
+          "user_us": 293104,
+          "system_us": 40428,
+          "peak_bytes": 4227072,
+          "stdout_sha256": "89b9d7fc58d014d7acc587d382fcf8b4a755a6d395c3cafe80a7ad8aeb8b0c4f"
+        }
+      }
+    },
+    "dialog": {
+      "modules": {
+        "dialog": "3ca821991ff3dbb9d279c05a65bb55185cbad4285d820673876a716929f58925"
+      },
+      "oracle_sha256": "00b92042b9ad55939264cd3f67beb8dcded5b742952cb5fd289f665db0dfd278",
+      "example_sha256": "8ee88879aa04ac0fa96b5767e505a40a2f29d3f0616168f3bb057c04b2a25dac",
+      "cases": {
+        "boundary": 4,
+        "random": 160,
+        "exhaustive": 3072
+      },
+      "input_sha256": "dfce5a54ed03d07a85e99047fef8dbce33fa7168969e1e273e27def51bdcad5a",
+      "profiles": {
+        "debug": {
+          "build_ns": 4980594171,
+          "cpp_sha256": "bcf6aee25f0ecfa77e6092f99d47b59c540d71a6221ae7fcf77de7215d977653",
+          "cpp_bytes": 4900,
+          "executable_bytes": 42256,
+          "wall_ns": 29485578,
+          "user_us": 28110,
+          "system_us": 0,
+          "peak_bytes": 3727360,
+          "stdout_sha256": "94cbc488a09959c5b7fe413ee111992d0f16907d0967aec9e316180e97cb5e29"
+        },
+        "release": {
+          "build_ns": 4381889267,
+          "cpp_sha256": "c0dd0f21aabb810f1e65acd1bd90a88daa1d501216181d5cec2eff2d1766269d",
+          "cpp_bytes": 4662,
+          "executable_bytes": 18152,
+          "wall_ns": 19079697,
+          "user_us": 0,
+          "system_us": 18059,
+          "peak_bytes": 3731456,
+          "stdout_sha256": "94cbc488a09959c5b7fe413ee111992d0f16907d0967aec9e316180e97cb5e29"
         }
       }
     },
@@ -60,25 +211,25 @@
       "input_sha256": "5466d89bf80f0bbe0f31674eff52169a8ba0b47bab4af53a4e510ddf13b833bb",
       "profiles": {
         "debug": {
-          "build_ns": 1302304418,
+          "build_ns": 3640090687,
           "cpp_sha256": "c12bbacecc2a9a42d44465266b904feee8e00f064a6725d377e4548ef29df83f",
           "cpp_bytes": 15808,
           "executable_bytes": 56416,
-          "wall_ns": 7028898,
-          "user_us": 0,
-          "system_us": 438,
-          "peak_bytes": 3915776,
+          "wall_ns": 16607513,
+          "user_us": 8489,
+          "system_us": 0,
+          "peak_bytes": 3690496,
           "stdout_sha256": "61301ba81cd2994818661b21082a1b108c34e675e41d07169f37ffd5227a60d5"
         },
         "release": {
-          "build_ns": 1603031312,
+          "build_ns": 5302088551,
           "cpp_sha256": "a1d8cb1972446fef702175050f14a3056a901f8b4e235512a687eea7763ad3ad",
           "cpp_bytes": 14555,
           "executable_bytes": 27008,
-          "wall_ns": 3471279,
-          "user_us": 0,
+          "wall_ns": 10955084,
+          "user_us": 10101,
           "system_us": 0,
-          "peak_bytes": 3751936,
+          "peak_bytes": 3903488,
           "stdout_sha256": "61301ba81cd2994818661b21082a1b108c34e675e41d07169f37ffd5227a60d5"
         }
       }
@@ -101,25 +252,25 @@
       "input_sha256": "4692ded1f6a76756fd3f1ce42fb204a39f6b2dda802c614195b727701b9f1b92",
       "profiles": {
         "debug": {
-          "build_ns": 1484478887,
+          "build_ns": 4281126993,
           "cpp_sha256": "050dd7f9e166ae574d675e0f2ea08d3c39f9e82a40840b1c4413429e7cedab88",
           "cpp_bytes": 46800,
           "executable_bytes": 91864,
-          "wall_ns": 58302594,
-          "user_us": 39438,
-          "system_us": 9859,
-          "peak_bytes": 3870720,
+          "wall_ns": 102081831,
+          "user_us": 79871,
+          "system_us": 8874,
+          "peak_bytes": 3940352,
           "stdout_sha256": "b845225fa50d5d8f7f11115484f81453b19d1a7b3d22833ea34ac669e9e5380c"
         },
         "release": {
-          "build_ns": 3462583780,
+          "build_ns": 7049050046,
           "cpp_sha256": "755a3fa7581508126b12e89ba2332ae29e61a136d99c4f4f0c5ef2f0ad10acba",
           "cpp_bytes": 44564,
           "executable_bytes": 57112,
-          "wall_ns": 14560086,
-          "user_us": 8253,
+          "wall_ns": 29450971,
+          "user_us": 27443,
           "system_us": 0,
-          "peak_bytes": 3788800,
+          "peak_bytes": 3936256,
           "stdout_sha256": "b845225fa50d5d8f7f11115484f81453b19d1a7b3d22833ea34ac669e9e5380c"
         }
       }
@@ -140,25 +291,25 @@
       "input_sha256": "64069ef24e3afccb20bde23cad9dbda32768910359ea66af56f9f7e1432557fc",
       "profiles": {
         "debug": {
-          "build_ns": 1766199244,
+          "build_ns": 2947778188,
           "cpp_sha256": "34438f65078f03162005fd652b91c144ee16d99143fd73f77d16aac63d88659d",
           "cpp_bytes": 14579,
           "executable_bytes": 51584,
-          "wall_ns": 15510888,
-          "user_us": 9470,
+          "wall_ns": 31332692,
+          "user_us": 24924,
           "system_us": 0,
-          "peak_bytes": 3825664,
+          "peak_bytes": 3923968,
           "stdout_sha256": "6456eb60e838610f0f366cfd7d526343e4350eb3661eb57a744af67fa73db502"
         },
         "release": {
-          "build_ns": 2034788918,
+          "build_ns": 3497109168,
           "cpp_sha256": "2b9a8d33837dde4c28c81ade0d100d5d6cdf06d7f3250118d8987688774e6d7b",
           "cpp_bytes": 13536,
           "executable_bytes": 26928,
-          "wall_ns": 5114516,
-          "user_us": 4805,
+          "wall_ns": 5382225,
+          "user_us": 4823,
           "system_us": 0,
-          "peak_bytes": 3899392,
+          "peak_bytes": 3784704,
           "stdout_sha256": "6456eb60e838610f0f366cfd7d526343e4350eb3661eb57a744af67fa73db502"
         }
       }
@@ -180,25 +331,25 @@
       "input_sha256": "75295da89caaa120c3a879af8e0b21b52ac34f37acde14dd5d1f81e70d0b1afa",
       "profiles": {
         "debug": {
-          "build_ns": 2381725687,
+          "build_ns": 3634543881,
           "cpp_sha256": "1a7918660b9661af7e5e354f5e8a9e8d97566df77c175768076eb88322369210",
           "cpp_bytes": 29700,
           "executable_bytes": 74160,
-          "wall_ns": 20360221,
-          "user_us": 10937,
+          "wall_ns": 29849803,
+          "user_us": 28605,
           "system_us": 0,
           "peak_bytes": 3829760,
           "stdout_sha256": "f7f6a5f65da93feb4b10060160c4c2ad15fbd20747cbc39227485ee4c485c457"
         },
         "release": {
-          "build_ns": 6571264528,
+          "build_ns": 5186436755,
           "cpp_sha256": "7b577e59de051b7ee0d7c8b31b43a8f5f1a0693c17ad89432bca521e597a0816",
           "cpp_bytes": 27695,
           "executable_bytes": 44048,
-          "wall_ns": 8532587,
-          "user_us": 0,
-          "system_us": 8057,
-          "peak_bytes": 3805184,
+          "wall_ns": 4952157,
+          "user_us": 4600,
+          "system_us": 0,
+          "peak_bytes": 3858432,
           "stdout_sha256": "f7f6a5f65da93feb4b10060160c4c2ad15fbd20747cbc39227485ee4c485c457"
         }
       }
@@ -219,26 +370,63 @@
       "input_sha256": "a5db659ff18291536f61651be2d08765452eb67d78f9919681bbe28aa91086f4",
       "profiles": {
         "debug": {
-          "build_ns": 4211963086,
+          "build_ns": 2834949442,
           "cpp_sha256": "d569df3496128a7e460e6aac4e371ec356e1d0d72739708794c7007a0851899d",
           "cpp_bytes": 20589,
           "executable_bytes": 61160,
-          "wall_ns": 36524379,
-          "user_us": 23678,
-          "system_us": 11839,
-          "peak_bytes": 3702784,
+          "wall_ns": 40619325,
+          "user_us": 31424,
+          "system_us": 0,
+          "peak_bytes": 3899392,
           "stdout_sha256": "8316ce15f65d31d91ab9df2f8620f77790fcbff9a2be595afd23d5a4497e8739"
         },
         "release": {
-          "build_ns": 4592051816,
+          "build_ns": 3636598836,
           "cpp_sha256": "749b7cea9bd40421e2323c81e578bd5d49b72f1b78b778fddabe232e7476e9b1",
           "cpp_bytes": 19019,
           "executable_bytes": 30840,
-          "wall_ns": 10804900,
-          "user_us": 10095,
+          "wall_ns": 26119748,
+          "user_us": 23942,
           "system_us": 0,
-          "peak_bytes": 3850240,
+          "peak_bytes": 3813376,
           "stdout_sha256": "8316ce15f65d31d91ab9df2f8620f77790fcbff9a2be595afd23d5a4497e8739"
+        }
+      }
+    },
+    "plane": {
+      "modules": {
+        "plane": "b36d1619dba84bc74406e876acf3c0f243eedc2e0d84e39d8e1d3dfbea4c38f3"
+      },
+      "oracle_sha256": "90780cd33bdf4be71fcab2d140cebdacd18efc280fb61526835e557b0914d0a8",
+      "example_sha256": "73e7364931b20394b9b8beb878714e6aafa44e0f793871adaf93020397336619",
+      "cases": {
+        "boundary": 16,
+        "random": 180,
+        "exhaustive": 84
+      },
+      "input_sha256": "9b93f32824676d35de4f0e079f6805b008a023150fe0453a2a1cbae87cab5728",
+      "profiles": {
+        "debug": {
+          "build_ns": 4256998306,
+          "cpp_sha256": "b980aeb260fbf1da4fac294e3a2abe49f32f845fbffb168700af3f184f4d1055",
+          "cpp_bytes": 53624,
+          "executable_bytes": 140128,
+          "wall_ns": 34275997,
+          "user_us": 32828,
+          "system_us": 0,
+          "peak_bytes": 4018176,
+          "stdout_sha256": "49362a556537f06001c4156b88c5ec3ea65184297cffa9d7515784b302550faa"
+        },
+        "release": {
+          "build_ns": 5410852614,
+          "cpp_sha256": "43c9a1029df8ed44109b0774502158ece63b75fb58217efe155349e27d8416ff",
+          "cpp_bytes": 52872,
+          "executable_bytes": 48280,
+          "wall_ns": 5049754,
+          "user_us": 4565,
+          "system_us": 0,
+          "peak_bytes": 3948544,
+          "stdout_sha256": "49362a556537f06001c4156b88c5ec3ea65184297cffa9d7515784b302550faa"
         }
       }
     },
@@ -257,25 +445,25 @@
       "input_sha256": "6bc8ab66399461745b703a31c55081857f97cdda455d345d4d1818b184bfab4b",
       "profiles": {
         "debug": {
-          "build_ns": 2512274504,
+          "build_ns": 2404722042,
           "cpp_sha256": "f74e90fcafa91888dfbb7c47c1b1232f3dfed1e6d54fe62bbab7ff445d669c82",
           "cpp_bytes": 24102,
           "executable_bytes": 71984,
-          "wall_ns": 12783910,
-          "user_us": 11821,
-          "system_us": 0,
-          "peak_bytes": 3895296,
+          "wall_ns": 12228608,
+          "user_us": 0,
+          "system_us": 11501,
+          "peak_bytes": 3764224,
           "stdout_sha256": "18f1691e3226d2702cededb8798133646371dabafc33f1e045b71b091ef5caaf"
         },
         "release": {
-          "build_ns": 2697660936,
+          "build_ns": 3275727271,
           "cpp_sha256": "7e3794e0d11876a74405be012ee713f1ae44a3a247356b5647253ed74af8f626",
           "cpp_bytes": 23987,
           "executable_bytes": 31264,
-          "wall_ns": 5246640,
-          "user_us": 0,
+          "wall_ns": 4303016,
+          "user_us": 3803,
           "system_us": 0,
-          "peak_bytes": 3784704,
+          "peak_bytes": 3796992,
           "stdout_sha256": "18f1691e3226d2702cededb8798133646371dabafc33f1e045b71b091ef5caaf"
         }
       }
@@ -296,25 +484,25 @@
       "input_sha256": "8113035f9d1d23afa26f43c1c2e5186e7bc97c21b42cf9984bcdae33f964939a",
       "profiles": {
         "debug": {
-          "build_ns": 1487991728,
+          "build_ns": 2461724380,
           "cpp_sha256": "1c0767b563db80a9d3c7f7acf984641dd08470c1b1ea8294bcf670ea9a52b2f0",
           "cpp_bytes": 12188,
           "executable_bytes": 52096,
-          "wall_ns": 13334992,
-          "user_us": 5764,
-          "system_us": 5764,
-          "peak_bytes": 3743744,
+          "wall_ns": 22512608,
+          "user_us": 16873,
+          "system_us": 0,
+          "peak_bytes": 3911680,
           "stdout_sha256": "9bfa18d23bd4f993d0bd10350bac8900235f749e5dc824088b0185a02fb4bf09"
         },
         "release": {
-          "build_ns": 2090549833,
+          "build_ns": 3067805645,
           "cpp_sha256": "b0e577e4f983222969ec8b1e04254f464255db0bc67b9c66c4f48dcb99ea671b",
           "cpp_bytes": 11950,
           "executable_bytes": 22832,
-          "wall_ns": 5734221,
-          "user_us": 5452,
-          "system_us": 0,
-          "peak_bytes": 3776512,
+          "wall_ns": 13200972,
+          "user_us": 6121,
+          "system_us": 6121,
+          "peak_bytes": 3686400,
           "stdout_sha256": "9bfa18d23bd4f993d0bd10350bac8900235f749e5dc824088b0185a02fb4bf09"
         }
       }
@@ -335,26 +523,65 @@
       "input_sha256": "219cf1215e189c096e9b156f2801bad6b283a960e5d02c89737b46e405498eaf",
       "profiles": {
         "debug": {
-          "build_ns": 1513889141,
+          "build_ns": 2670906893,
           "cpp_sha256": "0c136bccce07d16e63d6fc4263a93e532db7ddb3f0e68f6de05e4fb2993dcfcf",
           "cpp_bytes": 32048,
           "executable_bytes": 75344,
-          "wall_ns": 66051407,
-          "user_us": 42905,
-          "system_us": 17162,
-          "peak_bytes": 3772416,
+          "wall_ns": 115446734,
+          "user_us": 100342,
+          "system_us": 9122,
+          "peak_bytes": 3887104,
           "stdout_sha256": "76a76769d55c6665f7acc7bf8f79c6a43583c8be078e6508449716e7c8356c7d"
         },
         "release": {
-          "build_ns": 2857095161,
+          "build_ns": 5339466947,
           "cpp_sha256": "6c9b63e3e58bba243ff66a2d4cd43e824a24839960ae45c6b0eb92eef24a95c4",
           "cpp_bytes": 30125,
           "executable_bytes": 39888,
-          "wall_ns": 28297889,
-          "user_us": 18358,
-          "system_us": 9179,
-          "peak_bytes": 3907584,
+          "wall_ns": 60594983,
+          "user_us": 29053,
+          "system_us": 29053,
+          "peak_bytes": 3723264,
           "stdout_sha256": "76a76769d55c6665f7acc7bf8f79c6a43583c8be078e6508449716e7c8356c7d"
+        }
+      }
+    },
+    "residues": {
+      "modules": {
+        "residues": "91d23ebf0a1a1188bac10bfa9d9ebdd15a6bcd2fdaf2606cb39ebb15a19d7eea",
+        "math": "d894cdd82c5de21d7157453e85a22e714d2355eb4eb352a303bac39af4392004",
+        "poly": "c63c464b9c7af0caa3d33f68fc5fed65b25db0e5db27e507f44b45b24d454c2c"
+      },
+      "oracle_sha256": "6e09de093d462beb0ad339da3680ebabc73d5c13320bc4b9e4aa78f7fc357491",
+      "example_sha256": "60f21387fe6b3f36a9162bc6babdd49a7bd6d80cac9e32871984b30733676790",
+      "cases": {
+        "boundary": 35,
+        "random": 300,
+        "exhaustive": 70
+      },
+      "input_sha256": "7c44049e95966511b89299ff98dd383c6eae00c79049304ddfcc0abdc7144eae",
+      "profiles": {
+        "debug": {
+          "build_ns": 3759484108,
+          "cpp_sha256": "57783383210df6e9cd88fb9e1b242dcb9150f3065a45605c6e8d21f10fd986da",
+          "cpp_bytes": 17703,
+          "executable_bytes": 56400,
+          "wall_ns": 320088829,
+          "user_us": 308893,
+          "system_us": 0,
+          "peak_bytes": 3837952,
+          "stdout_sha256": "459a6564b62f8aad287f730cc94e217a9cba59dab12a70035e3acf8baaba1eee"
+        },
+        "release": {
+          "build_ns": 3754670473,
+          "cpp_sha256": "2cc1e3128f2f9186a02a10826e97053465c4931bd27c2d8375ba5e626add4bee",
+          "cpp_bytes": 15671,
+          "executable_bytes": 26608,
+          "wall_ns": 84276985,
+          "user_us": 74039,
+          "system_us": 0,
+          "peak_bytes": 3837952,
+          "stdout_sha256": "459a6564b62f8aad287f730cc94e217a9cba59dab12a70035e3acf8baaba1eee"
         }
       }
     },
@@ -374,26 +601,63 @@
       "input_sha256": "ef30ccf1928302a6b4a910e43e06d8245b7e4257bce3df54b3f8368205a44dcd",
       "profiles": {
         "debug": {
-          "build_ns": 2160820841,
+          "build_ns": 3406205559,
           "cpp_sha256": "9d59b8605caca090c39a70727e369f5f560fddbfcb90bf09c10dcad979425997",
           "cpp_bytes": 12810,
           "executable_bytes": 51808,
-          "wall_ns": 10119636,
-          "user_us": 9675,
+          "wall_ns": 38655119,
+          "user_us": 36120,
           "system_us": 0,
-          "peak_bytes": 3837952,
+          "peak_bytes": 3760128,
           "stdout_sha256": "1e71bfd95da8231ced7ccdfb8c675493b22ac5e2243ce9fb3bdf84e74faa4762"
         },
         "release": {
-          "build_ns": 2452256551,
+          "build_ns": 3803636388,
           "cpp_sha256": "8c74705544cf69aac62433fb7088929cd98ac8f0f2f43b6423b0e1929c49249a",
           "cpp_bytes": 12297,
           "executable_bytes": 26616,
-          "wall_ns": 3600254,
-          "user_us": 0,
+          "wall_ns": 6553344,
+          "user_us": 1837,
           "system_us": 0,
-          "peak_bytes": 3883008,
+          "peak_bytes": 3854336,
           "stdout_sha256": "1e71bfd95da8231ced7ccdfb8c675493b22ac5e2243ce9fb3bdf84e74faa4762"
+        }
+      }
+    },
+    "spectrum": {
+      "modules": {
+        "spectrum": "0098bd44a8c3a00b7f2df06ea2da0304ac0fb51df5b7d57f92bbecbd15311a91"
+      },
+      "oracle_sha256": "f01984cf30b98bd343af6aedec60cc3ae52d1d5e9871e302bfb3a7598682be2f",
+      "example_sha256": "5807e7d3b0775462e8dbbbc3cc270e5ab427b34825818badc6d5e9bb2cd57f08",
+      "cases": {
+        "boundary": 4,
+        "random": 140,
+        "exhaustive": 81
+      },
+      "input_sha256": "f4630a0b628e398056a1a4d95ba5d608bb8652eb511c911337d2bc64bb4aedb9",
+      "profiles": {
+        "debug": {
+          "build_ns": 4163941763,
+          "cpp_sha256": "8791431bacbb953c43da9dfa6c1212161bed700892206cf0f3c4e7cc1b5ebed2",
+          "cpp_bytes": 24143,
+          "executable_bytes": 76480,
+          "wall_ns": 139976236,
+          "user_us": 122329,
+          "system_us": 9409,
+          "peak_bytes": 4001792,
+          "stdout_sha256": "f7d3f1e08abc8a1be4a51f93475cb5136765caf2d7f191464b7c1ba133f1d0e0"
+        },
+        "release": {
+          "build_ns": 5312049759,
+          "cpp_sha256": "6de59ec3e201b80d345fdb9d63ff57dcf0a275b35f1f794cb4cb0105062c05d8",
+          "cpp_bytes": 23847,
+          "executable_bytes": 26472,
+          "wall_ns": 17758933,
+          "user_us": 13840,
+          "system_us": 0,
+          "peak_bytes": 3874816,
+          "stdout_sha256": "f7d3f1e08abc8a1be4a51f93475cb5136765caf2d7f191464b7c1ba133f1d0e0"
         }
       }
     },
@@ -415,26 +679,107 @@
       "input_sha256": "057d58bdaf56eb60ffca6f80e479e6df9ee2fd7ccb0b8194e910582b0f410518",
       "profiles": {
         "debug": {
-          "build_ns": 1977499539,
+          "build_ns": 3022309674,
           "cpp_sha256": "cf6083ba1092424108f9e4ed33e081d27061df1ddad0a8f670b7870777e8f6d2",
           "cpp_bytes": 36587,
           "executable_bytes": 84592,
-          "wall_ns": 51354774,
-          "user_us": 43449,
+          "wall_ns": 53962620,
+          "user_us": 47420,
           "system_us": 0,
           "peak_bytes": 3911680,
           "stdout_sha256": "da356531e97852fdcb1f1520540357dd2cf2b4d5cc73ce273326d3062a64c443"
         },
         "release": {
-          "build_ns": 4077089667,
+          "build_ns": 4631157305,
           "cpp_sha256": "54da76826ea2ff0084f6fddaa6363a20b99e4e25a809d41828189e28d2083277",
           "cpp_bytes": 36057,
           "executable_bytes": 44072,
-          "wall_ns": 11852420,
-          "user_us": 2347,
+          "wall_ns": 19076359,
+          "user_us": 13457,
           "system_us": 0,
-          "peak_bytes": 3760128,
+          "peak_bytes": 3756032,
           "stdout_sha256": "da356531e97852fdcb1f1520540357dd2cf2b4d5cc73ce273326d3062a64c443"
+        }
+      }
+    },
+    "toolbox": {
+      "modules": {
+        "toolbox": "99b25d56fe683766c1a9b5151da2245a1db00300835b470844d2cb19ff05f873",
+        "testing": "29672dd119c63f3f2fc568c1b993a0cfecc51c4954751bdd6a18c207c03b80e7",
+        "io": "61a55586a0cdd6646aa30ff38a6dc091d8d88d0769140822918f2e480f4c4935"
+      },
+      "oracle_sha256": "582febefe4c6e9ee28e99a1a2593cfbb1f5a8a4273dc824d9023caea00a0eb4d",
+      "example_sha256": "4a7a8f2c8187beb7813cb14f837a4c78b811f8290c7f2d9a8c4bc7c61d7ff2e0",
+      "cases": {
+        "boundary": 27,
+        "random": 250,
+        "exhaustive": 88
+      },
+      "input_sha256": "3c903e220dc62f035a481665f4d8ce5e682b1a3989a395a5fcae157ea551c477",
+      "profiles": {
+        "debug": {
+          "build_ns": 3224245816,
+          "cpp_sha256": "05543f88f658e96302ae06fecedc9d769c61fa2081b230b52c0032596df366a9",
+          "cpp_bytes": 18796,
+          "executable_bytes": 85640,
+          "wall_ns": 20163037,
+          "user_us": 18712,
+          "system_us": 0,
+          "peak_bytes": 3854336,
+          "stdout_sha256": "1cb0466431819982ca36a8fc4ad996ef58f21267e0e64f0d5cd2685212bbe243"
+        },
+        "release": {
+          "build_ns": 3378002770,
+          "cpp_sha256": "01a402ef4a391b092a1faceb74b4966e0a33092b62ec27ee71f80cdc23b084f7",
+          "cpp_bytes": 18188,
+          "executable_bytes": 27088,
+          "wall_ns": 11693412,
+          "user_us": 7489,
+          "system_us": 0,
+          "peak_bytes": 3850240,
+          "stdout_sha256": "1cb0466431819982ca36a8fc4ad996ef58f21267e0e64f0d5cd2685212bbe243"
+        }
+      }
+    },
+    "treemore": {
+      "modules": {
+        "graph": "eead41bf7f8c5073d68f2239e93ba63206d759b47f3a77bfd523242e456a5db4",
+        "collections": "62fabec25d1d47fbc8007a183d3e6fadaed570b80e88b39f910f315a37eb127b",
+        "treemore": "0a43da54605471c776f919cec6a2043879e69166d3b88a0ed61599b520dc6e08",
+        "rooted": "dc9e2200af2d9703f3c9705f8a92795e50f94f5b4088f9a79751be4099f68568",
+        "math": "d894cdd82c5de21d7157453e85a22e714d2355eb4eb352a303bac39af4392004",
+        "algorithm": "f0b6197034d50b128df6e7b21e14a607b9371de180713154067ecceda9a44d89"
+      },
+      "oracle_sha256": "cf790df0cb9605d182a1391e4e38be1be15de20b3092976b6b320a969a315e50",
+      "example_sha256": "64f8124cc3f6d2dd7c6cf5325e37bdeb47f92c275992f7861d8623691ababcbe",
+      "cases": {
+        "boundary": 12,
+        "random": 262,
+        "exhaustive": 449
+      },
+      "input_sha256": "8d967a41a53da4ad2c8de7fa4999e5f29f0400875368a5c0fc8009021d365e5d",
+      "profiles": {
+        "debug": {
+          "build_ns": 2106701027,
+          "cpp_sha256": "7b56f721633d6cd515af62b9e51ec0b8d6710cc52152e909c5eca41fb4a704a4",
+          "cpp_bytes": 32606,
+          "executable_bytes": 102664,
+          "wall_ns": 78789914,
+          "user_us": 74914,
+          "system_us": 0,
+          "peak_bytes": 4415488,
+          "stdout_sha256": "29cf661bc3a5f21e949e73570d3f6a025f6295af7d0f1e355ec99cdb75388db9"
+        },
+        "release": {
+          "build_ns": 3276399382,
+          "cpp_sha256": "bfc402c8e156acdc43aa2d6b45106ae6f27fc3d4b50fbdacd6f11a241f27332f",
+          "cpp_bytes": 30307,
+          "executable_bytes": 45176,
+          "wall_ns": 15609760,
+          "user_us": 9614,
+          "system_us": 0,
+          "peak_bytes": 4493312,
+          "stdout_sha256": "29cf661bc3a5f21e949e73570d3f6a025f6295af7d0f1e355ec99cdb75388db9"
         }
       }
     },
@@ -455,25 +800,25 @@
       "input_sha256": "9a0f6ac88fc6d47bf6632c152367fb6cb14f693b008f8ad4a0091e7d0a798414",
       "profiles": {
         "debug": {
-          "build_ns": 3323807719,
+          "build_ns": 2018470601,
           "cpp_sha256": "4bfd3d6430910aca326c95d670ee4ce922355609d69df128d873cf4f7daac182",
           "cpp_bytes": 30925,
           "executable_bytes": 74872,
-          "wall_ns": 76376819,
-          "user_us": 55397,
-          "system_us": 9232,
-          "peak_bytes": 3956736,
+          "wall_ns": 40540228,
+          "user_us": 27378,
+          "system_us": 9126,
+          "peak_bytes": 3915776,
           "stdout_sha256": "b544e9b56402fe223d0934efaf77c305fb5d1381484c0c8aaa558981a04f0ab9"
         },
         "release": {
-          "build_ns": 3767321561,
+          "build_ns": 2743481250,
           "cpp_sha256": "e7b9b1a11e9d73eb1b93a531c49144edc8efe38b71f87dbb945fae5de5170833",
           "cpp_bytes": 28397,
           "executable_bytes": 44208,
-          "wall_ns": 20425109,
-          "user_us": 19541,
+          "wall_ns": 13681217,
+          "user_us": 12942,
           "system_us": 0,
-          "peak_bytes": 3825664,
+          "peak_bytes": 3706880,
           "stdout_sha256": "b544e9b56402fe223d0934efaf77c305fb5d1381484c0c8aaa558981a04f0ab9"
         }
       }

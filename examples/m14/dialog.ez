@@ -1,0 +1,20 @@
+import ez.dialog
+
+# Opcodes are request, accepted reply, rejected reply and final answer.
+read cases: int
+repeat cases:
+    read budget, steps: int
+    d: int[dialog_size()] = 0
+    dialog_begin(d,budget)
+    write dialog_state(d), " ", dialog_remaining(d), " "
+    repeat steps:
+        read operation: int
+        ok = false
+        if operation == 1:
+            ok = dialog_request(d)
+        if operation == 2 or operation == 3:
+            ok = dialog_reply(d,operation == 2)
+        if operation == 4:
+            ok = dialog_finish(d)
+        write ok, " ", dialog_state(d), " ", dialog_remaining(d), " "
+    print ""

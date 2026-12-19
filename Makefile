@@ -16,6 +16,7 @@ test: build/ezc
 	python3 -B tests/test_sequences.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_numeric_types.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_scope.py --ezc build/ezc --cxx "$(CXX)"
+	python3 -B tests/test_m14.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_locations.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_local_checks.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_aggregates.py --ezc build/ezc --cxx "$(CXX)"
@@ -73,6 +74,11 @@ test: build/ezc
 	python3 tests/test_dimensions.py --ezc build/ezc --cxx "$(CXX)"
 clean:
 	rm -rf build
+
+.PHONY: test-ps
+test-ps: build/ezc
+	python3 -B tests/test_35159.py --ezc build/ezc --cxx "$(CXX)"
+	python3 -B tests/test_m14_applications.py --ezc build/ezc --cxx "$(CXX)" --out "$$(mktemp -d build/apps-XXXXXX)/report.json"
 
 .PHONY: test-cross
 test-cross: build/ezc

@@ -1,0 +1,16 @@
+from ez.data import xor_add, xor_best
+
+read cases: int
+repeat cases:
+    read n: int
+    width = 31
+    trie: int[2*(width*(n+1)+2)] = 0
+    prefix = 0
+    answer = 0
+    xor_add(trie,width,0)
+    repeat n:
+        read x: int
+        prefix = bit_xor(prefix,x)
+        maximize answer, xor_best(trie,width,prefix)
+        xor_add(trie,width,prefix)
+    print answer

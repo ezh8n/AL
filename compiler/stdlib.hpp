@@ -2,6 +2,333 @@
 #pragma once
 #include <string_view>
 inline std::string_view standardSource(std::string_view key) {
+    if (key == "ez.advanced") return R"ezlib(# Implicit treap. Handles are offsets. Zero is the empty tree.
+# Header: next offset, PRNG state, free head. Node: left/right/priority,
+# size, value, sum, pending addition, reverse flag.
+fn seq_storage(capacity: int) -> int:
+    assert capacity >= 0
+    return 3+8*capacity
+
+fn seq_init(t: mut int[], seed: int) -> void:
+    assert 1 <= seed and seed < 2147483647 and lo(t) == 0
+    t[0] = 3
+    t[1] = seed
+    t[2] = 0
+
+fn seq_size(t: int[], p: int) -> int:
+    if p == 0:
+        return 0
+    return t[p+3]
+
+fn _total(t: int[], p: int) -> int:
+    if p == 0:
+        return 0
+    return t[p+5]
+
+fn _fix(t: mut int[], p: int) -> void:
+    a = t[p]
+    b = t[p+1]
+    t[p+3] = 1+seq_size(t,a)+seq_size(t,b)
+    t[p+5] = t[p+4]+_total(t,a)+_total(t,b)
+
+fn _tag(t: mut int[], p: int, delta: int, flip: int) -> void:
+    if p != 0:
+        t[p+4] += delta
+        t[p+5] += delta*t[p+3]
+        t[p+6] += delta
+        if flip != 0:
+            old = t[p]
+            t[p] = t[p+1]
+            t[p+1] = old
+            t[p+7] = 1-t[p+7]
+
+fn _spread(t: mut int[], p: int) -> void:
+    if t[p+6] != 0 or t[p+7] != 0:
+        a = t[p]
+        b = t[p+1]
+        delta = t[p+6]
+        flip = t[p+7]
+        _tag(t,a,delta,flip)
+        _tag(t,b,delta,flip)
+        t[p+6] = 0
+        t[p+7] = 0
+
+# Consume root, writing the first k and remaining elements to out[0], out[1].
+fn seq_split(t: mut int[], root: int, k: int, out: mut int[]) -> void:
+    assert 0 <= k and k <= seq_size(t,root)
+    if root == 0:
+        out[0] = 0
+        out[1] = 0
+    else:
+        _spread(t,root)
+        a = t[root]
+        b = t[root+1]
+        left = seq_size(t,a)
+        if k <= left:
+            seq_split(t,a,k,out)
+            t[root] = out[1]
+            out[1] = root
+        else:
+            seq_split(t,b,k-left-1,out)
+            t[root+1] = out[0]
+            out[0] = root
+        _fix(t,root)
+
+# Merge two disjoint trees in sequence order. Break priority ties by handle.
+fn seq_merge(t: mut int[], a: int, b: int) -> int:
+    if a == 0 or b == 0:
+        return a+b
+    assert a != b
+    if t[a+2] > t[b+2] or (t[a+2] == t[b+2] and a < b):
+        _spread(t,a)
+        child = t[a+1]
+        joined = seq_merge(t,child,b)
+        t[a+1] = joined
+        _fix(t,a)
+        return a
+    _spread(t,b)
+    child = t[b]
+    joined = seq_merge(t,a,child)
+    t[b] = joined
+    _fix(t,b)
+    return b
+
+fn seq_insert(t: mut int[], root: int, k: int, value: int) -> int:
+    p = t[2]
+    if p == 0:
+        p = t[0]
+        assert p+8 <= len(t)
+        t[0] += 8
+    else:
+        t[2] = t[p]
+    t[1] = (t[1]*48271)%2147483647
+    t[p] = 0
+    t[p+1] = 0
+    t[p+2] = t[1]
+    t[p+3] = 1
+    t[p+4] = value
+    t[p+5] = value
+    t[p+6] = 0
+    t[p+7] = 0
+    parts: int[2] = 0
+    seq_split(t,root,k,parts)
+    prefix = seq_merge(t,parts[0],p)
+    return seq_merge(t,prefix,parts[1])
+
+fn seq_erase(t: mut int[], root: int, k: int) -> int:
+    assert 0 <= k and k < seq_size(t,root)
+    parts: int[2] = 0
+    seq_split(t,root,k,parts)
+    prefix = parts[0]
+    tail = parts[1]
+    seq_split(t,tail,1,parts)
+    old = parts[0]
+    t[old] = t[2]
+    t[2] = old
+    return seq_merge(t,prefix,parts[1])
+
+# The original root is restored uniquely since the order and priorities
+# are unchanged for sums, and the highest-priority node survives each edit.
+fn _interval(t: mut int[], root: int, l: int, r: int, delta: int, flip: int) -> int:
+    assert 0 <= l and l <= r and r <= seq_size(t,root)
+    parts: int[2] = 0
+    seq_split(t,root,r,parts)
+    tail = parts[1]
+    frontpart = parts[0]
+    seq_split(t,frontpart,l,parts)
+    mid = parts[1]
+    answer = _total(t,mid)
+    _tag(t,mid,delta,flip)
+    first = seq_merge(t,parts[0],mid)
+    restored = seq_merge(t,first,tail)
+    assert restored == root
+    return answer
+
+fn seq_add(t: mut int[], root: int, l: int, r: int, delta: int) -> void:
+    previous = _interval(t,root,l,r,delta,0)
+
+fn seq_reverse(t: mut int[], root: int, l: int, r: int) -> void:
+    previous = _interval(t,root,l,r,0,1)
+
+fn seq_sum(t: mut int[], root: int, l: int, r: int) -> int:
+    return _interval(t,root,l,r,0,0)
+
+# Segment tree beats. Header stores n. Fields per node: sum, largest,
+# second largest, maximum count, smallest, second smallest, minimum count, add.
+fn clamp_storage(n: int) -> int:
+    assert n > 0
+    leaves = 1
+    while leaves < n:
+        leaves *= 2
+    return 16*leaves
+
+fn _combine(t: mut int[], p: int) -> void:
+    a = 2*p
+    b = a+8
+    t[p] = t[a]+t[b]
+    if t[a+1] < t[b+1]:
+        a,b = b,a
+    t[p+1] = t[a+1]
+    t[p+3] = t[a+3]
+    if t[a+1] == t[b+1]:
+        t[p+2] = max(t[a+2],t[b+2])
+        t[p+3] += t[b+3]
+    else:
+        t[p+2] = max(t[a+2],t[b+1])
+    if t[a+4] > t[b+4]:
+        a,b = b,a
+    t[p+4] = t[a+4]
+    t[p+6] = t[a+6]
+    if t[a+4] == t[b+4]:
+        t[p+5] = min(t[a+5],t[b+5])
+        t[p+6] += t[b+6]
+    else:
+        t[p+5] = min(t[a+5],t[b+4])
+    t[p+7] = 0
+
+fn _build(t: mut int[], a: int[], p: int, l: int, r: int) -> void:
+    if l+1 == r:
+        x = a[lo(a)+l]
+        assert -4000000000000000000 < x and x < 4000000000000000000
+        t[p] = x
+        t[p+1] = x
+        t[p+2] = -4000000000000000000
+        t[p+3] = 1
+        t[p+4] = x
+        t[p+5] = 4000000000000000000
+        t[p+6] = 1
+        t[p+7] = 0
+    else:
+        mid = (l+r)/2
+        _build(t,a,2*p,l,mid)
+        _build(t,a,2*p+8,mid,r)
+        _combine(t,p)
+
+fn clamp_init(t: mut int[], a: int[]) -> void:
+    assert lo(t) == 0 and len(t) >= clamp_storage(len(a))
+    t[0] = len(a)
+    _build(t,a,8,0,len(a))
+
+fn _lower_max(t: mut int[], p: int, x: int) -> void:
+    old = t[p+1]
+    if old > x:
+        assert t[p+2] < x
+        t[p] += (x-old)*t[p+3]
+        if t[p+4] == old:
+            t[p+4] = x
+        if t[p+5] == old:
+            t[p+5] = x
+        t[p+1] = x
+
+fn _raise_min(t: mut int[], p: int, x: int) -> void:
+    old = t[p+4]
+    if old < x:
+        assert x < t[p+5]
+        t[p] += (x-old)*t[p+6]
+        if t[p+1] == old:
+            t[p+1] = x
+        if t[p+2] == old:
+            t[p+2] = x
+        t[p+4] = x
+
+fn _shift(t: mut int[], p: int, length: int, x: int) -> void:
+    t[p] += x*length
+    t[p+1] += x
+    if t[p+2] != -4000000000000000000:
+        t[p+2] += x
+    t[p+4] += x
+    if t[p+5] != 4000000000000000000:
+        t[p+5] += x
+    assert -4000000000000000000 < t[p+4] and t[p+1] < 4000000000000000000
+    t[p+7] += x
+
+fn _down(t: mut int[], p: int, l: int, r: int) -> void:
+    mid = (l+r)/2
+    delta = t[p+7]
+    high = t[p+1]
+    low = t[p+4]
+    if delta != 0:
+        _shift(t,2*p,mid-l,delta)
+        _shift(t,2*p+8,r-mid,delta)
+        t[p+7] = 0
+    for i in 0..<2:
+        child = 2*p+8*i
+        _lower_max(t,child,high)
+        _raise_min(t,child,low)
+
+fn _modify(t: mut int[], p: int, l: int, r: int, a: int, b: int, op: int, x: int) -> void:
+    pending = a < b and l < b and a < r
+    if op == 1 and t[p+1] <= x:
+        pending = false
+    if op == 2 and t[p+4] >= x:
+        pending = false
+    if pending and a <= l and r <= b:
+        if op == 0:
+            _shift(t,p,r-l,x)
+            pending = false
+        if op == 1 and t[p+2] < x:
+            _lower_max(t,p,x)
+            pending = false
+        if op == 2 and x < t[p+5]:
+            _raise_min(t,p,x)
+            pending = false
+    if pending:
+        _down(t,p,l,r)
+        mid = (l+r)/2
+        _modify(t,2*p,l,mid,a,b,op,x)
+        _modify(t,2*p+8,mid,r,a,b,op,x)
+        _combine(t,p)
+
+fn _clamp_range(t: int[], l: int, r: int) -> void:
+    assert 0 <= l and l <= r and r <= t[0]
+
+fn clamp_add(t: mut int[], l: int, r: int, x: int) -> void:
+    _clamp_range(t,l,r)
+    _modify(t,8,0,t[0],l,r,0,x)
+
+fn clamp_chmin(t: mut int[], l: int, r: int, x: int) -> void:
+    _clamp_range(t,l,r)
+    assert -4000000000000000000 < x and x < 4000000000000000000
+    _modify(t,8,0,t[0],l,r,1,x)
+
+fn clamp_chmax(t: mut int[], l: int, r: int, x: int) -> void:
+    _clamp_range(t,l,r)
+    assert -4000000000000000000 < x and x < 4000000000000000000
+    _modify(t,8,0,t[0],l,r,2,x)
+
+fn _query(t: mut int[], p: int, l: int, r: int, a: int, b: int, op: int) -> int:
+    if a <= l and r <= b:
+        return t[p+op]
+    mid = (l+r)/2
+    _down(t,p,l,r)
+    if b <= mid:
+        return _query(t,2*p,l,mid,a,b,op)
+    if mid <= a:
+        return _query(t,2*p+8,mid,r,a,b,op)
+    x = _query(t,2*p,l,mid,a,b,op)
+    y = _query(t,2*p+8,mid,r,a,b,op)
+    if op == 1:
+        return max(x,y)
+    if op == 4:
+        return min(x,y)
+    return x+y
+
+fn clamp_sum(t: mut int[], l: int, r: int) -> int:
+    _clamp_range(t,l,r)
+    if l == r:
+        return 0
+    return _query(t,8,0,t[0],l,r,0)
+
+fn clamp_min(t: mut int[], l: int, r: int) -> int:
+    _clamp_range(t,l,r)
+    assert l < r
+    return _query(t,8,0,t[0],l,r,4)
+
+fn clamp_max(t: mut int[], l: int, r: int) -> int:
+    _clamp_range(t,l,r)
+    assert l < r
+    return _query(t,8,0,t[0],l,r,1)
+)ezlib";
     if (key == "ez.algorithm") return R"ezlib(fn lower_bound(a: int[], x: int) -> int:
     l = lo(a)
     r = end(a)
@@ -883,6 +1210,853 @@ fn choose<T,Before>(a: T, b: T) -> T:
     if Before(b,a):
         return b
     return a
+)ezlib";
+    if (key == "ez.countmore") return R"ezlib(# Integer PS identities. Closed-form periods apply only to the stated bases.
+from ez.comb import fibonacci
+from ez.math import floor_div, mod_normalize
+
+fn fibonacci_sum(n: int, m: int) -> int:
+    assert n >= 0 and m >= 1 and m <= 2000000000
+    if n == 0:
+        return 0
+    return (2*fibonacci(n,m)+fibonacci(n-1,m)+m-1)%m
+
+fn fibonacci_square_sum(n: int, m: int) -> int:
+    assert n >= 0 and m >= 1 and m <= 2000000000
+    if n == 0:
+        return 0
+    f = fibonacci(n,m)
+    return f*((f+fibonacci(n-1,m))%m)%m
+
+fn fibonacci_gcd(a: int, b: int, m: int) -> int:
+    assert a >= 0 and b >= 0 and m >= 1 and m <= 2000000000
+    return fibonacci(gcd(a,b),m)
+
+fn pisano_power(base: int, e: int) -> int:
+    assert (base == 2 or base == 5 or base == 10) and e > 0
+    if base == 10:
+        if e == 1:
+            return 60
+        if e == 2:
+            return 300
+        period = 1500
+        repeat e-3:
+            period *= 10
+        return period
+    result = 3
+    if base == 5:
+        result = 20
+    repeat e-1:
+        result *= base
+    return result
+
+# Return (g,x,y) with g >= 0 and a*x + b*y = g.
+fn extended_gcd(a: int, b: int) -> Tuple<int,int,int>:
+    assert abs(a) <= 1000000000 and abs(b) <= 1000000000
+    d = abs(a)
+    r = abs(b)
+    x = 1
+    y = 0
+    s = 0
+    t = 1
+    while r > 0:
+        q = d/r
+        d,r = r,d%r
+        x,s = s,x-q*s
+        y,t = t,y-q*t
+    if a < 0:
+        x = -x
+    if b < 0:
+        y = -y
+    return Tuple(d,x,y)
+
+fn mod_inverse(a: int, m: int) -> int:
+    assert m >= 1 and m <= 1000000000
+    z = extended_gcd(mod_normalize(a,m),m)
+    if z._0 != 1:
+        return -1
+    return mod_normalize(z._1,m)
+
+# Intersection of two periodic schedules. An empty intersection returns (-1,0).
+fn crt_merge(a: int, m: int, b: int, n: int) -> Pair<int,int>:
+    assert m >= 1 and m <= 1000000000 and n >= 1 and n <= 1000000000
+    first = mod_normalize(a,m)
+    delta = mod_normalize(b,n)-first
+    z = extended_gcd(m,n)
+    if delta%z._0 != 0:
+        return Pair(-1,0)
+    width = n/z._0
+    step = mod_normalize(delta/z._0*z._1,width)
+    return Pair(first+m*step,m*width)
+
+# Sum floor((a*i+b)/m), 0 <= i < n. Remove the signed integer parts first.
+fn floor_sum(n: int, m: int, a: int, b: int) -> int:
+    assert n >= 0 and n <= 1000000 and m >= 1 and m <= 1000000
+    assert abs(a) <= 1000000 and abs(b) <= 1000000
+    length = n
+    divisor = m
+    slope = a
+    offset = b
+    result = 0
+    while length > 0:
+        result += length*(length-1)/2*floor_div(slope,divisor)
+        result += length*floor_div(offset,divisor)
+        slope = mod_normalize(slope,divisor)
+        offset = mod_normalize(offset,divisor)
+        y = slope*length+offset
+        if y < divisor:
+            break
+        length = y/divisor
+        offset = y%divisor
+        divisor,slope = slope,divisor
+    return result
+
+# Zero-based tables through len(spf)-1. Index 0 is unused. Return the prime count.
+fn linear_sieve(spf: mut int[], phi: mut int[], mu: mut int[]) -> int:
+    assert lo(spf) == 0 and lo(phi) == 0 and lo(mu) == 0
+    assert len(spf) >= 1 and len(spf) == len(phi) and len(spf) == len(mu)
+    n = len(spf)-1
+    primes: int[n] = 0
+    for i in indices(spf):
+        spf[i] = 0
+    phi[0] = 0
+    mu[0] = 0
+    if n > 0:
+        phi[1] = 1
+        mu[1] = 1
+    count = 0
+    for i in 2..=n:
+        if spf[i] == 0:
+            primes[count] = i
+            count += 1
+            spf[i] = i
+            phi[i] = i-1
+            mu[i] = -1
+        for j in 0..<count:
+            p = primes[j]
+            if p > n/i:
+                break
+            k = p*i
+            spf[k] = p
+            if p == spf[i]:
+                phi[k] = phi[i]*p
+                mu[k] = 0
+                break
+            phi[k] = phi[i]*(p-1)
+            mu[k] = -mu[i]
+    return count
+
+fn dirichlet_convolution(f: int[], g: int[], out: mut int[]) -> void:
+    assert lo(f) == 0 and lo(g) == 0 and lo(out) == 0
+    assert len(out) >= 1 and len(f) == len(out) and len(g) == len(out)
+    n = len(out)-1
+    for i in indices(out):
+        out[i] = 0
+    for d in 1..=n:
+        for k in 1..=n/d:
+            out[d*k] += f[d]*g[k]
+
+# If sums[n] = sum(f[d] for d dividing n), recover f using the table of mu.
+fn mobius_invert(sums: int[], mu: int[], out: mut int[]) -> void:
+    dirichlet_convolution(sums,mu,out)
+
+fn quotient_end(n: int, left: int) -> int:
+    assert left >= 1 and left <= n
+    return n/(n/left)
+
+fn quotient_sum(n: int) -> int:
+    assert n >= 0 and n <= 1000000000
+    result = 0
+    left = 1
+    while left <= n:
+        right = quotient_end(n,left)
+        result += (right-left+1)*(n/left)
+        left = right+1
+    return result
+
+fn coprime_pairs(a: int, b: int, prefix_mu: int[]) -> int:
+    assert a > 0 and b > 0 and a <= 1000000000 and b <= 1000000000
+    assert lo(prefix_mu) == 0 and len(prefix_mu) > min(a,b)
+    left = 1
+    result = 0
+    while left <= min(a,b):
+        right = min(quotient_end(a,left),quotient_end(b,left))
+        result += (prefix_mu[right]-prefix_mu[left-1])*(a/left)*(b/left)
+        left = right+1
+    return result
+
+# For x = floor(n/k) above the cutoff, n/x uniquely identifies the quotient.
+fn _summatory(n: int, x: int, phi: int[], mu: int[], ps: mut int[], ms: mut int[]) -> Pair<int,int>:
+    if x < len(phi):
+        return Pair(phi[x],mu[x])
+    key = n/x
+    if ps[key] > 0:
+        return Pair(ps[key],ms[key])
+    p = x*(x+1)/2
+    m = 1
+    left = 2
+    while left <= x:
+        right = quotient_end(x,left)
+        child = _summatory(n,x/left,phi,mu,ps,ms)
+        p -= (right-left+1)*child.first
+        m -= (right-left+1)*child.second
+        left = right+1
+    ps[key] = p
+    ms[key] = m
+    return Pair(p,m)
+
+# Prefix sums of phi and mu, inclusive.
+fn dujiao(n: int) -> Pair<int,int>:
+    assert n >= 0 and n <= 100000000
+    if n == 0:
+        return Pair(0,0)
+    cut = 1
+    while cut*cut*cut < n*n:
+        cut += 1
+    spf: int[cut+1] = 0
+    phi: int[cut+1] = 0
+    mu: int[cut+1] = 0
+    ignored = linear_sieve(spf,phi,mu)
+    for i in 1..=cut:
+        phi[i] += phi[i-1]
+        mu[i] += mu[i-1]
+    ps: int[n/(cut+1)+1] = 0
+    ms: int[n/(cut+1)+1] = 0
+    return _summatory(n,n,phi,mu,ps,ms)
+
+# The caller supplies each distinct prime divisor once.
+fn totient_single(n: int, primes: int[]) -> int:
+    assert n > 0
+    result = n
+    for i in indices(primes):
+        p = primes[i]
+        assert p >= 2 and n%p == 0
+        result -= result/p
+    return result
+)ezlib";
+    if (key == "ez.data") return R"ezlib(from ez.algorithm import sort
+
+# Predeclare update coordinates (xs, ys). A row of the outer Fenwick
+# stores a sorted bucket and a local, zero-based Fenwick tree.
+fn fw_prepare(xs: int[], ys: int[], offsets: mut int[], keys: mut int[]) -> int:
+    n = len(offsets)-2
+    assert len(xs) == len(ys)
+    for i in indices(offsets):
+        offsets[i] = 0
+    for i in indices(xs):
+        p = xs[i]+1
+        assert 1 <= p <= n
+        while p <= n:
+            offsets[p+1] += 1
+            p += lowbit(p)
+    next: int[n+1] = 0
+    for i in 1..=n:
+        offsets[i+1] += offsets[i]
+        next[i] = offsets[i]
+    assert offsets[n+1] <= len(keys)
+    for i in indices(xs):
+        p = xs[i]+1
+        while p <= n:
+            keys[next[p]] = ys[i]
+            next[p] += 1
+            p += lowbit(p)
+    for i in 1..=n:
+        bucket: int[offsets[i+1]-offsets[i]] = 0
+        for j in indices(bucket):
+            bucket[j] = keys[offsets[i]+j]
+        sort(bucket)
+        for j in indices(bucket):
+            keys[offsets[i]+j] = bucket[j]
+    return offsets[n+1]
+
+fn _position(off: int[], keys: int[], p: int, y: int) -> int:
+    l = off[p]
+    r = off[p+1]
+    while l < r:
+        mid = l+(r-l)/2
+        if keys[mid] < y:
+            l = mid+1
+        else:
+            r = mid
+    return l
+
+fn fw_point(off: int[], keys: int[], bit: mut int[], x: int, y: int, delta: int) -> void:
+    p = x+1
+    assert 1 <= p <= len(off)-2
+    while p <= len(off)-2:
+        at = _position(off,keys,p,y)
+        assert at < off[p+1] and keys[at] == y
+        k = at-off[p]+1
+        while k <= off[p+1]-off[p]:
+            bit[off[p]+k-1] += delta
+            k += lowbit(k)
+        p += lowbit(p)
+
+fn _prefix(off: int[], keys: int[], bit: int[], x: int, y: int) -> int:
+    assert 0 <= x <= len(off)-2
+    p = x
+    answer = 0
+    while p > 0:
+        k = _position(off,keys,p,y)-off[p]
+        while k > 0:
+            answer += bit[off[p]+k-1]
+            k -= lowbit(k)
+        p -= lowbit(p)
+    return answer
+
+fn fw_rect(off: int[], keys: int[], bit: int[], l: int, b: int, r: int, t: int) -> int:
+    assert l <= r and b <= t
+    return _prefix(off,keys,bit,r,t)-_prefix(off,keys,bit,l,t)-_prefix(off,keys,bit,r,b)+_prefix(off,keys,bit,l,b)
+
+# Segment tree beats for nonnegative data. Per node: sum, max, second, multiplicity.
+fn _join(a: mut int[], i: int) -> void:
+    x = 2*i
+    y = x+4
+    if a[x+1] < a[y+1]:
+        x, y = y, x
+    a[i] = a[x]+a[y]
+    a[i+1] = a[x+1]
+    a[i+3] = a[x+3]
+    if a[x+1] == a[y+1]:
+        a[i+2] = max(a[x+2],a[y+2])
+        a[i+3] += a[y+3]
+    else:
+        a[i+2] = max(a[x+2],a[y+1])
+
+fn beats_build(a: mut int[], src: int[], i: int, l: int, r: int) -> void:
+    assert l < r
+    if l+1 == r:
+        assert src[l] >= 0
+        a[i] = src[l]
+        a[i+1] = src[l]
+        a[i+2] = -1
+        a[i+3] = 1
+    else:
+        mid = (l+r)/2
+        beats_build(a,src,2*i,l,mid)
+        beats_build(a,src,2*i+4,mid,r)
+        _join(a,i)
+
+fn _cap(a: mut int[], i: int, v: int) -> void:
+    if a[i+1] > v:
+        assert a[i+2] < v
+        a[i] -= (a[i+1]-v)*a[i+3]
+        a[i+1] = v
+
+fn _push(a: mut int[], i: int) -> void:
+    v = a[i+1]
+    _cap(a,2*i,v)
+    _cap(a,2*i+4,v)
+
+fn beats_cap(a: mut int[], i: int, l: int, r: int, first: int, stop: int, v: int) -> void:
+    assert v >= 0
+    if l < stop and first < r and a[i+1] > v:
+        if first <= l and r <= stop and a[i+2] < v:
+            _cap(a,i,v)
+        else:
+            _push(a,i)
+            mid = (l+r)/2
+            beats_cap(a,2*i,l,mid,first,stop,v)
+            beats_cap(a,2*i+4,mid,r,first,stop,v)
+            _join(a,i)
+
+fn beats_sum(a: mut int[], i: int, l: int, r: int, first: int, stop: int) -> int:
+    if first >= r or stop <= l:
+        return 0
+    if first <= l and r <= stop:
+        return a[i]
+    _push(a,i)
+    mid = (l+r)/2
+    return beats_sum(a,2*i,l,mid,first,stop)+beats_sum(a,2*i+4,mid,r,first,stop)
+
+# Persistent point addition. Root 0 denotes a shared all-zero subtree.
+fn version_add(a: mut int[], root: int, l: int, r: int, p: int, delta: int) -> int:
+    assert l <= p < r
+    a[0] += 1
+    node = 3*a[0]
+    if root > 0:
+        for i in 0..<3:
+            a[node+i] = a[root+i]
+    a[node+2] += delta
+    if r-l > 1:
+        mid = l+(r-l)/2
+        k = node+when(p<mid,0,1)
+        child = a[k]
+        updated = version_add(a,child,when(p<mid,l,mid),when(p<mid,mid,r),p,delta)
+        a[k] = updated
+    return node
+
+fn version_sum(a: int[], root: int, l: int, r: int, first: int, stop: int) -> int:
+    if root == 0 or first >= r or stop <= l:
+        return 0
+    if first <= l and r <= stop:
+        return a[root+2]
+    mid = l+(r-l)/2
+    return version_sum(a,a[root],l,mid,first,stop)+version_sum(a,a[root+1],mid,r,first,stop)
+
+# Ordered splay and link-cut use one layout. Nodes are numbered from 1.
+# left, right, parent/path-parent, reversed, own value, sum, size.
+fn _aux_root(t: int[], x: int) -> bool:
+    p = t[7*x+2]
+    return p == 0 or (t[7*p] != x and t[7*p+1] != x)
+
+fn _pull(t: mut int[], x: int) -> void:
+    i = 7*x
+    l = 7*t[i]
+    r = 7*t[i+1]
+    t[i+5] = t[l+5]+t[i+4]+t[r+5]
+    t[i+6] = t[l+6]+1+t[r+6]
+
+fn _reverse(t: mut int[], x: int) -> void:
+    if x > 0:
+        i = 7*x
+        tmp = t[i]
+        t[i] = t[i+1]
+        t[i+1] = tmp
+        t[i+3] = 1-t[i+3]
+
+fn _down(t: mut int[], x: int) -> void:
+    if t[7*x+3] == 1:
+        l = t[7*x]
+        r = t[7*x+1]
+        _reverse(t,l)
+        _reverse(t,r)
+        t[7*x+3] = 0
+
+fn _rotate(t: mut int[], x: int) -> void:
+    p = t[7*x+2]
+    g = t[7*p+2]
+    d = when(t[7*p+1] == x,1,0)
+    b = t[7*x+1-d]
+    if not _aux_root(t,p):
+        k = 7*g+when(t[7*g+1] == p,1,0)
+        t[k] = x
+    t[7*x+2] = g
+    t[7*x+1-d] = p
+    t[7*p+2] = x
+    t[7*p+d] = b
+    if b > 0:
+        t[7*b+2] = p
+    _pull(t,p)
+    _pull(t,x)
+
+fn _splay(t: mut int[], path: mut int[], x: int) -> void:
+    h = 0
+    v = x
+    while not _aux_root(t,v):
+        path[h] = v
+        h += 1
+        v = t[7*v+2]
+    _down(t,v)
+    while h > 0:
+        h -= 1
+        _down(t,path[h])
+    while not _aux_root(t,x):
+        p = t[7*x+2]
+        if not _aux_root(t,p):
+            g = t[7*p+2]
+            same = (t[7*g] == p) == (t[7*p] == x)
+            _rotate(t,when(same,p,x))
+        _rotate(t,x)
+    _pull(t,x)
+
+fn splay_rank(t: mut int[], path: mut int[], root: int, rank: int) -> int:
+    v = root
+    k = rank
+    assert 0 <= k < t[7*v+6]
+    while v != 0:
+        _down(t,v)
+        size_left = t[7*t[7*v]+6]
+        if k == size_left:
+            _splay(t,path,v)
+            return v
+        if k < size_left:
+            v = t[7*v]
+        else:
+            k -= size_left+1
+            v = t[7*v+1]
+    return 0
+
+fn _access(t: mut int[], path: mut int[], x: int) -> void:
+    v = x
+    last = 0
+    while v != 0:
+        _splay(t,path,v)
+        t[7*v+1] = last
+        _pull(t,v)
+        last = v
+        v = t[7*v+2]
+    _splay(t,path,x)
+
+fn _expose(t: mut int[], path: mut int[], x: int, y: int) -> void:
+    assert x > 0 and y > 0
+    _access(t,path,x)
+    _reverse(t,x)
+    _access(t,path,y)
+
+fn forest_link(t: mut int[], path: mut int[], x: int, y: int) -> void:
+    _expose(t,path,x,y)
+    assert x != y and t[7*x+2] == 0
+    t[7*x+2] = y
+
+fn forest_cut(t: mut int[], path: mut int[], x: int, y: int) -> void:
+    _expose(t,path,x,y)
+    assert t[7*y] == x and t[7*x+1] == 0
+    t[7*y] = 0
+    t[7*x+2] = 0
+    _pull(t,y)
+
+fn forest_sum(t: mut int[], path: mut int[], x: int, y: int) -> int:
+    _expose(t,path,x,y)
+    assert x == y or t[7*x+2] != 0
+    return t[7*y+5]
+
+# Implicit treap. Each node has left, right, heap priority, value, size.
+fn _fix(t: mut int[], v: int) -> void:
+    i = 5*v
+    t[i+4] = 1+t[5*t[i]+4]+t[5*t[i+1]+4]
+
+fn treap_insert(t: mut int[], root: int, id: int, k: int, priority: int, value: int) -> int:
+    assert id > 0 and 0 <= k <= t[5*root+4]
+    if root == 0:
+        t[5*id+2] = priority
+        t[5*id+3] = value
+        t[5*id+4] = 1
+        return id
+    l = t[5*t[5*root]+4]
+    d = when(k<=l,0,1)
+    child = t[5*root+d]
+    v = treap_insert(t,child,id,k-d*(l+1),priority,value)
+    if t[5*v+2] > t[5*root+2]:
+        t[5*root+d] = t[5*v+1-d]
+        t[5*v+1-d] = root
+        _fix(t,root)
+        _fix(t,v)
+        return v
+    t[5*root+d] = v
+    _fix(t,root)
+    return root
+
+fn treap_at(t: int[], root: int, rank: int) -> int:
+    assert 0 <= rank < t[5*root+4]
+    k = rank
+    v = root
+    while v != 0:
+        l = t[5*t[5*v]+4]
+        if k == l:
+            return t[5*v+3]
+        if k < l:
+            v = t[5*v]
+        else:
+            k -= l+1
+            v = t[5*v+1]
+    return 0
+
+fn xor_add(t: mut int[], width: int, x: int) -> void:
+    assert 1 <= width <= 63 and x >= 0 and shr(x,width) == 0
+    if t[0] == 0:
+        t[0] = 1
+    node = 1
+    k = width
+    while k > 0:
+        k -= 1
+        i = 2*node+bit_and(shr(x,k),1)
+        if t[i] == 0:
+            t[0] += 1
+            t[i] = t[0]
+        node = t[i]
+
+fn xor_best(t: int[], width: int, x: int) -> int:
+    assert t[0] > 1 and 1 <= width <= 63 and x >= 0 and shr(x,width) == 0
+    node = 1
+    k = width
+    answer = 0
+    while k > 0:
+        k -= 1
+        d = bit_and(shr(x,k),1)
+        preferred = t[2*node+1-d]
+        answer *= 2
+        if preferred > 0:
+            node = preferred
+            answer += 1
+        else:
+            node = t[2*node+d]
+    return answer
+
+# Values are dense ranks in [0,n). Intervals use half-open endpoints.
+fn mo_distinct(a: int[], l: int[], r: int[], width: int, out: mut int[]) -> void:
+    n = len(a)
+    q = len(l)
+    assert q == len(r) and q == len(out) and width > 0
+    order: int[q] = 0
+    for i in 0..<q:
+        assert 0 <= l[i] <= r[i] <= n
+        order[i] = ((l[i]/width)*(n+1)+r[i])*q+i
+    sort(order)
+    freq: int[n] = 0
+    x = 0
+    y = 0
+    total = 0
+    for j in 0..<q:
+        i = order[j]%q
+        while x > l[i]:
+            x -= 1
+            freq[a[x]] += 1
+            total += when(freq[a[x]] == 1,1,0)
+        while y < r[i]:
+            freq[a[y]] += 1
+            total += when(freq[a[y]] == 1,1,0)
+            y += 1
+        while x < l[i]:
+            freq[a[x]] -= 1
+            total -= when(freq[a[x]] == 0,1,0)
+            x += 1
+        while y > r[i]:
+            y -= 1
+            freq[a[y]] -= 1
+            total -= when(freq[a[y]] == 0,1,0)
+        out[i] = total
+
+fn _change(tree: mut int[], z: int, delta: int) -> void:
+    k = z+1
+    while k < len(tree):
+        tree[k] += delta
+        k += lowbit(k)
+
+# First coordinate is input order. Merge by y, query prefix ranks by z.
+fn _divide(y: int[], z: int[], a: mut int[], tmp: mut int[], tree: mut int[], out: mut int[], l: int, r: int) -> void:
+    if l+1 < r:
+        m = (l+r)/2
+        _divide(y,z,a,tmp,tree,out,l,m)
+        _divide(y,z,a,tmp,tree,out,m,r)
+        x = l
+        j = m
+        for k in l..<r:
+            if x < m and (j == r or y[a[x]] <= y[a[j]]):
+                _change(tree,z[a[x]],1)
+                tmp[k] = a[x]
+                x += 1
+            else:
+                i = a[j]
+                b = z[i]+1
+                while b > 0:
+                    out[i] += tree[b]
+                    b -= lowbit(b)
+                tmp[k] = i
+                j += 1
+        for i in l..<m:
+            _change(tree,z[a[i]],-1)
+        for i in l..<r:
+            a[i] = tmp[i]
+
+fn cdq_count(y: int[], z: int[], out: mut int[]) -> void:
+    n = len(y)
+    assert n == len(z) and n == len(out)
+    a: int[n] = 0
+    tmp: int[n] = 0
+    tree: int[n+1] = 0
+    for i in 0..<n:
+        assert 0 <= z[i] < n
+        a[i] = i
+        out[i] = 0
+    _divide(y,z,a,tmp,tree,out,0,n)
+
+# The leaf differences of new minus old must all be nonnegative.
+fn version_kth(t: int[], old: int, new: int, l: int, r: int, k: int) -> int:
+    assert 0 <= k < t[new+2]-t[old+2] and l < r
+    if r == l+1:
+        return l
+    a = when(old==0,0,t[old])
+    b = when(new==0,0,t[new])
+    count = t[b+2]-t[a+2]
+    assert 0 <= count <= t[new+2]-t[old+2]
+    mid = l+(r-l)/2
+    if k < count:
+        return version_kth(t,a,b,l,mid,k)
+    return version_kth(t,t[old+1],t[new+1],mid,r,k-count)
+
+fn forest_set(t: mut int[], path: mut int[], x: int, value: int) -> void:
+    assert x > 0
+    _access(t,path,x)
+    t[7*x+4] = value
+    _pull(t,x)
+
+# Ordered multiset. Split after k elements. Handles of detached roots
+# have no parents and can be passed to join in the same order.
+fn splay_split(t: mut int[], path: mut int[], root: int, k: int, out: mut int[]) -> void:
+    assert 0 <= k <= t[7*root+6]
+    if k == 0:
+        out[0] = 0
+        out[1] = root
+    else:
+        v = splay_rank(t,path,root,k-1)
+        r = t[7*v+1]
+        t[7*v+1] = 0
+        if r > 0:
+            t[7*r+2] = 0
+        _pull(t,v)
+        out[0] = v
+        out[1] = r
+
+fn splay_join(t: mut int[], path: mut int[], left: int, right: int) -> int:
+    if left == 0:
+        return right
+    last = t[7*left+6]-1
+    v = splay_rank(t,path,left,last)
+    t[7*v+1] = right
+    if right > 0:
+        t[7*right+2] = v
+    _pull(t,v)
+    return v
+
+# out[0] is the new root, out[1] the number of strictly smaller keys.
+fn splay_lower(t: mut int[], path: mut int[], root: int, key: int, out: mut int[]) -> void:
+    v = root
+    last = 0
+    k = 0
+    while v > 0:
+        last = v
+        if t[7*v+4] < key:
+            k += t[7*t[7*v]+6]+1
+            v = t[7*v+1]
+        else:
+            v = t[7*v]
+    if last > 0:
+        _splay(t,path,last)
+    out[0] = last
+    out[1] = k
+
+fn splay_insert(t: mut int[], path: mut int[], root: int, id: int, key: int) -> int:
+    assert id > 0 and t[7*id+6] == 0
+    out: int[2] = 0
+    splay_lower(t,path,root,key,out)
+    x = out[0]
+    k = out[1]
+    splay_split(t,path,x,k,out)
+    t[7*id+4] = key
+    for d in 0..<2:
+        t[7*id+d] = out[d]
+        if out[d] != 0:
+            t[7*out[d]+2] = id
+    _pull(t,id)
+    return id
+
+fn splay_remove(t: mut int[], path: mut int[], root: int, k: int) -> int:
+    v = splay_rank(t,path,root,k)
+    l = t[7*v]
+    r = t[7*v+1]
+    if l > 0:
+        t[7*l+2] = 0
+    if r > 0:
+        t[7*r+2] = 0
+    for i in 0..<7:
+        t[7*v+i] = 0
+    return splay_join(t,path,l,r)
+
+# Counted trie (separate storage from xor_add). Missing deletion is atomic.
+fn xor_change(t: mut int[], width: int, x: int, delta: int) -> bool:
+    assert 1 <= width <= 63 and x >= 0 and shr(x,width) == 0
+    assert delta == -1 or delta == 1
+    if delta == -1:
+        probe = 1
+        w = width
+        while w > 0:
+            w -= 1
+            probe = t[3*probe+bit_and(shr(x,w),1)]
+            if probe == 0 or t[3*probe+2] == 0:
+                return false
+    if t[0] == 0:
+        t[0] = 1
+    node = 1
+    t[5] += delta
+    k = width
+    while k > 0:
+        k -= 1
+        i = 3*node+bit_and(shr(x,k),1)
+        if t[i] == 0:
+            t[0] += 1
+            t[i] = t[0]
+        node = t[i]
+        t[3*node+2] += delta
+    return true
+
+fn xor_extreme(t: int[], width: int, x: int, largest: bool) -> int:
+    assert 1 <= width <= 63 and x >= 0 and shr(x,width) == 0 and t[5] > 0
+    node = 1
+    k = width
+    value = 0
+    while k > 0:
+        k -= 1
+        d = bit_and(shr(x,k),1)
+        pick = when(largest,1-d,d)
+        child = t[3*node+pick]
+        if child == 0 or t[3*child+2] == 0:
+            pick = 1-pick
+        node = t[3*node+pick]
+        value = 2*value+when(pick==d,0,1)
+    return value
+
+fn xor_below(t: int[], width: int, x: int, threshold: int) -> int:
+    assert 1 <= width <= 63 and x >= 0 and shr(x,width) == 0
+    if threshold <= 0:
+        return 0
+    if shr(threshold,width) > 0:
+        return t[5]
+    node = 1
+    count = 0
+    k = width
+    while k > 0 and node != 0:
+        k -= 1
+        d = bit_and(shr(x,k),1)
+        if bit_and(shr(threshold,k),1) == 1:
+            count += t[3*t[3*node+d]+2]
+            d = 1-d
+        node = t[3*node+d]
+    return count
+)ezlib";
+    if (key == "ez.dialog") return R"ezlib(# Pure half-duplex protocol state. The caller performs actual I/O in main.
+# 0 = ready, 1 = waiting for one reply, 2 = answered, -1 = stopped.
+fn dialog_size() -> int:
+    return 2
+
+fn dialog_begin(d: mut int[], budget: int) -> void:
+    assert budget >= 0 and lo(d) == 0 and len(d) >= dialog_size()
+    d[0] = 0
+    d[1] = budget
+
+fn dialog_state(d: int[]) -> int:
+    return d[0]
+
+fn dialog_remaining(d: int[]) -> int:
+    return d[1]
+
+# Call immediately before query. Invalid transitions close a live session.
+fn dialog_request(d: mut int[]) -> bool:
+    if d[0] != 0 or d[1] == 0:
+        if d[0] != 2:
+            d[0] = -1
+        return false
+    d[1] -= 1
+    d[0] = 1
+    return true
+
+# Call after reading a reply. The protocol determines its validity.
+fn dialog_reply(d: mut int[], accepted: bool) -> bool:
+    if d[0] != 1 or not accepted:
+        if d[0] != 2:
+            d[0] = -1
+        return false
+    d[0] = 0
+    return true
+
+# No outstanding reply is allowed. The final answer consumes no query.
+fn dialog_finish(d: mut int[]) -> bool:
+    if d[0] != 0:
+        if d[0] != 2:
+            d[0] = -1
+        return false
+    d[0] = 2
+    return true
 )ezlib";
     if (key == "ez.dp") return R"ezlib(# Store the smallest possible tail at each length. Equal values replace a tail.
 fn _place(tails: int[], count: int, x: int) -> int:
@@ -2326,6 +3500,249 @@ fn kruskal_forest(g: int[], chosen: mut int[]) -> int:
             total += edge_weight(g,e)
     return total
 )ezlib";
+    if (key == "ez.plane") return R"ezlib(# Finite f64 coordinates. Keep length and oriented-area tolerances separate.
+fn plane_dot(x: f64, y: f64, u: f64, v: f64) -> f64:
+    return x*u+y*v
+
+fn plane_cross(x: f64, y: f64, u: f64, v: f64) -> f64:
+    return x*v-y*u
+
+fn _side(ax: f64, ay: f64, bx: f64, by: f64, x: f64, y: f64) -> f64:
+    return plane_cross(bx-ax,by-ay,x-ax,y-ay)
+
+fn plane_turn(ax: f64, ay: f64, bx: f64, by: f64, x: f64, y: f64, tolerance: f64) -> int:
+    assert tolerance >= f64(0)
+    d = _side(ax,ay,bx,by,x,y)
+    if d > tolerance:
+        return 1
+    if d < f64(0)-tolerance:
+        return -1
+    return 0
+
+fn _max(a: f64, b: f64) -> f64:
+    if a < b:
+        return b
+    return a
+
+fn _min(a: f64, b: f64) -> f64:
+    if a > b:
+        return b
+    return a
+
+fn _overlap(a: f64, b: f64, c: f64, d: f64, eps: f64) -> bool:
+    return _max(a,b)+eps >= _min(c,d) and _max(c,d)+eps >= _min(a,b)
+
+fn plane_segments(ax: f64, ay: f64, bx: f64, by: f64, cx: f64, cy: f64, dx: f64, dy: f64, length_eps: f64, area_eps: f64) -> bool:
+    assert length_eps >= f64(0) and area_eps >= f64(0)
+    if not _overlap(ax,bx,cx,dx,length_eps) or not _overlap(ay,by,cy,dy,length_eps):
+        return false
+    if plane_turn(ax,ay,bx,by,cx,cy,area_eps)*plane_turn(ax,ay,bx,by,dx,dy,area_eps) > 0:
+        return false
+    return plane_turn(cx,cy,dx,dy,ax,ay,area_eps)*plane_turn(cx,cy,dx,dy,bx,by,area_eps) <= 0
+
+# Empty output denotes a degenerate or nearly parallel pair.
+fn plane_intersection(ax: f64, ay: f64, bx: f64, by: f64, cx: f64, cy: f64, dx: f64, dy: f64, eps: f64, out: mut Vector<f64>) -> void:
+    assert eps >= f64(0)
+    clear(out)
+    d = plane_cross(bx-ax,by-ay,dx-cx,dy-cy)
+    if d > eps or d < f64(0)-eps:
+        t = plane_cross(cx-ax,cy-ay,dx-cx,dy-cy)/d
+        push_back(out,ax+t*(bx-ax))
+        push_back(out,ay+t*(by-ay))
+
+# Sort by exact comparisons of precomputed scalar keys, never by approximate
+# equality. Use ratios in [0,1] to avoid huge slopes near a coordinate axis.
+fn _octant(x: f64, y: f64) -> int:
+    if x == f64(0) and y == f64(0):
+        return -1
+    if y >= f64(0):
+        if x >= f64(0):
+            if x >= y:
+                return 0
+            return 1
+        if y >= f64(0)-x:
+            return 2
+        return 3
+    if x <= f64(0):
+        if x <= y:
+            return 4
+        return 5
+    if f64(0)-y >= x:
+        return 6
+    return 7
+
+fn _before(x: Vector<f64>, y: Vector<f64>, i: int, j: int, angular: bool) -> bool:
+    if angular:
+        a = _octant(x[i],y[i])
+        b = _octant(x[j],y[j])
+        if a != b:
+            return a < b
+        if a >= 0:
+            u = _max(x[i],f64(0)-x[i])
+            v = _max(y[i],f64(0)-y[i])
+            p = _max(x[j],f64(0)-x[j])
+            q = _max(y[j],f64(0)-y[j])
+            s = _min(u,v)/_max(u,v)
+            t = _min(p,q)/_max(p,q)
+            if s != t:
+                if a%2 == 0:
+                    return s < t
+                return s > t
+            return _max(u,v) < _max(p,q)
+        return false
+    return x[i] < x[j] or (x[i] == x[j] and y[i] < y[j])
+
+fn _ordered(x: Vector<f64>, y: Vector<f64>, order: mut Vector<int>, angular: bool) -> void:
+    n = len(x)
+    assert n == len(y)
+    clear(order)
+    tmp: int[n] = 0
+    for i in 0..<n:
+        push_back(order,i)
+    width = 1
+    while width < n:
+        first = 0
+        while first < n:
+            mid = min(first+width,n)
+            stop = min(mid+width,n)
+            i = first
+            j = mid
+            for k in first..<stop:
+                if i < mid and (j >= stop or not _before(x,y,order[j],order[i],angular)):
+                    tmp[k] = order[i]
+                    i += 1
+                else:
+                    tmp[k] = order[j]
+                    j += 1
+            first = stop
+        for i in indices(tmp):
+            order[i] = tmp[i]
+        width *= 2
+
+fn plane_angles(x: Vector<f64>, y: Vector<f64>, order: mut Vector<int>) -> void:
+    _ordered(x,y,order,true)
+
+fn plane_hull(x: Vector<f64>, y: Vector<f64>, out: mut Vector<int>) -> void:
+    order: Vector<int>
+    _ordered(x,y,order,false)
+    clear(out)
+    unique: Vector<int>
+    for k in indices(order):
+        i = order[k]
+        if empty(unique) or x[back(unique)] != x[i] or y[back(unique)] != y[i]:
+            push_back(unique,i)
+    n = len(unique)
+    if n == 1:
+        push_back(out,unique[0])
+    if n > 1:
+        for phase in 0..<2:
+            start = len(out)
+            for i in 0..<n:
+                v = unique[i]
+                if phase == 1:
+                    v = unique[n-1-i]
+                while len(out) >= start+2:
+                    a = out[len(out)-2]
+                    b = back(out)
+                    if _side(x[a],y[a],x[b],y[b],x[v],y[v]) > f64(0):
+                        break
+                    pop_back(out)
+                push_back(out,v)
+            pop_back(out)
+
+fn plane_area2(x: Vector<f64>, y: Vector<f64>) -> f64:
+    area = f64(0)
+    for i in 2..<len(x):
+        area = area+_side(x[0],y[0],x[i-1],y[i-1],x[i],y[i])
+    return area
+
+fn _append(x: mut Vector<f64>, y: mut Vector<f64>, u: f64, v: f64) -> void:
+    if empty(x) or back(x) != u or back(y) != v:
+        push_back(x,u)
+        push_back(y,v)
+
+# Clip a convex polygon against a closed directed half-plane.
+fn clip_left(x: Vector<f64>, y: Vector<f64>, ax: f64, ay: f64, bx: f64, by: f64, ox: mut Vector<f64>, oy: mut Vector<f64>) -> void:
+    clear(ox)
+    clear(oy)
+    assert ax != bx or ay != by
+    j = len(x)-1
+    for i in indices(x):
+        a = _side(ax,ay,bx,by,x[j],y[j])
+        b = _side(ax,ay,bx,by,x[i],y[i])
+        if (a < f64(0) and b > f64(0)) or (a > f64(0) and b < f64(0)):
+            t = a/(a-b)
+            _append(ox,oy,x[j]+t*(x[i]-x[j]),y[j]+t*(y[i]-y[j]))
+        if b >= f64(0):
+            _append(ox,oy,x[i],y[i])
+        j = i
+    if len(ox) > 1 and front(ox) == back(ox) and front(oy) == back(oy):
+        pop_back(ox)
+        pop_back(oy)
+
+# The caller supplies endpoints of each directed line and an enclosing box.
+# Repeated clipping is quadratic, but handles an empty, point or line result.
+fn halfplanes(ax: Vector<f64>, ay: Vector<f64>, bx: Vector<f64>, by: Vector<f64>, bound: f64, ox: mut Vector<f64>, oy: mut Vector<f64>) -> void:
+    assert bound > f64(0)
+    low = f64(0)-bound
+    clear(ox)
+    clear(oy)
+    _append(ox,oy,low,low)
+    _append(ox,oy,bound,low)
+    _append(ox,oy,bound,bound)
+    _append(ox,oy,low,bound)
+    x: Vector<f64>
+    y: Vector<f64>
+    for i in indices(ax):
+        clip_left(ox,oy,ax[i],ay[i],bx[i],by[i],x,y)
+        clear(ox)
+        clear(oy)
+        for j in indices(x):
+            _append(ox,oy,x[j],y[j])
+
+fn _d2(x: f64, y: f64, a: f64, b: f64) -> f64:
+    u = x-a
+    v = y-b
+    return u*u+v*v
+
+# Deterministic incremental minimum disk. A caller may shuffle first.
+# Return [center_x,center_y,radius_squared] or the empty vector for no input.
+fn enclosing_disk(x: Vector<f64>, y: Vector<f64>, eps: f64, out: mut Vector<f64>) -> void:
+    clear(out)
+    assert eps >= f64(0)
+    cx = f64(0)
+    cy = f64(0)
+    radius = f64(0)
+    for i in indices(x):
+        if i == 0 or _d2(x[i],y[i],cx,cy) > radius+eps:
+            cx = x[i]
+            cy = y[i]
+            radius = f64(0)
+            for j in 0..<i:
+                if _d2(x[j],y[j],cx,cy) > radius+eps:
+                    cx = (x[i]+x[j])/f64(2)
+                    cy = (y[i]+y[j])/f64(2)
+                    radius = _d2(x[i],y[i],cx,cy)
+                    for k in 0..<j:
+                        if _d2(x[k],y[k],cx,cy) > radius+eps:
+                            a = x[j]-x[i]
+                            b = y[j]-y[i]
+                            u = x[k]-x[i]
+                            v = y[k]-y[i]
+                            d = f64(2)*(a*v-b*u)
+                            if d != f64(0):
+                                ab = a*a+b*b
+                                uv = u*u+v*v
+                                cx = x[i]+(ab*v-uv*b)/d
+                                cy = y[i]+(a*uv-u*ab)/d
+                                radius = _d2(x[i],y[i],cx,cy)
+    if len(x) > 0:
+        for i in indices(x):
+            radius = _max(radius,_d2(x[i],y[i],cx,cy))
+        push_back(out,cx)
+        push_back(out,cy)
+        push_back(out,radius)
+)ezlib";
     if (key == "ez.poly") return R"ezlib(# In-place radix-2 transform. Buffers are zero-based and normalized.
 # p in {998244353,1004535809}. Both have primitive root 3.
 fn _power(x: int, n: int, p: int) -> int:
@@ -2810,6 +4227,96 @@ fn sum_query(tree: int[], first: int, stop: int) -> int:
         r /= 2
     return total
 )ezlib";
+    if (key == "ez.residues") return R"ezlib(from ez.math import mod_normalize, mod_pow
+from ez.poly import convolve_mod
+
+# Canonical representatives of a prime field, p <= floor(sqrt(INT64_MAX))+1.
+fn field_add(x: int, y: int, p: int) -> int:
+    assert 2 <= p <= 3037000500
+    return (mod_normalize(x,p)+mod_normalize(y,p))%p
+
+fn field_sub(x: int, y: int, p: int) -> int:
+    assert 2 <= p <= 3037000500
+    return (mod_normalize(x,p)+p-mod_normalize(y,p))%p
+
+fn field_mul(x: int, y: int, p: int) -> int:
+    assert 2 <= p <= 3037000500
+    return mod_normalize(x,p)*mod_normalize(y,p)%p
+
+fn field_div(x: int, y: int, p: int) -> int:
+    assert 2 <= p <= 3037000500 and y%p != 0
+    return field_mul(x,mod_pow(y,p-2,p),p)
+
+# The third modulus uses forward DIF + inverse DIT, sharing their permuted
+# order. No extra bit-reversal buffer and no change to the two-modulus API.
+fn _third(a: mut int[], inverse: bool) -> void:
+    p = 469762049
+    n = len(a)
+    width = when(inverse,2,n)
+    while 2 <= width <= n:
+        step = mod_pow(3,when(inverse,p-1-(p-1)/width,(p-1)/width),p)
+        half = width/2
+        for j in 0..<n/width:
+            w = 1
+            for k in 0..<half:
+                i = j*width+k
+                u = a[i]
+                v = a[i+half]
+                if inverse:
+                    v = v*w%p
+                a[i] = (u+v)%p
+                a[i+half] = (u+p-v)%p
+                if not inverse:
+                    a[i+half] = a[i+half]*w%p
+                w = w*step%p
+        width = when(inverse,width*2,width/2)
+    if inverse:
+        scale = mod_pow(n,p-2,p)
+        for i in indices(a):
+            a[i] = a[i]*scale%p
+
+fn _multiply(a: int[], b: int[], out: mut int[], p: int, m: int) -> void:
+    rhs: int[len(out)] = 0
+    for i in indices(a):
+        out[i] = mod_normalize(a[i],m)%p
+    for i in indices(b):
+        rhs[i] = mod_normalize(b[i],m)%p
+    if p == 469762049:
+        _third(out,false)
+        _third(rhs,false)
+        for i in indices(out):
+            out[i] = out[i]*rhs[i]%p
+        _third(out,true)
+    else:
+        convolve_mod(out,rhs,p)
+
+# Linear convolution of signed coefficients reduced modulo any m in range.
+fn convolve_any(a: int[], b: int[], out: mut int[], m: int) -> void:
+    assert 1 <= m <= 2147483647
+    assert lo(a) == 0 and lo(b) == 0 and lo(out) == 0
+    size = when(len(a)==0 or len(b)==0,0,len(a)+len(b)-1)
+    assert len(out) == size and size <= 2097152
+    if size > 0:
+        n = 1
+        while n < size:
+            n *= 2
+        p = 998244353
+        q = 1004535809
+        r = 469762049
+        x: int[n] = 0
+        y: int[n] = 0
+        z: int[n] = 0
+        _multiply(a,b,x,p,m)
+        _multiply(a,b,y,q,m)
+        _multiply(a,b,z,r,m)
+        iq = field_div(1,p,q)
+        ir = field_div(1,p*q,r)
+        for i in 0..<size:
+            d = (y[i]+q-x[i])*iq%q
+            low = x[i]+p*d
+            high = (z[i]+r-low%r)*ir%r
+            out[i] = (low%m+(p*q%m)*high)%m
+)ezlib";
     if (key == "ez.rooted") return R"ezlib(import ez.graph
 import ez.collections
 
@@ -3007,6 +4514,100 @@ fn prufer_decode(code: int[], g: mut int[]) -> void:
     u = heap_pop(leaves)
     v = heap_pop(leaves)
     add_undirected(g,u,v,1)
+)ezlib";
+    if (key == "ez.spectrum") return R"ezlib(# Radix-2 complex FFT with separate real and imaginary buffers.
+# The forward transform uses the negative exponential. Inverse divides by n.
+fn _root(x: f64) -> f64:
+    # The half-angle recurrence only calls this on [1/2,1].
+    r = f64(1)
+    repeat 7:
+        r = (r+x/r)/f64(2)
+    return r
+
+fn fft_complex(re: mut Vector<f64>, im: mut Vector<f64>, inverse: bool) -> void:
+    n = len(re)
+    assert n > 0 and n == len(im) and lowbit(n) == n
+    j = 0
+    for i in 1..<n:
+        bit = n/2
+        while j >= bit:
+            j -= bit
+            bit /= 2
+        j += bit
+        if i < j:
+            a = re[i]
+            b = im[i]
+            re[i] = re[j]
+            im[i] = im[j]
+            re[j] = a
+            im[j] = b
+    c = f64(-1)
+    s = f64(0)
+    width = 2
+    while width <= n:
+        first = 0
+        while first < n:
+            u = f64(1)
+            v = f64(0)
+            for k in 0..<width/2:
+                p = first+k
+                q = p+width/2
+                x = u*re[q]-v*im[q]
+                y = u*im[q]+v*re[q]
+                re[q] = re[p]-x
+                im[q] = im[p]-y
+                re[p] = re[p]+x
+                im[p] = im[p]+y
+                next = u*c-v*s
+                v = u*s+v*c
+                u = next
+            first += width
+        if width == 2:
+            c = f64(0)
+            s = f64(-1)
+            if inverse:
+                s = f64(1)
+        else:
+            c = _root((f64(1)+c)/f64(2))
+            s = s/(f64(2)*c)
+        width *= 2
+    if inverse:
+        for i in 0..<n:
+            re[i] = re[i]/f64(n)
+            im[i] = im[i]/f64(n)
+
+# Approximate integer convolution. Round only at the end. An application
+# needs a separate absolute error bound below 1/2 for exact recovery.
+fn fft_product(a: int[], b: int[], out: mut int[]) -> int:
+    if len(a) == 0 or len(b) == 0:
+        return 0
+    count = len(a)+len(b)-1
+    if len(out) < count:
+        return -1
+    n = 1
+    while n < count:
+        n *= 2
+    ar = Vector[f64](n,f64(0))
+    ai = Vector[f64](n,f64(0))
+    br = Vector[f64](n,f64(0))
+    bi = Vector[f64](n,f64(0))
+    for i in 0..<len(a):
+        ar[i] = f64(a[lo(a)+i])
+    for i in 0..<len(b):
+        br[i] = f64(b[lo(b)+i])
+    fft_complex(ar,ai,false)
+    fft_complex(br,bi,false)
+    for i in 0..<n:
+        r = ar[i]*br[i]-ai[i]*bi[i]
+        ai[i] = ar[i]*bi[i]+ai[i]*br[i]
+        ar[i] = r
+    fft_complex(ar,ai,true)
+    for i in 0..<count:
+        if ar[i] >= f64(0):
+            out[lo(out)+i] = int(ar[i]+f64("0.5"))
+        else:
+            out[lo(out)+i] = int(ar[i]-f64("0.5"))
+    return count
 )ezlib";
     if (key == "ez.string") return R"ezlib(# The sequence algorithms compare integer symbols. For ASCII, use byte(s,i).
 # A short output buffer returns -1 before the first write.
@@ -3313,6 +4914,146 @@ fn lcs_restore(a: int[], b: int[], result: mut int[]) -> int:
                 j -= 1
     return length
 )ezlib";
+    if (key == "ez.toolbox") return R"ezlib(from ez.testing import next_seed
+from ez.io import is_space
+
+# A successful zero is distinct from an absent value.
+fn index_option(x: i128, first: int, stop: int) -> Pair<bool,int>:
+    if x < i128(first) or x >= i128(stop):
+        return Pair(false,0)
+    return Pair(true,int(x))
+
+fn signed_option(x: i128) -> Pair<bool,int>:
+    if x < i128(-9223372036854775808) or x > i128(9223372036854775807):
+        return Pair(false,0)
+    return Pair(true,int(x))
+
+fn unsigned_option(x: u128) -> Pair<bool,int>:
+    if x > u128(9223372036854775807):
+        return Pair(false,0)
+    return Pair(true,int(x))
+
+fn value_or<T>(option: Pair<bool,T>, fallback: T) -> T:
+    if option.first:
+        return option.second
+    return fallback
+
+# The generator visits states 1..2147483646. Reject the short final bucket.
+fn draw_below(state: mut int[], bound: int) -> int:
+    assert bound >= 1 and bound <= 2147483646
+    limit = 2147483646/bound*bound
+    state[0] = next_seed(state[0])
+    while state[0] > limit:
+        state[0] = next_seed(state[0])
+    return (state[0]-1)%bound
+
+fn shuffle_values(a: mut int[], state: mut int[]) -> void:
+    for step in 1..<len(a):
+        i = end(a)-step
+        j = lo(a)+draw_below(state,len(a)-step+1)
+        v = a[i]
+        a[i] = a[j]
+        a[j] = v
+
+# Read eight ASCII bytes without any unaligned memory loads. Validate
+# all lanes, then combine pairs, four-digit groups, and the two halves.
+fn _eight(bytes: int[], start: int) -> int:
+    packed = 0
+    for i in 0..<8:
+        c = bytes[start+i]
+        if c < 0 or c > 127:
+            return -1
+        packed = packed*256+c
+    high = 8102099357864587376
+    zero = 3472328296227680304
+    if bit_and(packed,high) != zero:
+        return -1
+    if bit_and(packed+434041037028460038,high) != zero:
+        return -1
+    digits = packed-zero
+    mask = 4222189076152335
+    pairs = bit_and(shr(digits,8),mask)*10+bit_and(digits,mask)
+    lanes = 545460846719
+    groups = bit_and(shr(pairs,16),lanes)*100+bit_and(pairs,lanes)
+    return shr(groups,32)*10000+bit_and(groups,4294967295)
+
+# cursor[0] starts at lo(bytes). Status 1 = success, 0 = EOF, -1 = malformed,
+# -2 = out of range. Failed tokens are consumed, out[0] changes on success only.
+fn next_decimal(bytes: int[], cursor: mut int[], out: mut int[]) -> int:
+    i = cursor[0]
+    stop = end(bytes)
+    assert lo(bytes) <= i and i <= stop
+    while i < stop and is_space(bytes[i]):
+        i += 1
+    if i == stop:
+        cursor[0] = stop
+        return 0
+    j = i
+    while j < stop and not is_space(bytes[j]):
+        j += 1
+    cursor[0] = j
+    negative = bytes[i] == 45
+    if negative or bytes[i] == 43:
+        i += 1
+    if i == j:
+        return -1
+    limit = -9223372036854775807
+    if negative:
+        limit = -9223372036854775808
+    value = 0
+    overflow = false
+    while i < j:
+        radix = 10
+        part = 0
+        if j-i >= 8:
+            part = _eight(bytes,i)
+            if part < 0:
+                return -1
+            radix = 100000000
+            i += 8
+        else:
+            if bytes[i] < 48 or bytes[i] > 57:
+                return -1
+            part = bytes[i]-48
+            i += 1
+        if value < limit/radix or (value == limit/radix and part > -(limit%radix)):
+            overflow = true
+        if not overflow:
+            value = value*radix-part
+    if overflow:
+        return -2
+    if negative:
+        out[0] = value
+    else:
+        out[0] = -value
+    return 1
+
+# Fixed polynomial fingerprints for fast substring filtering. Verify actual
+# bytes after a match whenever equality must be exact.
+fn substring_size(n: int) -> int:
+    return 4*(n+1)
+
+fn substring_build(bytes: int[], table: mut int[]) -> void:
+    table[0] = 0
+    table[1] = 0
+    table[2] = 1
+    table[3] = 1
+    for i in 0..<len(bytes):
+        symbol = bytes[lo(bytes)+i]+1
+        assert 1 <= symbol and symbol <= 256
+        j = 4*i
+        table[j+4] = (table[j]*257+symbol)%1000000007
+        table[j+5] = (table[j+1]*257+symbol)%1000000009
+        table[j+6] = table[j+2]*257%1000000007
+        table[j+7] = table[j+3]*257%1000000009
+
+fn substring_pair(table: int[], first: int, stop: int) -> Pair<int,int>:
+    assert first >= 0 and first <= stop and 4*stop+3 < len(table)
+    width = stop-first
+    a = (table[4*stop]-table[4*first]*table[4*width+2])%1000000007
+    b = (table[4*stop+1]-table[4*first+1]*table[4*width+3])%1000000009
+    return Pair((a+1000000007)%1000000007,(b+1000000009)%1000000009)
+)ezlib";
     if (key == "ez.tree") return R"ezlib(from ez.graph import vertices, edge_count, first_edge, next_edge, edge_to, bfs
 
 fn _levels(n: int) -> int:
@@ -3390,6 +5131,232 @@ fn lca(table: int[], a: int, b: int) -> int:
 fn tree_distance(table: int[], a: int, b: int) -> int:
     p = lca(table,a,b)
     return table[2+a]+table[2+b]-2*table[2+p]
+)ezlib";
+    if (key == "ez.treemore") return R"ezlib(import ez.graph
+import ez.rooted
+import ez.math
+import ez.algorithm
+
+# Dense disjoint groups, element IDs 0..n-1. Fields are owner, next, tail,
+# size, group increment and element offset. The owner is the list head.
+fn group_storage(n: int) -> int:
+    assert n >= 0
+    return 6*n
+
+fn group_init(groups: mut int[], values: int[]) -> void:
+    n = len(values)
+    assert lo(groups) == 0 and len(groups) == group_storage(n)
+    for i in 0..<n:
+        groups[i] = i
+        groups[n+i] = -1
+        groups[2*n+i] = i
+        groups[3*n+i] = 1
+        groups[4*n+i] = 0
+        groups[5*n+i] = values[lo(values)+i]
+
+fn group_add(groups: mut int[], u: int, delta: int) -> void:
+    n = len(groups)/6
+    assert 0 <= u and u < n
+    groups[4*n+groups[u]] += delta
+
+fn group_count(groups: int[], u: int) -> int:
+    n = len(groups)/6
+    assert 0 <= u and u < n
+    return groups[3*n+groups[u]]
+
+fn group_value(groups: int[], u: int) -> int:
+    n = len(groups)/6
+    assert 0 <= u and u < n
+    return groups[5*n+u]+groups[4*n+groups[u]]
+
+fn small_to_large_merge(groups: mut int[], u: int, v: int) -> bool:
+    n = len(groups)/6
+    assert 0 <= u and u < n and 0 <= v and v < n
+    a = groups[u]
+    b = groups[v]
+    if a == b:
+        return false
+    if groups[3*n+a] < groups[3*n+b]:
+        tmp = a
+        a = b
+        b = tmp
+    x = b
+    while x >= 0:
+        groups[x] = a
+        groups[5*n+x] = groups[5*n+x]+groups[4*n+b]-groups[4*n+a]
+        x = groups[n+x]
+    tail = groups[2*n+a]
+    groups[n+tail] = b
+    groups[2*n+a] = groups[2*n+b]
+    groups[3*n+a] += groups[3*n+b]
+    groups[3*n+b] = 0
+    groups[4*n+b] = 0
+    return true
+
+# Decompose a connected tree. out[u] is its centroid parent, or zero.
+# Work items are pairs (vertex in a component, previously removed center).
+fn centroid_decompose(g: int[], out: mut int[]) -> void:
+    n = vertices(g)
+    assert lo(out) <= 1 and end(out) > n
+    work: int[n] = 0
+    above: int[n] = 0
+    parent: int[n+1] = 0
+    size: int[n+1] = 0
+    order: int[n] = 0
+    for u in 1..=n:
+        out[u] = -1
+    work[0] = 1
+    tasks = 1
+    for step in 0..<n:
+        assert step < tasks
+        start = work[step]
+        order[0] = start
+        parent[start] = 0
+        total = 1
+        pos = 0
+        while pos < total:
+            u = order[pos]
+            pos += 1
+            size[u] = 1
+            e = first_edge(g,u)
+            while e != 0:
+                v = edge_to(g,e)
+                if out[v] < 0 and v != parent[u]:
+                    parent[v] = u
+                    order[total] = v
+                    total += 1
+                e = next_edge(g,e)
+        for i in 1..<total:
+            u = order[total-i]
+            size[parent[u]] += size[u]
+        # The first vertex from the leaves with a strict majority has
+        # only smaller children. For even totals, half is also allowed.
+        center = start
+        for i in 1..=total:
+            u = order[total-i]
+            if 2*size[u] >= total:
+                center = u
+                break
+        out[center] = above[step]
+        e = first_edge(g,center)
+        while e != 0:
+            v = edge_to(g,e)
+            if out[v] < 0:
+                work[tasks] = v
+                above[tasks] = center
+                tasks += 1
+            e = next_edge(g,e)
+
+# Exact AHU labels. Code 0 is an empty child list. Each other code denotes
+# a distinct sorted list, interned one (prefix, child) edge at a time.
+fn _root_code(g: int[], root: int, trie: mut Map<Pair<int,int>,int>, result: mut int[]) -> void:
+    n = vertices(g)
+    parent: int[n+1] = 0
+    depth: int[n+1] = 0
+    size: int[n+1] = 0
+    order: int[n] = 0
+    tree_bfs(g,root,parent,depth,size,order)
+    children: int[n+1] = 0
+    code: int[n+1] = 0
+    for i in 1..<n:
+        children[parent[order[i]]] += 1
+    for i in 1..=n:
+        u = order[n-i]
+        labels: int[children[u]] = 0
+        at = 0
+        e = first_edge(g,u)
+        while e != 0:
+            v = edge_to(g,e)
+            if v != parent[u]:
+                labels[at] = code[v]
+                at += 1
+            e = next_edge(g,e)
+        sort(labels)
+        current = 0
+        for j in indices(labels):
+            key = Pair(current,labels[j])
+            if not contains(trie,key):
+                fresh = len(trie)+1
+                put(trie,key,fresh)
+            current = trie[key]
+        code[u] = current
+    result[0] = code[root]
+
+fn tree_isomorphic(g: int[], h: int[]) -> bool:
+    if vertices(g) != vertices(h):
+        return false
+    a: int[2] = 0
+    b: int[2] = 0
+    count_a = tree_centers(g,a)
+    count_b = tree_centers(h,b)
+    if count_a != count_b:
+        return false
+    trie: Map<Pair<int,int>,int>
+    label: int[1] = 0
+    _root_code(g,a[0],trie,label)
+    target = label[0]
+    for i in 0..<count_b:
+        _root_code(h,b[i],trie,label)
+        if label[0] == target:
+            return true
+    return false
+
+# Ways to join labelled tree components. No modular inverse is needed.
+fn forest_completions(sizes: int[], m: int) -> int:
+    assert len(sizes) > 0 and m > 0 and m <= 3037000500
+    n = 0
+    answer = 1%m
+    for i in indices(sizes):
+        assert sizes[i] > 0
+        n += sizes[i]
+        answer = answer*(sizes[i]%m)%m
+    if len(sizes) == 1:
+        return 1%m
+    return answer*mod_pow(n,len(sizes)-2,m)%m
+
+# Each component contains exactly one vertex from a fixed set of k roots.
+fn rooted_forests(n: int, k: int, m: int) -> int:
+    assert 1 <= k and k <= n and m > 0 and m <= 3037000500
+    if k == n:
+        return 1%m
+    return (k%m)*mod_pow(n,n-k-1,m)%m
+
+# Undirected weighted multigraph. Delete row and column n of its Laplacian,
+# then take a determinant over the prime field. Self loops contribute zero.
+fn matrix_tree(g: int[], prime: int) -> int:
+    assert prime >= 2 and prime <= 3037000500
+    n = vertices(g)
+    a: int[1..<n,1..<n] = 0
+    for u in 1..<n:
+        e = first_edge(g,u)
+        while e != 0:
+            v = edge_to(g,e)
+            if v != u:
+                w = mod_normalize(edge_weight(g,e),prime)
+                a[u,u] = (a[u,u]+w)%prime
+                if v < n:
+                    a[u,v] = mod_normalize(a[u,v]-w,prime)
+            e = next_edge(g,e)
+    determinant = 1
+    for col in 1..<n:
+        pivot = col
+        while pivot < n and a[pivot,col] == 0:
+            pivot += 1
+        if pivot == n:
+            return 0
+        if pivot != col:
+            determinant = prime-determinant
+            for j in col..<n:
+                old = a[pivot,j]
+                a[pivot,j] = a[col,j]
+                a[col,j] = old
+        determinant = determinant*a[col,col]%prime
+        inv = mod_pow(a[col,col],prime-2,prime)
+        for i in col+1..<n:
+            factor = a[i,col]*inv%prime
+            for j in col+1..<n:
+                a[i,j] = mod_normalize(a[i,j]-factor*a[col,j],prime)
+    return determinant
 )ezlib";
     if (key == "ez.util") return R"ezlib(from ez.algorithm import sort, lower_bound
 

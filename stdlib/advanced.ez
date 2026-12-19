@@ -1,0 +1,326 @@
+# Implicit treap. Handles are offsets. Zero is the empty tree.
+# Header: next offset, PRNG state, free head. Node: left/right/priority,
+# size, value, sum, pending addition, reverse flag.
+fn seq_storage(capacity: int) -> int:
+    assert capacity >= 0
+    return 3+8*capacity
+
+fn seq_init(t: mut int[], seed: int) -> void:
+    assert 1 <= seed and seed < 2147483647 and lo(t) == 0
+    t[0] = 3
+    t[1] = seed
+    t[2] = 0
+
+fn seq_size(t: int[], p: int) -> int:
+    if p == 0:
+        return 0
+    return t[p+3]
+
+fn _total(t: int[], p: int) -> int:
+    if p == 0:
+        return 0
+    return t[p+5]
+
+fn _fix(t: mut int[], p: int) -> void:
+    a = t[p]
+    b = t[p+1]
+    t[p+3] = 1+seq_size(t,a)+seq_size(t,b)
+    t[p+5] = t[p+4]+_total(t,a)+_total(t,b)
+
+fn _tag(t: mut int[], p: int, delta: int, flip: int) -> void:
+    if p != 0:
+        t[p+4] += delta
+        t[p+5] += delta*t[p+3]
+        t[p+6] += delta
+        if flip != 0:
+            old = t[p]
+            t[p] = t[p+1]
+            t[p+1] = old
+            t[p+7] = 1-t[p+7]
+
+fn _spread(t: mut int[], p: int) -> void:
+    if t[p+6] != 0 or t[p+7] != 0:
+        a = t[p]
+        b = t[p+1]
+        delta = t[p+6]
+        flip = t[p+7]
+        _tag(t,a,delta,flip)
+        _tag(t,b,delta,flip)
+        t[p+6] = 0
+        t[p+7] = 0
+
+# Consume root, writing the first k and remaining elements to out[0], out[1].
+fn seq_split(t: mut int[], root: int, k: int, out: mut int[]) -> void:
+    assert 0 <= k and k <= seq_size(t,root)
+    if root == 0:
+        out[0] = 0
+        out[1] = 0
+    else:
+        _spread(t,root)
+        a = t[root]
+        b = t[root+1]
+        left = seq_size(t,a)
+        if k <= left:
+            seq_split(t,a,k,out)
+            t[root] = out[1]
+            out[1] = root
+        else:
+            seq_split(t,b,k-left-1,out)
+            t[root+1] = out[0]
+            out[0] = root
+        _fix(t,root)
+
+# Merge two disjoint trees in sequence order. Break priority ties by handle.
+fn seq_merge(t: mut int[], a: int, b: int) -> int:
+    if a == 0 or b == 0:
+        return a+b
+    assert a != b
+    if t[a+2] > t[b+2] or (t[a+2] == t[b+2] and a < b):
+        _spread(t,a)
+        child = t[a+1]
+        joined = seq_merge(t,child,b)
+        t[a+1] = joined
+        _fix(t,a)
+        return a
+    _spread(t,b)
+    child = t[b]
+    joined = seq_merge(t,a,child)
+    t[b] = joined
+    _fix(t,b)
+    return b
+
+fn seq_insert(t: mut int[], root: int, k: int, value: int) -> int:
+    p = t[2]
+    if p == 0:
+        p = t[0]
+        assert p+8 <= len(t)
+        t[0] += 8
+    else:
+        t[2] = t[p]
+    t[1] = (t[1]*48271)%2147483647
+    t[p] = 0
+    t[p+1] = 0
+    t[p+2] = t[1]
+    t[p+3] = 1
+    t[p+4] = value
+    t[p+5] = value
+    t[p+6] = 0
+    t[p+7] = 0
+    parts: int[2] = 0
+    seq_split(t,root,k,parts)
+    prefix = seq_merge(t,parts[0],p)
+    return seq_merge(t,prefix,parts[1])
+
+fn seq_erase(t: mut int[], root: int, k: int) -> int:
+    assert 0 <= k and k < seq_size(t,root)
+    parts: int[2] = 0
+    seq_split(t,root,k,parts)
+    prefix = parts[0]
+    tail = parts[1]
+    seq_split(t,tail,1,parts)
+    old = parts[0]
+    t[old] = t[2]
+    t[2] = old
+    return seq_merge(t,prefix,parts[1])
+
+# The original root is restored uniquely since the order and priorities
+# are unchanged for sums, and the highest-priority node survives each edit.
+fn _interval(t: mut int[], root: int, l: int, r: int, delta: int, flip: int) -> int:
+    assert 0 <= l and l <= r and r <= seq_size(t,root)
+    parts: int[2] = 0
+    seq_split(t,root,r,parts)
+    tail = parts[1]
+    frontpart = parts[0]
+    seq_split(t,frontpart,l,parts)
+    mid = parts[1]
+    answer = _total(t,mid)
+    _tag(t,mid,delta,flip)
+    first = seq_merge(t,parts[0],mid)
+    restored = seq_merge(t,first,tail)
+    assert restored == root
+    return answer
+
+fn seq_add(t: mut int[], root: int, l: int, r: int, delta: int) -> void:
+    previous = _interval(t,root,l,r,delta,0)
+
+fn seq_reverse(t: mut int[], root: int, l: int, r: int) -> void:
+    previous = _interval(t,root,l,r,0,1)
+
+fn seq_sum(t: mut int[], root: int, l: int, r: int) -> int:
+    return _interval(t,root,l,r,0,0)
+
+# Segment tree beats. Header stores n. Fields per node: sum, largest,
+# second largest, maximum count, smallest, second smallest, minimum count, add.
+fn clamp_storage(n: int) -> int:
+    assert n > 0
+    leaves = 1
+    while leaves < n:
+        leaves *= 2
+    return 16*leaves
+
+fn _combine(t: mut int[], p: int) -> void:
+    a = 2*p
+    b = a+8
+    t[p] = t[a]+t[b]
+    if t[a+1] < t[b+1]:
+        a,b = b,a
+    t[p+1] = t[a+1]
+    t[p+3] = t[a+3]
+    if t[a+1] == t[b+1]:
+        t[p+2] = max(t[a+2],t[b+2])
+        t[p+3] += t[b+3]
+    else:
+        t[p+2] = max(t[a+2],t[b+1])
+    if t[a+4] > t[b+4]:
+        a,b = b,a
+    t[p+4] = t[a+4]
+    t[p+6] = t[a+6]
+    if t[a+4] == t[b+4]:
+        t[p+5] = min(t[a+5],t[b+5])
+        t[p+6] += t[b+6]
+    else:
+        t[p+5] = min(t[a+5],t[b+4])
+    t[p+7] = 0
+
+fn _build(t: mut int[], a: int[], p: int, l: int, r: int) -> void:
+    if l+1 == r:
+        x = a[lo(a)+l]
+        assert -4000000000000000000 < x and x < 4000000000000000000
+        t[p] = x
+        t[p+1] = x
+        t[p+2] = -4000000000000000000
+        t[p+3] = 1
+        t[p+4] = x
+        t[p+5] = 4000000000000000000
+        t[p+6] = 1
+        t[p+7] = 0
+    else:
+        mid = (l+r)/2
+        _build(t,a,2*p,l,mid)
+        _build(t,a,2*p+8,mid,r)
+        _combine(t,p)
+
+fn clamp_init(t: mut int[], a: int[]) -> void:
+    assert lo(t) == 0 and len(t) >= clamp_storage(len(a))
+    t[0] = len(a)
+    _build(t,a,8,0,len(a))
+
+fn _lower_max(t: mut int[], p: int, x: int) -> void:
+    old = t[p+1]
+    if old > x:
+        assert t[p+2] < x
+        t[p] += (x-old)*t[p+3]
+        if t[p+4] == old:
+            t[p+4] = x
+        if t[p+5] == old:
+            t[p+5] = x
+        t[p+1] = x
+
+fn _raise_min(t: mut int[], p: int, x: int) -> void:
+    old = t[p+4]
+    if old < x:
+        assert x < t[p+5]
+        t[p] += (x-old)*t[p+6]
+        if t[p+1] == old:
+            t[p+1] = x
+        if t[p+2] == old:
+            t[p+2] = x
+        t[p+4] = x
+
+fn _shift(t: mut int[], p: int, length: int, x: int) -> void:
+    t[p] += x*length
+    t[p+1] += x
+    if t[p+2] != -4000000000000000000:
+        t[p+2] += x
+    t[p+4] += x
+    if t[p+5] != 4000000000000000000:
+        t[p+5] += x
+    assert -4000000000000000000 < t[p+4] and t[p+1] < 4000000000000000000
+    t[p+7] += x
+
+fn _down(t: mut int[], p: int, l: int, r: int) -> void:
+    mid = (l+r)/2
+    delta = t[p+7]
+    high = t[p+1]
+    low = t[p+4]
+    if delta != 0:
+        _shift(t,2*p,mid-l,delta)
+        _shift(t,2*p+8,r-mid,delta)
+        t[p+7] = 0
+    for i in 0..<2:
+        child = 2*p+8*i
+        _lower_max(t,child,high)
+        _raise_min(t,child,low)
+
+fn _modify(t: mut int[], p: int, l: int, r: int, a: int, b: int, op: int, x: int) -> void:
+    pending = a < b and l < b and a < r
+    if op == 1 and t[p+1] <= x:
+        pending = false
+    if op == 2 and t[p+4] >= x:
+        pending = false
+    if pending and a <= l and r <= b:
+        if op == 0:
+            _shift(t,p,r-l,x)
+            pending = false
+        if op == 1 and t[p+2] < x:
+            _lower_max(t,p,x)
+            pending = false
+        if op == 2 and x < t[p+5]:
+            _raise_min(t,p,x)
+            pending = false
+    if pending:
+        _down(t,p,l,r)
+        mid = (l+r)/2
+        _modify(t,2*p,l,mid,a,b,op,x)
+        _modify(t,2*p+8,mid,r,a,b,op,x)
+        _combine(t,p)
+
+fn _clamp_range(t: int[], l: int, r: int) -> void:
+    assert 0 <= l and l <= r and r <= t[0]
+
+fn clamp_add(t: mut int[], l: int, r: int, x: int) -> void:
+    _clamp_range(t,l,r)
+    _modify(t,8,0,t[0],l,r,0,x)
+
+fn clamp_chmin(t: mut int[], l: int, r: int, x: int) -> void:
+    _clamp_range(t,l,r)
+    assert -4000000000000000000 < x and x < 4000000000000000000
+    _modify(t,8,0,t[0],l,r,1,x)
+
+fn clamp_chmax(t: mut int[], l: int, r: int, x: int) -> void:
+    _clamp_range(t,l,r)
+    assert -4000000000000000000 < x and x < 4000000000000000000
+    _modify(t,8,0,t[0],l,r,2,x)
+
+fn _query(t: mut int[], p: int, l: int, r: int, a: int, b: int, op: int) -> int:
+    if a <= l and r <= b:
+        return t[p+op]
+    mid = (l+r)/2
+    _down(t,p,l,r)
+    if b <= mid:
+        return _query(t,2*p,l,mid,a,b,op)
+    if mid <= a:
+        return _query(t,2*p+8,mid,r,a,b,op)
+    x = _query(t,2*p,l,mid,a,b,op)
+    y = _query(t,2*p+8,mid,r,a,b,op)
+    if op == 1:
+        return max(x,y)
+    if op == 4:
+        return min(x,y)
+    return x+y
+
+fn clamp_sum(t: mut int[], l: int, r: int) -> int:
+    _clamp_range(t,l,r)
+    if l == r:
+        return 0
+    return _query(t,8,0,t[0],l,r,0)
+
+fn clamp_min(t: mut int[], l: int, r: int) -> int:
+    _clamp_range(t,l,r)
+    assert l < r
+    return _query(t,8,0,t[0],l,r,4)
+
+fn clamp_max(t: mut int[], l: int, r: int) -> int:
+    _clamp_range(t,l,r)
+    assert l < r
+    return _query(t,8,0,t[0],l,r,1)

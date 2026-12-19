@@ -1,0 +1,34 @@
+import ez.spectrum
+
+fn scaled(x: f64) -> int:
+    y = x*f64(10000)
+    if y < f64(0):
+        return int(y-f64("0.5"))
+    return int(y+f64("0.5"))
+
+read cases: int
+repeat cases:
+    read n, m: int
+    read a: int[n]
+    read b: int[m]
+    out: int[n+m] = -1
+    used = fft_product(a,b,out)
+    write used, " "
+    for i in 0..<used:
+        write out[i], " "
+    extent = 1
+    while extent < max(n,m):
+        extent *= 2
+    x = Vector[f64](extent,f64(0))
+    y = Vector[f64](extent,f64(0))
+    for i in 0..<n:
+        x[i] = f64(a[i])
+    for j in 0..<m:
+        y[j] = f64(b[j])
+    fft_complex(x,y,false)
+    for i in 0..<extent:
+        write scaled(x[i]), " ", scaled(y[i]), " "
+    fft_complex(x,y,true)
+    for i in 0..<extent:
+        write scaled(x[i]), " ", scaled(y[i]), " "
+    print ""

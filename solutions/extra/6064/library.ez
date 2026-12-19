@@ -1,0 +1,8 @@
+from ez.countmore import crt_merge
+
+read tests: int
+repeat tests:
+    read m, n, x, y: int
+    schedule = crt_merge(x,m,y,n)
+    # Year numbers start at one. Remainder zero denotes the last year.
+    print when(schedule.first == 0,schedule.second,schedule.first)

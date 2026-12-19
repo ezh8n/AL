@@ -12,23 +12,23 @@
 
 | 범위 | 항목 | 직접 | 순수 API | 일부 | 전략 | 대조 | 실전 검증 | 측정 |
 |---|---|---|---|---|---|---|---|---|
-| 전체 | 161 | 79 | 102 | 5 | 1 | 99 | 8 | 102 |
-| 팀 노트 | 139 | 61 | 94 | 2 | 0 | 92 | 7 | 93 |
-| ez.core | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
-| ez.io | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
+| 전체 | 161 | 79 | 145 | 3 | 1 | 144 | 19 | 146 |
+| 팀 노트 | 139 | 61 | 137 | 0 | 0 | 137 | 18 | 137 |
+| ez.core | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ez.io | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | ez.collections | 5 | 5 | 1 | 2 | 0 | 0 | 0 | 0 |
 | ez.algorithm | 5 | 4 | 4 | 0 | 0 | 4 | 0 | 4 |
-| ez.math | 18 | 4 | 2 | 1 | 0 | 2 | 0 | 2 |
-| ez.poly | 5 | 2 | 2 | 0 | 0 | 0 | 0 | 0 |
-| ez.geometry | 12 | 3 | 3 | 0 | 0 | 3 | 1 | 3 |
-| ez.ds | 14 | 9 | 1 | 0 | 0 | 1 | 0 | 2 |
+| ez.math | 6 | 2 | 2 | 1 | 0 | 2 | 1 | 2 |
+| ez.poly | 2 | 2 | 2 | 0 | 0 | 2 | 1 | 2 |
+| ez.geometry | 3 | 3 | 3 | 0 | 0 | 3 | 1 | 3 |
+| ez.ds | 5 | 5 | 1 | 0 | 0 | 1 | 0 | 2 |
 | ez.graph | 3 | 3 | 2 | 0 | 0 | 2 | 1 | 2 |
 | ez.flow | 1 | 1 | 1 | 0 | 0 | 1 | 1 | 1 |
-| ez.tree | 6 | 2 | 1 | 0 | 0 | 1 | 1 | 1 |
+| ez.tree | 1 | 1 | 1 | 0 | 0 | 1 | 1 | 1 |
 | ez.dp | 5 | 4 | 4 | 0 | 1 | 4 | 2 | 5 |
-| ez.string | 5 | 4 | 4 | 0 | 0 | 4 | 2 | 4 |
+| ez.string | 4 | 4 | 4 | 0 | 0 | 4 | 2 | 4 |
 | ez.bit | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| ez.util | 2 | 1 | 1 | 0 | 0 | 1 | 0 | 1 |
+| ez.util | 1 | 1 | 1 | 0 | 0 | 1 | 1 | 1 |
 | ez.testing | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | ez.automata | 2 | 1 | 2 | 0 | 0 | 2 | 0 | 2 |
 | ez.comb | 10 | 2 | 10 | 0 | 0 | 10 | 0 | 10 |
@@ -45,6 +45,15 @@
 | ez.ranges | 6 | 2 | 6 | 0 | 0 | 6 | 0 | 6 |
 | ez.rooted | 7 | 5 | 7 | 0 | 0 | 7 | 0 | 7 |
 | ez.textindex | 6 | 4 | 6 | 0 | 0 | 6 | 0 | 6 |
+| ez.countmore | 11 | 2 | 11 | 0 | 0 | 11 | 2 | 11 |
+| ez.data | 7 | 3 | 7 | 0 | 0 | 7 | 4 | 7 |
+| ez.dialog | 1 | 0 | 1 | 0 | 0 | 1 | 0 | 1 |
+| ez.plane | 9 | 0 | 9 | 0 | 0 | 9 | 0 | 9 |
+| ez.residues | 2 | 0 | 2 | 0 | 0 | 2 | 1 | 2 |
+| ez.spectrum | 2 | 0 | 2 | 0 | 0 | 2 | 0 | 2 |
+| ez.toolbox | 4 | 0 | 4 | 0 | 0 | 4 | 0 | 4 |
+| ez.treemore | 5 | 1 | 5 | 0 | 0 | 5 | 0 | 5 |
+| ez.advanced | 2 | 1 | 2 | 0 | 0 | 2 | 1 | 2 |
 
 ## 모듈별 경계와 보완 과제
 
@@ -52,8 +61,8 @@
 
 | 모듈 | 책임 | 기존 기능과 후속 점검 |
 |---|---|---|
-| [ez.core](#ez-core) | 스칼라 타입, 범위, 도메인·좌표와 변환 | 정수·불리언·범위와 명목 좌표를 지원한다. clamp, swap_at과 비교 함수를 받는 choose를 제공한다. Pair, Tuple, Optional과 일반 형 변환을 보완한다. |
-| [ez.io](#ez-io) | 입력·출력·버퍼와 대화 효과 | 정수·문자열 토큰, 줄 단위 입력과 EOF, 출력과 프로토콜별 flush 규칙을 구분한다. 정밀도가 필요한 실수와 그래프 입력 도우미를 보완한다. |
+| ez.core | 스칼라 타입, 범위, 도메인·좌표와 변환 | 정수·불리언·범위와 명목 좌표를 지원한다. clamp, swap_at과 비교 함수를 받는 choose를 제공한다. Pair, Tuple, Optional과 일반 형 변환을 보완한다. |
+| ez.io | 입력·출력·버퍼와 대화 효과 | 정수·문자열 토큰, 줄 단위 입력과 EOF, 출력과 프로토콜별 flush 규칙을 구분한다. 정밀도가 필요한 실수와 그래프 입력 도우미를 보완한다. |
 | [ez.collections](#ez-collections) | 컨테이너의 저장 순서, 용량과 변경 연산 | 고정 용량 정수 순환 큐와 최소 힙을 제공한다. Vector, Set/Multiset, Map/Multimap, HashSet/HashMap의 소유·복사 비용을 정한다. |
 | [ez.algorithm](#ez-algorithm) | 검색·정렬·순열과 구간 순회 | 정수 힙 정렬과 뒤집기 및 두 경계 검색은 ez.algorithm에 있다. stable_sort, unique, binary_search, next/prev_permutation, 극값·위치, sum/product/count/find, 차분·부분합, enumerate, zip, partition, 투 포인터와 슬라이딩 윈도를 대조한다. sum·min·max는 배열 내장이다. |
 | [ez.math](#ez-math) | 정수·조합·행렬 연산 | 최대공약수·최소공배수, 체와 모듈러 연산, 음수 올림·내림 나눗셈을 제공한다. 약수 처리·행렬·가우스 소거를 보완한다. |
@@ -83,6 +92,15 @@
 | [ez.ranges](#ez-ranges) | 한 구간의 최솟값·개수·합 | 정적 질의와 갱신 가능한 표를 구분한다. |
 | [ez.rooted](#ez-rooted) | 루트 트리 탐색·분해·부호화 | 연결된 무방향 트리와 번호 규칙을 전제로 한다. |
 | [ez.textindex](#ez-textindex) | 수열의 접미사와 일치 구간 | 입력의 논리 좌표와 0부터 세는 위치를 구분한다. |
+| [ez.countmore](#ez-countmore) | 정수 계수·주기·구간 합 | 입력 한도와 합동 조건의 실패 규칙을 구분한다. |
+| [ez.data](#ez-data) | 오프라인 질의·동적 트리와 트라이 | 노드 풀과 좌표 및 연산 전제를 확인한다. |
+| [ez.dialog](#ez-dialog) | 대화의 순서와 질의 예산 | 질의와 응답 입출력은 최상위 문장이 담당한다. |
+| [ez.plane](#ez-plane) | 실수 평면 기하 | 오차 단위와 유효 좌표 범위를 명시한다. |
+| [ez.residues](#ez-residues) | 소수 법 연산·일반 법 합성곱 | 법과 길이는 각 API의 범위를 지킨다. |
+| [ez.spectrum](#ez-spectrum) | 실수 FFT와 정수 다항식 근사 곱 | 반올림한 정수의 정확성을 일반적으로 보장하지 않는다. |
+| [ez.toolbox](#ez-toolbox) | 인덱스·선택값, 정수 입력, 난수·수열 보조 | 고정폭 변환과 수열 일치 후보의 전제를 구분한다. |
+| [ez.treemore](#ez-treemore) | 트리 동형과 분해·집합 병합·숲 계수 | 라벨과 지정 루트 및 다중 간선의 의미를 정한다. |
+| [ez.advanced](#ez-advanced) | 순서 통계와 상하한·덧셈이 섞인 구간 질의 | 재사용 노드 풀과 센티널, 합·곱의 표현 범위를 확인한다. |
 
 ## 직접 구현 우선 항목
 
@@ -135,12 +153,15 @@ GCC와 Clang 링크는 파일 이름·문제 번호·원본 SHA-256을 대조한
 
 | 항목 | 직접 | 구현·사용 예제 | 제공 API | 검사 근거 | 측정 근거 |
 |---|---|---|---|---|---|
-| [정수·실수·인덱스](#types) | — | [일부 내장](../compiler/types.hpp) [예제](../examples/negative_domain.ez) | int(i64), bool과 명목 인덱스 | — | — |
-| [좌표 압축](#compression) | [직접](../solutions/boj/18870/library.ez) | [ez 모듈](../stdlib/util.ez) [예제](../examples/m14/sequence.ez) | compress(a, ranks, keys) | 18870/library.ez [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json)<br>[모듈 회귀 검사](../tests/test_dp_math.py)<br>[독립 대조](../tests/m14/sequence.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [정수·실수·인덱스](#types) | — | [ez 모듈](../stdlib/toolbox.ez) [예제](../examples/m14/toolbox.ez) | index_option, signed_option, unsigned_option, value_or | [독립 대조](../tests/m14/toolbox.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [균등 정수·셔플](#random) | — | [ez 모듈](../stdlib/toolbox.ez) [예제](../examples/m14/toolbox.ez) | draw_below, shuffle_values | [독립 대조](../tests/m14/toolbox.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [좌표 압축](#compression) | [직접](../solutions/boj/18870/library.ez) | [ez 모듈](../stdlib/util.ez) [예제](../examples/m14/sequence.ez) | compress(a, ranks, keys) | 18870/library.ez [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json)<br>[모듈 회귀 검사](../tests/test_dp_math.py)<br>[독립 대조](../tests/m14/sequence.py)<br>[13547](../solutions/extra/13547/library.ez) [GCC](../benchmarks/results/m14-applications-gcc.json) · [Clang](../benchmarks/results/m14-applications-clang.json) | [묶음](M14_LIBRARY.md#measurements) |
 | [파라메트릭 서치](#parametric_search) | [직접](../solutions/boj/1654/manual.ez) | [ez 모듈](../stdlib/optimization.ez) [예제](../examples/m14/optimal.ez) | first_true | 1654/manual.ez [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json)<br>[독립 대조](../tests/m14/optimal.py) | [묶음](M14_LIBRARY.md#measurements) |
-| [대화형 입출력](#interactive) | — | [일부 내장](../compiler/ez2cpp.hpp) [예제](../examples/m7/lost.ez) | 두 프로토콜의 query, answer와 후속 read | [두 프로토콜 1,104건 재생](../benchmarks/m7_interact.py) | [전달 시간 측정, 수기 비교 없음](../benchmarks/results/m7-gcc.json) |
-| [나머지 정규화](#mod_normalize) | — | [ez 모듈](../stdlib/math.ez) [예제](../examples/m14/counting.ez) | mod_normalize(a, m) | [모듈 회귀 검사](../tests/test_dp_math.py)<br>[독립 대조](../tests/m14/counting.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [SWAR 정수 입력](#fast_input) | — | [ez 모듈](../stdlib/toolbox.ez) [예제](../examples/m14/toolbox.ez) | next_decimal | [독립 대조](../tests/m14/toolbox.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [대화형 입출력](#interactive) | — | [ez 모듈](../stdlib/dialog.ez) [예제](../examples/m14/sphinx.ez) | dialog_begin, dialog_state, dialog_remaining, dialog_request, dialog_reply, dialog_finish | [두 프로토콜 1,104건 재생](../benchmarks/m7_interact.py)<br>[독립 대조](../tests/m14/dialog.py) | [전달 시간 측정, 수기 비교 없음](../benchmarks/results/m7-gcc.json) |
+| [나머지 정규화](#mod_normalize) | — | [ez 모듈](../stdlib/math.ez) [예제](../examples/m14/counting.ez) | mod_normalize(a, m) | [모듈 회귀 검사](../tests/test_dp_math.py)<br>[독립 대조](../tests/m14/counting.py)<br>[2086](../solutions/extra/2086/library.ez) [GCC](../benchmarks/results/m14-applications-gcc.json) · [Clang](../benchmarks/results/m14-applications-clang.json) | [묶음](M14_LIBRARY.md#measurements) |
 | [모듈러 거듭제곱](#mod_pow) | [직접](../solutions/boj/1629/manual.ez) | [ez 모듈](../stdlib/math.ez) [예제](../examples/m14/counting.ez) | mod_pow(base, exponent, m) · 1 ≤ m ≤ 3037000500 | 1629/manual.ez [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json)<br>[모듈 회귀 검사](../tests/test_dp_math.py)<br>[독립 대조](../tests/m14/counting.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [소수 법 원소와 사칙연산](#mod_field) | — | [ez 모듈](../stdlib/residues.ez) [예제](../examples/m14/residues.ez) | field_add, field_sub, field_mul, field_div | [독립 대조](../tests/m14/residues.py)<br>[13172](../solutions/extra/13172/library.ez) [GCC](../benchmarks/results/m14-applications-gcc.json) · [Clang](../benchmarks/results/m14-applications-clang.json) | [묶음](M14_LIBRARY.md#measurements) |
 | [팩토리얼·이항계수](#binomial) | [직접](../solutions/boj/13977/manual.ez) | [ez 모듈](../stdlib/comb.ez) [예제](../examples/m14/counting.ez) | choose_size, choose_build, choose | 13977/manual.ez [GCC](../benchmarks/results/ps-platinum_c-gcc.json) · [Clang](../benchmarks/results/ps-platinum_c-clang.json)<br>11401/library.ez [GCC](../benchmarks/results/ps-all-gcc.json) · [Clang](../benchmarks/results/ps-all-clang.json)<br>[모듈 회귀 검사](../tests/test_dp_math.py)<br>[독립 대조](../tests/m14/counting.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [뤼카 정리](#lucas) | — | [ez 모듈](../stdlib/comb.ez) [예제](../examples/m14/counting.ez) | lucas | [독립 대조](../tests/m14/counting.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [카탈랑 수](#catalan) | — | [ez 모듈](../stdlib/comb.ez) [예제](../examples/m14/counting.ez) | catalan | [독립 대조](../tests/m14/counting.py) | [묶음](M14_LIBRARY.md#measurements) |
@@ -151,11 +172,23 @@ GCC와 Clang 링크는 파일 이름·문제 번호·원본 SHA-256을 대조한
 | [제1종 스털링 수](#stirling1) | — | [ez 모듈](../stdlib/comb.ez) [예제](../examples/m14/counting.ez) | stirling_cycles | [독립 대조](../tests/m14/counting.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [방데르몽드·하키 스틱·이항 제곱합](#binomial_sums) | — | [ez 모듈](../stdlib/comb.ez) [예제](../examples/m14/counting.ez) | vandermonde, hockey_stick, binomial_square_sum | [독립 대조](../tests/m14/counting.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [피보나치 빠른 배가](#fibonacci) | [직접](../solutions/boj/11444/manual.ez) | [ez 모듈](../stdlib/comb.ez) [예제](../examples/m14/counting.ez) | fibonacci | 11444/manual.ez [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json)<br>[독립 대조](../tests/m14/counting.py) | [묶음](M14_LIBRARY.md#measurements) |
-| [뫼비우스 반전과 디리클레 합성곱](#mobius) | [직접](../solutions/boj/8464/manual.ez) | — | — | 8464/manual.ez [GCC](../benchmarks/results/ps-diamond_c-gcc.json) · [Clang](../benchmarks/results/ps-diamond_c-clang.json) | — |
-| [오일러 φ 단일값](#totient_single) | [직접](../solutions/boj/11689/manual.ez) | — | — | 11689/manual.ez [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json) | — |
+| [피보나치 합·제곱합·최대공약수·피사노 주기](#fibonacci_identities) | — | [ez 모듈](../stdlib/countmore.ez) [예제](../examples/m14/countmore.ez) | fibonacci_sum, fibonacci_square_sum, fibonacci_gcd, pisano_power | [독립 대조](../tests/m14/countmore.py)<br>[2086](../solutions/extra/2086/library.ez) [GCC](../benchmarks/results/m14-applications-gcc.json) · [Clang](../benchmarks/results/m14-applications-clang.json) | [묶음](M14_LIBRARY.md#measurements) |
+| [확장 유클리드](#extended_gcd) | — | [ez 모듈](../stdlib/countmore.ez) [예제](../examples/m14/countmore.ez) | extended_gcd | [독립 대조](../tests/m14/countmore.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [일반 법 역원](#mod_inverse) | — | [ez 모듈](../stdlib/countmore.ez) [예제](../examples/m14/countmore.ez) | mod_inverse | [독립 대조](../tests/m14/countmore.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [일반화 중국인의 나머지 정리](#crt) | — | [ez 모듈](../stdlib/countmore.ez) [예제](../examples/m14/countmore.ez) | crt_merge | [독립 대조](../tests/m14/countmore.py)<br>[6064](../solutions/extra/6064/library.ez) [GCC](../benchmarks/results/m14-applications-gcc.json) · [Clang](../benchmarks/results/m14-applications-clang.json) | [묶음](M14_LIBRARY.md#measurements) |
+| [일차식 내림 합](#floor_sum) | — | [ez 모듈](../stdlib/countmore.ez) [예제](../examples/m14/countmore.ez) | floor_sum | [독립 대조](../tests/m14/countmore.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [선형 체와 최소 소인수·φ·μ 표](#linear_sieve) | — | [ez 모듈](../stdlib/countmore.ez) [예제](../examples/m14/countmore.ez) | linear_sieve | [독립 대조](../tests/m14/countmore.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [뫼비우스 반전과 디리클레 합성곱](#mobius) | [직접](../solutions/boj/8464/manual.ez) | [ez 모듈](../stdlib/countmore.ez) [예제](../examples/m14/countmore.ez) | dirichlet_convolution, mobius_invert | 8464/manual.ez [GCC](../benchmarks/results/ps-diamond_c-gcc.json) · [Clang](../benchmarks/results/ps-diamond_c-clang.json)<br>[독립 대조](../tests/m14/countmore.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [서로소 쌍의 수](#coprime_pairs) | — | [ez 모듈](../stdlib/countmore.ez) [예제](../examples/m14/countmore.ez) | coprime_pairs | [독립 대조](../tests/m14/countmore.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [몫 구간 분할](#quotient_blocks) | — | [ez 모듈](../stdlib/countmore.ez) [예제](../examples/m14/countmore.ez) | quotient_end, quotient_sum | [독립 대조](../tests/m14/countmore.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [두자오 체](#dujiao) | — | [ez 모듈](../stdlib/countmore.ez) [예제](../examples/m14/countmore.ez) | dujiao | [독립 대조](../tests/m14/countmore.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [오일러 φ 단일값](#totient_single) | [직접](../solutions/boj/11689/manual.ez) | [ez 모듈](../stdlib/countmore.ez) [예제](../examples/m14/countmore.ez) | totient_single | 11689/manual.ez [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json)<br>[독립 대조](../tests/m14/countmore.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [정방행렬 거듭제곱](#matrix_power) | [직접](../solutions/boj/10830/manual.ez) | [ez 모듈](../stdlib/matrix.ez) [예제](../examples/m14/optimal.ez) | matrix_power | 10830/manual.ez [GCC](../benchmarks/results/ps-gold_b-gcc.json) · [Clang](../benchmarks/results/ps-gold_b-clang.json)<br>[독립 대조](../tests/m14/optimal.py) | [묶음](M14_LIBRARY.md#measurements) |
-| [정수론적 변환](#ntt) | [직접](../solutions/boj/1067/manual.ez) | [ez 모듈](../stdlib/poly.ez) [예제](../solutions/boj/11385/library.ez) | ntt(a, p, inverse) · 998244353 또는 1004535809 | 1067/manual.ez [GCC](../benchmarks/results/ps-poly-gcc.json) · [Clang](../benchmarks/results/ps-poly-clang.json)<br>11385/library.ez [GCC](../benchmarks/results/ps-poly-gcc.json) · [Clang](../benchmarks/results/ps-poly-clang.json) | — |
-| [NTT 다항식 곱](#poly_ntt) | [직접](../solutions/boj/1067/manual.ez) | [ez 모듈](../stdlib/poly.ez) [예제](../solutions/boj/17104/library.ez) | square_mod, convolve_mod · 두 배열을 제자리에서 갱신 | 1067/manual.ez [GCC](../benchmarks/results/ps-poly-gcc.json) · [Clang](../benchmarks/results/ps-poly-clang.json)<br>17104/library.ez [GCC](../benchmarks/results/ps-all-gcc.json) · [Clang](../benchmarks/results/ps-all-clang.json) | — |
+| [정수론적 변환](#ntt) | [직접](../solutions/boj/1067/manual.ez) | [ez 모듈](../stdlib/poly.ez) [예제](../solutions/boj/11385/library.ez) | ntt(a, p, inverse) · 998244353 또는 1004535809 | 1067/manual.ez [GCC](../benchmarks/results/ps-poly-gcc.json) · [Clang](../benchmarks/results/ps-poly-clang.json)<br>11385/library.ez [GCC](../benchmarks/results/ps-poly-gcc.json) · [Clang](../benchmarks/results/ps-poly-clang.json)<br>[독립 대조](../tests/m14/residues.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [NTT 다항식 곱](#poly_ntt) | [직접](../solutions/boj/1067/manual.ez) | [ez 모듈](../stdlib/poly.ez) [예제](../solutions/boj/17104/library.ez) | square_mod, convolve_mod · 두 배열을 제자리에서 갱신 | 1067/manual.ez [GCC](../benchmarks/results/ps-poly-gcc.json) · [Clang](../benchmarks/results/ps-poly-clang.json)<br>17104/library.ez [GCC](../benchmarks/results/ps-all-gcc.json) · [Clang](../benchmarks/results/ps-all-clang.json)<br>[독립 대조](../tests/m14/residues.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [세 법을 이용한 임의 법 곱](#poly_garner) | — | [ez 모듈](../stdlib/residues.ez) [예제](../examples/m14/residues.ez) | convolve_any | [독립 대조](../tests/m14/residues.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [복소 FFT](#fft) | — | [ez 모듈](../stdlib/spectrum.ez) [예제](../examples/m14/spectrum.ez) | fft_complex | [독립 대조](../tests/m14/spectrum.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [FFT 정수 다항식 곱](#poly_fft) | — | [ez 모듈](../stdlib/spectrum.ez) [예제](../examples/m14/spectrum.ez) | fft_product | [독립 대조](../tests/m14/spectrum.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [정수 점·벡터·내적·외적·CCW](#point_int) | [직접](../solutions/boj/11758/manual.ez) | [ez 모듈](../stdlib/geometry.ez) [예제](../examples/m14/polygon.ez) | dot, cross, ccw | 11758/manual.ez [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json)<br>[모듈 회귀 검사](../tests/test_string_geometry.py)<br>[독립 대조](../tests/m14/polygon.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [정수 선분 교차](#segment_int) | [직접](../solutions/boj/17387/manual.ez) | [ez 모듈](../stdlib/geometry.ez) [예제](../examples/m14/polygon.ez) | on_segment, segments_intersect | 17387/manual.ez [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json)<br>[모듈 회귀 검사](../tests/test_string_geometry.py)<br>[독립 대조](../tests/m14/polygon.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [직선 교점의 유리 매개변수](#line_int) | [직접](../solutions/boj/20149/manual.ez) | [ez 모듈](../stdlib/polygon.ez) [예제](../examples/m14/polygon.ez) | line_parameter | 20149/manual.ez [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json)<br>[독립 대조](../tests/m14/polygon.py) | [묶음](M14_LIBRARY.md#measurements) |
@@ -166,21 +199,35 @@ GCC와 Clang 링크는 파일 이름·문제 번호·원본 SHA-256을 대조한
 | [정수 다각형 포함](#polygon_int) | — | [ez 모듈](../stdlib/polygon.ez) [예제](../examples/m14/polygon.ez) | polygon_location | [독립 대조](../tests/m14/polygon.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [볼록 다각형 포함](#convex_contains) | — | [ez 모듈](../stdlib/polygon.ez) [예제](../examples/m14/polygon.ez) | convex_location | [독립 대조](../tests/m14/polygon.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [회전하는 캘리퍼스·지름](#calipers) | [직접](../solutions/boj/10254/manual.ez) | [ez 모듈](../stdlib/polygon.ez) [예제](../examples/m14/polygon.ez) | diameter2 | 10254/manual.ez [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json)<br>[독립 대조](../tests/m14/polygon.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [실수 점·벡터·내적·외적·CCW](#point_real) | — | [ez 모듈](../stdlib/plane.ez) [예제](../examples/m14/plane.ez) | plane_dot, plane_cross, plane_turn | [독립 대조](../tests/m14/plane.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [실수 선분 교차](#segment_real) | — | [ez 모듈](../stdlib/plane.ez) [예제](../examples/m14/plane.ez) | plane_segments | [독립 대조](../tests/m14/plane.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [실수 직선 교점](#line_real) | — | [ez 모듈](../stdlib/plane.ez) [예제](../examples/m14/plane.ez) | plane_intersection | [독립 대조](../tests/m14/plane.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [실수 극각 정렬](#angle_real) | — | [ez 모듈](../stdlib/plane.ez) [예제](../examples/m14/plane.ez) | plane_angles | [독립 대조](../tests/m14/plane.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [실수 볼록 껍질](#hull_real) | — | [ez 모듈](../stdlib/plane.ez) [예제](../examples/m14/plane.ez) | plane_hull | [독립 대조](../tests/m14/plane.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [실수 다각형 넓이](#area_real) | — | [ez 모듈](../stdlib/plane.ez) [예제](../examples/m14/plane.ez) | plane_area2 | [독립 대조](../tests/m14/plane.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [볼록 다각형 자르기](#polygon_cut) | — | [ez 모듈](../stdlib/plane.ez) [예제](../examples/m14/plane.ez) | clip_left | [독립 대조](../tests/m14/plane.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [반평면 교집합](#half_plane) | — | [ez 모듈](../stdlib/plane.ez) [예제](../examples/m14/plane.ez) | halfplanes | [독립 대조](../tests/m14/plane.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [최소 외접원](#min_circle) | — | [ez 모듈](../stdlib/plane.ez) [예제](../examples/m14/plane.ez) | enclosing_disk | [독립 대조](../tests/m14/plane.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [DSU](#dsu) | [직접](../solutions/boj/1717/manual.ez) | [ez 모듈](../stdlib/connect.ez) [예제](../examples/m14/ranges.ez) | dsu_reset, dsu_merge, dsu_find, dsu_count | 1717/manual.ez [GCC](../benchmarks/results/ps-gold_a-gcc.json) · [Clang](../benchmarks/results/ps-gold_a-clang.json)<br>[M4 세 구조 합계 14,484연산 대조](../tests/test_ps.py)<br>[독립 대조](../tests/m14/ranges.py) | [M4 GCC 수기 C++ 대비 중앙값 0.982배](../benchmarks/results/m4-paired-gcc.json) |
 | [롤백 DSU](#rollback_dsu) | [직접](../solutions/boj/16911/library.ez) | [ez 모듈](../stdlib/connect.ez) [예제](../examples/m14/ranges.ez) | rollback_root, rollback_merge, rollback_to | 16911/library.ez [GCC](../benchmarks/results/ps-diamond_a-gcc.json) · [Clang](../benchmarks/results/ps-diamond_a-clang.json)<br>[독립 대조](../tests/m14/ranges.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [희소 테이블](#sparse_table) | — | [ez 모듈](../stdlib/ranges.ez) [예제](../examples/m14/ranges.ez) | sparse_size, sparse_build, sparse_min | [독립 대조](../tests/m14/ranges.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [Fenwick Tree](#fenwick) | [직접](../solutions/boj/16975/manual.ez) | [ez 모듈](../stdlib/ranges.ez) [예제](../examples/m14/ranges.ez) | frequency_add, frequency_prefix, frequency_sum | 16975/manual.ez [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json)<br>16975/library.ez [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json)<br>[M4 세 구조 합계 14,484연산 대조](../tests/test_ps.py)<br>[독립 대조](../tests/m14/ranges.py) | [M4 GCC 수기 C++ 대비 중앙값 1.051배](../benchmarks/results/m4-paired-gcc.json) |
 | [Fenwick 누적 순위 탐색](#fenwick_kth) | — | [ez 모듈](../stdlib/ranges.ez) [예제](../examples/m14/ranges.ez) | frequency_select | [독립 대조](../tests/m14/ranges.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [오프라인 2D Fenwick](#fenwick_2d) | — | [ez 모듈](../stdlib/data.ez) [예제](../examples/m14/data.ez) | fw_prepare, fw_point, fw_rect | [독립 대조](../tests/m14/data.py)<br>[11658](../solutions/extra/11658/library.ez) [GCC](../benchmarks/results/m14-applications-gcc.json) · [Clang](../benchmarks/results/m14-applications-clang.json) | [묶음](M14_LIBRARY.md#measurements) |
 | [반복형 세그먼트 트리](#segment_tree) | [직접](../solutions/boj/2042/manual.ez) | [ez 모듈](../stdlib/ranges.ez) [예제](../examples/m14/ranges.ez) | sum_build, sum_set, sum_query · 덧셈 | 2042/manual.ez [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json)<br>2042/library.ez [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json)<br>[M4 세 구조 합계 14,484연산 대조](../tests/test_ps.py)<br>[독립 대조](../tests/m14/ranges.py) | [M4 GCC 수기 C++ 대비 중앙값 1.000배](../benchmarks/results/m4-paired-gcc.json) |
 | [지연 전파 세그먼트 트리](#lazy_segment_tree) | [직접](../solutions/boj/10999/manual.ez) | [ez 모듈](../stdlib/ds.ez) [예제](../solutions/boj/10999/library.ez) | lazy_init, lazy_update, lazy_query · 덧셈과 합 mod 2⁶⁴에 lazy_build_wrap, lazy_add_wrap, lazy_sum_wrap | 10999/manual.ez [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json)<br>10999/library.ez [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json)<br>[독립 대조](../tests/m14/ranges.py) | [10999 GCC 4종 비교](../benchmarks/results/ps-interval-bench-gcc.json) |
 | [머지 소트 트리](#merge_sort_tree) | — | [ez 모듈](../stdlib/ranges.ez) [예제](../examples/m14/ranges.ez) | merge_index_size, merge_index_build, merge_count_less | [독립 대조](../tests/m14/ranges.py) | [묶음](M14_LIBRARY.md#measurements) |
-| [Segment Tree Beats](#segment_beats) | [직접](../solutions/boj/17474/manual.ez) | — | — | 17474/manual.ez [GCC](../benchmarks/results/ps-diamond_c-gcc.json) · [Clang](../benchmarks/results/ps-diamond_c-clang.json) | — |
-| [영속 세그먼트 트리](#persistent_segment_tree) | [직접](../solutions/boj/13517/manual.ez) | — | — | 13517/manual.ez [GCC](../benchmarks/results/ps-diamond_a-gcc.json) · [Clang](../benchmarks/results/ps-diamond_a-clang.json) | — |
+| [Segment Tree Beats](#segment_beats) | [직접](../solutions/boj/17474/manual.ez) | [ez 모듈](../stdlib/advanced.ez) [예제](../examples/m14/advanced.ez) | clamp_storage, clamp_init, clamp_chmin, clamp_chmax, clamp_add, clamp_sum, clamp_min, clamp_max | 17474/manual.ez [GCC](../benchmarks/results/ps-diamond_c-gcc.json) · [Clang](../benchmarks/results/ps-diamond_c-clang.json)<br>[독립 대조](../tests/m14/advanced.py)<br>[17474](../solutions/extra/17474/library.ez) [GCC](../benchmarks/results/m14-applications-gcc.json) · [Clang](../benchmarks/results/m14-applications-clang.json) | [묶음](M14_LIBRARY.md#measurements) |
+| [영속 세그먼트 트리](#persistent_segment_tree) | [직접](../solutions/boj/13517/manual.ez) | [ez 모듈](../stdlib/data.ez) [예제](../examples/m14/data.ez) | version_add, version_sum, version_kth | 13517/manual.ez [GCC](../benchmarks/results/ps-diamond_a-gcc.json) · [Clang](../benchmarks/results/ps-diamond_a-clang.json)<br>[독립 대조](../tests/m14/data.py)<br>[16978](../solutions/extra/16978/library.ez) [GCC](../benchmarks/results/m14-applications-gcc.json) · [Clang](../benchmarks/results/m14-applications-clang.json) | [묶음](M14_LIBRARY.md#measurements) |
 | [리차오 트리](#li_chao) | — | [ez 모듈](../stdlib/optimization.ez) [예제](../examples/m14/optimal.ez) | lichao_space, lichao_add, lichao_min | [독립 대조](../tests/m14/optimal.py) | [묶음](M14_LIBRARY.md#measurements) |
-| [이진 XOR 트라이](#xor_trie) | [직접](../solutions/boj/16903/manual.ez) | — | — | 16903/manual.ez [GCC](../benchmarks/results/ps-platinum_c-gcc.json) · [Clang](../benchmarks/results/ps-platinum_c-clang.json) | — |
-| [모 알고리즘](#mo) | [직접](../solutions/boj/13548/library.ez) | — | — | 13548/library.ez [GCC](../benchmarks/results/ps-platinum_c-gcc.json) · [Clang](../benchmarks/results/ps-platinum_c-clang.json) | — |
+| [스플레이 트리·순서 통계](#splay) | — | [ez 모듈](../stdlib/data.ez) [예제](../examples/m14/data.ez) | splay_rank, splay_lower, splay_split, splay_join, splay_insert, splay_remove | [독립 대조](../tests/m14/data.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [암시적 트립](#treap) | — | [ez 모듈](../stdlib/advanced.ez) [예제](../examples/m14/advanced.ez) | seq_storage, seq_init, seq_size, seq_split, seq_merge, seq_insert, seq_erase, seq_add, seq_reverse, seq_sum | [독립 대조](../tests/m14/advanced.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [링크 컷 트리](#link_cut) | — | [ez 모듈](../stdlib/data.ez) [예제](../examples/m14/data.ez) | forest_link, forest_cut, forest_sum, forest_set | [독립 대조](../tests/m14/data.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [이진 XOR 트라이](#xor_trie) | [직접](../solutions/boj/16903/manual.ez) | [ez 모듈](../stdlib/data.ez) [예제](../examples/m14/data.ez) | xor_add, xor_best, xor_change, xor_below, xor_extreme | 16903/manual.ez [GCC](../benchmarks/results/ps-platinum_c-gcc.json) · [Clang](../benchmarks/results/ps-platinum_c-clang.json)<br>[독립 대조](../tests/m14/data.py)<br>[13504](../solutions/extra/13504/library.ez) [GCC](../benchmarks/results/m14-applications-gcc.json) · [Clang](../benchmarks/results/m14-applications-clang.json) | [묶음](M14_LIBRARY.md#measurements) |
+| [모 알고리즘](#mo) | [직접](../solutions/boj/13548/library.ez) | [ez 모듈](../stdlib/data.ez) [예제](../examples/m14/data.ez) | mo_distinct | 13548/library.ez [GCC](../benchmarks/results/ps-platinum_c-gcc.json) · [Clang](../benchmarks/results/ps-platinum_c-clang.json)<br>[독립 대조](../tests/m14/data.py)<br>[13547](../solutions/extra/13547/library.ez) [GCC](../benchmarks/results/m14-applications-gcc.json) · [Clang](../benchmarks/results/m14-applications-clang.json) | [묶음](M14_LIBRARY.md#measurements) |
 | [제곱근 분할](#sqrt_decomposition) | — | [ez 모듈](../stdlib/ranges.ez) [예제](../examples/m14/ranges.ez) | blocks_build, blocks_sum, blocks_set | [독립 대조](../tests/m14/ranges.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [오프라인 동적 연결성](#offline_connectivity) | [직접](../solutions/boj/16911/library.ez) | [ez 모듈](../stdlib/connect.ez) [예제](../examples/m14/ranges.ez) | offline_connected | 16911/library.ez [GCC](../benchmarks/results/ps-diamond_a-gcc.json) · [Clang](../benchmarks/results/ps-diamond_a-clang.json)<br>[독립 대조](../tests/m14/ranges.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [CDQ 3차원 지배 개수](#cdq) | — | [ez 모듈](../stdlib/data.ez) [예제](../examples/m14/data.ez) | cdq_count | [독립 대조](../tests/m14/data.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [압축 인접 배열 CSR](#csr) | [직접](../solutions/boj/2188/manual.ez) | [ez 모듈](../stdlib/paths.ez) [예제](../examples/m14/graph.ez) | csr_build | 2188/manual.ez [GCC](../benchmarks/results/ps-platinum_a-gcc.json) · [Clang](../benchmarks/results/ps-platinum_a-clang.json)<br>[독립 대조](../tests/m14/graph.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [너비 우선 탐색](#bfs) | [직접](../solutions/boj/2178/manual.ez) | [ez 모듈](../stdlib/graph.ez) [예제](../examples/m14/graph.ez) | bfs(g, start, dist) · 도달 불가 −1 | 2178/manual.ez [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json)<br>[모듈 회귀 검사](../tests/test_graph_library.py)<br>[독립 대조](../tests/m14/graph.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [0-1 BFS](#bfs01) | — | [ez 모듈](../stdlib/paths.ez) [예제](../examples/m14/graph.ez) | bfs01 | [독립 대조](../tests/m14/graph.py) | [묶음](M14_LIBRARY.md#measurements) |
@@ -210,12 +257,16 @@ GCC와 Clang 링크는 파일 이름·문제 번호·원본 SHA-256을 대조한
 | [루트 트리 BFS와 부모·깊이·부분 크기](#tree_bfs) | [직접](../solutions/boj/15681/manual.ez) | [ez 모듈](../stdlib/rooted.ez) [예제](../examples/m14/trees.ez) | tree_bfs | 15681/manual.ez [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json)<br>[독립 대조](../tests/m14/trees.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [트리 DFS 전위 순회](#tree_dfs) | [직접](../solutions/boj/11725/manual.ez) | [ez 모듈](../stdlib/rooted.ez) [예제](../examples/m14/trees.ez) | tree_dfs | 11725/manual.ez [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json)<br>[독립 대조](../tests/m14/trees.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [트리 DP](#tree_dp) | [직접](../solutions/boj/1949/manual.ez) | [ez 모듈](../stdlib/rooted.ez) [예제](../examples/m14/trees.ez) | distance_sums · 거리 합 재지정 | 1949/manual.ez [GCC](../benchmarks/results/ps-gold_a-gcc.json) · [Clang](../benchmarks/results/ps-gold_a-clang.json)<br>[독립 대조](../tests/m14/trees.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [작은 집합부터 합치기·일괄 오프셋](#small_to_large) | — | [ez 모듈](../stdlib/treemore.ez) [예제](../examples/m14/treemore.ez) | group_storage, group_init, group_add, group_count, group_value, small_to_large_merge | [독립 대조](../tests/m14/treemore.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [이진 리프팅·최소 공통 조상](#lca) | [직접](../solutions/boj/11438/manual.ez) | [ez 모듈](../stdlib/tree.ez) [예제](../solutions/boj/11438/library.ez) | lca_build, kth_ancestor, lca, tree_distance | 11438/manual.ez [GCC](../benchmarks/results/ps-platinum_a-gcc.json) · [Clang](../benchmarks/results/ps-platinum_a-clang.json)<br>11438/library.ez [GCC](../benchmarks/results/ps-all-gcc.json) · [Clang](../benchmarks/results/ps-all-clang.json)<br>[모듈 회귀 검사](../tests/test_graph_library.py)<br>[독립 대조](../tests/m14/trees.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [오일러 순회로 부분 트리 평탄화](#euler_tree) | [직접](../solutions/boj/17429/manual.ez) | [ez 모듈](../stdlib/rooted.ez) [예제](../examples/m14/trees.ez) | tree_dfs · enter, leave | 17429/manual.ez [GCC](../benchmarks/results/ps-diamond_a-gcc.json) · [Clang](../benchmarks/results/ps-diamond_a-clang.json)<br>[독립 대조](../tests/m14/trees.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [무거운 경로 분할 HLD](#hld) | [직접](../solutions/boj/13510/manual.ez) | [ez 모듈](../stdlib/rooted.ez) [예제](../examples/m14/trees.ez) | heavy_light, chain_lca | 13510/manual.ez [GCC](../benchmarks/results/ps-platinum_a-gcc.json) · [Clang](../benchmarks/results/ps-platinum_a-clang.json)<br>[독립 대조](../tests/m14/trees.py) | [묶음](M14_LIBRARY.md#measurements) |
-| [센트로이드 분할](#centroid) | [직접](../solutions/boj/13514/manual.ez) | — | — | 13514/manual.ez [GCC](../benchmarks/results/ps-diamond_a-gcc.json) · [Clang](../benchmarks/results/ps-diamond_a-clang.json) | — |
+| [센트로이드 분할](#centroid) | [직접](../solutions/boj/13514/manual.ez) | [ez 모듈](../stdlib/treemore.ez) [예제](../examples/m14/treemore.ez) | centroid_decompose | 13514/manual.ez [GCC](../benchmarks/results/ps-diamond_a-gcc.json) · [Clang](../benchmarks/results/ps-diamond_a-clang.json)<br>[독립 대조](../tests/m14/treemore.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [트리 중심](#tree_center) | — | [ez 모듈](../stdlib/rooted.ez) [예제](../examples/m14/trees.ez) | tree_centers | [독립 대조](../tests/m14/trees.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [AHU 트리 동형](#tree_isomorphism) | — | [ez 모듈](../stdlib/treemore.ez) [예제](../examples/m14/treemore.ez) | tree_isomorphic | [독립 대조](../tests/m14/treemore.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [케일리 공식과 프뤼퍼 수열](#prufer) | — | [ez 모듈](../stdlib/rooted.ez) [예제](../examples/m14/trees.ez) | prufer_encode, prufer_decode | [독립 대조](../tests/m14/trees.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [포리스트의 연결과 지정 루트 세기](#forest_counts) | — | [ez 모듈](../stdlib/treemore.ez) [예제](../examples/m14/treemore.ez) | forest_completions, rooted_forests | [독립 대조](../tests/m14/treemore.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [키르히호프 행렬 트리 정리](#matrix_tree) | — | [ez 모듈](../stdlib/treemore.ez) [예제](../examples/m14/treemore.ez) | matrix_tree | [독립 대조](../tests/m14/treemore.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [분할 정복 DP 최적화](#divide_dp) | — | [ez 모듈](../stdlib/optimization.ez) [예제](../examples/m14/optimal.ez) | partition_squares · 구간 합 제곱 | [독립 대조](../tests/m14/optimal.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [비트마스크 DP·부분마스크 순회](#bitmask_dp) | [직접](../solutions/boj/2098/manual.ez) | [ez 모듈](../stdlib/games.ez) [예제](../examples/m14/games.ez) | tour_cost · 완전 방향 그래프 순회 | 2098/manual.ez [GCC](../benchmarks/results/ps-gold_a-gcc.json) · [Clang](../benchmarks/results/ps-gold_a-clang.json)<br>[독립 대조](../tests/m14/games.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [엄격 증가 LIS 길이](#lis) | [직접](../solutions/boj/14003/manual.ez) | [ez 모듈](../stdlib/dp.ez) [예제](../solutions/boj/12015/library.ez) | lis_length(a) · 별도 점화식 전략 using tails | 14003/manual.ez [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json)<br>12015/library.ez [GCC](../benchmarks/results/ps-all-gcc.json) · [Clang](../benchmarks/results/ps-all-clang.json)<br>[모듈 회귀 검사](../tests/test_dp_math.py)<br>[독립 대조](../tests/m14/sequence.py) | [M8 GCC tails 전략 n=4,096 참조 85.03 → 4.12ms](../benchmarks/results/m8-gcc.json) |
@@ -232,6 +283,7 @@ GCC와 Clang 링크는 파일 이름·문제 번호·원본 SHA-256을 대조한
 | [KMP](#kmp) | [직접](../solutions/boj/1786/manual.ez) | [ez 모듈](../stdlib/string.ez) [예제](../solutions/boj/1786/library.ez) | kmp(text, pattern, starts) | 1786/manual.ez [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json)<br>1786/library.ez [GCC](../benchmarks/results/ps-all-gcc.json) · [Clang](../benchmarks/results/ps-all-clang.json)<br>[모듈 회귀 검사](../tests/test_string_geometry.py)<br>[독립 대조](../tests/m14/strings.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [비교 규칙을 바꾼 KMP](#kmp_variant) | — | [ez 모듈](../stdlib/textindex.ez) [예제](../examples/m14/strings.ez) | shifted_kmp · 상수 이동 | [독립 대조](../tests/m14/strings.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [아호–코라식](#aho_corasick) | [직접](../solutions/boj/9250/manual.ez) | [ez 모듈](../stdlib/automata.ez) [예제](../examples/m14/strings.ez) | aho_init, aho_insert, aho_build, aho_matches | 9250/manual.ez [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json)<br>[독립 대조](../tests/m14/strings.py) | [묶음](M14_LIBRARY.md#measurements) |
+| [두 법 문자열 롤링 해시](#rolling_hash) | — | [ez 모듈](../stdlib/toolbox.ez) [예제](../examples/m14/toolbox.ez) | substring_size, substring_build, substring_pair | [독립 대조](../tests/m14/toolbox.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [Z 함수](#z_function) | — | [ez 모듈](../stdlib/textindex.ez) [예제](../examples/m14/strings.ez) | z_function | [독립 대조](../tests/m14/strings.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [매내처](#manacher) | [직접](../solutions/boj/13275/manual.ez) | [ez 모듈](../stdlib/string.ez) [예제](../solutions/boj/13275/library.ez) | manacher(text, radius) | 13275/manual.ez [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json)<br>13275/library.ez [GCC](../benchmarks/results/ps-all-gcc.json) · [Clang](../benchmarks/results/ps-all-clang.json)<br>[모듈 회귀 검사](../tests/test_string_geometry.py)<br>[독립 대조](../tests/m14/strings.py) | [묶음](M14_LIBRARY.md#measurements) |
 | [접미사 배열](#suffix_array) | [직접](../solutions/boj/9248/manual.ez) | [ez 모듈](../stdlib/textindex.ez) [예제](../examples/m14/strings.ez) | suffix_array | 9248/manual.ez [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json)<br>[독립 대조](../tests/m14/strings.py) | [묶음](M14_LIBRARY.md#measurements) |
@@ -264,47 +316,6 @@ GCC와 Clang 링크는 파일 이름·문제 번호·원본 SHA-256을 대조한
 ## 항목별 계약
 
 각 행의 입력·출력과 경계가 기본 시험 조건이다. 위 근거 표에 없는 기능은 예제·API·검사·벤치마크를 등록하지 않았다. ‘별도’는 원문 밖에서 추가한 항목이다.
-
-<a id="ez-core"></a>
-
-### ez.core
-
-<a id="types"></a>
-
-#### 정수·실수·인덱스 · 기본 · 1
-
-부호 있는 값과 없는 값은 8·16·32·64·128비트, 실수는 단·배·확장 정밀도로 구분한다. 인덱스 0과 미존재를 분리한다. long double의 폭은 대상별로 다르다.
-
-- 상태 PARTIAL
-- 시간 1 · 공간 1
-- 선행 없음 · 필요 기능 고정폭정수, 실수, 선택값
-- BOJ 미정 · 직접 구현 — · 제공 기능 [일부 내장](../compiler/types.hpp) [예제](../examples/negative_domain.ez) · 검사 — · 측정 —
-
-<a id="ez-io"></a>
-
-### ez.io
-
-<a id="fast_input"></a>
-
-#### SWAR 정수 입력 · 0.4 · 1
-
-입력 바이트를 묶어 숫자 구간을 판별하고 정수로 누적한다. 전체 입력 보관 시 공간이 선형이다. 잘린 토큰·EOF·부호·최솟값·바이트 순서를 확인한다.
-
-- 상태 DESIGNED
-- 시간 n · 공간 n
-- 선행 없음 · 필요 기능 바이트, 버퍼, 비트, EOF
-- BOJ [15552](https://www.acmicpc.net/problem/15552) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="interactive"></a>
-
-#### 대화형 입출력 · 0.5 · 1
-
-한 질의를 출력하고 비운 뒤 응답을 읽는다. b는 총 송수신량이다. 질의 수와 조기 종료 신호를 지킨다.
-
-- 상태 PARTIAL
-- 시간 b · 공간 버퍼 크기
-- 선행 없음 · 필요 기능 입출력, flush
-- BOJ 미정 · 직접 구현 — · 제공 기능 [일부 내장](../compiler/ez2cpp.hpp) [예제](../examples/m7/lost.ez) · 검사 [검사](../benchmarks/m7_interact.py) · 측정 [측정](../benchmarks/results/m7-gcc.json)
 
 <a id="ez-collections"></a>
 
@@ -452,11 +463,11 @@ GCC와 Clang 링크는 파일 이름·문제 번호·원본 SHA-256을 대조한
 
 부호 있는 나머지가 음수일 때만 양의 법을 더한다. 법은 양수다. 무조건 더하면 큰 양수에서 넘칠 수 있다.
 
-- 상태 TESTED
+- 상태 VERIFIED
 - 대조 예제 [counting](../examples/m14/counting.ez) · [독립 정답기](../tests/m14/counting.py)
 - 시간 1 · 공간 1
 - 선행 없음 · 필요 기능 정수, 넓은곱
-- BOJ [10430](https://www.acmicpc.net/problem/10430) · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/math.ez) [예제](../examples/m14/counting.ez) · 검사 [독립 대조](../tests/m14/counting.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+- BOJ [10430](https://www.acmicpc.net/problem/10430) [2086 추가 풀이](../solutions/extra/2086/library.ez) · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/math.ez) [예제](../examples/m14/counting.ez) · 검사 [독립 대조](../tests/m14/counting.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
 
 <a id="mod_pow"></a>
 
@@ -471,129 +482,6 @@ GCC와 Clang 링크는 파일 이름·문제 번호·원본 SHA-256을 대조한
 - 시간 log(e+1) · 공간 1
 - 선행 [나머지 정규화](#mod_normalize) · 필요 기능 정수, 넓은곱
 - BOJ [1629](https://www.acmicpc.net/problem/1629) · 직접 구현 [직접](../solutions/boj/1629/manual.ez) · 제공 기능 [ez 모듈](../stdlib/math.ez) [예제](../examples/m14/counting.ez) · 검사 [독립 대조](../tests/m14/counting.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
-
-<a id="mod_field"></a>
-
-#### 소수 법 원소와 사칙연산 · 1.2 · 1
-
-같은 소수 p의 잉여류끼리 계산하고 역원으로 나눈다. 0은 역원이 없다. 법이 다른 타입의 혼합과 축약 전 덧셈의 범위를 검사한다.
-
-- 상태 DESIGNED
-- 시간 사칙 중 나눗셈 log p, 나머지 1 · 공간 1
-- 선행 [나머지 정규화](#mod_normalize), [모듈러 거듭제곱](#mod_pow) · 필요 기능 값타입, 정적매개변수, 넓은곱
-- BOJ [11401](https://www.acmicpc.net/problem/11401) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="fibonacci_identities"></a>
-
-#### 피보나치 합·제곱합·최대공약수·피사노 주기 · 1.2.5 · 2
-
-연속 항의 곱으로 제곱합을, 지수의 최대공약수로 두 항의 최대공약수를 구한다. 합과 2·5·10의 거듭제곱 주기도 포함한다. 주기와 그 상계를 구분한다. 임의의 법에 대한 최소 주기 탐색 비용은 제외한다.
-
-- 상태 DESIGNED
-- 시간 지수 축약 후 평가 log(n+1) · 공간 1
-- 선행 [피보나치 빠른 배가](#fibonacci), [최대공약수](#gcd) · 필요 기능 정수, 넓은곱
-- BOJ [2086](https://www.acmicpc.net/problem/2086) [9471](https://www.acmicpc.net/problem/9471) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="extended_gcd"></a>
-
-#### 확장 유클리드 · 1.3 · 2
-
-나눗셈 과정을 따라 최대공약수를 나타내는 두 정수 계수를 얻는다. 결과의 부호와 계수 곱의 범위를 검사한다.
-
-- 상태 DESIGNED
-- 시간 log U · 공간 1
-- 선행 [최대공약수](#gcd) · 필요 기능 튜플, 넓은곱
-- BOJ [14565](https://www.acmicpc.net/problem/14565) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="mod_inverse"></a>
-
-#### 일반 법 역원 · 1.3.1 · 2
-
-서로소이면 베주 계수를 대표 잉여로 바꾼다. 양의 법 m에서 역원이 없을 때 실패를 표현한다.
-
-- 상태 DESIGNED
-- 시간 log m · 공간 1
-- 선행 [나머지 정규화](#mod_normalize), [확장 유클리드](#extended_gcd) · 필요 기능 선택값, 넓은곱
-- BOJ [14565](https://www.acmicpc.net/problem/14565) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="crt"></a>
-
-#### 일반화 중국인의 나머지 정리 · 1.3.2 · 2
-
-두 합동 조건의 교집합을 대표 잉여와 주기로 표현한다. 서로소가 아닌 경우 모순을 검출하고 최소공배수의 범위를 확인한다.
-
-- 상태 DESIGNED
-- 시간 법 두 개 log U · 공간 1
-- 선행 [확장 유클리드](#extended_gcd), [나머지 정규화](#mod_normalize) · 필요 기능 튜플, 선택값, 넓은곱
-- BOJ [6064](https://www.acmicpc.net/problem/6064) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="floor_sum"></a>
-
-#### 일차식 내림 합 · 1.3.3 · 2
-
-정수 부분을 먼저 더하고 나머지 격자 영역의 두 축을 바꿔 크기를 줄인다. 항 수는 음이 아니며 법 m은 양수다. 음수 계수에서는 0 방향 나눗셈을 보정한다.
-
-- 상태 DESIGNED
-- 시간 1+log m · 공간 1
-- 선행 [나머지 정규화](#mod_normalize) · 필요 기능 넓은곱, 내림나눗셈
-- BOJ 미정 · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="linear_sieve"></a>
-
-#### 선형 체와 최소 소인수·φ·μ 표 · 1.4 · 2
-
-각 합성수에 처음 기여하는 소수를 이용해 세 표를 동시에 채운다. 1의 함수값과 n=0의 배열 크기, 곱셈의 범위를 검사한다.
-
-- 상태 DESIGNED
-- 시간 n · 공간 n
-- 선행 없음 · 필요 기능 배열, 정수
-- BOJ [1929](https://www.acmicpc.net/problem/1929) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="mobius"></a>
-
-#### 뫼비우스 반전과 디리클레 합성곱 · 1.4.1 · 2
-
-약수에 대한 누계를 반전한다. 일·항등·단위원 함수 및 약수 개수·약수 합·φ의 관계를 이용한다. 1에서의 값과 합성곱 항등원을 구별한다.
-
-- 상태 PARTIAL
-직접 구현 범위 · 제곱 인수의 포함·배제에 쓸 뫼비우스 값을 체로 구한다. 이진 탐색마다 제곱수의 배수 개수를 가중 합산한다.
-
-- 시간 표 계산 n log n · 공간 n
-- 선행 [선형 체와 최소 소인수·φ·μ 표](#linear_sieve) · 필요 기능 배열, 정수
-- BOJ [8464](https://www.acmicpc.net/problem/8464) · 직접 구현 [직접](../solutions/boj/8464/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-diamond_c-gcc.json) · [Clang](../benchmarks/results/ps-diamond_c-clang.json) · 측정 —
-
-<a id="coprime_pairs"></a>
-
-#### 서로소 쌍의 수 · 1.4.1 · 2
-
-두 좌표의 공약수마다 배수 쌍 수를 세고 μ로 가중한다. A,B는 양수이며 n=min(A,B)까지 μ의 접두 합이 필요하다.
-
-- 상태 DESIGNED
-- 시간 표 이후 √A+√B · 공간 n
-- 선행 [뫼비우스 반전과 디리클레 합성곱](#mobius), [몫 구간 분할](#quotient_blocks) · 필요 기능 배열, 넓은곱
-- BOJ 미정 · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="quotient_blocks"></a>
-
-#### 몫 구간 분할 · 1.4.1 · 2
-
-같은 정수 몫이 나오는 분모의 연속 구간을 한 번에 처리한다. 1부터 n까지만 나눈다. 마지막 구간의 다음 좌표에 유의한다.
-
-- 상태 DESIGNED
-- 시간 √n · 공간 1
-- 선행 없음 · 필요 기능 정수, 넓은곱
-- BOJ 미정 · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="dujiao"></a>
-
-#### 두자오 체 · 1.4.1 · 2
-
-합성곱 누계와 작은 몫의 캐시를 이용해 큰 인수의 누계를 계산한다. 합성곱 누계를 상수 시간에 구하고 초깃값을 전처리할 수 있어야 한다.
-
-- 상태 DESIGNED
-- 시간 조건부 n^(2/3) · 공간 n^(2/3)
-- 선행 [몫 구간 분할](#quotient_blocks), [뫼비우스 반전과 디리클레 합성곱](#mobius) · 필요 기능 재귀, 캐시, 넓은곱
-- BOJ 미정 · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
 
 <a id="miller_rabin"></a>
 
@@ -616,19 +504,6 @@ GCC와 Clang 링크는 파일 이름·문제 번호·원본 SHA-256을 대조한
 - 시간 목록만 · 공간 목록만
 - 선행 없음 · 필요 기능 목록만
 - BOJ 미정 · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="totient_single"></a>
-
-#### 오일러 φ 단일값 · 1.5.2 · 2
-
-주어진 약수 정보로 단일 n의 서로소 개수를 계산한다. 양의 n에 대해 중복을 제거한 소수 목록이 입력이다. 목록을 구하는 비용은 제외한다.
-
-- 상태 PARTIAL
-직접 구현 범위 · 소인수를 직접 나눠 찾으며 각 소수에 한 번씩 φ 공식을 적용한다. 인수분해를 포함한 시간은 O(√n)이다.
-
-- 시간 주어진 서로 다른 소수 개수 k · 공간 1
-- 선행 없음 · 필요 기능 정수, 넓은곱
-- BOJ [11689](https://www.acmicpc.net/problem/11689) · 직접 구현 [직접](../solutions/boj/11689/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json) · 측정 —
 
 <a id="gcd"></a>
 
@@ -662,12 +537,13 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 유한체의 단위근으로 계수와 표본을 상호 변환한다. 2의 거듭제곱 n이 p−1을 나눠야 한다. 역변환 정규화를 검사한다.
 
-- 상태 IMPLEMENTED
+- 상태 TESTED
+- 대조 예제 [residues](../examples/m14/residues.ez) · [독립 정답기](../tests/m14/residues.py)
 직접 구현 범위 · 길이를 두 배 이상으로 채워 998244353 법에서 변환한다. 역순 수열과의 합성곱으로 원형 상관의 최댓값을 구한다.
 
 - 시간 n log n · 공간 제자리 1
 - 선행 [소수 법 원소와 사칙연산](#mod_field) · 필요 기능 배열, 모듈러정수
-- BOJ [11385](https://www.acmicpc.net/problem/11385) [1067](https://www.acmicpc.net/problem/1067) · 직접 구현 [직접](../solutions/boj/1067/manual.ez) · 제공 기능 [ez 모듈](../stdlib/poly.ez) [예제](../solutions/boj/11385/library.ez) · 검사 [GCC](../benchmarks/results/ps-poly-gcc.json) · [Clang](../benchmarks/results/ps-poly-clang.json) · 측정 —
+- BOJ [11385](https://www.acmicpc.net/problem/11385) [1067](https://www.acmicpc.net/problem/1067) · 직접 구현 [직접](../solutions/boj/1067/manual.ez) · 제공 기능 [ez 모듈](../stdlib/poly.ez) [예제](../solutions/boj/11385/library.ez) · 검사 [독립 대조](../tests/m14/residues.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
 
 <a id="poly_ntt"></a>
 
@@ -675,43 +551,11 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 필요한 차수까지 0을 채워 점별 곱을 역변환한다. L은 출력 길이 이상의 변환 길이다. 빈 다항식을 먼저 처리한다.
 
-- 상태 IMPLEMENTED
+- 상태 VERIFIED
+- 대조 예제 [residues](../examples/m14/residues.ez) · [독립 정답기](../tests/m14/residues.py)
 - 시간 L log L · 공간 L
 - 선행 [정수론적 변환](#ntt) · 필요 기능 배열, 모듈러정수
-- BOJ [11385](https://www.acmicpc.net/problem/11385) [1067](https://www.acmicpc.net/problem/1067) [10531](https://www.acmicpc.net/problem/10531) [17104](https://www.acmicpc.net/problem/17104) · 직접 구현 [직접](../solutions/boj/1067/manual.ez) · 제공 기능 [ez 모듈](../stdlib/poly.ez) [예제](../solutions/boj/17104/library.ez) · 검사 [GCC](../benchmarks/results/ps-poly-gcc.json) · [Clang](../benchmarks/results/ps-poly-clang.json) · 측정 —
-
-<a id="poly_garner"></a>
-
-#### 세 법을 이용한 임의 법 곱 · 1.7.2 · 3
-
-세 나머지에서 계수의 혼합 기수 표현을 구해 원하는 법으로 줄인다. 중간 계수의 상계가 세 법의 곱보다 작고 L이 모두 지원되어야 한다.
-
-- 상태 DESIGNED
-- 시간 L log L · 공간 L
-- 선행 [NTT 다항식 곱](#poly_ntt), [일반화 중국인의 나머지 정리](#crt) · 필요 기능 배열, 넓은곱
-- BOJ 미정 · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="fft"></a>
-
-#### 복소 FFT · 1.8 · 3
-
-복소 단위근과 짝홀 분해로 순방향·역방향 변환을 수행한다. 2의 거듭제곱 길이와 역변환 정규화, 반올림 오차를 검사한다.
-
-- 상태 DESIGNED
-- 시간 n log n · 공간 제자리 1
-- 선행 없음 · 필요 기능 배열, 실수, 복소수
-- BOJ [1067](https://www.acmicpc.net/problem/1067) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="poly_fft"></a>
-
-#### FFT 정수 다항식 곱 · 1.8.1 · 3
-
-변환한 표본의 곱에서 정수 계수를 복원한다. 오차가 반 단위 미만이라는 근거가 필요하다. 특정 계수 크기만으로 보장하지 않는다.
-
-- 상태 DESIGNED
-- 시간 L log L · 공간 L
-- 선행 [복소 FFT](#fft) · 필요 기능 배열, 실수, 복소수
-- BOJ [1067](https://www.acmicpc.net/problem/1067) [13277](https://www.acmicpc.net/problem/13277) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [11385](https://www.acmicpc.net/problem/11385) [1067](https://www.acmicpc.net/problem/1067) [10531](https://www.acmicpc.net/problem/10531) [17104](https://www.acmicpc.net/problem/17104) · 직접 구현 [직접](../solutions/boj/1067/manual.ez) · 제공 기능 [ez 모듈](../stdlib/poly.ez) [예제](../solutions/boj/17104/library.ez) · 검사 [독립 대조](../tests/m14/residues.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
 
 <a id="ez-geometry"></a>
 
@@ -757,119 +601,9 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 - 선행 [정수 점·벡터·내적·외적·CCW](#point_int), [비교 정렬](#sort) · 필요 기능 배열, 점, 넓은곱, 정렬
 - BOJ [1708](https://www.acmicpc.net/problem/1708) · 직접 구현 [직접](../solutions/boj/1708/manual.ez) · 제공 기능 [ez 모듈](../stdlib/geometry.ez) [예제](../solutions/boj/1708/library.ez) · 검사 [독립 대조](../tests/m14/polygon.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
 
-<a id="point_real"></a>
-
-#### 실수 점·벡터·내적·외적·CCW · 2B.1 · 4
-
-실수 좌표의 차와 외적의 부호로 방향을 판정한다. 길이·면적의 오차 단위가 다르다. 근사 동등성을 정렬에 쓰지 않는다.
-
-- 상태 DESIGNED
-- 시간 1 · 공간 1
-- 선행 없음 · 필요 기능 점, 실수, 허용오차
-- BOJ [11758](https://www.acmicpc.net/problem/11758) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="segment_real"></a>
-
-#### 실수 선분 교차 · 2B.2 · 4
-
-방향과 경계 상자 양쪽에 오차를 반영해 교차를 판정한다. 거의 평행인 선, 매우 짧은 선분과 접점을 따로 검증한다.
-
-- 상태 DESIGNED
-- 시간 1 · 공간 1
-- 선행 [실수 점·벡터·내적·외적·CCW](#point_real) · 필요 기능 점, 실수, 허용오차
-- BOJ [17387](https://www.acmicpc.net/problem/17387) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="line_real"></a>
-
-#### 실수 직선 교점 · 2B.3 · 4
-
-방향 벡터의 외적 비로 한 직선 위 위치를 계산한다. 퇴화 직선과 평행선을 거부하고 작은 분모의 오차 증폭을 검사한다.
-
-- 상태 DESIGNED
-- 시간 1 · 공간 1
-- 선행 [실수 점·벡터·내적·외적·CCW](#point_real) · 필요 기능 점, 실수, 허용오차
-- BOJ [20149](https://www.acmicpc.net/problem/20149) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="angle_real"></a>
-
-#### 실수 극각 정렬 · 2B.4 · 4
-
-반평면과 외적, 거리를 기준으로 정렬한다. 유한 좌표를 요구한다. 동률 분기와 거의 공선인 세 점의 추이성을 검사한다.
-
-- 상태 DESIGNED
-- 시간 n log n · 공간 정렬 log n
-- 선행 [실수 점·벡터·내적·외적·CCW](#point_real), [비교 정렬](#sort) · 필요 기능 점, 실수, 허용오차
-- BOJ 미정 · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="hull_real"></a>
-
-#### 실수 볼록 껍질 · 2B.5 · 4
-
-사전식 정렬 뒤 두 방향으로 껍질을 구성한다. 근접 점 병합 규칙을 정렬과 분리한다. 작은 넓이와 좌표 배율에 유의한다.
-
-- 상태 DESIGNED
-- 시간 n log n · 공간 n
-- 선행 [실수 점·벡터·내적·외적·CCW](#point_real), [비교 정렬](#sort) · 필요 기능 점, 실수, 허용오차
-- BOJ [1708](https://www.acmicpc.net/problem/1708) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="area_real"></a>
-
-#### 실수 다각형 넓이 · 2B.6 · 4
-
-각 변이 만드는 부호 있는 삼각형의 두 배 넓이를 누적한다. 큰 좌표에서 작은 영역을 빼는 소거 오차를 검사한다.
-
-- 상태 DESIGNED
-- 시간 n · 공간 1
-- 선행 [실수 점·벡터·내적·외적·CCW](#point_real) · 필요 기능 점, 실수, 허용오차
-- BOJ [2166](https://www.acmicpc.net/problem/2166) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="polygon_cut"></a>
-
-#### 볼록 다각형 자르기 · 2B.7 · 4
-
-지정 방향의 왼쪽과 경계를 유지하고 경계를 건너는 변에 교점을 넣는다. 경계 일치와 중복 교점, 빈 결과를 구분한다.
-
-- 상태 DESIGNED
-- 시간 n · 공간 n
-- 선행 [실수 직선 교점](#line_real) · 필요 기능 점, 실수, 허용오차
-- BOJ 미정 · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="half_plane"></a>
-
-#### 반평면 교집합 · 2B.8 · 4–5
-
-방향순으로 정렬한 제약에서 불필요해진 양끝 직선을 뺀다. 유계 영역을 전제로 한다. 평행·반대 방향, 공집합과 면적 0인 영역을 구분한다.
-
-- 상태 DESIGNED
-- 시간 n log n · 공간 n
-- 선행 [실수 직선 교점](#line_real), [실수 극각 정렬](#angle_real), [덱](#deque) · 필요 기능 점, 실수, 허용오차
-- BOJ 미정 · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="min_circle"></a>
-
-#### 최소 외접원 · 2B.9 · 5
-
-점 순서를 섞은 뒤 경계를 벗어난 점을 포함하도록 지지점 최대 세 개로 갱신한다. 빈 집합과 공선 세 점을 따로 처리하고 모든 점의 포함을 재확인한다.
-
-- 상태 DESIGNED
-- 시간 기대 n, 최악 n³ · 공간 사본 n
-- 선행 [균등 정수·셔플](#random), [실수 점·벡터·내적·외적·CCW](#point_real) · 필요 기능 점, 실수, 허용오차
-- BOJ [13708](https://www.acmicpc.net/problem/13708) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
 <a id="ez-ds"></a>
 
 ### ez.ds
-
-<a id="fenwick_2d"></a>
-
-#### 오프라인 2D Fenwick · 3.3.1 · 5–6
-
-가로 블록별로 세로 좌표를 모아 압축하고 사각형 합에 포함배제를 적용한다. 모든 갱신점을 미리 등록한다. 좌표 최솟값에서 1을 빼지 않도록 경계를 잡는다.
-
-- 상태 DESIGNED
-- 시간 구축 n log² n, 연산 log² n · 공간 n log n
-- 선행 [좌표 압축](#compression), [Fenwick Tree](#fenwick) · 필요 기능 중첩배열, 정렬
-- BOJ [11658](https://www.acmicpc.net/problem/11658) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
 
 <a id="lazy_segment_tree"></a>
 
@@ -884,98 +618,6 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 - 시간 구축 n, 연산 log n · 공간 n
 - 선행 [반복형 세그먼트 트리](#segment_tree) · 필요 기능 배열, 가변인자, 재귀
 - BOJ [10999](https://www.acmicpc.net/problem/10999) [16975](https://www.acmicpc.net/problem/16975) · 직접 구현 [직접](../solutions/boj/10999/manual.ez) · 제공 기능 [ez 모듈](../stdlib/ds.ez) [예제](../solutions/boj/10999/library.ez) · 검사 [독립 대조](../tests/m14/ranges.py) · 측정 [측정](../benchmarks/results/ps-interval-bench-gcc.json)
-
-<a id="segment_beats"></a>
-
-#### Segment Tree Beats · 3.4.3 · 6–7
-
-두 극값과 다음 극값·개수를 저장해 상한·하한·덧셈을 적용하고 합과 극값을 얻는다. 두 번째 극값과 경계가 같으면 내려간다. 센티널 이동과 합의 범위를 확인한다.
-
-- 상태 PARTIAL
-- 시간 상각 log² n · 공간 n
-- 선행 [지연 전파 세그먼트 트리](#lazy_segment_tree) · 필요 기능 값타입, 재귀, 가변인자
-- BOJ [17474](https://www.acmicpc.net/problem/17474) · 직접 구현 [직접](../solutions/boj/17474/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-diamond_c-gcc.json) · [Clang](../benchmarks/results/ps-diamond_c-clang.json) · 측정 —
-
-<a id="persistent_segment_tree"></a>
-
-#### 영속 세그먼트 트리 · 3.4.4 · 7
-
-갱신 경로만 복제해 버전별 루트에서 합을 얻고 두 버전의 빈도 차로 순위를 찾는다. 순위 탐색에는 차분 빈도가 음이 아니어야 한다. 이전 루트가 바뀌지 않는지 확인한다.
-
-- 상태 PARTIAL
-직접 구현 범위 · 정점마다 빈도 트리의 루트를 보관한다. 양 끝점과 LCA, 그 부모의 네 버전으로 경로의 k번째 값을 찾는다.
-
-- 시간 갱신·질의 log U · 공간 q log U
-- 선행 [반복형 세그먼트 트리](#segment_tree) · 필요 기능 노드풀, 재귀, 가변인자
-- BOJ [7469](https://www.acmicpc.net/problem/7469) [16978](https://www.acmicpc.net/problem/16978) [13517](https://www.acmicpc.net/problem/13517) · 직접 구현 [직접](../solutions/boj/13517/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-diamond_a-gcc.json) · [Clang](../benchmarks/results/ps-diamond_a-clang.json) · 측정 —
-
-<a id="splay"></a>
-
-#### 스플레이 트리·순서 통계 · 3.5 · 7–8
-
-최근 접근한 키를 회전해 루트로 올리고 크기로 순위·선택을 처리한다. 탐색·분리·병합·삽입·삭제를 지원하는 설계다. 키 중복 정책, 빈 핸들, 자식이 한쪽만 있는 후속자, 분리 시 부모와 크기를 다시 검사한다.
-
-- 상태 DESIGNED
-- 시간 상각 log n · 공간 노드풀 용량
-- 선행 없음 · 필요 기능 노드풀, 가변인자, 비교
-- BOJ 미정 · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="treap"></a>
-
-#### 암시적 트립 · 3.5.1 · 8
-
-위치로 분리하고 임의 우선순위로 합쳐 삽입·삭제·구간 덧셈·뒤집기·합을 처리한다. 자식 접근 전 지연 태그를 전파한다. 삭제한 노드의 재사용 여부와 풀 상한을 정한다.
-
-- 상태 DESIGNED
-- 시간 기대 log n, 최악 n · 공간 노드풀 용량
-- 선행 [균등 정수·셔플](#random) · 필요 기능 노드풀, 재귀, 난수
-- BOJ 미정 · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="link_cut"></a>
-
-#### 링크 컷 트리 · 3.5.2 · 8–9
-
-선호 경로를 스플레이로 표현하고 루트 변경과 경로 노출로 연결·절단·점 갱신·경로 합을 처리한다. 사이클을 만드는 연결과 존재하지 않는 변 절단을 거부한다. 경로는 연결된 두 점에만 정의한다.
-
-- 상태 DESIGNED
-- 시간 상각 log n · 공간 n
-- 선행 [스플레이 트리·순서 통계](#splay) · 필요 기능 노드풀, 가변인자
-- BOJ [2927](https://www.acmicpc.net/problem/2927) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="xor_trie"></a>
-
-#### 이진 XOR 트라이 · 3.6 · 9
-
-상위 비트부터 분기하며 부분 개수로 삽입·삭제·XOR 극값·임계 미만 개수를 계산한다. w비트 값만 받는다. 빈 집합·중복·없는 원소 삭제·폭 이상의 시프트를 구분한다.
-
-- 상태 PARTIAL
-직접 구현 범위 · 삽입·삭제와 XOR 최댓값을 처리한다. 임계값 미만 개수는 포함하지 않는다.
-
-- 시간 연산 w · 공간 최대 qw
-- 선행 없음 · 필요 기능 노드풀, 비트
-- BOJ [16903](https://www.acmicpc.net/problem/16903) · 직접 구현 [직접](../solutions/boj/16903/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-platinum_c-gcc.json) · [Clang](../benchmarks/results/ps-platinum_c-clang.json) · 측정 —
-
-<a id="mo"></a>
-
-#### 모 알고리즘 · 3.7 · 9
-
-왼쪽 블록과 오른쪽 끝으로 질의를 재배열하고 양 끝을 이동해 원래 순서에 답을 쓴다. 블록 크기 B>0과 상수 시간 추가·제거를 가정한다. 온라인 질의에는 적용하지 않는다.
-
-- 상태 PARTIAL
-- 시간 q log q+n²/B+qB · 공간 q+상태
-- 선행 [비교 정렬](#sort) · 필요 기능 배열, 비교, 가변인자
-- BOJ [13547](https://www.acmicpc.net/problem/13547) [13548](https://www.acmicpc.net/problem/13548) · 직접 구현 [직접](../solutions/boj/13548/library.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-platinum_c-gcc.json) · [Clang](../benchmarks/results/ps-platinum_c-clang.json) · 측정 —
-
-<a id="cdq"></a>
-
-#### CDQ 3차원 지배 개수 · 3.9 · 9
-
-첫 좌표 순서로 나눠 두 번째 좌표를 병합하며 세 번째의 누계를 더한다. 같은 점은 개수로 묶고 자기 자신만 뺀다. 병합을 마칠 때 갱신을 모두 취소한다.
-
-- 상태 DESIGNED
-- 시간 n log² n · 공간 n
-- 선행 [좌표 압축](#compression), [Fenwick Tree](#fenwick), [비교 정렬](#sort) · 필요 기능 튜플, 재귀, 정렬
-- BOJ 미정 · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
 
 <a id="fenwick_pair"></a>
 
@@ -1090,17 +732,6 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 ### ez.tree
 
-<a id="small_to_large"></a>
-
-#### 작은 집합부터 합치기·일괄 오프셋 · 5.1.3 · 12
-
-크기가 작은 쪽의 원소만 옮기고 전체 덧셈은 집합별 보정량으로 보관한다. 병합 후 원본을 비운다. 양쪽 오프셋과 중복 키 처리에 주의한다.
-
-- 상태 DESIGNED
-- 시간 균형 맵 n log² n · 공간 n
-- 선행 [루트 트리 BFS와 부모·깊이·부분 크기](#tree_bfs) · 필요 기능 맵, 이동, 가변인자
-- BOJ 미정 · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
 <a id="lca"></a>
 
 #### 이진 리프팅·최소 공통 조상 · 5.2 · 12
@@ -1114,52 +745,6 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 - 시간 구축 n log n, 질의 log n · 공간 n log n
 - 선행 [루트 트리 BFS와 부모·깊이·부분 크기](#tree_bfs) · 필요 기능 다차원배열, 비트
 - BOJ [11438](https://www.acmicpc.net/problem/11438) · 직접 구현 [직접](../solutions/boj/11438/manual.ez) · 제공 기능 [ez 모듈](../stdlib/tree.ez) [예제](../solutions/boj/11438/library.ez) · 검사 [독립 대조](../tests/m14/trees.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
-
-<a id="centroid"></a>
-
-#### 센트로이드 분할 · 5.5 · 13
-
-제거 후 남는 최대 성분이 절반 이하인 정점을 선택해 성분마다 반복한다. 이미 제거한 노드는 크기에 넣지 않는다. 각 하위 성분의 크기를 다시 산출한다.
-
-- 상태 PARTIAL
-직접 구현 범위 · 센트로이드 조상과 거리 표를 추가해 색을 바꿀 때 가장 가까운 흰 정점까지 질의한다. 추가 공간은 O(n log n)이다.
-
-- 시간 n log n · 공간 n
-- 선행 [압축 인접 배열 CSR](#csr) · 필요 기능 배열, 간선ID
-- BOJ [13514](https://www.acmicpc.net/problem/13514) · 직접 구현 [직접](../solutions/boj/13514/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-diamond_a-gcc.json) · [Clang](../benchmarks/results/ps-diamond_a-clang.json) · 측정 —
-
-<a id="tree_isomorphism"></a>
-
-#### AHU 트리 동형 · 5.6.1 · 13
-
-자식 모양 번호의 정렬열을 같은 사전에 등록해 중심을 루트로 한 모양을 비교한다. 중심이 둘이면 대응 양쪽을 확인한다. 라벨·가중치 없는 트리 기준이다.
-
-- 상태 DESIGNED
-- 시간 정렬·균형 사전 n log n · 공간 n
-- 선행 [트리 중심](#tree_center), [루트 트리 BFS와 부모·깊이·부분 크기](#tree_bfs) · 필요 기능 정렬, 맵, 중첩배열
-- BOJ 미정 · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="forest_counts"></a>
-
-#### 포리스트의 연결과 지정 루트 세기 · 5.7 · 13
-
-크기 sᵢ인 c개 성분의 연결 수는 n^(c−2)∏sᵢ, 지정 k개 루트를 가진 숲은 k·n^(n−k−1)이다. c=1 및 k=n의 답은 1이다. 라벨과 루트 지정 여부를 구분한다.
-
-- 상태 DESIGNED
-- 시간 단위 곱 기준 c+log n · 공간 추가 1
-- 선행 없음 · 필요 기능 넓은곱, 큰정수
-- BOJ 미정 · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
-<a id="matrix_tree"></a>
-
-#### 키르히호프 행렬 트리 정리 · 5.7 · 13
-
-가중 라플라시안의 같은 행·열 하나를 지운 행렬식으로 신장 트리 가중치 합을 얻는다. 무방향 기준이다. 정확한 소거와 행 교환 부호, 비연결의 0을 검사한다.
-
-- 상태 DESIGNED
-- 시간 n³ · 공간 n²
-- 선행 [행렬과 행렬 곱](#matrix) · 필요 기능 다차원배열, 정확연산
-- BOJ 미정 · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
 
 <a id="ez-dp"></a>
 
@@ -1272,17 +857,6 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 - 선행 [접두 함수·실패 함수](#prefix_function) · 필요 기능 문자열, 배열
 - BOJ [1786](https://www.acmicpc.net/problem/1786) · 직접 구현 [직접](../solutions/boj/1786/manual.ez) · 제공 기능 [ez 모듈](../stdlib/string.ez) [예제](../solutions/boj/1786/library.ez) · 검사 [독립 대조](../tests/m14/strings.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
 
-<a id="rolling_hash"></a>
-
-#### 두 법 문자열 롤링 해시 · 7.3 · 14
-
-접두 다항식과 거듭제곱을 저장해 구간의 두 지문을 얻는다. 부분 문자열 비교용이다. 충돌이 가능해 정확 판정에는 실제 바이트를 대조한다. 시드와 부호 없는 바이트를 고정한다.
-
-- 상태 DESIGNED
-- 시간 전처리 n, 질의 1 · 공간 n
-- 선행 [균등 정수·셔플](#random) · 필요 기능 문자열, 배열, 넓은곱
-- BOJ [15829](https://www.acmicpc.net/problem/15829) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
 <a id="manacher"></a>
 
 #### 매내처 · 7.5 · 14–15
@@ -1314,28 +888,17 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 ### ez.util
 
-<a id="random"></a>
-
-#### 균등 정수·셔플 · 0.1 · 1
-
-정해진 범위에서 한 값 또는 임의 순열을 얻는다. 양 끝 포함 여부와 시드·추출 규격을 고정한다.
-
-- 상태 DESIGNED
-- 시간 기대 1, 셔플 n · 공간 1
-- 선행 없음 · 필요 기능 난수, 시드
-- BOJ 미정 · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
-
 <a id="compression"></a>
 
 #### 좌표 압축 · 0.2 · 1
 
 서로 다른 값을 순서대로 저장해 좌표와 순위 사이를 오간다. 첫 이상과 이하 개수는 다르다. 음수·중복·범위 밖을 확인한다.
 
-- 상태 TESTED
+- 상태 VERIFIED
 - 대조 예제 [sequence](../examples/m14/sequence.ez) · [독립 정답기](../tests/m14/sequence.py)
 - 시간 n log n, 조회 log n · 공간 n
 - 선행 [비교 정렬](#sort), [첫 이상 위치](#lower_bound), [첫 초과 위치](#upper_bound) · 필요 기능 배열, 정렬, 비교
-- BOJ [18870](https://www.acmicpc.net/problem/18870) · 직접 구현 [직접](../solutions/boj/18870/library.ez) · 제공 기능 [ez 모듈](../stdlib/util.ez) [예제](../examples/m14/sequence.ez) · 검사 [독립 대조](../tests/m14/sequence.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+- BOJ [18870](https://www.acmicpc.net/problem/18870) [13547 추가 풀이](../solutions/extra/13547/library.ez) · 직접 구현 [직접](../solutions/boj/18870/library.ez) · 제공 기능 [ez 모듈](../stdlib/util.ez) [예제](../examples/m14/sequence.ez) · 검사 [독립 대조](../tests/m14/sequence.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
 
 <a id="ez-automata"></a>
 
@@ -2349,3 +1912,569 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 - 시간 LCP 이후 n · 공간 추가 1
 - 선행 [카사이 LCP 배열](#kasai) · 필요 기능 문자열, 배열
 - BOJ [11478](https://www.acmicpc.net/problem/11478) · 직접 구현 [직접](../solutions/boj/11478/library.ez) · 제공 기능 [ez 모듈](../stdlib/textindex.ez) [예제](../examples/m14/strings.ez) · 검사 [독립 대조](../tests/m14/strings.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="ez-countmore"></a>
+
+### ez.countmore
+
+<a id="fibonacci_identities"></a>
+
+#### 피보나치 합·제곱합·최대공약수·피사노 주기 · 1.2.5 · 2
+
+연속 항의 곱으로 제곱합을, 지수의 최대공약수로 두 항의 최대공약수를 구한다. 합과 2·5·10의 거듭제곱 주기도 포함한다. 음이 아닌 첨자와 1..2000000000의 법, 밑이 2·5·10인 양의 거듭제곱 주기를 다룬다. 결과는 int에 들어야 한다.
+
+- 상태 VERIFIED
+- 대조 예제 [countmore](../examples/m14/countmore.ez) · [독립 정답기](../tests/m14/countmore.py)
+- 시간 log(U+2), 주기 계산은 지수 e · 공간 1
+- 선행 [피보나치 빠른 배가](#fibonacci), [최대공약수](#gcd) · 필요 기능 정수, 넓은곱
+- BOJ [2086](https://www.acmicpc.net/problem/2086) [9471](https://www.acmicpc.net/problem/9471) [2086 추가 풀이](../solutions/extra/2086/library.ez) · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/countmore.ez) [예제](../examples/m14/countmore.ez) · 검사 [독립 대조](../tests/m14/countmore.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="extended_gcd"></a>
+
+#### 확장 유클리드 · 1.3 · 2
+
+나눗셈 과정을 따라 최대공약수를 나타내는 두 정수 계수를 얻는다. 두 입력의 절댓값은 각각 10⁹ 이하다. 입력 둘이 0이면 (0,1,0)을 반환한다.
+
+- 상태 TESTED
+- 대조 예제 [countmore](../examples/m14/countmore.ez) · [독립 정답기](../tests/m14/countmore.py)
+- 시간 log U · 공간 1
+- 선행 [최대공약수](#gcd) · 필요 기능 튜플, 넓은곱
+- BOJ [14565](https://www.acmicpc.net/problem/14565) · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/countmore.ez) [예제](../examples/m14/countmore.ez) · 검사 [독립 대조](../tests/m14/countmore.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="mod_inverse"></a>
+
+#### 일반 법 역원 · 1.3.1 · 2
+
+서로소이면 베주 계수를 대표 잉여로 바꾼다. 법은 1..10⁹ 범위다. 역원이 없으면 −1이다.
+
+- 상태 TESTED
+- 대조 예제 [countmore](../examples/m14/countmore.ez) · [독립 정답기](../tests/m14/countmore.py)
+- 시간 log m · 공간 1
+- 선행 [나머지 정규화](#mod_normalize), [확장 유클리드](#extended_gcd) · 필요 기능 선택값, 넓은곱
+- BOJ [14565](https://www.acmicpc.net/problem/14565) · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/countmore.ez) [예제](../examples/m14/countmore.ez) · 검사 [독립 대조](../tests/m14/countmore.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="crt"></a>
+
+#### 일반화 중국인의 나머지 정리 · 1.3.2 · 2
+
+두 합동 조건의 교집합을 대표 잉여와 주기로 표현한다. 두 주기는 각각 1..10⁹ 범위다. 공통 일정이 없으면 (−1,0)을 반환한다.
+
+- 상태 VERIFIED
+- 대조 예제 [countmore](../examples/m14/countmore.ez) · [독립 정답기](../tests/m14/countmore.py)
+- 시간 법 두 개 log U · 공간 1
+- 선행 [확장 유클리드](#extended_gcd), [나머지 정규화](#mod_normalize) · 필요 기능 튜플, 선택값, 넓은곱
+- BOJ [6064](https://www.acmicpc.net/problem/6064) [6064 추가 풀이](../solutions/extra/6064/library.ez) · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/countmore.ez) [예제](../examples/m14/countmore.ez) · 검사 [독립 대조](../tests/m14/countmore.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="floor_sum"></a>
+
+#### 일차식 내림 합 · 1.3.3 · 2
+
+정수 부분을 먼저 더하고 나머지 격자 영역의 두 축을 바꿔 크기를 줄인다. 항 수는 0..10⁶, 법은 1..10⁶, 계수의 절댓값은 각각 10⁶ 이하다.
+
+- 상태 TESTED
+- 대조 예제 [countmore](../examples/m14/countmore.ez) · [독립 정답기](../tests/m14/countmore.py)
+- 시간 1+log m · 공간 1
+- 선행 [나머지 정규화](#mod_normalize) · 필요 기능 넓은곱, 내림나눗셈
+- BOJ 미정 · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/countmore.ez) [예제](../examples/m14/countmore.ez) · 검사 [독립 대조](../tests/m14/countmore.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="linear_sieve"></a>
+
+#### 선형 체와 최소 소인수·φ·μ 표 · 1.4 · 2
+
+각 합성수에 처음 기여하는 소수를 이용해 세 표를 동시에 채운다. 1의 함수값과 n=0의 배열 크기, 곱셈의 범위를 검사한다.
+
+- 상태 TESTED
+- 대조 예제 [countmore](../examples/m14/countmore.ez) · [독립 정답기](../tests/m14/countmore.py)
+- 시간 n · 공간 n
+- 선행 없음 · 필요 기능 배열, 정수
+- BOJ [1929](https://www.acmicpc.net/problem/1929) · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/countmore.ez) [예제](../examples/m14/countmore.ez) · 검사 [독립 대조](../tests/m14/countmore.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="mobius"></a>
+
+#### 뫼비우스 반전과 디리클레 합성곱 · 1.4.1 · 2
+
+약수에 대한 누계를 반전한다. 일·항등·단위원 함수 및 약수 개수·약수 합·φ의 관계를 이용한다. 1에서의 값과 합성곱 항등원을 구별한다.
+
+- 상태 TESTED
+- 대조 예제 [countmore](../examples/m14/countmore.ez) · [독립 정답기](../tests/m14/countmore.py)
+직접 구현 범위 · 제곱 인수의 포함·배제에 쓸 뫼비우스 값을 체로 구한다. 이진 탐색마다 제곱수의 배수 개수를 가중 합산한다.
+
+- 시간 표 계산 n log n · 공간 n
+- 선행 [선형 체와 최소 소인수·φ·μ 표](#linear_sieve) · 필요 기능 배열, 정수
+- BOJ [8464](https://www.acmicpc.net/problem/8464) · 직접 구현 [직접](../solutions/boj/8464/manual.ez) · 제공 기능 [ez 모듈](../stdlib/countmore.ez) [예제](../examples/m14/countmore.ez) · 검사 [독립 대조](../tests/m14/countmore.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="coprime_pairs"></a>
+
+#### 서로소 쌍의 수 · 1.4.1 · 2
+
+두 좌표의 공약수마다 배수 쌍 수를 세고 μ로 가중한다. A,B는 양수이며 n=min(A,B)까지 μ의 접두 합이 필요하다.
+
+- 상태 TESTED
+- 대조 예제 [countmore](../examples/m14/countmore.ez) · [독립 정답기](../tests/m14/countmore.py)
+- 시간 표 이후 √A+√B · 공간 n
+- 선행 [뫼비우스 반전과 디리클레 합성곱](#mobius), [몫 구간 분할](#quotient_blocks) · 필요 기능 배열, 넓은곱
+- BOJ 미정 · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/countmore.ez) [예제](../examples/m14/countmore.ez) · 검사 [독립 대조](../tests/m14/countmore.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="quotient_blocks"></a>
+
+#### 몫 구간 분할 · 1.4.1 · 2
+
+같은 정수 몫이 나오는 분모의 연속 구간을 한 번에 처리한다. 1부터 n까지만 나눈다. 마지막 구간의 다음 좌표에 유의한다.
+
+- 상태 TESTED
+- 대조 예제 [countmore](../examples/m14/countmore.ez) · [독립 정답기](../tests/m14/countmore.py)
+- 시간 √n · 공간 1
+- 선행 없음 · 필요 기능 정수, 넓은곱
+- BOJ 미정 · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/countmore.ez) [예제](../examples/m14/countmore.ez) · 검사 [독립 대조](../tests/m14/countmore.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="dujiao"></a>
+
+#### 두자오 체 · 1.4.1 · 2
+
+합성곱 누계와 작은 몫의 캐시를 이용해 큰 인수의 누계를 계산한다. 0..10⁸ 안에서 두 누계를 계산한다.
+
+- 상태 TESTED
+- 대조 예제 [countmore](../examples/m14/countmore.ez) · [독립 정답기](../tests/m14/countmore.py)
+- 시간 n^(2/3) · 공간 n^(2/3)
+- 선행 [몫 구간 분할](#quotient_blocks), [뫼비우스 반전과 디리클레 합성곱](#mobius) · 필요 기능 재귀, 캐시, 넓은곱
+- BOJ 미정 · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/countmore.ez) [예제](../examples/m14/countmore.ez) · 검사 [독립 대조](../tests/m14/countmore.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="totient_single"></a>
+
+#### 오일러 φ 단일값 · 1.5.2 · 2
+
+주어진 약수 정보로 단일 n의 서로소 개수를 계산한다. 양의 n에 대해 중복을 제거한 소수 목록이 입력이다. 목록을 구하는 비용은 제외한다.
+
+- 상태 TESTED
+- 대조 예제 [countmore](../examples/m14/countmore.ez) · [독립 정답기](../tests/m14/countmore.py)
+직접 구현 범위 · 소인수를 직접 나눠 찾으며 각 소수에 한 번씩 φ 공식을 적용한다. 인수분해를 포함한 시간은 O(√n)이다.
+
+- 시간 주어진 서로 다른 소수 개수 k · 공간 1
+- 선행 없음 · 필요 기능 정수, 넓은곱
+- BOJ [11689](https://www.acmicpc.net/problem/11689) · 직접 구현 [직접](../solutions/boj/11689/manual.ez) · 제공 기능 [ez 모듈](../stdlib/countmore.ez) [예제](../examples/m14/countmore.ez) · 검사 [독립 대조](../tests/m14/countmore.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="ez-data"></a>
+
+### ez.data
+
+<a id="fenwick_2d"></a>
+
+#### 오프라인 2D Fenwick · 3.3.1 · 5–6
+
+가로 블록별로 세로 좌표를 모아 압축하고 사각형 합에 포함배제를 적용한다. K개 갱신점의 x 좌표는 0 이상 n 미만이다. y는 부호 있는 정수다. 빈 직사각형의 합은 0이다.
+
+- 상태 VERIFIED
+- 대조 예제 [data](../examples/m14/data.ez) · [독립 정답기](../tests/m14/data.py)
+- 시간 준비 n+K log n log(K+1), 연산 log n log(K+1) · 공간 n+K log n
+- 선행 [좌표 압축](#compression), [Fenwick Tree](#fenwick) · 필요 기능 중첩배열, 정렬
+- BOJ [11658](https://www.acmicpc.net/problem/11658) [11658 추가 풀이](../solutions/extra/11658/library.ez) · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/data.ez) [예제](../examples/m14/data.ez) · 검사 [독립 대조](../tests/m14/data.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="persistent_segment_tree"></a>
+
+#### 영속 세그먼트 트리 · 3.4.4 · 7
+
+갱신 경로만 복제해 버전별 루트에서 합을 얻고 두 버전의 빈도 차로 순위를 찾는다. 순위 탐색에는 차분 빈도가 음이 아니어야 한다. 이전 루트가 바뀌지 않는지 확인한다.
+
+- 상태 VERIFIED
+- 대조 예제 [data](../examples/m14/data.ez) · [독립 정답기](../tests/m14/data.py)
+직접 구현 범위 · 정점마다 빈도 트리의 루트를 보관한다. 양 끝점과 LCA, 그 부모의 네 버전으로 경로의 k번째 값을 찾는다.
+
+- 시간 갱신·질의 log U · 공간 q log U
+- 선행 [반복형 세그먼트 트리](#segment_tree) · 필요 기능 노드풀, 재귀, 가변인자
+- BOJ [7469](https://www.acmicpc.net/problem/7469) [16978](https://www.acmicpc.net/problem/16978) [13517](https://www.acmicpc.net/problem/13517) [16978 추가 풀이](../solutions/extra/16978/library.ez) · 직접 구현 [직접](../solutions/boj/13517/manual.ez) · 제공 기능 [ez 모듈](../stdlib/data.ez) [예제](../examples/m14/data.ez) · 검사 [독립 대조](../tests/m14/data.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="splay"></a>
+
+#### 스플레이 트리·순서 통계 · 3.5 · 7–8
+
+최근 접근한 키를 회전해 루트로 올리고 크기로 순위·선택을 처리한다. 탐색·분리·병합·삽입·삭제를 지원하는 설계다. 키 중복 정책, 빈 핸들, 자식이 한쪽만 있는 후속자, 분리 시 부모와 크기를 다시 검사한다.
+
+- 상태 TESTED
+- 대조 예제 [data](../examples/m14/data.ez) · [독립 정답기](../tests/m14/data.py)
+- 시간 상각 log n · 공간 노드풀 용량
+- 선행 없음 · 필요 기능 노드풀, 가변인자, 비교
+- BOJ 미정 · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/data.ez) [예제](../examples/m14/data.ez) · 검사 [독립 대조](../tests/m14/data.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="link_cut"></a>
+
+#### 링크 컷 트리 · 3.5.2 · 8–9
+
+선호 경로를 스플레이로 표현하고 루트 변경과 경로 노출로 연결·절단·점 갱신·경로 합을 처리한다. 사이클을 만드는 연결과 존재하지 않는 변 절단을 거부한다. 경로는 연결된 두 점에만 정의한다.
+
+- 상태 TESTED
+- 대조 예제 [data](../examples/m14/data.ez) · [독립 정답기](../tests/m14/data.py)
+- 시간 상각 log n · 공간 n
+- 선행 [스플레이 트리·순서 통계](#splay) · 필요 기능 노드풀, 가변인자
+- BOJ [2927](https://www.acmicpc.net/problem/2927) · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/data.ez) [예제](../examples/m14/data.ez) · 검사 [독립 대조](../tests/m14/data.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="xor_trie"></a>
+
+#### 이진 XOR 트라이 · 3.6 · 9
+
+상위 비트부터 분기하며 부분 개수로 삽입·삭제·XOR 극값·임계 미만 개수를 계산한다. w비트 값만 받는다. 빈 집합·중복·없는 원소 삭제·폭 이상의 시프트를 구분한다.
+
+- 상태 VERIFIED
+- 대조 예제 [data](../examples/m14/data.ez) · [독립 정답기](../tests/m14/data.py)
+직접 구현 범위 · 삽입·삭제와 XOR 최댓값을 처리한다. 임계값 미만 개수는 포함하지 않는다.
+
+- 시간 연산 w · 공간 최대 qw
+- 선행 없음 · 필요 기능 노드풀, 비트
+- BOJ [16903](https://www.acmicpc.net/problem/16903) [13504 추가 풀이](../solutions/extra/13504/library.ez) · 직접 구현 [직접](../solutions/boj/16903/manual.ez) · 제공 기능 [ez 모듈](../stdlib/data.ez) [예제](../examples/m14/data.ez) · 검사 [독립 대조](../tests/m14/data.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="mo"></a>
+
+#### 모 알고리즘 · 3.7 · 9
+
+왼쪽 블록과 오른쪽 끝으로 질의를 재배열하고 양 끝을 이동해 원래 순서에 답을 쓴다. 정적 배열의 값이 [0,n)이며 블록 크기 B는 양수다. 구간마다 서로 다른 원소 수를 계산한다.
+
+- 상태 VERIFIED
+- 대조 예제 [data](../examples/m14/data.ez) · [독립 정답기](../tests/m14/data.py)
+- 시간 q log q+n²/B+qB+n · 공간 n+q
+- 선행 [비교 정렬](#sort) · 필요 기능 배열, 비교, 가변인자
+- BOJ [13547](https://www.acmicpc.net/problem/13547) [13548](https://www.acmicpc.net/problem/13548) [13547 추가 풀이](../solutions/extra/13547/library.ez) · 직접 구현 [직접](../solutions/boj/13548/library.ez) · 제공 기능 [ez 모듈](../stdlib/data.ez) [예제](../examples/m14/data.ez) · 검사 [독립 대조](../tests/m14/data.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="cdq"></a>
+
+#### CDQ 3차원 지배 개수 · 3.9 · 9
+
+첫 좌표를 입력 순서로 고정한다. 분할한 두 절반을 y 순으로 합치면서 z의 누적 빈도를 센다. j<i와 y[j]≤y[i], z[j]≤z[i]인 원소 수를 구한다. z는 [0,n)이다. 첫 좌표 동률을 처리할 경우 먼저 순서를 정한다.
+
+- 상태 TESTED
+- 대조 예제 [data](../examples/m14/data.ez) · [독립 정답기](../tests/m14/data.py)
+- 시간 n log² n · 공간 n
+- 선행 [좌표 압축](#compression), [Fenwick Tree](#fenwick), [비교 정렬](#sort) · 필요 기능 튜플, 재귀, 정렬
+- BOJ 미정 · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/data.ez) [예제](../examples/m14/data.ez) · 검사 [독립 대조](../tests/m14/data.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="ez-dialog"></a>
+
+### ez.dialog
+
+<a id="interactive"></a>
+
+#### 대화형 입출력 · 0.5 · 1
+
+모듈은 송수신 순서와 질의 예산을 관리한다. 최상위 코드의 query가 질의를 출력하고 비운 뒤 read로 응답을 읽는다. b는 총 송수신량이다. 질의 수와 조기 종료 신호를 지킨다.
+
+- 상태 TESTED
+- 이전 API [두 프로토콜의 query, answer와 후속 read](../compiler/ez2cpp.hpp) · [예제](../examples/m7/lost.ez)
+- 대조 예제 [dialog](../examples/m14/dialog.ez) · [독립 정답기](../tests/m14/dialog.py)
+- 시간 b · 공간 버퍼 크기
+- 선행 없음 · 필요 기능 입출력, flush
+- BOJ 미정 · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/dialog.ez) [예제](../examples/m14/sphinx.ez) · 검사 [독립 대조](../tests/m14/dialog.py) · 측정 [측정](../benchmarks/results/m7-gcc.json)
+
+<a id="ez-plane"></a>
+
+### ez.plane
+
+<a id="point_real"></a>
+
+#### 실수 점·벡터·내적·외적·CCW · 2B.1 · 4
+
+실수 좌표의 차와 외적의 부호로 방향을 판정한다. 길이·면적의 오차 단위가 다르다. 근사 동등성을 정렬에 쓰지 않는다.
+
+- 상태 TESTED
+- 대조 예제 [plane](../examples/m14/plane.ez) · [독립 정답기](../tests/m14/plane.py)
+- 시간 1 · 공간 1
+- 선행 없음 · 필요 기능 점, 실수, 허용오차
+- BOJ [11758](https://www.acmicpc.net/problem/11758) · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/plane.ez) [예제](../examples/m14/plane.ez) · 검사 [독립 대조](../tests/m14/plane.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="segment_real"></a>
+
+#### 실수 선분 교차 · 2B.2 · 4
+
+방향과 경계 상자 양쪽에 오차를 반영해 교차를 판정한다. 거의 평행인 선, 매우 짧은 선분과 접점을 따로 검증한다.
+
+- 상태 TESTED
+- 대조 예제 [plane](../examples/m14/plane.ez) · [독립 정답기](../tests/m14/plane.py)
+- 시간 1 · 공간 1
+- 선행 [실수 점·벡터·내적·외적·CCW](#point_real) · 필요 기능 점, 실수, 허용오차
+- BOJ [17387](https://www.acmicpc.net/problem/17387) · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/plane.ez) [예제](../examples/m14/plane.ez) · 검사 [독립 대조](../tests/m14/plane.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="line_real"></a>
+
+#### 실수 직선 교점 · 2B.3 · 4
+
+방향 벡터의 외적 비로 한 직선 위 위치를 계산한다. 퇴화 직선과 평행선을 거부하고 작은 분모의 오차 증폭을 검사한다.
+
+- 상태 TESTED
+- 대조 예제 [plane](../examples/m14/plane.ez) · [독립 정답기](../tests/m14/plane.py)
+- 시간 1 · 공간 1
+- 선행 [실수 점·벡터·내적·외적·CCW](#point_real) · 필요 기능 점, 실수, 허용오차
+- BOJ [20149](https://www.acmicpc.net/problem/20149) · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/plane.ez) [예제](../examples/m14/plane.ez) · 검사 [독립 대조](../tests/m14/plane.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="angle_real"></a>
+
+#### 실수 극각 정렬 · 2B.4 · 4
+
+영벡터·팔분면·작은 좌표 절댓값을 큰 값으로 나눈 비·큰 좌표 절댓값을 차례로 비교한다. 비교 키는 유한해야 한다. 근사 동등성은 쓰지 않는다. 반올림 후 비가 같은 방향이 생길 수 있다.
+
+- 상태 TESTED
+- 대조 예제 [plane](../examples/m14/plane.ez) · [독립 정답기](../tests/m14/plane.py)
+- 시간 n log n · 공간 n
+- 선행 [실수 점·벡터·내적·외적·CCW](#point_real), [비교 정렬](#sort) · 필요 기능 점, 실수, 허용오차
+- BOJ 미정 · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/plane.ez) [예제](../examples/m14/plane.ez) · 검사 [독립 대조](../tests/m14/plane.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="hull_real"></a>
+
+#### 실수 볼록 껍질 · 2B.5 · 4
+
+사전식 정렬 뒤 두 방향으로 껍질을 구성한다. 입력이 같은 점만 병합한다. 유한한 f64에서 외적 반올림이 부호를 바꾸지 않는 크기와 간격을 사용한다.
+
+- 상태 TESTED
+- 대조 예제 [plane](../examples/m14/plane.ez) · [독립 정답기](../tests/m14/plane.py)
+- 시간 n log n · 공간 n
+- 선행 [실수 점·벡터·내적·외적·CCW](#point_real), [비교 정렬](#sort) · 필요 기능 점, 실수, 허용오차
+- BOJ [1708](https://www.acmicpc.net/problem/1708) · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/plane.ez) [예제](../examples/m14/plane.ez) · 검사 [독립 대조](../tests/m14/plane.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="area_real"></a>
+
+#### 실수 다각형 넓이 · 2B.6 · 4
+
+각 변이 만드는 부호 있는 삼각형의 두 배 넓이를 누적한다. 큰 좌표에서 작은 영역을 빼는 소거 오차를 검사한다.
+
+- 상태 TESTED
+- 대조 예제 [plane](../examples/m14/plane.ez) · [독립 정답기](../tests/m14/plane.py)
+- 시간 n · 공간 1
+- 선행 [실수 점·벡터·내적·외적·CCW](#point_real) · 필요 기능 점, 실수, 허용오차
+- BOJ [2166](https://www.acmicpc.net/problem/2166) · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/plane.ez) [예제](../examples/m14/plane.ez) · 검사 [독립 대조](../tests/m14/plane.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="polygon_cut"></a>
+
+#### 볼록 다각형 자르기 · 2B.7 · 4
+
+지정 방향의 왼쪽과 경계를 유지하고 경계를 건너는 변에 교점을 넣는다. 반시계 또는 시계 순서의 볼록 다각형을 닫힌 반평면으로 자른다. 같은 좌표의 연속 교점을 합친다.
+
+- 상태 TESTED
+- 대조 예제 [plane](../examples/m14/plane.ez) · [독립 정답기](../tests/m14/plane.py)
+- 시간 n · 공간 n
+- 선행 [실수 직선 교점](#line_real) · 필요 기능 점, 실수, 허용오차
+- BOJ 미정 · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/plane.ez) [예제](../examples/m14/plane.ez) · 검사 [독립 대조](../tests/m14/plane.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="half_plane"></a>
+
+#### 반평면 교집합 · 2B.8 · 4–5
+
+사용자가 지정한 바깥 정사각형에서 시작해 왼쪽 반평면으로 하나씩 잘라 교집합을 만든다. 유계 교집합 전체를 포함하는 상자를 준다. 상자가 작으면 그 내부만 반환한다. 빈 결과와 면적 0인 결과를 구분한다.
+
+- 상태 TESTED
+- 대조 예제 [plane](../examples/m14/plane.ez) · [독립 정답기](../tests/m14/plane.py)
+- 시간 n² · 공간 n
+- 선행 [실수 직선 교점](#line_real), [실수 극각 정렬](#angle_real), [덱](#deque) · 필요 기능 점, 실수, 허용오차
+- BOJ 미정 · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/plane.ez) [예제](../examples/m14/plane.ez) · 검사 [독립 대조](../tests/m14/plane.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="min_circle"></a>
+
+#### 최소 외접원 · 2B.9 · 5
+
+입력 순서대로 경계 밖의 점을 포함하도록 지지점 세 개까지 갱신한다. 모든 점을 다시 확인해 제곱반지름을 보정한다. 빈 집합은 빈 벡터로 돌려준다. 허용 오차는 제곱거리 단위다. 근접 공선에서 오차가 커질 수 있다.
+
+- 상태 TESTED
+- 대조 예제 [plane](../examples/m14/plane.ez) · [독립 정답기](../tests/m14/plane.py)
+- 시간 최악 n³ · 공간 출력 제외 1
+- 선행 [균등 정수·셔플](#random), [실수 점·벡터·내적·외적·CCW](#point_real) · 필요 기능 점, 실수, 허용오차
+- BOJ [13708](https://www.acmicpc.net/problem/13708) · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/plane.ez) [예제](../examples/m14/plane.ez) · 검사 [독립 대조](../tests/m14/plane.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="ez-residues"></a>
+
+### ez.residues
+
+<a id="mod_field"></a>
+
+#### 소수 법 원소와 사칙연산 · 1.2 · 1
+
+같은 소수 p의 잉여류끼리 계산하고 역원으로 나눈다. 2 이상 3037000500 이하인 같은 소수 법 p를 명시한다. 소수 여부는 호출자가 보장한다. 나누는 값은 p의 배수일 수 없다.
+
+- 상태 VERIFIED
+- 대조 예제 [residues](../examples/m14/residues.ez) · [독립 정답기](../tests/m14/residues.py)
+- 시간 사칙 중 나눗셈 log p, 나머지 1 · 공간 1
+- 선행 [나머지 정규화](#mod_normalize), [모듈러 거듭제곱](#mod_pow) · 필요 기능 값타입, 정적매개변수, 넓은곱
+- BOJ [11401](https://www.acmicpc.net/problem/11401) [13172 추가 풀이](../solutions/extra/13172/library.ez) · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/residues.ez) [예제](../examples/m14/residues.ez) · 검사 [독립 대조](../tests/m14/residues.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="poly_garner"></a>
+
+#### 세 법을 이용한 임의 법 곱 · 1.7.2 · 3
+
+세 나머지에서 계수의 혼합 기수 표현을 구해 원하는 법으로 줄인다. 법은 1 이상 2147483647 이하다. 출력 길이는 최대 2²¹이고 입력을 주어진 법으로 먼저 환원한다.
+
+- 상태 TESTED
+- 대조 예제 [residues](../examples/m14/residues.ez) · [독립 정답기](../tests/m14/residues.py)
+- 시간 L log L · 공간 L
+- 선행 [NTT 다항식 곱](#poly_ntt), [일반화 중국인의 나머지 정리](#crt) · 필요 기능 배열, 넓은곱
+- BOJ 미정 · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/residues.ez) [예제](../examples/m14/residues.ez) · 검사 [독립 대조](../tests/m14/residues.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="ez-spectrum"></a>
+
+### ez.spectrum
+
+<a id="fft"></a>
+
+#### 복소 FFT · 1.8 · 3
+
+복소 단위근과 짝홀 분해로 순방향·역방향 변환을 수행한다. f64 실수부와 허수부 길이는 같은 양의 2의 거듭제곱이다. 역변환은 길이로 나누며 부동소수점 오차가 남는다.
+
+- 상태 TESTED
+- 대조 예제 [spectrum](../examples/m14/spectrum.ez) · [독립 정답기](../tests/m14/spectrum.py)
+- 시간 n log n · 공간 제자리 1
+- 선행 없음 · 필요 기능 배열, 실수, 복소수
+- BOJ [1067](https://www.acmicpc.net/problem/1067) · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/spectrum.ez) [예제](../examples/m14/spectrum.ez) · 검사 [독립 대조](../tests/m14/spectrum.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="poly_fft"></a>
+
+#### FFT 정수 다항식 곱 · 1.8.1 · 3
+
+변환한 표본의 곱에서 정수 계수를 복원한다. 오차가 반 단위 미만이라는 근거가 필요하다. 특정 계수 크기만으로 보장하지 않는다.
+
+- 상태 TESTED
+- 대조 예제 [spectrum](../examples/m14/spectrum.ez) · [독립 정답기](../tests/m14/spectrum.py)
+- 시간 L log L · 공간 L
+- 선행 [복소 FFT](#fft) · 필요 기능 배열, 실수, 복소수
+- BOJ [1067](https://www.acmicpc.net/problem/1067) [13277](https://www.acmicpc.net/problem/13277) · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/spectrum.ez) [예제](../examples/m14/spectrum.ez) · 검사 [독립 대조](../tests/m14/spectrum.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="ez-toolbox"></a>
+
+### ez.toolbox
+
+<a id="types"></a>
+
+#### 정수·실수·인덱스 · 기본 · 1
+
+고정폭 정수와 실수는 언어 타입이다. 공개 모듈은 i128·u128을 int로 옮기거나 인덱스로 사용할 때 성공 여부와 값을 함께 반환한다. 인덱스 0과 미존재를 구분한다. 언어의 각 정수 폭과 실수 타입을 검사하되 실수의 표현 정밀도는 대상별로 다르다.
+
+- 상태 TESTED
+- 이전 API [int(i64), bool과 명목 인덱스](../compiler/types.hpp) · [예제](../examples/negative_domain.ez)
+- 대조 예제 [toolbox](../examples/m14/toolbox.ez) · [독립 정답기](../tests/m14/toolbox.py)
+- 시간 1 · 공간 1
+- 선행 없음 · 필요 기능 고정폭정수, 실수, 선택값
+- BOJ 미정 · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/toolbox.ez) [예제](../examples/m14/toolbox.ez) · 검사 [독립 대조](../tests/m14/toolbox.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="random"></a>
+
+#### 균등 정수·셔플 · 0.1 · 1
+
+정해진 범위에서 한 값 또는 임의 순열을 얻는다. 상태는 1..2147483646, 상한은 1..2147483646이다. 0부터 상한 미만까지 뽑는다. 재현 가능한 의사 난수이며 독립성은 보장하지 않는다.
+
+- 상태 TESTED
+- 대조 예제 [toolbox](../examples/m14/toolbox.ez) · [독립 정답기](../tests/m14/toolbox.py)
+- 시간 기대 1, 셔플 n · 공간 1
+- 선행 없음 · 필요 기능 난수, 시드
+- BOJ 미정 · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/toolbox.ez) [예제](../examples/m14/toolbox.ez) · 검사 [독립 대조](../tests/m14/toolbox.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="fast_input"></a>
+
+#### SWAR 정수 입력 · 0.4 · 1
+
+입력 바이트를 묶어 숫자 구간을 판별하고 정수로 누적한다. 최상위 코드가 준비한 정수 바이트 배열을 받는다. EOF·잘못된 토큰·범위 초과를 나눠 반환하며 부호만 있는 입력은 잘못된 토큰이다.
+
+- 상태 TESTED
+- 대조 예제 [toolbox](../examples/m14/toolbox.ez) · [독립 정답기](../tests/m14/toolbox.py)
+- 시간 n · 공간 n
+- 선행 없음 · 필요 기능 바이트, 버퍼, 비트, EOF
+- BOJ [15552](https://www.acmicpc.net/problem/15552) · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/toolbox.ez) [예제](../examples/m14/toolbox.ez) · 검사 [독립 대조](../tests/m14/toolbox.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="rolling_hash"></a>
+
+#### 두 법 문자열 롤링 해시 · 7.3 · 14
+
+접두 다항식과 거듭제곱을 저장해 구간의 두 지문을 얻는다. 0..255 바이트에 고정 밑 257을 사용한다. 같은 값이 나와도 정확한 일치 여부는 실제 바이트를 비교한다.
+
+- 상태 TESTED
+- 대조 예제 [toolbox](../examples/m14/toolbox.ez) · [독립 정답기](../tests/m14/toolbox.py)
+- 시간 전처리 n, 질의 1 · 공간 n
+- 선행 없음 · 필요 기능 문자열, 배열, 넓은곱
+- BOJ [15829](https://www.acmicpc.net/problem/15829) · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/toolbox.ez) [예제](../examples/m14/toolbox.ez) · 검사 [독립 대조](../tests/m14/toolbox.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="ez-treemore"></a>
+
+### ez.treemore
+
+<a id="small_to_large"></a>
+
+#### 작은 집합부터 합치기·일괄 오프셋 · 5.1.3 · 12
+
+크기가 작은 쪽의 원소만 옮기고 전체 덧셈은 집합별 보정량으로 보관한다. 원소의 번호로 소속을 구분한다. 같은 값을 가진 원소도 보존한다.
+
+- 상태 TESTED
+- 대조 예제 [treemore](../examples/m14/treemore.ez) · [독립 정답기](../tests/m14/treemore.py)
+- 시간 한 번 min(x,y), 전체 n log n · 공간 n
+- 선행 [루트 트리 BFS와 부모·깊이·부분 크기](#tree_bfs) · 필요 기능 맵, 이동, 가변인자
+- BOJ 미정 · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/treemore.ez) [예제](../examples/m14/treemore.ez) · 검사 [독립 대조](../tests/m14/treemore.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="centroid"></a>
+
+#### 센트로이드 분할 · 5.5 · 13
+
+제거 후 남는 최대 성분이 절반 이하인 정점을 선택해 성분마다 반복한다. 이미 제거한 노드는 크기에 넣지 않는다. 각 하위 성분의 크기를 다시 산출한다.
+
+- 상태 TESTED
+- 대조 예제 [treemore](../examples/m14/treemore.ez) · [독립 정답기](../tests/m14/treemore.py)
+직접 구현 범위 · 센트로이드 조상과 거리 표를 추가해 색을 바꿀 때 가장 가까운 흰 정점까지 질의한다. 추가 공간은 O(n log n)이다.
+
+- 시간 n log n · 공간 n
+- 선행 [압축 인접 배열 CSR](#csr) · 필요 기능 배열, 간선ID
+- BOJ [13514](https://www.acmicpc.net/problem/13514) · 직접 구현 [직접](../solutions/boj/13514/manual.ez) · 제공 기능 [ez 모듈](../stdlib/treemore.ez) [예제](../examples/m14/treemore.ez) · 검사 [독립 대조](../tests/m14/treemore.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="tree_isomorphism"></a>
+
+#### AHU 트리 동형 · 5.6.1 · 13
+
+자식 모양 번호의 정렬열을 같은 사전에 등록해 중심을 루트로 한 모양을 비교한다. 중심이 둘이면 대응 양쪽을 확인한다. 라벨·가중치 없는 트리 기준이다.
+
+- 상태 TESTED
+- 대조 예제 [treemore](../examples/m14/treemore.ez) · [독립 정답기](../tests/m14/treemore.py)
+- 시간 정렬·균형 사전 n log n · 공간 n
+- 선행 [트리 중심](#tree_center), [루트 트리 BFS와 부모·깊이·부분 크기](#tree_bfs) · 필요 기능 정렬, 맵, 중첩배열
+- BOJ 미정 · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/treemore.ez) [예제](../examples/m14/treemore.ez) · 검사 [독립 대조](../tests/m14/treemore.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="forest_counts"></a>
+
+#### 포리스트의 연결과 지정 루트 세기 · 5.7 · 13
+
+크기 sᵢ인 c개 성분의 연결 수는 n^(c−2)∏sᵢ, 지정 k개 루트를 가진 숲은 k·n^(n−k−1)이다. 라벨 있는 정점과 지정한 루트를 다룬다. c=1과 k=n의 답은 1이며 법은 1..3037000500이다.
+
+- 상태 TESTED
+- 대조 예제 [treemore](../examples/m14/treemore.ez) · [독립 정답기](../tests/m14/treemore.py)
+- 시간 단위 곱 기준 c+log n · 공간 추가 1
+- 선행 없음 · 필요 기능 넓은곱, 큰정수
+- BOJ 미정 · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/treemore.ez) [예제](../examples/m14/treemore.ez) · 검사 [독립 대조](../tests/m14/treemore.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="matrix_tree"></a>
+
+#### 키르히호프 행렬 트리 정리 · 5.7 · 13
+
+가중 라플라시안의 같은 행·열 하나를 지운 행렬식으로 신장 트리 가중치 합을 얻는다. 무향 가중 그래프에서 2..3037000500 범위의 소수 법 p로 계산한다. 비연결·평행 간선과 음의 가중치를 허용한다.
+
+- 상태 TESTED
+- 대조 예제 [treemore](../examples/m14/treemore.ez) · [독립 정답기](../tests/m14/treemore.py)
+- 시간 m+n³+n log p · 공간 n²
+- 선행 [행렬과 행렬 곱](#matrix) · 필요 기능 다차원배열, 정확연산
+- BOJ 미정 · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/treemore.ez) [예제](../examples/m14/treemore.ez) · 검사 [독립 대조](../tests/m14/treemore.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="ez-advanced"></a>
+
+### ez.advanced
+
+<a id="segment_beats"></a>
+
+#### Segment Tree Beats · 3.4.3 · 6–7
+
+두 극값과 다음 극값·개수를 저장해 상한·하한·덧셈을 적용하고 합과 극값을 얻는다. 센티널과 다른 값만 허용한다. 원소 절댓값은 4×10¹⁸ 미만이고 중간 계산이 int에 들어야 한다.
+
+- 상태 VERIFIED
+- 이전 API [beats_build, beats_cap, beats_sum](../stdlib/data.ez) · [예제](../examples/m14/data.ez)
+- 대조 예제 [advanced](../examples/m14/advanced.ez) · [독립 정답기](../tests/m14/advanced.py)
+- 시간 상각 log² n · 공간 n
+- 선행 [지연 전파 세그먼트 트리](#lazy_segment_tree) · 필요 기능 값타입, 재귀, 가변인자
+- BOJ [17474](https://www.acmicpc.net/problem/17474) [17474 추가 풀이](../solutions/extra/17474/library.ez) · 직접 구현 [직접](../solutions/boj/17474/manual.ez) · 제공 기능 [ez 모듈](../stdlib/advanced.ez) [예제](../examples/m14/advanced.ez) · 검사 [독립 대조](../tests/m14/advanced.py) · 측정 [묶음](M14_LIBRARY.md#measurements)
+
+<a id="treap"></a>
+
+#### 암시적 트립 · 3.5.1 · 8
+
+위치로 분리하고 임의 우선순위로 합쳐 삽입·삭제·구간 덧셈·뒤집기·합을 처리한다. 반열린 구간과 0 기반 순위를 사용한다. 삭제한 노드는 풀에 돌려주며 저장할 최대 원소 수를 미리 지정한다.
+
+- 상태 TESTED
+- 이전 API [treap_insert, treap_at](../stdlib/data.ez) · [예제](../examples/m14/data.ez)
+- 대조 예제 [advanced](../examples/m14/advanced.ez) · [독립 정답기](../tests/m14/advanced.py)
+- 시간 기대 log n, 최악 n · 공간 노드풀 용량
+- 선행 [균등 정수·셔플](#random) · 필요 기능 노드풀, 재귀, 난수
+- BOJ 미정 · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/advanced.ez) [예제](../examples/m14/advanced.ez) · 검사 [독립 대조](../tests/m14/advanced.py) · 측정 [묶음](M14_LIBRARY.md#measurements)

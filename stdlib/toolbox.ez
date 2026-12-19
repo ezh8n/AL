@@ -1,0 +1,139 @@
+from ez.testing import next_seed
+from ez.io import is_space
+
+# A successful zero is distinct from an absent value.
+fn index_option(x: i128, first: int, stop: int) -> Pair<bool,int>:
+    if x < i128(first) or x >= i128(stop):
+        return Pair(false,0)
+    return Pair(true,int(x))
+
+fn signed_option(x: i128) -> Pair<bool,int>:
+    if x < i128(-9223372036854775808) or x > i128(9223372036854775807):
+        return Pair(false,0)
+    return Pair(true,int(x))
+
+fn unsigned_option(x: u128) -> Pair<bool,int>:
+    if x > u128(9223372036854775807):
+        return Pair(false,0)
+    return Pair(true,int(x))
+
+fn value_or<T>(option: Pair<bool,T>, fallback: T) -> T:
+    if option.first:
+        return option.second
+    return fallback
+
+# The generator visits states 1..2147483646. Reject the short final bucket.
+fn draw_below(state: mut int[], bound: int) -> int:
+    assert bound >= 1 and bound <= 2147483646
+    limit = 2147483646/bound*bound
+    state[0] = next_seed(state[0])
+    while state[0] > limit:
+        state[0] = next_seed(state[0])
+    return (state[0]-1)%bound
+
+fn shuffle_values(a: mut int[], state: mut int[]) -> void:
+    for step in 1..<len(a):
+        i = end(a)-step
+        j = lo(a)+draw_below(state,len(a)-step+1)
+        v = a[i]
+        a[i] = a[j]
+        a[j] = v
+
+# Read eight ASCII bytes without any unaligned memory loads. Validate
+# all lanes, then combine pairs, four-digit groups, and the two halves.
+fn _eight(bytes: int[], start: int) -> int:
+    packed = 0
+    for i in 0..<8:
+        c = bytes[start+i]
+        if c < 0 or c > 127:
+            return -1
+        packed = packed*256+c
+    high = 8102099357864587376
+    zero = 3472328296227680304
+    if bit_and(packed,high) != zero:
+        return -1
+    if bit_and(packed+434041037028460038,high) != zero:
+        return -1
+    digits = packed-zero
+    mask = 4222189076152335
+    pairs = bit_and(shr(digits,8),mask)*10+bit_and(digits,mask)
+    lanes = 545460846719
+    groups = bit_and(shr(pairs,16),lanes)*100+bit_and(pairs,lanes)
+    return shr(groups,32)*10000+bit_and(groups,4294967295)
+
+# cursor[0] starts at lo(bytes). Status 1 = success, 0 = EOF, -1 = malformed,
+# -2 = out of range. Failed tokens are consumed, out[0] changes on success only.
+fn next_decimal(bytes: int[], cursor: mut int[], out: mut int[]) -> int:
+    i = cursor[0]
+    stop = end(bytes)
+    assert lo(bytes) <= i and i <= stop
+    while i < stop and is_space(bytes[i]):
+        i += 1
+    if i == stop:
+        cursor[0] = stop
+        return 0
+    j = i
+    while j < stop and not is_space(bytes[j]):
+        j += 1
+    cursor[0] = j
+    negative = bytes[i] == 45
+    if negative or bytes[i] == 43:
+        i += 1
+    if i == j:
+        return -1
+    limit = -9223372036854775807
+    if negative:
+        limit = -9223372036854775808
+    value = 0
+    overflow = false
+    while i < j:
+        radix = 10
+        part = 0
+        if j-i >= 8:
+            part = _eight(bytes,i)
+            if part < 0:
+                return -1
+            radix = 100000000
+            i += 8
+        else:
+            if bytes[i] < 48 or bytes[i] > 57:
+                return -1
+            part = bytes[i]-48
+            i += 1
+        if value < limit/radix or (value == limit/radix and part > -(limit%radix)):
+            overflow = true
+        if not overflow:
+            value = value*radix-part
+    if overflow:
+        return -2
+    if negative:
+        out[0] = value
+    else:
+        out[0] = -value
+    return 1
+
+# Fixed polynomial fingerprints for fast substring filtering. Verify actual
+# bytes after a match whenever equality must be exact.
+fn substring_size(n: int) -> int:
+    return 4*(n+1)
+
+fn substring_build(bytes: int[], table: mut int[]) -> void:
+    table[0] = 0
+    table[1] = 0
+    table[2] = 1
+    table[3] = 1
+    for i in 0..<len(bytes):
+        symbol = bytes[lo(bytes)+i]+1
+        assert 1 <= symbol and symbol <= 256
+        j = 4*i
+        table[j+4] = (table[j]*257+symbol)%1000000007
+        table[j+5] = (table[j+1]*257+symbol)%1000000009
+        table[j+6] = table[j+2]*257%1000000007
+        table[j+7] = table[j+3]*257%1000000009
+
+fn substring_pair(table: int[], first: int, stop: int) -> Pair<int,int>:
+    assert first >= 0 and first <= stop and 4*stop+3 < len(table)
+    width = stop-first
+    a = (table[4*stop]-table[4*first]*table[4*width+2])%1000000007
+    b = (table[4*stop+1]-table[4*first+1]*table[4*width+3])%1000000009
+    return Pair((a+1000000007)%1000000007,(b+1000000009)%1000000009)

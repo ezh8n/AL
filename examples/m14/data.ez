@@ -1,0 +1,91 @@
+import ez.data
+
+read cases: int
+repeat cases:
+    read n, q, width: int
+    read a: int[n]
+    read y: int[n]
+    rev: int[n] = 0
+    cdq_count(y,a,rev)
+    beats: int[16*n+4] = 0
+    beats_build(beats,a,4,0,n)
+    pool: int[3*(q*32+1)] = 0
+    versions: int[q+1] = 0
+    offsets: int[n+2] = 0
+    keys: int[32*n] = 0
+    sz = fw_prepare(a,y,offsets,keys)
+    bit: int[sz] = 0
+    trie: int[2*(n*width+2)] = 0
+    heap: int[5*(n+1)] = 0
+    root = 0
+    forest: int[7*(n+1)] = 0
+    order: int[7*(n+1)] = 0
+    path: int[n] = 0
+    top = n
+    parent: int[n+1] = 0
+    for i in 0..<n:
+        read pos, priority, par: int
+        root = treap_insert(heap,root,i+1,pos,priority,y[i])
+        xor_add(trie,width,a[i])
+        v = i+1
+        forest[7*v+4] = y[i]
+        if v > 1:
+            forest_link(forest,path,v,par)
+        parent[v] = par
+        order[7*v] = i
+        if v < n:
+            order[7*v+2] = v+1
+        order[7*v+6] = v
+        write rev[i], " "
+    multiset: int[7*(n+1)] = 0
+    freq: int[3*(n*32+1)] = 0
+    roots: int[n+1] = 0
+    bag: int[3*(n*width+2)] = 0
+    pieces: int[2] = 0
+    cur = 0
+    for i in 0..<n:
+        cur = splay_insert(multiset,path,cur,i+1,y[i])
+        roots[i+1] = version_add(freq,roots[i],0,n,a[i],1)
+        write xor_change(bag,width,a[i],1), " "
+    left: int[q] = 0
+    right: int[q] = 0
+    distinct_count: int[q] = 0
+    for j in 0..<q:
+        read l, r, cap, p, b, delta, prev, u, v, new_parent, bottom, high: int
+        left[j] = l
+        right[j] = r
+        beats_cap(beats,4,0,n,l,r,cap)
+        write beats_sum(beats,4,0,n,0,n), " ", beats_sum(beats,4,0,n,l,r), " "
+        versions[j+1] = version_add(pool,versions[prev],0,n,p,delta)
+        write version_sum(pool,versions[j+1],0,n,l,r), " ", version_sum(pool,versions[prev],0,n,l,r), " "
+        fw_point(offsets,keys,bit,a[p],y[p],delta)
+        write fw_rect(offsets,keys,bit,l,bottom,r,high), " "
+        if n > 1:
+            forest_cut(forest,path,n,parent[n])
+            forest_link(forest,path,n,new_parent)
+            parent[n] = new_parent
+        forest_set(forest,path,p+1,delta)
+        write forest_sum(forest,path,u,v), " ", xor_best(trie,width,b), " "
+        top = splay_rank(order,path,top,p)
+        write top, " ", treap_at(heap,root,p), " "
+        if l < r:
+            write version_kth(freq,roots[l],roots[r],0,n,p%(r-l)), " "
+        splay_lower(multiset,path,cur,delta,pieces)
+        cur = pieces[0]
+        write pieces[1], " "
+        splay_split(multiset,path,cur,l,pieces)
+        cur = splay_join(multiset,path,pieces[0],pieces[1])
+        cur = splay_rank(multiset,path,cur,p)
+        write multiset[7*cur+4], " "
+        write xor_extreme(bag,width,b,false), " ", xor_extreme(bag,width,b,true), " "
+        write xor_below(bag,width,b,cap), " "
+    mo_distinct(a,left,right,3,distinct_count)
+    for i in indices(left):
+        write distinct_count[i], " "
+    for i in 0..<n:
+        cur = splay_remove(multiset,path,cur,0)
+        write cur == 0, " ", xor_change(bag,width,a[i],-1), " "
+        write xor_below(bag,width,0,n), " "
+        if i+1 < n:
+            write xor_extreme(bag,width,0,true), " "
+    print xor_change(bag,width,a[0],-1)

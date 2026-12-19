@@ -1,0 +1,6 @@
+from ez.countmore import fibonacci_sum
+from ez.math import mod_normalize
+
+read a, b: int
+m = 1000000000
+print mod_normalize(fibonacci_sum(b,m)-fibonacci_sum(a-1,m),m)

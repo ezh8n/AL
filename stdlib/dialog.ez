@@ -1,0 +1,43 @@
+# Pure half-duplex protocol state. The caller performs actual I/O in main.
+# 0 = ready, 1 = waiting for one reply, 2 = answered, -1 = stopped.
+fn dialog_size() -> int:
+    return 2
+
+fn dialog_begin(d: mut int[], budget: int) -> void:
+    assert budget >= 0 and lo(d) == 0 and len(d) >= dialog_size()
+    d[0] = 0
+    d[1] = budget
+
+fn dialog_state(d: int[]) -> int:
+    return d[0]
+
+fn dialog_remaining(d: int[]) -> int:
+    return d[1]
+
+# Call immediately before query. Invalid transitions close a live session.
+fn dialog_request(d: mut int[]) -> bool:
+    if d[0] != 0 or d[1] == 0:
+        if d[0] != 2:
+            d[0] = -1
+        return false
+    d[1] -= 1
+    d[0] = 1
+    return true
+
+# Call after reading a reply. The protocol determines its validity.
+fn dialog_reply(d: mut int[], accepted: bool) -> bool:
+    if d[0] != 1 or not accepted:
+        if d[0] != 2:
+            d[0] = -1
+        return false
+    d[0] = 0
+    return true
+
+# No outstanding reply is allowed. The final answer consumes no query.
+fn dialog_finish(d: mut int[]) -> bool:
+    if d[0] != 0:
+        if d[0] != 2:
+            d[0] = -1
+        return false
+    d[0] = 2
+    return true

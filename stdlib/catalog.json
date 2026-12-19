@@ -32,7 +32,16 @@
     "ez.polygon": "정수 다각형과 직선",
     "ez.ranges": "한 구간의 최솟값·개수·합",
     "ez.rooted": "루트 트리 탐색·분해·부호화",
-    "ez.textindex": "수열의 접미사와 일치 구간"
+    "ez.textindex": "수열의 접미사와 일치 구간",
+    "ez.countmore": "정수 계수·주기·구간 합",
+    "ez.data": "오프라인 질의·동적 트리와 트라이",
+    "ez.dialog": "대화의 순서와 질의 예산",
+    "ez.plane": "실수 평면 기하",
+    "ez.residues": "소수 법 연산·일반 법 합성곱",
+    "ez.spectrum": "실수 FFT와 정수 다항식 근사 곱",
+    "ez.toolbox": "인덱스·선택값, 정수 입력, 난수·수열 보조",
+    "ez.treemore": "트리 동형과 분해·집합 병합·숲 계수",
+    "ez.advanced": "순서 통계와 상하한·덧셈이 섞인 구간 질의"
   },
   "roadmap": {
     "ez.core": "정수·불리언·범위와 명목 좌표를 지원한다. clamp, swap_at과 비교 함수를 받는 choose를 제공한다. Pair, Tuple, Optional과 일반 형 변환을 보완한다.",
@@ -65,7 +74,16 @@
     "ez.polygon": "정수 차, 내적·외적과 누계가 표현 가능한 범위를 구분한다.",
     "ez.ranges": "정적 질의와 갱신 가능한 표를 구분한다.",
     "ez.rooted": "연결된 무방향 트리와 번호 규칙을 전제로 한다.",
-    "ez.textindex": "입력의 논리 좌표와 0부터 세는 위치를 구분한다."
+    "ez.textindex": "입력의 논리 좌표와 0부터 세는 위치를 구분한다.",
+    "ez.countmore": "입력 한도와 합동 조건의 실패 규칙을 구분한다.",
+    "ez.data": "노드 풀과 좌표 및 연산 전제를 확인한다.",
+    "ez.dialog": "질의와 응답 입출력은 최상위 문장이 담당한다.",
+    "ez.plane": "오차 단위와 유효 좌표 범위를 명시한다.",
+    "ez.residues": "법과 길이는 각 API의 범위를 지킨다.",
+    "ez.spectrum": "반올림한 정수의 정확성을 일반적으로 보장하지 않는다.",
+    "ez.toolbox": "고정폭 변환과 수열 일치 후보의 전제를 구분한다.",
+    "ez.treemore": "라벨과 지정 루트 및 다중 간선의 의미를 정한다.",
+    "ez.advanced": "재사용 노드 풀과 센티널, 합·곱의 표현 범위를 확인한다."
   },
   "manual_targets": [
     "stack",
@@ -107,7 +125,7 @@
         1
       ],
       "name": "정수·실수·인덱스",
-      "module": "ez.core",
+      "module": "ez.toolbox",
       "dependencies": [],
       "time": "1",
       "space": "1",
@@ -116,20 +134,28 @@
         "실수",
         "선택값"
       ],
-      "principle": "부호 있는 값과 없는 값은 8·16·32·64·128비트, 실수는 단·배·확장 정밀도로 구분한다.",
-      "conditions": "인덱스 0과 미존재를 분리한다. long double의 폭은 대상별로 다르다.",
+      "principle": "고정폭 정수와 실수는 언어 타입이다. 공개 모듈은 i128·u128을 int로 옮기거나 인덱스로 사용할 때 성공 여부와 값을 함께 반환한다.",
+      "conditions": "인덱스 0과 미존재를 구분한다. 언어의 각 정수 폭과 실수 타입을 검사하되 실수의 표현 정밀도는 대상별로 다르다.",
       "boj": [],
       "manual": null,
       "library": {
+        "kind": "ez",
+        "source": "stdlib/toolbox.ez",
+        "api": "index_option, signed_option, unsigned_option, value_or",
+        "example": "examples/m14/toolbox.ez",
+        "partial": false
+      },
+      "verification": null,
+      "benchmark": null,
+      "previous_api": {
         "kind": "intrinsic",
         "source": "compiler/types.hpp",
         "api": "int(i64), bool과 명목 인덱스",
         "example": "examples/negative_domain.ez",
         "partial": true
       },
-      "verification": null,
-      "benchmark": null,
-      "status": "PARTIAL"
+      "batch": "toolbox",
+      "status": "TESTED"
     },
     {
       "id": "random",
@@ -138,7 +164,7 @@
         1
       ],
       "name": "균등 정수·셔플",
-      "module": "ez.util",
+      "module": "ez.toolbox",
       "dependencies": [],
       "time": "기대 1, 셔플 n",
       "space": "1",
@@ -147,13 +173,20 @@
         "시드"
       ],
       "principle": "정해진 범위에서 한 값 또는 임의 순열을 얻는다.",
-      "conditions": "양 끝 포함 여부와 시드·추출 규격을 고정한다.",
+      "conditions": "상태는 1..2147483646, 상한은 1..2147483646이다. 0부터 상한 미만까지 뽑는다. 재현 가능한 의사 난수이며 독립성은 보장하지 않는다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/toolbox.ez",
+        "api": "draw_below, shuffle_values",
+        "example": "examples/m14/toolbox.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "toolbox",
+      "status": "TESTED"
     },
     {
       "id": "compression",
@@ -200,7 +233,11 @@
         ]
       },
       "batch": "sequence",
-      "status": "TESTED"
+      "application": {
+        "id": 13547,
+        "source": "solutions/extra/13547/library.ez"
+      },
+      "status": "VERIFIED"
     },
     {
       "id": "parametric_search",
@@ -250,7 +287,7 @@
         1
       ],
       "name": "SWAR 정수 입력",
-      "module": "ez.io",
+      "module": "ez.toolbox",
       "dependencies": [],
       "time": "n",
       "space": "n",
@@ -261,15 +298,22 @@
         "EOF"
       ],
       "principle": "입력 바이트를 묶어 숫자 구간을 판별하고 정수로 누적한다.",
-      "conditions": "전체 입력 보관 시 공간이 선형이다. 잘린 토큰·EOF·부호·최솟값·바이트 순서를 확인한다.",
+      "conditions": "최상위 코드가 준비한 정수 바이트 배열을 받는다. EOF·잘못된 토큰·범위 초과를 나눠 반환하며 부호만 있는 입력은 잘못된 토큰이다.",
       "boj": [
         15552
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/toolbox.ez",
+        "api": "next_decimal",
+        "example": "examples/m14/toolbox.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "toolbox",
+      "status": "TESTED"
     },
     {
       "id": "interactive",
@@ -278,7 +322,7 @@
         1
       ],
       "name": "대화형 입출력",
-      "module": "ez.io",
+      "module": "ez.dialog",
       "dependencies": [],
       "time": "b",
       "space": "버퍼 크기",
@@ -286,16 +330,16 @@
         "입출력",
         "flush"
       ],
-      "principle": "한 질의를 출력하고 비운 뒤 응답을 읽는다.",
+      "principle": "모듈은 송수신 순서와 질의 예산을 관리한다. 최상위 코드의 query가 질의를 출력하고 비운 뒤 read로 응답을 읽는다.",
       "conditions": "b는 총 송수신량이다. 질의 수와 조기 종료 신호를 지킨다.",
       "boj": [],
       "manual": null,
       "library": {
-        "kind": "intrinsic",
-        "source": "compiler/ez2cpp.hpp",
-        "api": "두 프로토콜의 query, answer와 후속 read",
-        "example": "examples/m7/lost.ez",
-        "partial": true
+        "kind": "ez",
+        "source": "stdlib/dialog.ez",
+        "api": "dialog_begin, dialog_state, dialog_remaining, dialog_request, dialog_reply, dialog_finish",
+        "example": "examples/m14/sphinx.ez",
+        "partial": false
       },
       "verification": {
         "source": "benchmarks/m7_interact.py",
@@ -305,7 +349,15 @@
         "source": "benchmarks/results/m7-gcc.json",
         "result": "전달 시간 측정, 수기 비교 없음"
       },
-      "status": "PARTIAL"
+      "previous_api": {
+        "kind": "intrinsic",
+        "source": "compiler/ez2cpp.hpp",
+        "api": "두 프로토콜의 query, answer와 후속 read",
+        "example": "examples/m7/lost.ez",
+        "partial": true
+      },
+      "batch": "dialog",
+      "status": "TESTED"
     },
     {
       "id": "mod_normalize",
@@ -341,7 +393,11 @@
       },
       "benchmark": null,
       "batch": "counting",
-      "status": "TESTED"
+      "application": {
+        "id": 2086,
+        "source": "solutions/extra/2086/library.ez"
+      },
+      "status": "VERIFIED"
     },
     {
       "id": "mod_pow",
@@ -395,7 +451,7 @@
         1
       ],
       "name": "소수 법 원소와 사칙연산",
-      "module": "ez.math",
+      "module": "ez.residues",
       "dependencies": [
         "mod_normalize",
         "mod_pow"
@@ -408,15 +464,26 @@
         "넓은곱"
       ],
       "principle": "같은 소수 p의 잉여류끼리 계산하고 역원으로 나눈다.",
-      "conditions": "0은 역원이 없다. 법이 다른 타입의 혼합과 축약 전 덧셈의 범위를 검사한다.",
+      "conditions": "2 이상 3037000500 이하인 같은 소수 법 p를 명시한다. 소수 여부는 호출자가 보장한다. 나누는 값은 p의 배수일 수 없다.",
       "boj": [
         11401
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/residues.ez",
+        "api": "field_add, field_sub, field_mul, field_div",
+        "example": "examples/m14/residues.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "residues",
+      "application": {
+        "id": 13172,
+        "source": "solutions/extra/13172/library.ez"
+      },
+      "status": "VERIFIED"
     },
     {
       "id": "binomial",
@@ -784,28 +851,39 @@
         2
       ],
       "name": "피보나치 합·제곱합·최대공약수·피사노 주기",
-      "module": "ez.math",
+      "module": "ez.countmore",
       "dependencies": [
         "fibonacci",
         "gcd"
       ],
-      "time": "지수 축약 후 평가 log(n+1)",
+      "time": "log(U+2), 주기 계산은 지수 e",
       "space": "1",
       "requires": [
         "정수",
         "넓은곱"
       ],
       "principle": "연속 항의 곱으로 제곱합을, 지수의 최대공약수로 두 항의 최대공약수를 구한다. 합과 2·5·10의 거듭제곱 주기도 포함한다.",
-      "conditions": "주기와 그 상계를 구분한다. 임의의 법에 대한 최소 주기 탐색 비용은 제외한다.",
+      "conditions": "음이 아닌 첨자와 1..2000000000의 법, 밑이 2·5·10인 양의 거듭제곱 주기를 다룬다. 결과는 int에 들어야 한다.",
       "boj": [
         2086,
         9471
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/countmore.ez",
+        "api": "fibonacci_sum, fibonacci_square_sum, fibonacci_gcd, pisano_power",
+        "example": "examples/m14/countmore.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "countmore",
+      "application": {
+        "id": 2086,
+        "source": "solutions/extra/2086/library.ez"
+      },
+      "status": "VERIFIED"
     },
     {
       "id": "extended_gcd",
@@ -814,7 +892,7 @@
         2
       ],
       "name": "확장 유클리드",
-      "module": "ez.math",
+      "module": "ez.countmore",
       "dependencies": [
         "gcd"
       ],
@@ -825,15 +903,22 @@
         "넓은곱"
       ],
       "principle": "나눗셈 과정을 따라 최대공약수를 나타내는 두 정수 계수를 얻는다.",
-      "conditions": "결과의 부호와 계수 곱의 범위를 검사한다.",
+      "conditions": "두 입력의 절댓값은 각각 10⁹ 이하다. 입력 둘이 0이면 (0,1,0)을 반환한다.",
       "boj": [
         14565
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/countmore.ez",
+        "api": "extended_gcd",
+        "example": "examples/m14/countmore.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "countmore",
+      "status": "TESTED"
     },
     {
       "id": "mod_inverse",
@@ -842,7 +927,7 @@
         2
       ],
       "name": "일반 법 역원",
-      "module": "ez.math",
+      "module": "ez.countmore",
       "dependencies": [
         "mod_normalize",
         "extended_gcd"
@@ -854,15 +939,22 @@
         "넓은곱"
       ],
       "principle": "서로소이면 베주 계수를 대표 잉여로 바꾼다.",
-      "conditions": "양의 법 m에서 역원이 없을 때 실패를 표현한다.",
+      "conditions": "법은 1..10⁹ 범위다. 역원이 없으면 −1이다.",
       "boj": [
         14565
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/countmore.ez",
+        "api": "mod_inverse",
+        "example": "examples/m14/countmore.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "countmore",
+      "status": "TESTED"
     },
     {
       "id": "crt",
@@ -871,7 +963,7 @@
         2
       ],
       "name": "일반화 중국인의 나머지 정리",
-      "module": "ez.math",
+      "module": "ez.countmore",
       "dependencies": [
         "extended_gcd",
         "mod_normalize"
@@ -884,15 +976,26 @@
         "넓은곱"
       ],
       "principle": "두 합동 조건의 교집합을 대표 잉여와 주기로 표현한다.",
-      "conditions": "서로소가 아닌 경우 모순을 검출하고 최소공배수의 범위를 확인한다.",
+      "conditions": "두 주기는 각각 1..10⁹ 범위다. 공통 일정이 없으면 (−1,0)을 반환한다.",
       "boj": [
         6064
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/countmore.ez",
+        "api": "crt_merge",
+        "example": "examples/m14/countmore.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "countmore",
+      "application": {
+        "id": 6064,
+        "source": "solutions/extra/6064/library.ez"
+      },
+      "status": "VERIFIED"
     },
     {
       "id": "floor_sum",
@@ -901,7 +1004,7 @@
         2
       ],
       "name": "일차식 내림 합",
-      "module": "ez.math",
+      "module": "ez.countmore",
       "dependencies": [
         "mod_normalize"
       ],
@@ -912,13 +1015,20 @@
         "내림나눗셈"
       ],
       "principle": "정수 부분을 먼저 더하고 나머지 격자 영역의 두 축을 바꿔 크기를 줄인다.",
-      "conditions": "항 수는 음이 아니며 법 m은 양수다. 음수 계수에서는 0 방향 나눗셈을 보정한다.",
+      "conditions": "항 수는 0..10⁶, 법은 1..10⁶, 계수의 절댓값은 각각 10⁶ 이하다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/countmore.ez",
+        "api": "floor_sum",
+        "example": "examples/m14/countmore.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "countmore",
+      "status": "TESTED"
     },
     {
       "id": "linear_sieve",
@@ -927,7 +1037,7 @@
         2
       ],
       "name": "선형 체와 최소 소인수·φ·μ 표",
-      "module": "ez.math",
+      "module": "ez.countmore",
       "dependencies": [],
       "time": "n",
       "space": "n",
@@ -941,10 +1051,17 @@
         1929
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/countmore.ez",
+        "api": "linear_sieve",
+        "example": "examples/m14/countmore.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "countmore",
+      "status": "TESTED"
     },
     {
       "id": "mobius",
@@ -953,7 +1070,7 @@
         2
       ],
       "name": "뫼비우스 반전과 디리클레 합성곱",
-      "module": "ez.math",
+      "module": "ez.countmore",
       "dependencies": [
         "linear_sieve"
       ],
@@ -969,7 +1086,13 @@
         8464
       ],
       "manual": "solutions/boj/8464/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/countmore.ez",
+        "api": "dirichlet_convolution, mobius_invert",
+        "example": "examples/m14/countmore.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "variant": "제곱 인수의 포함·배제에 쓸 뫼비우스 값을 체로 구한다. 이진 탐색마다 제곱수의 배수 개수를 가중 합산한다.",
@@ -979,7 +1102,8 @@
           "benchmarks/results/ps-diamond_c-clang.json"
         ]
       },
-      "status": "PARTIAL"
+      "batch": "countmore",
+      "status": "TESTED"
     },
     {
       "id": "coprime_pairs",
@@ -988,7 +1112,7 @@
         2
       ],
       "name": "서로소 쌍의 수",
-      "module": "ez.math",
+      "module": "ez.countmore",
       "dependencies": [
         "mobius",
         "quotient_blocks"
@@ -1003,10 +1127,17 @@
       "conditions": "A,B는 양수이며 n=min(A,B)까지 μ의 접두 합이 필요하다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/countmore.ez",
+        "api": "coprime_pairs",
+        "example": "examples/m14/countmore.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "countmore",
+      "status": "TESTED"
     },
     {
       "id": "quotient_blocks",
@@ -1015,7 +1146,7 @@
         2
       ],
       "name": "몫 구간 분할",
-      "module": "ez.math",
+      "module": "ez.countmore",
       "dependencies": [],
       "time": "√n",
       "space": "1",
@@ -1027,10 +1158,17 @@
       "conditions": "1부터 n까지만 나눈다. 마지막 구간의 다음 좌표에 유의한다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/countmore.ez",
+        "api": "quotient_end, quotient_sum",
+        "example": "examples/m14/countmore.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "countmore",
+      "status": "TESTED"
     },
     {
       "id": "dujiao",
@@ -1039,12 +1177,12 @@
         2
       ],
       "name": "두자오 체",
-      "module": "ez.math",
+      "module": "ez.countmore",
       "dependencies": [
         "quotient_blocks",
         "mobius"
       ],
-      "time": "조건부 n^(2/3)",
+      "time": "n^(2/3)",
       "space": "n^(2/3)",
       "requires": [
         "재귀",
@@ -1052,13 +1190,20 @@
         "넓은곱"
       ],
       "principle": "합성곱 누계와 작은 몫의 캐시를 이용해 큰 인수의 누계를 계산한다.",
-      "conditions": "합성곱 누계를 상수 시간에 구하고 초깃값을 전처리할 수 있어야 한다.",
+      "conditions": "0..10⁸ 안에서 두 누계를 계산한다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/countmore.ez",
+        "api": "dujiao",
+        "example": "examples/m14/countmore.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "countmore",
+      "status": "TESTED"
     },
     {
       "id": "miller_rabin",
@@ -1115,7 +1260,7 @@
         2
       ],
       "name": "오일러 φ 단일값",
-      "module": "ez.math",
+      "module": "ez.countmore",
       "dependencies": [],
       "time": "주어진 서로 다른 소수 개수 k",
       "space": "1",
@@ -1129,7 +1274,13 @@
         11689
       ],
       "manual": "solutions/boj/11689/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/countmore.ez",
+        "api": "totient_single",
+        "example": "examples/m14/countmore.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "variant": "소인수를 직접 나눠 찾으며 각 소수에 한 번씩 φ 공식을 적용한다. 인수분해를 포함한 시간은 O(√n)이다.",
@@ -1139,7 +1290,8 @@
           "benchmarks/results/ps-gold_c-clang.json"
         ]
       },
-      "status": "PARTIAL"
+      "batch": "countmore",
+      "status": "TESTED"
     },
     {
       "id": "matrix_power",
@@ -1227,7 +1379,8 @@
           "benchmarks/results/ps-poly-clang.json"
         ]
       },
-      "status": "IMPLEMENTED"
+      "batch": "residues",
+      "status": "TESTED"
     },
     {
       "id": "poly_ntt",
@@ -1274,7 +1427,8 @@
           "benchmarks/results/ps-all-clang.json"
         ]
       },
-      "status": "IMPLEMENTED"
+      "batch": "residues",
+      "status": "VERIFIED"
     },
     {
       "id": "poly_garner",
@@ -1283,7 +1437,7 @@
         3
       ],
       "name": "세 법을 이용한 임의 법 곱",
-      "module": "ez.poly",
+      "module": "ez.residues",
       "dependencies": [
         "poly_ntt",
         "crt"
@@ -1295,13 +1449,20 @@
         "넓은곱"
       ],
       "principle": "세 나머지에서 계수의 혼합 기수 표현을 구해 원하는 법으로 줄인다.",
-      "conditions": "중간 계수의 상계가 세 법의 곱보다 작고 L이 모두 지원되어야 한다.",
+      "conditions": "법은 1 이상 2147483647 이하다. 출력 길이는 최대 2²¹이고 입력을 주어진 법으로 먼저 환원한다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/residues.ez",
+        "api": "convolve_any",
+        "example": "examples/m14/residues.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "residues",
+      "status": "TESTED"
     },
     {
       "id": "fft",
@@ -1310,7 +1471,7 @@
         3
       ],
       "name": "복소 FFT",
-      "module": "ez.poly",
+      "module": "ez.spectrum",
       "dependencies": [],
       "time": "n log n",
       "space": "제자리 1",
@@ -1320,15 +1481,22 @@
         "복소수"
       ],
       "principle": "복소 단위근과 짝홀 분해로 순방향·역방향 변환을 수행한다.",
-      "conditions": "2의 거듭제곱 길이와 역변환 정규화, 반올림 오차를 검사한다.",
+      "conditions": "f64 실수부와 허수부 길이는 같은 양의 2의 거듭제곱이다. 역변환은 길이로 나누며 부동소수점 오차가 남는다.",
       "boj": [
         1067
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/spectrum.ez",
+        "api": "fft_complex",
+        "example": "examples/m14/spectrum.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "spectrum",
+      "status": "TESTED"
     },
     {
       "id": "poly_fft",
@@ -1337,7 +1505,7 @@
         3
       ],
       "name": "FFT 정수 다항식 곱",
-      "module": "ez.poly",
+      "module": "ez.spectrum",
       "dependencies": [
         "fft"
       ],
@@ -1355,10 +1523,17 @@
         13277
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/spectrum.ez",
+        "api": "fft_product",
+        "example": "examples/m14/spectrum.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "spectrum",
+      "status": "TESTED"
     },
     {
       "id": "point_int",
@@ -1772,7 +1947,7 @@
         4
       ],
       "name": "실수 점·벡터·내적·외적·CCW",
-      "module": "ez.geometry",
+      "module": "ez.plane",
       "dependencies": [],
       "time": "1",
       "space": "1",
@@ -1787,10 +1962,17 @@
         11758
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/plane.ez",
+        "api": "plane_dot, plane_cross, plane_turn",
+        "example": "examples/m14/plane.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "plane",
+      "status": "TESTED"
     },
     {
       "id": "segment_real",
@@ -1799,7 +1981,7 @@
         4
       ],
       "name": "실수 선분 교차",
-      "module": "ez.geometry",
+      "module": "ez.plane",
       "dependencies": [
         "point_real"
       ],
@@ -1816,10 +1998,17 @@
         17387
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/plane.ez",
+        "api": "plane_segments",
+        "example": "examples/m14/plane.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "plane",
+      "status": "TESTED"
     },
     {
       "id": "line_real",
@@ -1828,7 +2017,7 @@
         4
       ],
       "name": "실수 직선 교점",
-      "module": "ez.geometry",
+      "module": "ez.plane",
       "dependencies": [
         "point_real"
       ],
@@ -1845,10 +2034,17 @@
         20149
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/plane.ez",
+        "api": "plane_intersection",
+        "example": "examples/m14/plane.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "plane",
+      "status": "TESTED"
     },
     {
       "id": "angle_real",
@@ -1857,26 +2053,33 @@
         4
       ],
       "name": "실수 극각 정렬",
-      "module": "ez.geometry",
+      "module": "ez.plane",
       "dependencies": [
         "point_real",
         "sort"
       ],
       "time": "n log n",
-      "space": "정렬 log n",
+      "space": "n",
       "requires": [
         "점",
         "실수",
         "허용오차"
       ],
-      "principle": "반평면과 외적, 거리를 기준으로 정렬한다.",
-      "conditions": "유한 좌표를 요구한다. 동률 분기와 거의 공선인 세 점의 추이성을 검사한다.",
+      "principle": "영벡터·팔분면·작은 좌표 절댓값을 큰 값으로 나눈 비·큰 좌표 절댓값을 차례로 비교한다.",
+      "conditions": "비교 키는 유한해야 한다. 근사 동등성은 쓰지 않는다. 반올림 후 비가 같은 방향이 생길 수 있다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/plane.ez",
+        "api": "plane_angles",
+        "example": "examples/m14/plane.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "plane",
+      "status": "TESTED"
     },
     {
       "id": "hull_real",
@@ -1885,7 +2088,7 @@
         4
       ],
       "name": "실수 볼록 껍질",
-      "module": "ez.geometry",
+      "module": "ez.plane",
       "dependencies": [
         "point_real",
         "sort"
@@ -1898,15 +2101,22 @@
         "허용오차"
       ],
       "principle": "사전식 정렬 뒤 두 방향으로 껍질을 구성한다.",
-      "conditions": "근접 점 병합 규칙을 정렬과 분리한다. 작은 넓이와 좌표 배율에 유의한다.",
+      "conditions": "입력이 같은 점만 병합한다. 유한한 f64에서 외적 반올림이 부호를 바꾸지 않는 크기와 간격을 사용한다.",
       "boj": [
         1708
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/plane.ez",
+        "api": "plane_hull",
+        "example": "examples/m14/plane.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "plane",
+      "status": "TESTED"
     },
     {
       "id": "area_real",
@@ -1915,7 +2125,7 @@
         4
       ],
       "name": "실수 다각형 넓이",
-      "module": "ez.geometry",
+      "module": "ez.plane",
       "dependencies": [
         "point_real"
       ],
@@ -1932,10 +2142,17 @@
         2166
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/plane.ez",
+        "api": "plane_area2",
+        "example": "examples/m14/plane.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "plane",
+      "status": "TESTED"
     },
     {
       "id": "polygon_cut",
@@ -1944,7 +2161,7 @@
         4
       ],
       "name": "볼록 다각형 자르기",
-      "module": "ez.geometry",
+      "module": "ez.plane",
       "dependencies": [
         "line_real"
       ],
@@ -1956,13 +2173,20 @@
         "허용오차"
       ],
       "principle": "지정 방향의 왼쪽과 경계를 유지하고 경계를 건너는 변에 교점을 넣는다.",
-      "conditions": "경계 일치와 중복 교점, 빈 결과를 구분한다.",
+      "conditions": "반시계 또는 시계 순서의 볼록 다각형을 닫힌 반평면으로 자른다. 같은 좌표의 연속 교점을 합친다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/plane.ez",
+        "api": "clip_left",
+        "example": "examples/m14/plane.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "plane",
+      "status": "TESTED"
     },
     {
       "id": "half_plane",
@@ -1972,27 +2196,34 @@
         5
       ],
       "name": "반평면 교집합",
-      "module": "ez.geometry",
+      "module": "ez.plane",
       "dependencies": [
         "line_real",
         "angle_real",
         "deque"
       ],
-      "time": "n log n",
+      "time": "n²",
       "space": "n",
       "requires": [
         "점",
         "실수",
         "허용오차"
       ],
-      "principle": "방향순으로 정렬한 제약에서 불필요해진 양끝 직선을 뺀다.",
-      "conditions": "유계 영역을 전제로 한다. 평행·반대 방향, 공집합과 면적 0인 영역을 구분한다.",
+      "principle": "사용자가 지정한 바깥 정사각형에서 시작해 왼쪽 반평면으로 하나씩 잘라 교집합을 만든다.",
+      "conditions": "유계 교집합 전체를 포함하는 상자를 준다. 상자가 작으면 그 내부만 반환한다. 빈 결과와 면적 0인 결과를 구분한다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/plane.ez",
+        "api": "halfplanes",
+        "example": "examples/m14/plane.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "plane",
+      "status": "TESTED"
     },
     {
       "id": "min_circle",
@@ -2001,28 +2232,35 @@
         5
       ],
       "name": "최소 외접원",
-      "module": "ez.geometry",
+      "module": "ez.plane",
       "dependencies": [
         "random",
         "point_real"
       ],
-      "time": "기대 n, 최악 n³",
-      "space": "사본 n",
+      "time": "최악 n³",
+      "space": "출력 제외 1",
       "requires": [
         "점",
         "실수",
         "허용오차"
       ],
-      "principle": "점 순서를 섞은 뒤 경계를 벗어난 점을 포함하도록 지지점 최대 세 개로 갱신한다.",
-      "conditions": "빈 집합과 공선 세 점을 따로 처리하고 모든 점의 포함을 재확인한다.",
+      "principle": "입력 순서대로 경계 밖의 점을 포함하도록 지지점 세 개까지 갱신한다. 모든 점을 다시 확인해 제곱반지름을 보정한다.",
+      "conditions": "빈 집합은 빈 벡터로 돌려준다. 허용 오차는 제곱거리 단위다. 근접 공선에서 오차가 커질 수 있다.",
       "boj": [
         13708
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/plane.ez",
+        "api": "enclosing_disk",
+        "example": "examples/m14/plane.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "plane",
+      "status": "TESTED"
     },
     {
       "id": "dsu",
@@ -2254,27 +2492,38 @@
         6
       ],
       "name": "오프라인 2D Fenwick",
-      "module": "ez.ds",
+      "module": "ez.data",
       "dependencies": [
         "compression",
         "fenwick"
       ],
-      "time": "구축 n log² n, 연산 log² n",
-      "space": "n log n",
+      "time": "준비 n+K log n log(K+1), 연산 log n log(K+1)",
+      "space": "n+K log n",
       "requires": [
         "중첩배열",
         "정렬"
       ],
       "principle": "가로 블록별로 세로 좌표를 모아 압축하고 사각형 합에 포함배제를 적용한다.",
-      "conditions": "모든 갱신점을 미리 등록한다. 좌표 최솟값에서 1을 빼지 않도록 경계를 잡는다.",
+      "conditions": "K개 갱신점의 x 좌표는 0 이상 n 미만이다. y는 부호 있는 정수다. 빈 직사각형의 합은 0이다.",
       "boj": [
         11658
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/data.ez",
+        "api": "fw_prepare, fw_point, fw_rect",
+        "example": "examples/m14/data.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "data",
+      "application": {
+        "id": 11658,
+        "source": "solutions/extra/11658/library.ez"
+      },
+      "status": "VERIFIED"
     },
     {
       "id": "segment_tree",
@@ -2429,7 +2678,7 @@
         7
       ],
       "name": "Segment Tree Beats",
-      "module": "ez.ds",
+      "module": "ez.advanced",
       "dependencies": [
         "lazy_segment_tree"
       ],
@@ -2441,12 +2690,18 @@
         "가변인자"
       ],
       "principle": "두 극값과 다음 극값·개수를 저장해 상한·하한·덧셈을 적용하고 합과 극값을 얻는다.",
-      "conditions": "두 번째 극값과 경계가 같으면 내려간다. 센티널 이동과 합의 범위를 확인한다.",
+      "conditions": "센티널과 다른 값만 허용한다. 원소 절댓값은 4×10¹⁸ 미만이고 중간 계산이 int에 들어야 한다.",
       "boj": [
         17474
       ],
       "manual": "solutions/boj/17474/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/advanced.ez",
+        "api": "clamp_storage, clamp_init, clamp_chmin, clamp_chmax, clamp_add, clamp_sum, clamp_min, clamp_max",
+        "example": "examples/m14/advanced.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "runs": {
@@ -2455,7 +2710,19 @@
           "benchmarks/results/ps-diamond_c-clang.json"
         ]
       },
-      "status": "PARTIAL"
+      "batch": "advanced",
+      "previous_api": {
+        "kind": "ez",
+        "source": "stdlib/data.ez",
+        "api": "beats_build, beats_cap, beats_sum",
+        "example": "examples/m14/data.ez",
+        "partial": false
+      },
+      "application": {
+        "id": 17474,
+        "source": "solutions/extra/17474/library.ez"
+      },
+      "status": "VERIFIED"
     },
     {
       "id": "persistent_segment_tree",
@@ -2464,7 +2731,7 @@
         7
       ],
       "name": "영속 세그먼트 트리",
-      "module": "ez.ds",
+      "module": "ez.data",
       "dependencies": [
         "segment_tree"
       ],
@@ -2483,7 +2750,13 @@
         13517
       ],
       "manual": "solutions/boj/13517/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/data.ez",
+        "api": "version_add, version_sum, version_kth",
+        "example": "examples/m14/data.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "variant": "정점마다 빈도 트리의 루트를 보관한다. 양 끝점과 LCA, 그 부모의 네 버전으로 경로의 k번째 값을 찾는다.",
@@ -2493,7 +2766,12 @@
           "benchmarks/results/ps-diamond_a-clang.json"
         ]
       },
-      "status": "PARTIAL"
+      "batch": "data",
+      "application": {
+        "id": 16978,
+        "source": "solutions/extra/16978/library.ez"
+      },
+      "status": "VERIFIED"
     },
     {
       "id": "li_chao",
@@ -2538,7 +2816,7 @@
         8
       ],
       "name": "스플레이 트리·순서 통계",
-      "module": "ez.ds",
+      "module": "ez.data",
       "dependencies": [],
       "time": "상각 log n",
       "space": "노드풀 용량",
@@ -2551,10 +2829,17 @@
       "conditions": "키 중복 정책, 빈 핸들, 자식이 한쪽만 있는 후속자, 분리 시 부모와 크기를 다시 검사한다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/data.ez",
+        "api": "splay_rank, splay_lower, splay_split, splay_join, splay_insert, splay_remove",
+        "example": "examples/m14/data.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "data",
+      "status": "TESTED"
     },
     {
       "id": "treap",
@@ -2563,7 +2848,7 @@
         8
       ],
       "name": "암시적 트립",
-      "module": "ez.ds",
+      "module": "ez.advanced",
       "dependencies": [
         "random"
       ],
@@ -2575,13 +2860,27 @@
         "난수"
       ],
       "principle": "위치로 분리하고 임의 우선순위로 합쳐 삽입·삭제·구간 덧셈·뒤집기·합을 처리한다.",
-      "conditions": "자식 접근 전 지연 태그를 전파한다. 삭제한 노드의 재사용 여부와 풀 상한을 정한다.",
+      "conditions": "반열린 구간과 0 기반 순위를 사용한다. 삭제한 노드는 풀에 돌려주며 저장할 최대 원소 수를 미리 지정한다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/advanced.ez",
+        "api": "seq_storage, seq_init, seq_size, seq_split, seq_merge, seq_insert, seq_erase, seq_add, seq_reverse, seq_sum",
+        "example": "examples/m14/advanced.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "advanced",
+      "previous_api": {
+        "kind": "ez",
+        "source": "stdlib/data.ez",
+        "api": "treap_insert, treap_at",
+        "example": "examples/m14/data.ez",
+        "partial": false
+      },
+      "status": "TESTED"
     },
     {
       "id": "link_cut",
@@ -2591,7 +2890,7 @@
         9
       ],
       "name": "링크 컷 트리",
-      "module": "ez.ds",
+      "module": "ez.data",
       "dependencies": [
         "splay"
       ],
@@ -2607,10 +2906,17 @@
         2927
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/data.ez",
+        "api": "forest_link, forest_cut, forest_sum, forest_set",
+        "example": "examples/m14/data.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "data",
+      "status": "TESTED"
     },
     {
       "id": "xor_trie",
@@ -2619,7 +2925,7 @@
         9
       ],
       "name": "이진 XOR 트라이",
-      "module": "ez.ds",
+      "module": "ez.data",
       "dependencies": [],
       "time": "연산 w",
       "space": "최대 qw",
@@ -2633,7 +2939,13 @@
         16903
       ],
       "manual": "solutions/boj/16903/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/data.ez",
+        "api": "xor_add, xor_best, xor_change, xor_below, xor_extreme",
+        "example": "examples/m14/data.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "variant": "삽입·삭제와 XOR 최댓값을 처리한다. 임계값 미만 개수는 포함하지 않는다.",
@@ -2643,7 +2955,12 @@
           "benchmarks/results/ps-platinum_c-clang.json"
         ]
       },
-      "status": "PARTIAL"
+      "batch": "data",
+      "application": {
+        "id": 13504,
+        "source": "solutions/extra/13504/library.ez"
+      },
+      "status": "VERIFIED"
     },
     {
       "id": "mo",
@@ -2652,25 +2969,31 @@
         9
       ],
       "name": "모 알고리즘",
-      "module": "ez.ds",
+      "module": "ez.data",
       "dependencies": [
         "sort"
       ],
-      "time": "q log q+n²/B+qB",
-      "space": "q+상태",
+      "time": "q log q+n²/B+qB+n",
+      "space": "n+q",
       "requires": [
         "배열",
         "비교",
         "가변인자"
       ],
       "principle": "왼쪽 블록과 오른쪽 끝으로 질의를 재배열하고 양 끝을 이동해 원래 순서에 답을 쓴다.",
-      "conditions": "블록 크기 B>0과 상수 시간 추가·제거를 가정한다. 온라인 질의에는 적용하지 않는다.",
+      "conditions": "정적 배열의 값이 [0,n)이며 블록 크기 B는 양수다. 구간마다 서로 다른 원소 수를 계산한다.",
       "boj": [
         13547,
         13548
       ],
       "manual": "solutions/boj/13548/library.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/data.ez",
+        "api": "mo_distinct",
+        "example": "examples/m14/data.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "runs": {
@@ -2679,7 +3002,12 @@
           "benchmarks/results/ps-platinum_c-clang.json"
         ]
       },
-      "status": "PARTIAL"
+      "batch": "data",
+      "application": {
+        "id": 13547,
+        "source": "solutions/extra/13547/library.ez"
+      },
+      "status": "VERIFIED"
     },
     {
       "id": "sqrt_decomposition",
@@ -2763,7 +3091,7 @@
         9
       ],
       "name": "CDQ 3차원 지배 개수",
-      "module": "ez.ds",
+      "module": "ez.data",
       "dependencies": [
         "compression",
         "fenwick",
@@ -2776,14 +3104,21 @@
         "재귀",
         "정렬"
       ],
-      "principle": "첫 좌표 순서로 나눠 두 번째 좌표를 병합하며 세 번째의 누계를 더한다.",
-      "conditions": "같은 점은 개수로 묶고 자기 자신만 뺀다. 병합을 마칠 때 갱신을 모두 취소한다.",
+      "principle": "첫 좌표를 입력 순서로 고정한다. 분할한 두 절반을 y 순으로 합치면서 z의 누적 빈도를 센다.",
+      "conditions": "j<i와 y[j]≤y[i], z[j]≤z[i]인 원소 수를 구한다. z는 [0,n)이다. 첫 좌표 동률을 처리할 경우 먼저 순서를 정한다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/data.ez",
+        "api": "cdq_count",
+        "example": "examples/m14/data.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "data",
+      "status": "TESTED"
     },
     {
       "id": "csr",
@@ -3946,11 +4281,11 @@
         12
       ],
       "name": "작은 집합부터 합치기·일괄 오프셋",
-      "module": "ez.tree",
+      "module": "ez.treemore",
       "dependencies": [
         "tree_bfs"
       ],
-      "time": "균형 맵 n log² n",
+      "time": "한 번 min(x,y), 전체 n log n",
       "space": "n",
       "requires": [
         "맵",
@@ -3958,13 +4293,20 @@
         "가변인자"
       ],
       "principle": "크기가 작은 쪽의 원소만 옮기고 전체 덧셈은 집합별 보정량으로 보관한다.",
-      "conditions": "병합 후 원본을 비운다. 양쪽 오프셋과 중복 키 처리에 주의한다.",
+      "conditions": "원소의 번호로 소속을 구분한다. 같은 값을 가진 원소도 보존한다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/treemore.ez",
+        "api": "group_storage, group_init, group_add, group_count, group_value, small_to_large_merge",
+        "example": "examples/m14/treemore.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "treemore",
+      "status": "TESTED"
     },
     {
       "id": "lca",
@@ -4108,7 +4450,7 @@
         13
       ],
       "name": "센트로이드 분할",
-      "module": "ez.tree",
+      "module": "ez.treemore",
       "dependencies": [
         "csr"
       ],
@@ -4124,7 +4466,13 @@
         13514
       ],
       "manual": "solutions/boj/13514/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/treemore.ez",
+        "api": "centroid_decompose",
+        "example": "examples/m14/treemore.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "variant": "센트로이드 조상과 거리 표를 추가해 색을 바꿀 때 가장 가까운 흰 정점까지 질의한다. 추가 공간은 O(n log n)이다.",
@@ -4134,7 +4482,8 @@
           "benchmarks/results/ps-diamond_a-clang.json"
         ]
       },
-      "status": "PARTIAL"
+      "batch": "treemore",
+      "status": "TESTED"
     },
     {
       "id": "tree_center",
@@ -4176,7 +4525,7 @@
         13
       ],
       "name": "AHU 트리 동형",
-      "module": "ez.tree",
+      "module": "ez.treemore",
       "dependencies": [
         "tree_center",
         "tree_bfs"
@@ -4192,10 +4541,17 @@
       "conditions": "중심이 둘이면 대응 양쪽을 확인한다. 라벨·가중치 없는 트리 기준이다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/treemore.ez",
+        "api": "tree_isomorphic",
+        "example": "examples/m14/treemore.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "treemore",
+      "status": "TESTED"
     },
     {
       "id": "prufer",
@@ -4237,7 +4593,7 @@
         13
       ],
       "name": "포리스트의 연결과 지정 루트 세기",
-      "module": "ez.tree",
+      "module": "ez.treemore",
       "dependencies": [],
       "time": "단위 곱 기준 c+log n",
       "space": "추가 1",
@@ -4246,13 +4602,20 @@
         "큰정수"
       ],
       "principle": "크기 sᵢ인 c개 성분의 연결 수는 n^(c−2)∏sᵢ, 지정 k개 루트를 가진 숲은 k·n^(n−k−1)이다.",
-      "conditions": "c=1 및 k=n의 답은 1이다. 라벨과 루트 지정 여부를 구분한다.",
+      "conditions": "라벨 있는 정점과 지정한 루트를 다룬다. c=1과 k=n의 답은 1이며 법은 1..3037000500이다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/treemore.ez",
+        "api": "forest_completions, rooted_forests",
+        "example": "examples/m14/treemore.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "treemore",
+      "status": "TESTED"
     },
     {
       "id": "matrix_tree",
@@ -4261,24 +4624,31 @@
         13
       ],
       "name": "키르히호프 행렬 트리 정리",
-      "module": "ez.tree",
+      "module": "ez.treemore",
       "dependencies": [
         "matrix"
       ],
-      "time": "n³",
+      "time": "m+n³+n log p",
       "space": "n²",
       "requires": [
         "다차원배열",
         "정확연산"
       ],
       "principle": "가중 라플라시안의 같은 행·열 하나를 지운 행렬식으로 신장 트리 가중치 합을 얻는다.",
-      "conditions": "무방향 기준이다. 정확한 소거와 행 교환 부호, 비연결의 0을 검사한다.",
+      "conditions": "무향 가중 그래프에서 2..3037000500 범위의 소수 법 p로 계산한다. 비연결·평행 간선과 음의 가중치를 허용한다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/treemore.ez",
+        "api": "matrix_tree",
+        "example": "examples/m14/treemore.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "treemore",
+      "status": "TESTED"
     },
     {
       "id": "divide_dp",
@@ -4939,10 +5309,8 @@
         14
       ],
       "name": "두 법 문자열 롤링 해시",
-      "module": "ez.string",
-      "dependencies": [
-        "random"
-      ],
+      "module": "ez.toolbox",
+      "dependencies": [],
       "time": "전처리 n, 질의 1",
       "space": "n",
       "requires": [
@@ -4951,15 +5319,22 @@
         "넓은곱"
       ],
       "principle": "접두 다항식과 거듭제곱을 저장해 구간의 두 지문을 얻는다.",
-      "conditions": "부분 문자열 비교용이다. 충돌이 가능해 정확 판정에는 실제 바이트를 대조한다. 시드와 부호 없는 바이트를 고정한다.",
+      "conditions": "0..255 바이트에 고정 밑 257을 사용한다. 같은 값이 나와도 정확한 일치 여부는 실제 바이트를 비교한다.",
       "boj": [
         15829
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/toolbox.ez",
+        "api": "substring_size, substring_build, substring_pair",
+        "example": "examples/m14/toolbox.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
-      "status": "DESIGNED"
+      "batch": "toolbox",
+      "status": "TESTED"
     },
     {
       "id": "z_function",

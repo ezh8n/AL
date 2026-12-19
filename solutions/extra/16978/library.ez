@@ -1,0 +1,28 @@
+from ez.data import version_add, version_sum
+
+read n: int
+read current: int[n]
+prefix: int[n+1] = 0
+for i in indices(current):
+    prefix[i+1] = prefix[i]+current[i]
+
+read q: int
+# The initial values stay in prefix. Only update deltas need versions.
+height = 1
+width = 1
+while width < n:
+    width *= 2
+    height += 1
+pool: int[3*(height*q+1)] = 0
+roots: int[q+1] = 0
+version = 0
+repeat q:
+    read kind: int
+    if kind == 1:
+        read i, x: int
+        roots[version+1] = version_add(pool,roots[version],0,n,i-1,x-current[i-1])
+        version += 1
+        current[i-1] = x
+    else:
+        read k, l, r: int
+        print prefix[r]-prefix[l-1]+version_sum(pool,roots[k],0,n,l-1,r)

@@ -1,0 +1,9 @@
+from ez.residues import field_add, field_div
+
+read m: int
+p = 1000000007
+answer = 0
+repeat m:
+    read n, s: int
+    answer = field_add(answer,field_div(s,n,p),p)
+print answer

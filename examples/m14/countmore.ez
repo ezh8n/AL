@@ -1,0 +1,55 @@
+import ez.countmore
+
+read cases: int
+repeat cases:
+    read mode: int
+    if mode == 1:
+        read n, k, m, base, power: int
+        print fibonacci_sum(n,m), fibonacci_square_sum(n,m), fibonacci_gcd(n,k,m), pisano_power(base,power)
+    if mode == 2:
+        read a, b, m, n: int
+        z = extended_gcd(a,b)
+        schedule = crt_merge(a,m,b,n)
+        print z._0, z._1, z._2, mod_inverse(a,m), schedule.first, schedule.second
+    if mode == 3:
+        read n, m, a, b: int
+        print floor_sum(n,m,a,b)
+    if mode == 4:
+        read n: int
+        spf: int[n+1] = -1
+        phi: int[n+1] = -1
+        mu: int[n+1] = -1
+        size = linear_sieve(spf,phi,mu)
+        one: int[n+1] = 1
+        id: int[n+1] = 0
+        for i in 1..=n:
+            id[i] = i
+        tau: int[n+1] = -1
+        sigma: int[n+1] = -1
+        unit: int[n+1] = -1
+        restored: int[n+1] = -1
+        dirichlet_convolution(one,one,tau)
+        dirichlet_convolution(one,id,sigma)
+        dirichlet_convolution(one,mu,unit)
+        mobius_invert(sigma,mu,restored)
+        for i in 0..=n:
+            write spf[i], " ", phi[i], " ", mu[i], " ", tau[i], " ", sigma[i], " ", unit[i], " ", restored[i], " "
+        print size
+    if mode == 5:
+        read a, b, left: int
+        n = min(a,b)
+        spf: int[n+1] = 0
+        phi: int[n+1] = 0
+        mu: int[n+1] = 0
+        ignored = linear_sieve(spf,phi,mu)
+        for d in 1..=n:
+            mu[d] += mu[d-1]
+        print coprime_pairs(a,b,mu), quotient_end(a,left), quotient_sum(b)
+    if mode == 6:
+        read n: int
+        z = dujiao(n)
+        print z.first, z.second
+    if mode == 7:
+        read n, k: int
+        read primes: int[-2..<k-2]
+        print totient_single(n,primes)

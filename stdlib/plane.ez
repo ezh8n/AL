@@ -1,0 +1,242 @@
+# Finite f64 coordinates. Keep length and oriented-area tolerances separate.
+fn plane_dot(x: f64, y: f64, u: f64, v: f64) -> f64:
+    return x*u+y*v
+
+fn plane_cross(x: f64, y: f64, u: f64, v: f64) -> f64:
+    return x*v-y*u
+
+fn _side(ax: f64, ay: f64, bx: f64, by: f64, x: f64, y: f64) -> f64:
+    return plane_cross(bx-ax,by-ay,x-ax,y-ay)
+
+fn plane_turn(ax: f64, ay: f64, bx: f64, by: f64, x: f64, y: f64, tolerance: f64) -> int:
+    assert tolerance >= f64(0)
+    d = _side(ax,ay,bx,by,x,y)
+    if d > tolerance:
+        return 1
+    if d < f64(0)-tolerance:
+        return -1
+    return 0
+
+fn _max(a: f64, b: f64) -> f64:
+    if a < b:
+        return b
+    return a
+
+fn _min(a: f64, b: f64) -> f64:
+    if a > b:
+        return b
+    return a
+
+fn _overlap(a: f64, b: f64, c: f64, d: f64, eps: f64) -> bool:
+    return _max(a,b)+eps >= _min(c,d) and _max(c,d)+eps >= _min(a,b)
+
+fn plane_segments(ax: f64, ay: f64, bx: f64, by: f64, cx: f64, cy: f64, dx: f64, dy: f64, length_eps: f64, area_eps: f64) -> bool:
+    assert length_eps >= f64(0) and area_eps >= f64(0)
+    if not _overlap(ax,bx,cx,dx,length_eps) or not _overlap(ay,by,cy,dy,length_eps):
+        return false
+    if plane_turn(ax,ay,bx,by,cx,cy,area_eps)*plane_turn(ax,ay,bx,by,dx,dy,area_eps) > 0:
+        return false
+    return plane_turn(cx,cy,dx,dy,ax,ay,area_eps)*plane_turn(cx,cy,dx,dy,bx,by,area_eps) <= 0
+
+# Empty output denotes a degenerate or nearly parallel pair.
+fn plane_intersection(ax: f64, ay: f64, bx: f64, by: f64, cx: f64, cy: f64, dx: f64, dy: f64, eps: f64, out: mut Vector<f64>) -> void:
+    assert eps >= f64(0)
+    clear(out)
+    d = plane_cross(bx-ax,by-ay,dx-cx,dy-cy)
+    if d > eps or d < f64(0)-eps:
+        t = plane_cross(cx-ax,cy-ay,dx-cx,dy-cy)/d
+        push_back(out,ax+t*(bx-ax))
+        push_back(out,ay+t*(by-ay))
+
+# Sort by exact comparisons of precomputed scalar keys, never by approximate
+# equality. Use ratios in [0,1] to avoid huge slopes near a coordinate axis.
+fn _octant(x: f64, y: f64) -> int:
+    if x == f64(0) and y == f64(0):
+        return -1
+    if y >= f64(0):
+        if x >= f64(0):
+            if x >= y:
+                return 0
+            return 1
+        if y >= f64(0)-x:
+            return 2
+        return 3
+    if x <= f64(0):
+        if x <= y:
+            return 4
+        return 5
+    if f64(0)-y >= x:
+        return 6
+    return 7
+
+fn _before(x: Vector<f64>, y: Vector<f64>, i: int, j: int, angular: bool) -> bool:
+    if angular:
+        a = _octant(x[i],y[i])
+        b = _octant(x[j],y[j])
+        if a != b:
+            return a < b
+        if a >= 0:
+            u = _max(x[i],f64(0)-x[i])
+            v = _max(y[i],f64(0)-y[i])
+            p = _max(x[j],f64(0)-x[j])
+            q = _max(y[j],f64(0)-y[j])
+            s = _min(u,v)/_max(u,v)
+            t = _min(p,q)/_max(p,q)
+            if s != t:
+                if a%2 == 0:
+                    return s < t
+                return s > t
+            return _max(u,v) < _max(p,q)
+        return false
+    return x[i] < x[j] or (x[i] == x[j] and y[i] < y[j])
+
+fn _ordered(x: Vector<f64>, y: Vector<f64>, order: mut Vector<int>, angular: bool) -> void:
+    n = len(x)
+    assert n == len(y)
+    clear(order)
+    tmp: int[n] = 0
+    for i in 0..<n:
+        push_back(order,i)
+    width = 1
+    while width < n:
+        first = 0
+        while first < n:
+            mid = min(first+width,n)
+            stop = min(mid+width,n)
+            i = first
+            j = mid
+            for k in first..<stop:
+                if i < mid and (j >= stop or not _before(x,y,order[j],order[i],angular)):
+                    tmp[k] = order[i]
+                    i += 1
+                else:
+                    tmp[k] = order[j]
+                    j += 1
+            first = stop
+        for i in indices(tmp):
+            order[i] = tmp[i]
+        width *= 2
+
+fn plane_angles(x: Vector<f64>, y: Vector<f64>, order: mut Vector<int>) -> void:
+    _ordered(x,y,order,true)
+
+fn plane_hull(x: Vector<f64>, y: Vector<f64>, out: mut Vector<int>) -> void:
+    order: Vector<int>
+    _ordered(x,y,order,false)
+    clear(out)
+    unique: Vector<int>
+    for k in indices(order):
+        i = order[k]
+        if empty(unique) or x[back(unique)] != x[i] or y[back(unique)] != y[i]:
+            push_back(unique,i)
+    n = len(unique)
+    if n == 1:
+        push_back(out,unique[0])
+    if n > 1:
+        for phase in 0..<2:
+            start = len(out)
+            for i in 0..<n:
+                v = unique[i]
+                if phase == 1:
+                    v = unique[n-1-i]
+                while len(out) >= start+2:
+                    a = out[len(out)-2]
+                    b = back(out)
+                    if _side(x[a],y[a],x[b],y[b],x[v],y[v]) > f64(0):
+                        break
+                    pop_back(out)
+                push_back(out,v)
+            pop_back(out)
+
+fn plane_area2(x: Vector<f64>, y: Vector<f64>) -> f64:
+    area = f64(0)
+    for i in 2..<len(x):
+        area = area+_side(x[0],y[0],x[i-1],y[i-1],x[i],y[i])
+    return area
+
+fn _append(x: mut Vector<f64>, y: mut Vector<f64>, u: f64, v: f64) -> void:
+    if empty(x) or back(x) != u or back(y) != v:
+        push_back(x,u)
+        push_back(y,v)
+
+# Clip a convex polygon against a closed directed half-plane.
+fn clip_left(x: Vector<f64>, y: Vector<f64>, ax: f64, ay: f64, bx: f64, by: f64, ox: mut Vector<f64>, oy: mut Vector<f64>) -> void:
+    clear(ox)
+    clear(oy)
+    assert ax != bx or ay != by
+    j = len(x)-1
+    for i in indices(x):
+        a = _side(ax,ay,bx,by,x[j],y[j])
+        b = _side(ax,ay,bx,by,x[i],y[i])
+        if (a < f64(0) and b > f64(0)) or (a > f64(0) and b < f64(0)):
+            t = a/(a-b)
+            _append(ox,oy,x[j]+t*(x[i]-x[j]),y[j]+t*(y[i]-y[j]))
+        if b >= f64(0):
+            _append(ox,oy,x[i],y[i])
+        j = i
+    if len(ox) > 1 and front(ox) == back(ox) and front(oy) == back(oy):
+        pop_back(ox)
+        pop_back(oy)
+
+# The caller supplies endpoints of each directed line and an enclosing box.
+# Repeated clipping is quadratic, but handles an empty, point or line result.
+fn halfplanes(ax: Vector<f64>, ay: Vector<f64>, bx: Vector<f64>, by: Vector<f64>, bound: f64, ox: mut Vector<f64>, oy: mut Vector<f64>) -> void:
+    assert bound > f64(0)
+    low = f64(0)-bound
+    clear(ox)
+    clear(oy)
+    _append(ox,oy,low,low)
+    _append(ox,oy,bound,low)
+    _append(ox,oy,bound,bound)
+    _append(ox,oy,low,bound)
+    x: Vector<f64>
+    y: Vector<f64>
+    for i in indices(ax):
+        clip_left(ox,oy,ax[i],ay[i],bx[i],by[i],x,y)
+        clear(ox)
+        clear(oy)
+        for j in indices(x):
+            _append(ox,oy,x[j],y[j])
+
+fn _d2(x: f64, y: f64, a: f64, b: f64) -> f64:
+    u = x-a
+    v = y-b
+    return u*u+v*v
+
+# Deterministic incremental minimum disk. A caller may shuffle first.
+# Return [center_x,center_y,radius_squared] or the empty vector for no input.
+fn enclosing_disk(x: Vector<f64>, y: Vector<f64>, eps: f64, out: mut Vector<f64>) -> void:
+    clear(out)
+    assert eps >= f64(0)
+    cx = f64(0)
+    cy = f64(0)
+    radius = f64(0)
+    for i in indices(x):
+        if i == 0 or _d2(x[i],y[i],cx,cy) > radius+eps:
+            cx = x[i]
+            cy = y[i]
+            radius = f64(0)
+            for j in 0..<i:
+                if _d2(x[j],y[j],cx,cy) > radius+eps:
+                    cx = (x[i]+x[j])/f64(2)
+                    cy = (y[i]+y[j])/f64(2)
+                    radius = _d2(x[i],y[i],cx,cy)
+                    for k in 0..<j:
+                        if _d2(x[k],y[k],cx,cy) > radius+eps:
+                            a = x[j]-x[i]
+                            b = y[j]-y[i]
+                            u = x[k]-x[i]
+                            v = y[k]-y[i]
+                            d = f64(2)*(a*v-b*u)
+                            if d != f64(0):
+                                ab = a*a+b*b
+                                uv = u*u+v*v
+                                cx = x[i]+(ab*v-uv*b)/d
+                                cy = y[i]+(a*uv-u*ab)/d
+                                radius = _d2(x[i],y[i],cx,cy)
+    if len(x) > 0:
+        for i in indices(x):
+            radius = _max(radius,_d2(x[i],y[i],cx,cy))
+        push_back(out,cx)
+        push_back(out,cy)
+        push_back(out,radius)

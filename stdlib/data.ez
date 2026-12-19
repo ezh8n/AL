@@ -1,0 +1,579 @@
+from ez.algorithm import sort
+
+# Predeclare update coordinates (xs, ys). A row of the outer Fenwick
+# stores a sorted bucket and a local, zero-based Fenwick tree.
+fn fw_prepare(xs: int[], ys: int[], offsets: mut int[], keys: mut int[]) -> int:
+    n = len(offsets)-2
+    assert len(xs) == len(ys)
+    for i in indices(offsets):
+        offsets[i] = 0
+    for i in indices(xs):
+        p = xs[i]+1
+        assert 1 <= p <= n
+        while p <= n:
+            offsets[p+1] += 1
+            p += lowbit(p)
+    next: int[n+1] = 0
+    for i in 1..=n:
+        offsets[i+1] += offsets[i]
+        next[i] = offsets[i]
+    assert offsets[n+1] <= len(keys)
+    for i in indices(xs):
+        p = xs[i]+1
+        while p <= n:
+            keys[next[p]] = ys[i]
+            next[p] += 1
+            p += lowbit(p)
+    for i in 1..=n:
+        bucket: int[offsets[i+1]-offsets[i]] = 0
+        for j in indices(bucket):
+            bucket[j] = keys[offsets[i]+j]
+        sort(bucket)
+        for j in indices(bucket):
+            keys[offsets[i]+j] = bucket[j]
+    return offsets[n+1]
+
+fn _position(off: int[], keys: int[], p: int, y: int) -> int:
+    l = off[p]
+    r = off[p+1]
+    while l < r:
+        mid = l+(r-l)/2
+        if keys[mid] < y:
+            l = mid+1
+        else:
+            r = mid
+    return l
+
+fn fw_point(off: int[], keys: int[], bit: mut int[], x: int, y: int, delta: int) -> void:
+    p = x+1
+    assert 1 <= p <= len(off)-2
+    while p <= len(off)-2:
+        at = _position(off,keys,p,y)
+        assert at < off[p+1] and keys[at] == y
+        k = at-off[p]+1
+        while k <= off[p+1]-off[p]:
+            bit[off[p]+k-1] += delta
+            k += lowbit(k)
+        p += lowbit(p)
+
+fn _prefix(off: int[], keys: int[], bit: int[], x: int, y: int) -> int:
+    assert 0 <= x <= len(off)-2
+    p = x
+    answer = 0
+    while p > 0:
+        k = _position(off,keys,p,y)-off[p]
+        while k > 0:
+            answer += bit[off[p]+k-1]
+            k -= lowbit(k)
+        p -= lowbit(p)
+    return answer
+
+fn fw_rect(off: int[], keys: int[], bit: int[], l: int, b: int, r: int, t: int) -> int:
+    assert l <= r and b <= t
+    return _prefix(off,keys,bit,r,t)-_prefix(off,keys,bit,l,t)-_prefix(off,keys,bit,r,b)+_prefix(off,keys,bit,l,b)
+
+# Segment tree beats for nonnegative data. Per node: sum, max, second, multiplicity.
+fn _join(a: mut int[], i: int) -> void:
+    x = 2*i
+    y = x+4
+    if a[x+1] < a[y+1]:
+        x, y = y, x
+    a[i] = a[x]+a[y]
+    a[i+1] = a[x+1]
+    a[i+3] = a[x+3]
+    if a[x+1] == a[y+1]:
+        a[i+2] = max(a[x+2],a[y+2])
+        a[i+3] += a[y+3]
+    else:
+        a[i+2] = max(a[x+2],a[y+1])
+
+fn beats_build(a: mut int[], src: int[], i: int, l: int, r: int) -> void:
+    assert l < r
+    if l+1 == r:
+        assert src[l] >= 0
+        a[i] = src[l]
+        a[i+1] = src[l]
+        a[i+2] = -1
+        a[i+3] = 1
+    else:
+        mid = (l+r)/2
+        beats_build(a,src,2*i,l,mid)
+        beats_build(a,src,2*i+4,mid,r)
+        _join(a,i)
+
+fn _cap(a: mut int[], i: int, v: int) -> void:
+    if a[i+1] > v:
+        assert a[i+2] < v
+        a[i] -= (a[i+1]-v)*a[i+3]
+        a[i+1] = v
+
+fn _push(a: mut int[], i: int) -> void:
+    v = a[i+1]
+    _cap(a,2*i,v)
+    _cap(a,2*i+4,v)
+
+fn beats_cap(a: mut int[], i: int, l: int, r: int, first: int, stop: int, v: int) -> void:
+    assert v >= 0
+    if l < stop and first < r and a[i+1] > v:
+        if first <= l and r <= stop and a[i+2] < v:
+            _cap(a,i,v)
+        else:
+            _push(a,i)
+            mid = (l+r)/2
+            beats_cap(a,2*i,l,mid,first,stop,v)
+            beats_cap(a,2*i+4,mid,r,first,stop,v)
+            _join(a,i)
+
+fn beats_sum(a: mut int[], i: int, l: int, r: int, first: int, stop: int) -> int:
+    if first >= r or stop <= l:
+        return 0
+    if first <= l and r <= stop:
+        return a[i]
+    _push(a,i)
+    mid = (l+r)/2
+    return beats_sum(a,2*i,l,mid,first,stop)+beats_sum(a,2*i+4,mid,r,first,stop)
+
+# Persistent point addition. Root 0 denotes a shared all-zero subtree.
+fn version_add(a: mut int[], root: int, l: int, r: int, p: int, delta: int) -> int:
+    assert l <= p < r
+    a[0] += 1
+    node = 3*a[0]
+    if root > 0:
+        for i in 0..<3:
+            a[node+i] = a[root+i]
+    a[node+2] += delta
+    if r-l > 1:
+        mid = l+(r-l)/2
+        k = node+when(p<mid,0,1)
+        child = a[k]
+        updated = version_add(a,child,when(p<mid,l,mid),when(p<mid,mid,r),p,delta)
+        a[k] = updated
+    return node
+
+fn version_sum(a: int[], root: int, l: int, r: int, first: int, stop: int) -> int:
+    if root == 0 or first >= r or stop <= l:
+        return 0
+    if first <= l and r <= stop:
+        return a[root+2]
+    mid = l+(r-l)/2
+    return version_sum(a,a[root],l,mid,first,stop)+version_sum(a,a[root+1],mid,r,first,stop)
+
+# Ordered splay and link-cut use one layout. Nodes are numbered from 1.
+# left, right, parent/path-parent, reversed, own value, sum, size.
+fn _aux_root(t: int[], x: int) -> bool:
+    p = t[7*x+2]
+    return p == 0 or (t[7*p] != x and t[7*p+1] != x)
+
+fn _pull(t: mut int[], x: int) -> void:
+    i = 7*x
+    l = 7*t[i]
+    r = 7*t[i+1]
+    t[i+5] = t[l+5]+t[i+4]+t[r+5]
+    t[i+6] = t[l+6]+1+t[r+6]
+
+fn _reverse(t: mut int[], x: int) -> void:
+    if x > 0:
+        i = 7*x
+        tmp = t[i]
+        t[i] = t[i+1]
+        t[i+1] = tmp
+        t[i+3] = 1-t[i+3]
+
+fn _down(t: mut int[], x: int) -> void:
+    if t[7*x+3] == 1:
+        l = t[7*x]
+        r = t[7*x+1]
+        _reverse(t,l)
+        _reverse(t,r)
+        t[7*x+3] = 0
+
+fn _rotate(t: mut int[], x: int) -> void:
+    p = t[7*x+2]
+    g = t[7*p+2]
+    d = when(t[7*p+1] == x,1,0)
+    b = t[7*x+1-d]
+    if not _aux_root(t,p):
+        k = 7*g+when(t[7*g+1] == p,1,0)
+        t[k] = x
+    t[7*x+2] = g
+    t[7*x+1-d] = p
+    t[7*p+2] = x
+    t[7*p+d] = b
+    if b > 0:
+        t[7*b+2] = p
+    _pull(t,p)
+    _pull(t,x)
+
+fn _splay(t: mut int[], path: mut int[], x: int) -> void:
+    h = 0
+    v = x
+    while not _aux_root(t,v):
+        path[h] = v
+        h += 1
+        v = t[7*v+2]
+    _down(t,v)
+    while h > 0:
+        h -= 1
+        _down(t,path[h])
+    while not _aux_root(t,x):
+        p = t[7*x+2]
+        if not _aux_root(t,p):
+            g = t[7*p+2]
+            same = (t[7*g] == p) == (t[7*p] == x)
+            _rotate(t,when(same,p,x))
+        _rotate(t,x)
+    _pull(t,x)
+
+fn splay_rank(t: mut int[], path: mut int[], root: int, rank: int) -> int:
+    v = root
+    k = rank
+    assert 0 <= k < t[7*v+6]
+    while v != 0:
+        _down(t,v)
+        size_left = t[7*t[7*v]+6]
+        if k == size_left:
+            _splay(t,path,v)
+            return v
+        if k < size_left:
+            v = t[7*v]
+        else:
+            k -= size_left+1
+            v = t[7*v+1]
+    return 0
+
+fn _access(t: mut int[], path: mut int[], x: int) -> void:
+    v = x
+    last = 0
+    while v != 0:
+        _splay(t,path,v)
+        t[7*v+1] = last
+        _pull(t,v)
+        last = v
+        v = t[7*v+2]
+    _splay(t,path,x)
+
+fn _expose(t: mut int[], path: mut int[], x: int, y: int) -> void:
+    assert x > 0 and y > 0
+    _access(t,path,x)
+    _reverse(t,x)
+    _access(t,path,y)
+
+fn forest_link(t: mut int[], path: mut int[], x: int, y: int) -> void:
+    _expose(t,path,x,y)
+    assert x != y and t[7*x+2] == 0
+    t[7*x+2] = y
+
+fn forest_cut(t: mut int[], path: mut int[], x: int, y: int) -> void:
+    _expose(t,path,x,y)
+    assert t[7*y] == x and t[7*x+1] == 0
+    t[7*y] = 0
+    t[7*x+2] = 0
+    _pull(t,y)
+
+fn forest_sum(t: mut int[], path: mut int[], x: int, y: int) -> int:
+    _expose(t,path,x,y)
+    assert x == y or t[7*x+2] != 0
+    return t[7*y+5]
+
+# Implicit treap. Each node has left, right, heap priority, value, size.
+fn _fix(t: mut int[], v: int) -> void:
+    i = 5*v
+    t[i+4] = 1+t[5*t[i]+4]+t[5*t[i+1]+4]
+
+fn treap_insert(t: mut int[], root: int, id: int, k: int, priority: int, value: int) -> int:
+    assert id > 0 and 0 <= k <= t[5*root+4]
+    if root == 0:
+        t[5*id+2] = priority
+        t[5*id+3] = value
+        t[5*id+4] = 1
+        return id
+    l = t[5*t[5*root]+4]
+    d = when(k<=l,0,1)
+    child = t[5*root+d]
+    v = treap_insert(t,child,id,k-d*(l+1),priority,value)
+    if t[5*v+2] > t[5*root+2]:
+        t[5*root+d] = t[5*v+1-d]
+        t[5*v+1-d] = root
+        _fix(t,root)
+        _fix(t,v)
+        return v
+    t[5*root+d] = v
+    _fix(t,root)
+    return root
+
+fn treap_at(t: int[], root: int, rank: int) -> int:
+    assert 0 <= rank < t[5*root+4]
+    k = rank
+    v = root
+    while v != 0:
+        l = t[5*t[5*v]+4]
+        if k == l:
+            return t[5*v+3]
+        if k < l:
+            v = t[5*v]
+        else:
+            k -= l+1
+            v = t[5*v+1]
+    return 0
+
+fn xor_add(t: mut int[], width: int, x: int) -> void:
+    assert 1 <= width <= 63 and x >= 0 and shr(x,width) == 0
+    if t[0] == 0:
+        t[0] = 1
+    node = 1
+    k = width
+    while k > 0:
+        k -= 1
+        i = 2*node+bit_and(shr(x,k),1)
+        if t[i] == 0:
+            t[0] += 1
+            t[i] = t[0]
+        node = t[i]
+
+fn xor_best(t: int[], width: int, x: int) -> int:
+    assert t[0] > 1 and 1 <= width <= 63 and x >= 0 and shr(x,width) == 0
+    node = 1
+    k = width
+    answer = 0
+    while k > 0:
+        k -= 1
+        d = bit_and(shr(x,k),1)
+        preferred = t[2*node+1-d]
+        answer *= 2
+        if preferred > 0:
+            node = preferred
+            answer += 1
+        else:
+            node = t[2*node+d]
+    return answer
+
+# Values are dense ranks in [0,n). Intervals use half-open endpoints.
+fn mo_distinct(a: int[], l: int[], r: int[], width: int, out: mut int[]) -> void:
+    n = len(a)
+    q = len(l)
+    assert q == len(r) and q == len(out) and width > 0
+    order: int[q] = 0
+    for i in 0..<q:
+        assert 0 <= l[i] <= r[i] <= n
+        order[i] = ((l[i]/width)*(n+1)+r[i])*q+i
+    sort(order)
+    freq: int[n] = 0
+    x = 0
+    y = 0
+    total = 0
+    for j in 0..<q:
+        i = order[j]%q
+        while x > l[i]:
+            x -= 1
+            freq[a[x]] += 1
+            total += when(freq[a[x]] == 1,1,0)
+        while y < r[i]:
+            freq[a[y]] += 1
+            total += when(freq[a[y]] == 1,1,0)
+            y += 1
+        while x < l[i]:
+            freq[a[x]] -= 1
+            total -= when(freq[a[x]] == 0,1,0)
+            x += 1
+        while y > r[i]:
+            y -= 1
+            freq[a[y]] -= 1
+            total -= when(freq[a[y]] == 0,1,0)
+        out[i] = total
+
+fn _change(tree: mut int[], z: int, delta: int) -> void:
+    k = z+1
+    while k < len(tree):
+        tree[k] += delta
+        k += lowbit(k)
+
+# First coordinate is input order. Merge by y, query prefix ranks by z.
+fn _divide(y: int[], z: int[], a: mut int[], tmp: mut int[], tree: mut int[], out: mut int[], l: int, r: int) -> void:
+    if l+1 < r:
+        m = (l+r)/2
+        _divide(y,z,a,tmp,tree,out,l,m)
+        _divide(y,z,a,tmp,tree,out,m,r)
+        x = l
+        j = m
+        for k in l..<r:
+            if x < m and (j == r or y[a[x]] <= y[a[j]]):
+                _change(tree,z[a[x]],1)
+                tmp[k] = a[x]
+                x += 1
+            else:
+                i = a[j]
+                b = z[i]+1
+                while b > 0:
+                    out[i] += tree[b]
+                    b -= lowbit(b)
+                tmp[k] = i
+                j += 1
+        for i in l..<m:
+            _change(tree,z[a[i]],-1)
+        for i in l..<r:
+            a[i] = tmp[i]
+
+fn cdq_count(y: int[], z: int[], out: mut int[]) -> void:
+    n = len(y)
+    assert n == len(z) and n == len(out)
+    a: int[n] = 0
+    tmp: int[n] = 0
+    tree: int[n+1] = 0
+    for i in 0..<n:
+        assert 0 <= z[i] < n
+        a[i] = i
+        out[i] = 0
+    _divide(y,z,a,tmp,tree,out,0,n)
+
+# The leaf differences of new minus old must all be nonnegative.
+fn version_kth(t: int[], old: int, new: int, l: int, r: int, k: int) -> int:
+    assert 0 <= k < t[new+2]-t[old+2] and l < r
+    if r == l+1:
+        return l
+    a = when(old==0,0,t[old])
+    b = when(new==0,0,t[new])
+    count = t[b+2]-t[a+2]
+    assert 0 <= count <= t[new+2]-t[old+2]
+    mid = l+(r-l)/2
+    if k < count:
+        return version_kth(t,a,b,l,mid,k)
+    return version_kth(t,t[old+1],t[new+1],mid,r,k-count)
+
+fn forest_set(t: mut int[], path: mut int[], x: int, value: int) -> void:
+    assert x > 0
+    _access(t,path,x)
+    t[7*x+4] = value
+    _pull(t,x)
+
+# Ordered multiset. Split after k elements. Handles of detached roots
+# have no parents and can be passed to join in the same order.
+fn splay_split(t: mut int[], path: mut int[], root: int, k: int, out: mut int[]) -> void:
+    assert 0 <= k <= t[7*root+6]
+    if k == 0:
+        out[0] = 0
+        out[1] = root
+    else:
+        v = splay_rank(t,path,root,k-1)
+        r = t[7*v+1]
+        t[7*v+1] = 0
+        if r > 0:
+            t[7*r+2] = 0
+        _pull(t,v)
+        out[0] = v
+        out[1] = r
+
+fn splay_join(t: mut int[], path: mut int[], left: int, right: int) -> int:
+    if left == 0:
+        return right
+    last = t[7*left+6]-1
+    v = splay_rank(t,path,left,last)
+    t[7*v+1] = right
+    if right > 0:
+        t[7*right+2] = v
+    _pull(t,v)
+    return v
+
+# out[0] is the new root, out[1] the number of strictly smaller keys.
+fn splay_lower(t: mut int[], path: mut int[], root: int, key: int, out: mut int[]) -> void:
+    v = root
+    last = 0
+    k = 0
+    while v > 0:
+        last = v
+        if t[7*v+4] < key:
+            k += t[7*t[7*v]+6]+1
+            v = t[7*v+1]
+        else:
+            v = t[7*v]
+    if last > 0:
+        _splay(t,path,last)
+    out[0] = last
+    out[1] = k
+
+fn splay_insert(t: mut int[], path: mut int[], root: int, id: int, key: int) -> int:
+    assert id > 0 and t[7*id+6] == 0
+    out: int[2] = 0
+    splay_lower(t,path,root,key,out)
+    x = out[0]
+    k = out[1]
+    splay_split(t,path,x,k,out)
+    t[7*id+4] = key
+    for d in 0..<2:
+        t[7*id+d] = out[d]
+        if out[d] != 0:
+            t[7*out[d]+2] = id
+    _pull(t,id)
+    return id
+
+fn splay_remove(t: mut int[], path: mut int[], root: int, k: int) -> int:
+    v = splay_rank(t,path,root,k)
+    l = t[7*v]
+    r = t[7*v+1]
+    if l > 0:
+        t[7*l+2] = 0
+    if r > 0:
+        t[7*r+2] = 0
+    for i in 0..<7:
+        t[7*v+i] = 0
+    return splay_join(t,path,l,r)
+
+# Counted trie (separate storage from xor_add). Missing deletion is atomic.
+fn xor_change(t: mut int[], width: int, x: int, delta: int) -> bool:
+    assert 1 <= width <= 63 and x >= 0 and shr(x,width) == 0
+    assert delta == -1 or delta == 1
+    if delta == -1:
+        probe = 1
+        w = width
+        while w > 0:
+            w -= 1
+            probe = t[3*probe+bit_and(shr(x,w),1)]
+            if probe == 0 or t[3*probe+2] == 0:
+                return false
+    if t[0] == 0:
+        t[0] = 1
+    node = 1
+    t[5] += delta
+    k = width
+    while k > 0:
+        k -= 1
+        i = 3*node+bit_and(shr(x,k),1)
+        if t[i] == 0:
+            t[0] += 1
+            t[i] = t[0]
+        node = t[i]
+        t[3*node+2] += delta
+    return true
+
+fn xor_extreme(t: int[], width: int, x: int, largest: bool) -> int:
+    assert 1 <= width <= 63 and x >= 0 and shr(x,width) == 0 and t[5] > 0
+    node = 1
+    k = width
+    value = 0
+    while k > 0:
+        k -= 1
+        d = bit_and(shr(x,k),1)
+        pick = when(largest,1-d,d)
+        child = t[3*node+pick]
+        if child == 0 or t[3*child+2] == 0:
+            pick = 1-pick
+        node = t[3*node+pick]
+        value = 2*value+when(pick==d,0,1)
+    return value
+
+fn xor_below(t: int[], width: int, x: int, threshold: int) -> int:
+    assert 1 <= width <= 63 and x >= 0 and shr(x,width) == 0
+    if threshold <= 0:
+        return 0
+    if shr(threshold,width) > 0:
+        return t[5]
+    node = 1
+    count = 0
+    k = width
+    while k > 0 and node != 0:
+        k -= 1
+        d = bit_and(shr(x,k),1)
+        if bit_and(shr(threshold,k),1) == 1:
+            count += t[3*t[3*node+d]+2]
+            d = 1-d
+        node = t[3*node+d]
+    return count

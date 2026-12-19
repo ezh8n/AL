@@ -1,0 +1,37 @@
+import ez.toolbox
+
+read cases: int
+repeat cases:
+    read x: i128
+    read y: u128
+    read low, stop, seed, bound, n, l, r: int
+    read bytes: int[-2..<n-2]
+    a = signed_option(x)
+    b = unsigned_option(y)
+    idx = index_option(x,low,stop)
+    write a.first, " ", value_or(a,17), " ", b.first, " ", value_or(b,23), " "
+    write idx.first, " ", value_or(idx,31), " "
+    # Cross the fixed-width boundaries through values representable in every type.
+    v = seed%100
+    write int(i8(v)), " ", int(i16(v)), " ", int(i32(v)), " ", int(i64(v)), " ", int(i128(v)), " "
+    write int(u8(v)), " ", int(u16(v)), " ", int(u32(v)), " ", int(u64(v)), " ", int(u128(v)), " "
+    write int(value_or(Pair(true,f32(v)),f32(0))), " "
+    write int(value_or(Pair(false,f64(0)),f64(v))), " ", trunc(real(v)), " "
+    table: int[substring_size(n)] = 0
+    substring_build(bytes,table)
+    key = substring_pair(table,l,r)
+    write key.first, " ", key.second, " "
+    cursor: int[1] = -2
+    parsed: int[1] = 0
+    status = next_decimal(bytes,cursor,parsed)
+    while status != 0:
+        write status, " ", cursor[0], " ", parsed[0], " "
+        status = next_decimal(bytes,cursor,parsed)
+    write cursor[0], " "
+    state: int[1] = seed
+    value = draw_below(state,bound)
+    shuffle_values(bytes,state)
+    write value, " ", state[0], " "
+    for i in indices(bytes):
+        write bytes[i], " "
+    print ""

@@ -35,6 +35,7 @@ CONTINUES = set("1.2.3 1.7 2A.5 2B.8 3.3.1 3.4.3 3.5 3.5.2 4.1 4.6 4.9.1 5.4 6.5
 KINDS = {"ez": "ez 모듈", "intrinsic": "내장", "strategy": "DP 전략"}
 STAGES = ("NOT_STARTED", "DESIGNED", "PARTIAL", "IMPLEMENTED", "TESTED", "VERIFIED")
 M14 = ("benchmarks/results/m14-gcc.json", "benchmarks/results/m14-clang.json")
+APPLICATIONS = ("benchmarks/results/m14-applications-gcc.json", "benchmarks/results/m14-applications-clang.json")
 
 
 def require(condition, message):
@@ -54,6 +55,26 @@ def digest(path):
     return hashlib.sha256((ROOT / path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
+def imports(source):
+    modules = {}
+
+    def walk(text):
+        for name in re.findall(r"(?m)^(?:from|import) ez\.([a-z]+)", text):
+            if name not in modules:
+                path = f"stdlib/{name}.ez"
+                evidence(name, path, pure=True)
+                modules[name] = digest(path)
+                walk((ROOT / path).read_text(encoding="utf8"))
+    walk(source)
+    return modules
+
+
+def calls(source, module, names):
+    text = re.sub(r"(?m)#.*$", "", source)
+    return (re.search(rf"(?m)^(?:from|import) {re.escape(module)}\b", text)
+            and any(re.search(rf"\b{f}(?:\[\w+\])?\(", text) for f in names))
+
+
 @lru_cache(maxsize=None)
 def native_batch(group):
     """Validate the input, both profiles and all local source dependencies."""
@@ -63,16 +84,7 @@ def native_batch(group):
     evidence(group, example, pure=True)
     evidence(group, oracle)
     source = (ROOT / example).read_text(encoding="utf8")
-    modules = {}
-
-    def walk(text):
-        for name in re.findall(r"(?m)^(?:from|import) ez\.([a-z]+)", text):
-            if name not in modules:
-                path = f"stdlib/{name}.ez"
-                evidence(group, path, pure=True)
-                modules[name] = digest(path)
-                walk((ROOT / path).read_text(encoding="utf8"))
-    walk(source)
+    modules = imports(source)
     paired = []
     for compiler,path in zip(("gcc", "clang"), M14):
         data = json.loads((ROOT / path).read_text(encoding="utf8"), object_pairs_hook=pairs)
@@ -101,6 +113,7 @@ def measured_problem(entry):
     if not example or not example.startswith("solutions/boj/"):
         return False
     pid = int(example.split("/")[2])
+    paired = []
     for path in entry["runs"][example]:
         row = report(path)[pid]
         if not all(row["cases"].get(kind) for kind in ("sample","random","limit")):
@@ -108,16 +121,57 @@ def measured_problem(entry):
         if not any(r["kind"] == "limit" and r["wall_ns"] > 0 and r["peak_bytes"] > 0
                    for r in row.get("resources", {}).get(Path(example).name, [])):
             return False
+        variant = next(v for v in row["variants"] if v["file"] == Path(example).name)
+        paired.append((row["cases"],row["corpus_sha256"],variant["cpp_sha256"]))
+    require(paired[0] == paired[1], f"{example}: paired evidence mismatch")
     return True
 
 
-def stage(entry):
+def application(entry, advertised):
+    """Additional applications stay outside the fixed set of 320 problems."""
+    item = entry["application"]
+    pid = item["id"]
+    path = f"solutions/extra/{pid}/library.ez"
+    require(type(pid) is int and pid > 0 and item["source"] == path, path)
+    evidence(entry["id"], path, pure=True)
+    code = (ROOT/path).read_text(encoding="utf8")
+    require(calls(code, entry["module"], advertised), f"{path}: missing public call")
+    modules = imports(code)
+    paired = []
+    for cc, filename in zip(("gcc","clang"),APPLICATIONS):
+        data = json.loads((ROOT/filename).read_bytes(), object_pairs_hook=pairs)
+        require(data["version"] == 1 and data["correct"] and not data["accepted_boj"]
+                and ("clang" in data["compiler"].lower()) == (cc == "clang")
+                and data["script_sha256"] == digest("tests/test_m14_applications.py")
+                and data["helpers_sha256"] == digest("tests/test_m14.py")
+                and data["launcher_sha256"] == digest("benchmarks/measure.cpp"), filename)
+        row = pairs((r["id"],r) for r in data["results"])[pid]
+        require(row["source"] == path and row["source_sha256"] == digest(path) and
+                row["modules"] == modules and re.fullmatch("[a-f0-9]{64}",row["corpus_sha256"]), f"stale {path}")
+        require(all(row["cases"].get(k,0) > 0 for k in ("sample","boundary","random","limit")), path)
+        hashes = []
+        for name in ("debug","release"):
+            profile = row["profiles"][name]
+            limits = profile["limit"]
+            repeats = 3 if name == "release" else 1
+            require(profile["correct"] and len(limits) == repeats*row["cases"]["limit"]
+                    and all(t["wall_ns"] > 0 and t["peak_bytes"] > 0 for t in limits), path)
+            samples = [(t["stdin_sha256"],t["stdout_sha256"]) for t in limits]
+            require(all(samples[i::repeats] == samples[::repeats] for i in range(repeats)),
+                    f"{path}: repetitions ran different limits")
+            hashes.append((profile["cpp_sha256"],samples[::repeats]))
+        require(hashes[0][1] == hashes[1][1], f"{path}: profiles ran different limits")
+        paired.append((data["seed"],row["cases"],row["corpus_sha256"],hashes))
+    require(paired[0] == paired[1], f"{path}: application runs disagree")
+
+
+def scope_stage(entry):
     key = entry["id"]
     lib = entry["library"]
     if entry.get("reference_only"):
         require(not (lib or entry["manual"] or entry.get("batch")), f"{key}: reference only")
         return "NOT_STARTED"
-    if not lib or lib["kind"] != "ez" or lib["partial"]:
+    if not lib or lib["kind"] != "ez" or (lib["partial"] and not entry.get("batch")):
         require("batch" not in entry, f"{key}: incomplete implementation")
         return "PARTIAL" if lib or entry["manual"] else "DESIGNED"
     source = (ROOT / lib["source"]).read_text(encoding="utf8")
@@ -128,15 +182,27 @@ def stage(entry):
         return "IMPLEMENTED"
     group = entry["batch"]
     usage = native_batch(group)
-    require(entry["module"] == "ez." + Path(lib["source"]).stem and
-            any(re.search(rf"\b{f}(?:\[\w+\])?\(", usage) for f in advertised),
+    require(entry["module"] == "ez." + Path(lib["source"]).stem and calls(usage,entry["module"],advertised),
             f"{key}: no call in {group}")
+    if entry.get("application"):
+        application(entry, advertised)
+        return "VERIFIED"
     if measured_problem(entry):
         app = (ROOT / lib["example"]).read_text(encoding="utf8")
-        require(entry["module"] in app and any(re.search(rf"\b{f}\(", app) for f in advertised),
+        require(calls(app,entry["module"],advertised),
                 f"{key}: not used by {lib['example']}")
         return "VERIFIED"
     return "TESTED"
+
+
+def stage(entry):
+    result = scope_stage(entry)
+    if entry.get("batch") and entry["library"]["partial"]:
+        require(entry.get("remaining") and entry.get("scope_status") == result,
+                f"{entry['id']}: missing partial scope or expected {result}")
+        return "PARTIAL"
+    require("scope_status" not in entry and "remaining" not in entry, f"{entry['id']}: unexpected partial scope")
+    return result
 
 
 def evidence(name, source, pure=False):
@@ -183,11 +249,15 @@ def check_run(name, source, paths):
 
 def load_catalog(path=DEFAULT):
     data = json.loads(Path(path).read_text(encoding="utf8"), object_pairs_hook=pairs)
-    require(data["version"] in (1,2) and data["pages"] == len(HEADINGS), "catalog version or page count")
+    require(data["version"] == 2 and data["pages"] == len(HEADINGS), "catalog version or page count")
     modules = {"ez." + path.stem for path in (ROOT/"stdlib").glob("*.ez")}
-    require(set(data["modules"]) == set(data["roadmap"]) <= modules, "modules")
-    if data["version"] == 2:
-        require(set(data["modules"]) == modules, "uncatalogued module")
+    require(set(data["modules"]) == set(data["roadmap"]) == modules, "uncatalogued module")
+    groups = {p.stem for p in (ROOT/"tests/m14").glob("*.py")}
+    for p in M14:
+        measured = json.loads((ROOT/p).read_bytes(), object_pairs_hook=pairs)["groups"]
+        require(set(measured) == groups, f"{p}: stale test groups")
+    for name in groups:
+        native_batch(name)
     manifest = json.loads((ROOT / "solutions/manifest.json").read_text(encoding="utf8"))
     selected = {p["id"] for p in manifest["problems"]}
     graph, pages = {}, set()
@@ -234,9 +304,8 @@ def load_catalog(path=DEFAULT):
                 require((a["manual"] or lib) and proof["result"], f"{key}: {field}")
                 evidence(key, proof["source"])
         require(not a["benchmark"] or a["verification"] or runs, f"{key}: benchmark without check")
-        if data["version"] == 2:
-            expected_stage = stage(a)
-            require(a["status"] == expected_stage, f"{key}: expected {expected_stage}")
+        expected_stage = stage(a)
+        require(a["status"] == expected_stage, f"{key}: expected {expected_stage}")
     require(sum(a["teamnote"] is not None for a in data["algorithms"]) == 139, "team note count")
     expected = set(FIRST.items()) | {(s, FIRST[s] + 1) for s in CONTINUES}
     require(pages == expected, f"wrong section pages: {pages ^ expected}")
@@ -276,7 +345,7 @@ def summary(data):
     goals = data["manual_targets"]
     return dict(version=data["version"], pages=data["pages"], headings=len(FIRST)-1, total=len(all_rows),
                 teamnote=totals(note), all=totals(all_rows),
-                stages=dict(teamnote=stages(note), all=stages(all_rows)) if data["version"] == 2 else {},
+                stages=dict(teamnote=stages(note), all=stages(all_rows)),
                 manual_targets=dict(total=len(goals), completed=sum(
                     bool(manual.intersection(goal.split("/"))) for goal in goals)),
                 modules={mod: totals([a for a in all_rows if a["module"] == mod])
@@ -303,7 +372,11 @@ def section(a):
 
 
 def problem_links(a):
-    return " ".join(f"[{n}](https://www.acmicpc.net/problem/{n})" for n in a["boj"]) or "미정"
+    items = [f"[{n}](https://www.acmicpc.net/problem/{n})" for n in a["boj"]]
+    if a.get("application"):
+        item = a["application"]
+        items.append(link(item["source"], str(item["id"]) + " 추가 풀이"))
+    return " ".join(items) or "미정"
 
 
 def checks(a, manual=False):
@@ -318,6 +391,10 @@ def checks(a, manual=False):
         items.append(link(proof["source"], proof["result"]))
     if a.get("batch") and not manual:
         items.append(link("tests/m14/" + a["batch"] + ".py", "독립 대조"))
+    if a.get("application") and not manual:
+        item = a["application"]
+        items.append(link(item["source"], str(item["id"])) + " " +
+                     " · ".join(link(p,c) for p,c in zip(APPLICATIONS,("GCC","Clang"))))
     return "<br>".join(items) or "—"
 
 
@@ -395,11 +472,12 @@ def render_note(data):
         overview.append([p, f"{sections[0]} – {sections[-1]}", len(sections), counts[p]])
     table(out, ["쪽", "포함 절 범위", "절 수", "해당 쪽에 있는 항목 수"], overview)
     out += ["## 구현별 대조", "",
-            "첫 두 상태는 실제 소스에 연결한다. 일부는 지원 범위가 제한적이다. "
+            "직접과 제공 기능은 실제 소스에 연결한다. 일부는 지원 범위가 제한적이다. "
             "전략은 컴파일러가 조건을 검사하는 변환이다. —는 증거를 등록하지 않았다는 뜻이다. "
             "검사 칸은 대표 예제의 로컬 보고서 또는 API 시험을 가리킨다. "
             "직접 구현의 세부 범위와 예제별 근거는 카탈로그에서 확인한다. "
-            "BOJ 번호는 응용 후보이며 선택 목록이나 정답 판정에 더하지 않는다.", ""]
+            "BOJ 번호는 응용 후보다. 추가 풀이 링크에는 실제 적용 소스가 있다. "
+            "기존 320개 선택 목록과 온라인 정답 판정에 가산하지 않는다.", ""]
     chapters = {"template": "기본 템플릿", "0": "유틸리티", "1": "수학", "2A": "정수 기하",
                 "2B": "실수 기하", "3": "자료구조", "4": "그래프와 유량", "5": "트리",
                 "6": "동적 계획법과 게임", "7": "문자열"}
@@ -500,6 +578,7 @@ def render_catalog(data):
                     f"#### {a['name']} · {section(a)}", "",
                     f"{a['principle']} {a['conditions']}", "",
                     f"- 상태 {a['status']}",
+                    *([f"- 확인한 범위 {a['scope_status']} · {a['remaining']}"] if a.get("remaining") else []),
                     *([f"- 이전 API {link(a['previous_api']['source'], a['previous_api']['api'])} "
                        f"· {link(a['previous_api']['example'], '예제')}"] if a.get("previous_api") else []),
                     *([f"- 대조 예제 {link('examples/m14/'+a['batch']+'.ez', a['batch'])} "

@@ -1,0 +1,32 @@
+import ez.residues
+from ez.poly import ntt, convolve_mod
+
+read cases: int
+repeat cases:
+    read p, x, y, n, k, m: int
+    read a: int[n]
+    read b: int[k]
+    write field_add(x,y,p), " ", field_sub(x,y,p), " ", field_mul(x,y,p), " ", field_div(x,y,p), " "
+    size = when(n*k == 0,0,n+k-1)
+    out: int[size] = 0
+    convolve_any(a,b,out,m)
+    for i in indices(out):
+        write out[i], " "
+    base = 998244353
+    d = 1
+    while d < max(size,max(n,k)):
+        d *= 2
+    f: int[d] = 0
+    g: int[d] = 0
+    for i in indices(a):
+        f[i] = field_add(a[i],0,base)
+    for i in indices(b):
+        g[i] = field_add(b[i],0,base)
+    ntt(f,base,false)
+    ntt(f,base,true)
+    for i in indices(f):
+        write f[i], " "
+    convolve_mod(f,g,base)
+    for i in indices(f):
+        write f[i], " "
+    print ""

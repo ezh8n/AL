@@ -1,0 +1,89 @@
+from ez.math import mod_normalize, mod_pow
+from ez.poly import convolve_mod
+
+# Canonical representatives of a prime field, p <= floor(sqrt(INT64_MAX))+1.
+fn field_add(x: int, y: int, p: int) -> int:
+    assert 2 <= p <= 3037000500
+    return (mod_normalize(x,p)+mod_normalize(y,p))%p
+
+fn field_sub(x: int, y: int, p: int) -> int:
+    assert 2 <= p <= 3037000500
+    return (mod_normalize(x,p)+p-mod_normalize(y,p))%p
+
+fn field_mul(x: int, y: int, p: int) -> int:
+    assert 2 <= p <= 3037000500
+    return mod_normalize(x,p)*mod_normalize(y,p)%p
+
+fn field_div(x: int, y: int, p: int) -> int:
+    assert 2 <= p <= 3037000500 and y%p != 0
+    return field_mul(x,mod_pow(y,p-2,p),p)
+
+# The third modulus uses forward DIF + inverse DIT, sharing their permuted
+# order. No extra bit-reversal buffer and no change to the two-modulus API.
+fn _third(a: mut int[], inverse: bool) -> void:
+    p = 469762049
+    n = len(a)
+    width = when(inverse,2,n)
+    while 2 <= width <= n:
+        step = mod_pow(3,when(inverse,p-1-(p-1)/width,(p-1)/width),p)
+        half = width/2
+        for j in 0..<n/width:
+            w = 1
+            for k in 0..<half:
+                i = j*width+k
+                u = a[i]
+                v = a[i+half]
+                if inverse:
+                    v = v*w%p
+                a[i] = (u+v)%p
+                a[i+half] = (u+p-v)%p
+                if not inverse:
+                    a[i+half] = a[i+half]*w%p
+                w = w*step%p
+        width = when(inverse,width*2,width/2)
+    if inverse:
+        scale = mod_pow(n,p-2,p)
+        for i in indices(a):
+            a[i] = a[i]*scale%p
+
+fn _multiply(a: int[], b: int[], out: mut int[], p: int, m: int) -> void:
+    rhs: int[len(out)] = 0
+    for i in indices(a):
+        out[i] = mod_normalize(a[i],m)%p
+    for i in indices(b):
+        rhs[i] = mod_normalize(b[i],m)%p
+    if p == 469762049:
+        _third(out,false)
+        _third(rhs,false)
+        for i in indices(out):
+            out[i] = out[i]*rhs[i]%p
+        _third(out,true)
+    else:
+        convolve_mod(out,rhs,p)
+
+# Linear convolution of signed coefficients reduced modulo any m in range.
+fn convolve_any(a: int[], b: int[], out: mut int[], m: int) -> void:
+    assert 1 <= m <= 2147483647
+    assert lo(a) == 0 and lo(b) == 0 and lo(out) == 0
+    size = when(len(a)==0 or len(b)==0,0,len(a)+len(b)-1)
+    assert len(out) == size and size <= 2097152
+    if size > 0:
+        n = 1
+        while n < size:
+            n *= 2
+        p = 998244353
+        q = 1004535809
+        r = 469762049
+        x: int[n] = 0
+        y: int[n] = 0
+        z: int[n] = 0
+        _multiply(a,b,x,p,m)
+        _multiply(a,b,y,q,m)
+        _multiply(a,b,z,r,m)
+        iq = field_div(1,p,q)
+        ir = field_div(1,p*q,r)
+        for i in 0..<size:
+            d = (y[i]+q-x[i])*iq%q
+            low = x[i]+p*d
+            high = (z[i]+r-low%r)*ir%r
+            out[i] = (low%m+(p*q%m)*high)%m

@@ -1,0 +1,93 @@
+# Radix-2 complex FFT with separate real and imaginary buffers.
+# The forward transform uses the negative exponential. Inverse divides by n.
+fn _root(x: f64) -> f64:
+    # The half-angle recurrence only calls this on [1/2,1].
+    r = f64(1)
+    repeat 7:
+        r = (r+x/r)/f64(2)
+    return r
+
+fn fft_complex(re: mut Vector<f64>, im: mut Vector<f64>, inverse: bool) -> void:
+    n = len(re)
+    assert n > 0 and n == len(im) and lowbit(n) == n
+    j = 0
+    for i in 1..<n:
+        bit = n/2
+        while j >= bit:
+            j -= bit
+            bit /= 2
+        j += bit
+        if i < j:
+            a = re[i]
+            b = im[i]
+            re[i] = re[j]
+            im[i] = im[j]
+            re[j] = a
+            im[j] = b
+    c = f64(-1)
+    s = f64(0)
+    width = 2
+    while width <= n:
+        first = 0
+        while first < n:
+            u = f64(1)
+            v = f64(0)
+            for k in 0..<width/2:
+                p = first+k
+                q = p+width/2
+                x = u*re[q]-v*im[q]
+                y = u*im[q]+v*re[q]
+                re[q] = re[p]-x
+                im[q] = im[p]-y
+                re[p] = re[p]+x
+                im[p] = im[p]+y
+                next = u*c-v*s
+                v = u*s+v*c
+                u = next
+            first += width
+        if width == 2:
+            c = f64(0)
+            s = f64(-1)
+            if inverse:
+                s = f64(1)
+        else:
+            c = _root((f64(1)+c)/f64(2))
+            s = s/(f64(2)*c)
+        width *= 2
+    if inverse:
+        for i in 0..<n:
+            re[i] = re[i]/f64(n)
+            im[i] = im[i]/f64(n)
+
+# Approximate integer convolution. Round only at the end. An application
+# needs a separate absolute error bound below 1/2 for exact recovery.
+fn fft_product(a: int[], b: int[], out: mut int[]) -> int:
+    if len(a) == 0 or len(b) == 0:
+        return 0
+    count = len(a)+len(b)-1
+    if len(out) < count:
+        return -1
+    n = 1
+    while n < count:
+        n *= 2
+    ar = Vector[f64](n,f64(0))
+    ai = Vector[f64](n,f64(0))
+    br = Vector[f64](n,f64(0))
+    bi = Vector[f64](n,f64(0))
+    for i in 0..<len(a):
+        ar[i] = f64(a[lo(a)+i])
+    for i in 0..<len(b):
+        br[i] = f64(b[lo(b)+i])
+    fft_complex(ar,ai,false)
+    fft_complex(br,bi,false)
+    for i in 0..<n:
+        r = ar[i]*br[i]-ai[i]*bi[i]
+        ai[i] = ar[i]*bi[i]+ai[i]*br[i]
+        ar[i] = r
+    fft_complex(ar,ai,true)
+    for i in 0..<count:
+        if ar[i] >= f64(0):
+            out[lo(out)+i] = int(ar[i]+f64("0.5"))
+        else:
+            out[lo(out)+i] = int(ar[i]-f64("0.5"))
+    return count

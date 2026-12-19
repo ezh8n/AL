@@ -1,0 +1,54 @@
+from ez.data import fw_prepare, fw_point, fw_rect
+
+read n, q: int
+side = n+1
+current: int[n*n] = 0
+base: int[side*side] = 0
+for i in 0..<n:
+    row = 0
+    for j in 0..<n:
+        read x: int
+        current[i*n+j] = x
+        row += x
+        base[(i+1)*side+j+1] = base[i*side+j+1]+row
+
+# Store commands to build the sparse index for changed cells only.
+l: int[q] = 0
+b: int[q] = 0
+r: int[q] = 0
+t: int[q] = 0
+updates = 0
+for j in 0..<q:
+    read op, x, y, k: int
+    l[j] = x-1
+    b[j] = y-1
+    r[j] = k
+    if op == 1:
+        read stop: int
+        t[j] = stop
+    else:
+        updates += 1
+xs: int[updates] = 0
+ys: int[updates] = 0
+p = 0
+for j in 0..<q:
+    if t[j] == 0:
+        xs[p] = l[j]
+        ys[p] = b[j]
+        p += 1
+offset: int[n+2] = 0
+keys: int[updates*11] = 0
+size = fw_prepare(xs,ys,offset,keys)
+bit: int[size] = 0
+for j in 0..<q:
+    x = l[j]
+    y = b[j]
+    if t[j] == 0:
+        index1 = x*n+y
+        fw_point(offset,keys,bit,x,y,r[j]-current[index1])
+        current[index1] = r[j]
+    else:
+        u = r[j]
+        v = t[j]
+        initial = base[u*side+v]-base[x*side+v]-base[u*side+y]+base[x*side+y]
+        print initial+fw_rect(offset,keys,bit,x,y,u,v)

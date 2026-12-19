@@ -1,0 +1,682 @@
+{
+  "version": 1,
+  "correct": true,
+  "accepted_boj": false,
+  "seed": 1412086,
+  "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "results": [
+    {
+      "id": 2086,
+      "source": "solutions/extra/2086/library.ez",
+      "source_sha256": "a02d620b91cc6756329ce5395bf8fd8fae3e7bf80f494e39c81aa6f3b2fb9f64",
+      "source_url": "https://acmicpc.net/problem/2086",
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 20,
+        "limit": 1
+      },
+      "modules": {
+        "countmore": "d35730e7dac83edfb68a9b930effc8cfbad0db7c677b388f3ac8e5f1dfcc4c24",
+        "comb": "de48bc613d6a62fcf6adb4ace923dc720442d659461180feb766bd551720b602",
+        "math": "d894cdd82c5de21d7157453e85a22e714d2355eb4eb352a303bac39af4392004"
+      },
+      "corpus_sha256": "0f19f9d138a7e790acba94518a8a09a9ca3cbb6795c4f245e99aa0df0122ff3c",
+      "profiles": {
+        "release": {
+          "correct": true,
+          "cpp_sha256": "2119d2e4a2f697091e9a288842f117ba11e52a1b3c2d80186737fbb32d0ef5f1",
+          "cpp_bytes": 3569,
+          "binary_bytes": 16880,
+          "binary_sha256": "f74f3d3df2a10dc89d8f6de707132833726a7ac2a80ad2a5612231013bb754e9",
+          "build_ns": 3026631224,
+          "limit": [
+            {
+              "wall_ns": 2928714,
+              "user_us": 0,
+              "system_us": 0,
+              "peak_bytes": 3796992,
+              "stdin_sha256": "a7c6c59fd5e095d59c802817428a4e5f92ae68ebb0e4ea69bccfb50540a27613",
+              "stdout_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+            },
+            {
+              "wall_ns": 4946768,
+              "user_us": 2330,
+              "system_us": 0,
+              "peak_bytes": 3883008,
+              "stdin_sha256": "a7c6c59fd5e095d59c802817428a4e5f92ae68ebb0e4ea69bccfb50540a27613",
+              "stdout_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+            },
+            {
+              "wall_ns": 9700220,
+              "user_us": 3865,
+              "system_us": 0,
+              "peak_bytes": 3723264,
+              "stdin_sha256": "a7c6c59fd5e095d59c802817428a4e5f92ae68ebb0e4ea69bccfb50540a27613",
+              "stdout_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+            }
+          ],
+          "flags": [
+            "-std=c++20",
+            "-O2"
+          ],
+          "median_wall_ns": 4946768,
+          "peak_bytes": 3883008
+        },
+        "debug": {
+          "correct": true,
+          "cpp_sha256": "dfa1b20f1f5ddc3d9e733a48096c620cad2a4e53a4fee8b41f40d718e3550b8d",
+          "cpp_bytes": 3900,
+          "binary_bytes": 17728,
+          "binary_sha256": "9289b7d92fbdcee5b657ab676f5fd9b281cdd5f17e4b4eb826a01e0bce1d2605",
+          "build_ns": 3194735406,
+          "limit": [
+            {
+              "wall_ns": 3277310,
+              "user_us": 2587,
+              "system_us": 0,
+              "peak_bytes": 3686400,
+              "stdin_sha256": "a7c6c59fd5e095d59c802817428a4e5f92ae68ebb0e4ea69bccfb50540a27613",
+              "stdout_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+            }
+          ],
+          "flags": [
+            "-std=c++20",
+            "-O0"
+          ],
+          "median_wall_ns": 3277310,
+          "peak_bytes": 3686400
+        }
+      }
+    },
+    {
+      "id": 6064,
+      "source": "solutions/extra/6064/library.ez",
+      "source_sha256": "7eb8f39c9aaa592341628e6fdbef39a5e09768604baa08a1ae23fa40c8ab6934",
+      "source_url": "https://acmicpc.net/problem/6064",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 20,
+        "limit": 1
+      },
+      "modules": {
+        "countmore": "d35730e7dac83edfb68a9b930effc8cfbad0db7c677b388f3ac8e5f1dfcc4c24",
+        "comb": "de48bc613d6a62fcf6adb4ace923dc720442d659461180feb766bd551720b602",
+        "math": "d894cdd82c5de21d7157453e85a22e714d2355eb4eb352a303bac39af4392004"
+      },
+      "corpus_sha256": "76e8aa09c96bbbe1bfbe396754ae18dafb0138d6bd90a2533b088f87401ba957",
+      "profiles": {
+        "release": {
+          "correct": true,
+          "cpp_sha256": "1a6273469b13439a7227ff8d72e3c172367648d8f132675c90f5dda05ad25b95",
+          "cpp_bytes": 4495,
+          "binary_bytes": 16848,
+          "binary_sha256": "3cfea1e9cc34ffacd822e0280ffa21ea3aded0520d5cea66f50e78d254ff650c",
+          "build_ns": 3221334754,
+          "limit": [
+            {
+              "wall_ns": 3109188,
+              "user_us": 2538,
+              "system_us": 0,
+              "peak_bytes": 3760128,
+              "stdin_sha256": "bef90b6755ed3789ffa1cd931adf856577dd9b052c8aeb338a3bd79267a48c85",
+              "stdout_sha256": "2afda74c5e36003dd55e0a2ec4b33b30da0bff0ac19cfd849199725d01425908"
+            },
+            {
+              "wall_ns": 5259326,
+              "user_us": 4619,
+              "system_us": 0,
+              "peak_bytes": 3686400,
+              "stdin_sha256": "bef90b6755ed3789ffa1cd931adf856577dd9b052c8aeb338a3bd79267a48c85",
+              "stdout_sha256": "2afda74c5e36003dd55e0a2ec4b33b30da0bff0ac19cfd849199725d01425908"
+            },
+            {
+              "wall_ns": 4876639,
+              "user_us": 0,
+              "system_us": 0,
+              "peak_bytes": 3870720,
+              "stdin_sha256": "bef90b6755ed3789ffa1cd931adf856577dd9b052c8aeb338a3bd79267a48c85",
+              "stdout_sha256": "2afda74c5e36003dd55e0a2ec4b33b30da0bff0ac19cfd849199725d01425908"
+            }
+          ],
+          "flags": [
+            "-std=c++20",
+            "-O2"
+          ],
+          "median_wall_ns": 4876639,
+          "peak_bytes": 3870720
+        },
+        "debug": {
+          "correct": true,
+          "cpp_sha256": "7624a6224a091308fe6ebd7832815a1eb82301dac10c2b39a7aed03505e39aaf",
+          "cpp_bytes": 4868,
+          "binary_bytes": 25464,
+          "binary_sha256": "f5133656bfae5351f6127ba3523ad8f379c7c545383a5da4d151eb530495f718",
+          "build_ns": 2365384444,
+          "limit": [
+            {
+              "wall_ns": 5693583,
+              "user_us": 2760,
+              "system_us": 0,
+              "peak_bytes": 3747840,
+              "stdin_sha256": "bef90b6755ed3789ffa1cd931adf856577dd9b052c8aeb338a3bd79267a48c85",
+              "stdout_sha256": "2afda74c5e36003dd55e0a2ec4b33b30da0bff0ac19cfd849199725d01425908"
+            }
+          ],
+          "flags": [
+            "-std=c++20",
+            "-O0"
+          ],
+          "median_wall_ns": 5693583,
+          "peak_bytes": 3747840
+        }
+      }
+    },
+    {
+      "id": 11658,
+      "source": "solutions/extra/11658/library.ez",
+      "source_sha256": "edde0a4071897be7339136d7beff72e1632f0926f313326e9ef5839da523c4d1",
+      "source_url": "https://acmicpc.net/problem/11658",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 20,
+        "limit": 1
+      },
+      "modules": {
+        "data": "ad4596d3437f6b9777ba4427d37ba83f473c11ac3efcb49023d625d7340995c9",
+        "algorithm": "f0b6197034d50b128df6e7b21e14a607b9371de180713154067ecceda9a44d89"
+      },
+      "corpus_sha256": "6db04156bb8cfcf84b4ad5b06ad0411ac30203d70d358d6cfe5905156b956d91",
+      "profiles": {
+        "release": {
+          "correct": true,
+          "cpp_sha256": "12656291ca6db59fa1c1ac6df0460875ceb8efb2b1d594e9f12f22ca3ce54367",
+          "cpp_bytes": 12794,
+          "binary_bytes": 26368,
+          "binary_sha256": "3c6e5e84b34b7adae9aee16bb89da58817e39e47b77a96db567f96b49be0ed97",
+          "build_ns": 3472218080,
+          "limit": [
+            {
+              "wall_ns": 468445165,
+              "user_us": 425113,
+              "system_us": 19323,
+              "peak_bytes": 32088064,
+              "stdin_sha256": "10956e415ea572786c9b5f0927993b3b077110abed13f0e885eea650cfb8e0a9",
+              "stdout_sha256": "e019d09497413bad1d982e369b6c9a4b5e6ca7ee6e588ad580be11e0db1fc295"
+            },
+            {
+              "wall_ns": 392938675,
+              "user_us": 360306,
+              "system_us": 19476,
+              "peak_bytes": 32112640,
+              "stdin_sha256": "10956e415ea572786c9b5f0927993b3b077110abed13f0e885eea650cfb8e0a9",
+              "stdout_sha256": "e019d09497413bad1d982e369b6c9a4b5e6ca7ee6e588ad580be11e0db1fc295"
+            },
+            {
+              "wall_ns": 572878839,
+              "user_us": 495229,
+              "system_us": 57141,
+              "peak_bytes": 32120832,
+              "stdin_sha256": "10956e415ea572786c9b5f0927993b3b077110abed13f0e885eea650cfb8e0a9",
+              "stdout_sha256": "e019d09497413bad1d982e369b6c9a4b5e6ca7ee6e588ad580be11e0db1fc295"
+            }
+          ],
+          "flags": [
+            "-std=c++20",
+            "-O2"
+          ],
+          "median_wall_ns": 468445165,
+          "peak_bytes": 32120832
+        },
+        "debug": {
+          "correct": true,
+          "cpp_sha256": "040ef0449dc9d22e193bdd58ebba0e01ba878bc83510eb3b564aa7e3507f0695",
+          "cpp_bytes": 13986,
+          "binary_bytes": 45672,
+          "binary_sha256": "41911cca5f188ee1eca1971a73eab094de373e345aeeaa9df0a70a853f390623",
+          "build_ns": 2429887568,
+          "limit": [
+            {
+              "wall_ns": 3090436707,
+              "user_us": 2942609,
+              "system_us": 38591,
+              "peak_bytes": 32182272,
+              "stdin_sha256": "10956e415ea572786c9b5f0927993b3b077110abed13f0e885eea650cfb8e0a9",
+              "stdout_sha256": "e019d09497413bad1d982e369b6c9a4b5e6ca7ee6e588ad580be11e0db1fc295"
+            }
+          ],
+          "flags": [
+            "-std=c++20",
+            "-O0"
+          ],
+          "median_wall_ns": 3090436707,
+          "peak_bytes": 32182272
+        }
+      }
+    },
+    {
+      "id": 13172,
+      "source": "solutions/extra/13172/library.ez",
+      "source_sha256": "b3c17e22a1a420b67b5b6ffe10745878c448d8f0dce4df3b7161771269b817df",
+      "source_url": "https://acmicpc.net/problem/13172",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 20,
+        "limit": 1
+      },
+      "modules": {
+        "residues": "91d23ebf0a1a1188bac10bfa9d9ebdd15a6bcd2fdaf2606cb39ebb15a19d7eea",
+        "math": "d894cdd82c5de21d7157453e85a22e714d2355eb4eb352a303bac39af4392004",
+        "poly": "c63c464b9c7af0caa3d33f68fc5fed65b25db0e5db27e507f44b45b24d454c2c"
+      },
+      "corpus_sha256": "29395c44684188ea967f6c8b78c3f5cd8c0b99375ae9728d8d03741efa496fb7",
+      "profiles": {
+        "release": {
+          "correct": true,
+          "cpp_sha256": "4d9b243e35ec52c10373a08aff71038672cb6866dc7db6e1616cb325eb4418e3",
+          "cpp_bytes": 3499,
+          "binary_bytes": 16952,
+          "binary_sha256": "16460492d8fcbb6b3fd24f1928a38c59be87ceb840d3b01d61a5e972148a0047",
+          "build_ns": 2365208445,
+          "limit": [
+            {
+              "wall_ns": 7612492,
+              "user_us": 6917,
+              "system_us": 0,
+              "peak_bytes": 3661824,
+              "stdin_sha256": "a91f429fa848c6f938395476fd831f57591b70730ec215fde96265b42aaf67a0",
+              "stdout_sha256": "7c0be6395a8b6ca3f4d1549cef8301662623bcd8bb9af4ef17ec73cb17aba46b"
+            },
+            {
+              "wall_ns": 7065181,
+              "user_us": 6605,
+              "system_us": 0,
+              "peak_bytes": 3715072,
+              "stdin_sha256": "a91f429fa848c6f938395476fd831f57591b70730ec215fde96265b42aaf67a0",
+              "stdout_sha256": "7c0be6395a8b6ca3f4d1549cef8301662623bcd8bb9af4ef17ec73cb17aba46b"
+            },
+            {
+              "wall_ns": 8779047,
+              "user_us": 8127,
+              "system_us": 0,
+              "peak_bytes": 3739648,
+              "stdin_sha256": "a91f429fa848c6f938395476fd831f57591b70730ec215fde96265b42aaf67a0",
+              "stdout_sha256": "7c0be6395a8b6ca3f4d1549cef8301662623bcd8bb9af4ef17ec73cb17aba46b"
+            }
+          ],
+          "flags": [
+            "-std=c++20",
+            "-O2"
+          ],
+          "median_wall_ns": 7612492,
+          "peak_bytes": 3739648
+        },
+        "debug": {
+          "correct": true,
+          "cpp_sha256": "4185048b17fa403b44dc5a4a8ad155453e27cc668bebd6cba6441fa31f4166fc",
+          "cpp_bytes": 4399,
+          "binary_bytes": 17920,
+          "binary_sha256": "2eaeffe3ca67a3c850a02e9339091021b931f69c9f35acfeadd7bab0aefe27db",
+          "build_ns": 2036002827,
+          "limit": [
+            {
+              "wall_ns": 23789641,
+              "user_us": 22587,
+              "system_us": 0,
+              "peak_bytes": 3735552,
+              "stdin_sha256": "a91f429fa848c6f938395476fd831f57591b70730ec215fde96265b42aaf67a0",
+              "stdout_sha256": "7c0be6395a8b6ca3f4d1549cef8301662623bcd8bb9af4ef17ec73cb17aba46b"
+            }
+          ],
+          "flags": [
+            "-std=c++20",
+            "-O0"
+          ],
+          "median_wall_ns": 23789641,
+          "peak_bytes": 3735552
+        }
+      }
+    },
+    {
+      "id": 13504,
+      "source": "solutions/extra/13504/library.ez",
+      "source_sha256": "a6d419809996838b95755e3888cf9fa076301a1a7566e25ee7e2c713bdf19571",
+      "source_url": "https://acmicpc.net/problem/13504",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 20,
+        "limit": 1
+      },
+      "modules": {
+        "data": "ad4596d3437f6b9777ba4427d37ba83f473c11ac3efcb49023d625d7340995c9",
+        "algorithm": "f0b6197034d50b128df6e7b21e14a607b9371de180713154067ecceda9a44d89"
+      },
+      "corpus_sha256": "716c6f5b0086947874b40c91f97e3a943bb43379b84454766b34b61c3b447db5",
+      "profiles": {
+        "release": {
+          "correct": true,
+          "cpp_sha256": "4757c5e8a53dff72d2c0d9194a1307458507eec4db4c95e86425df6df1653bf7",
+          "cpp_bytes": 4898,
+          "binary_bytes": 17552,
+          "binary_sha256": "872824a402ef0c0baaac089285ff1e71c68dea8764838d884786002b562fa74e",
+          "build_ns": 2500000543,
+          "limit": [
+            {
+              "wall_ns": 2073027064,
+              "user_us": 1840023,
+              "system_us": 155769,
+              "peak_bytes": 52928512,
+              "stdin_sha256": "9ff263b6f3b5a769e23e8cb39690e436cc1de418140cba2c3ad32b5bfe1e511f",
+              "stdout_sha256": "e04ad6caf64db2c121e583520673d86bf2ee6b2bed10043a381ecace2e1758de"
+            },
+            {
+              "wall_ns": 2257635945,
+              "user_us": 2066605,
+              "system_us": 115884,
+              "peak_bytes": 52883456,
+              "stdin_sha256": "9ff263b6f3b5a769e23e8cb39690e436cc1de418140cba2c3ad32b5bfe1e511f",
+              "stdout_sha256": "e04ad6caf64db2c121e583520673d86bf2ee6b2bed10043a381ecace2e1758de"
+            },
+            {
+              "wall_ns": 2395903615,
+              "user_us": 2186392,
+              "system_us": 125211,
+              "peak_bytes": 52850688,
+              "stdin_sha256": "9ff263b6f3b5a769e23e8cb39690e436cc1de418140cba2c3ad32b5bfe1e511f",
+              "stdout_sha256": "e04ad6caf64db2c121e583520673d86bf2ee6b2bed10043a381ecace2e1758de"
+            }
+          ],
+          "flags": [
+            "-std=c++20",
+            "-O2"
+          ],
+          "median_wall_ns": 2257635945,
+          "peak_bytes": 52928512
+        },
+        "debug": {
+          "correct": true,
+          "cpp_sha256": "b1cc772d93e0d35e98b9cc2cc5705cc32a76bdbf47c5ad7e8ba7c41fd9373517",
+          "cpp_bytes": 5487,
+          "binary_bytes": 36176,
+          "binary_sha256": "142ae6224d4ce679aeb7f11ac1b11b8d617ddf44a3a2de530264fd172dc590af",
+          "build_ns": 2430334277,
+          "limit": [
+            {
+              "wall_ns": 6356897371,
+              "user_us": 6020583,
+              "system_us": 125630,
+              "peak_bytes": 53006336,
+              "stdin_sha256": "9ff263b6f3b5a769e23e8cb39690e436cc1de418140cba2c3ad32b5bfe1e511f",
+              "stdout_sha256": "e04ad6caf64db2c121e583520673d86bf2ee6b2bed10043a381ecace2e1758de"
+            }
+          ],
+          "flags": [
+            "-std=c++20",
+            "-O0"
+          ],
+          "median_wall_ns": 6356897371,
+          "peak_bytes": 53006336
+        }
+      }
+    },
+    {
+      "id": 13547,
+      "source": "solutions/extra/13547/library.ez",
+      "source_sha256": "5d15ad44d03ff084832b79fb4b2bd976ded16560ec2eac79762d59b24067b6d9",
+      "source_url": "https://acmicpc.net/problem/13547",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 20,
+        "limit": 1
+      },
+      "modules": {
+        "data": "ad4596d3437f6b9777ba4427d37ba83f473c11ac3efcb49023d625d7340995c9",
+        "algorithm": "f0b6197034d50b128df6e7b21e14a607b9371de180713154067ecceda9a44d89",
+        "util": "b6cf8ee4e6a8810ac1449aa02a882e00c62d049f41aa4619e2365f1e368e1606"
+      },
+      "corpus_sha256": "7543b85163d0e46449a5dafaba1e6168a96ada21d9a777e1822a0630381b6508",
+      "profiles": {
+        "release": {
+          "correct": true,
+          "cpp_sha256": "8a16de3ec708b6ec160b391e640dc1647b0da2a8848bc3f656fe23d443b4ad49",
+          "cpp_bytes": 9398,
+          "binary_bytes": 21968,
+          "binary_sha256": "551a94372000b63967be21fc9b36f34f012f8e09a2bea0afdd9523a49d692973",
+          "build_ns": 2107904849,
+          "limit": [
+            {
+              "wall_ns": 436444882,
+              "user_us": 410297,
+              "system_us": 9541,
+              "peak_bytes": 9699328,
+              "stdin_sha256": "6daae42b26123009c644c6c1c6c504909f15aa18eb90e46c83d6a04b406b4169",
+              "stdout_sha256": "ac6d5b04507bbfeda23acd6849646fb15ddaa6a524611b3d34f961bbb3e0c3b5"
+            },
+            {
+              "wall_ns": 466492425,
+              "user_us": 434645,
+              "system_us": 9658,
+              "peak_bytes": 9756672,
+              "stdin_sha256": "6daae42b26123009c644c6c1c6c504909f15aa18eb90e46c83d6a04b406b4169",
+              "stdout_sha256": "ac6d5b04507bbfeda23acd6849646fb15ddaa6a524611b3d34f961bbb3e0c3b5"
+            },
+            {
+              "wall_ns": 420757052,
+              "user_us": 377661,
+              "system_us": 29050,
+              "peak_bytes": 9633792,
+              "stdin_sha256": "6daae42b26123009c644c6c1c6c504909f15aa18eb90e46c83d6a04b406b4169",
+              "stdout_sha256": "ac6d5b04507bbfeda23acd6849646fb15ddaa6a524611b3d34f961bbb3e0c3b5"
+            }
+          ],
+          "flags": [
+            "-std=c++20",
+            "-O2"
+          ],
+          "median_wall_ns": 436444882,
+          "peak_bytes": 9756672
+        },
+        "debug": {
+          "correct": true,
+          "cpp_sha256": "af854e2b32b280c2f565c8b2fa98d2695c07f239bde924f5065247f150fbe332",
+          "cpp_bytes": 9988,
+          "binary_bytes": 41056,
+          "binary_sha256": "0d93d9cb4a4afbb8f5c57caf009ca614f88211ed414073c575bdbe0c6d01eb84",
+          "build_ns": 1728772642,
+          "limit": [
+            {
+              "wall_ns": 3508413198,
+              "user_us": 3373621,
+              "system_us": 19333,
+              "peak_bytes": 9703424,
+              "stdin_sha256": "6daae42b26123009c644c6c1c6c504909f15aa18eb90e46c83d6a04b406b4169",
+              "stdout_sha256": "ac6d5b04507bbfeda23acd6849646fb15ddaa6a524611b3d34f961bbb3e0c3b5"
+            }
+          ],
+          "flags": [
+            "-std=c++20",
+            "-O0"
+          ],
+          "median_wall_ns": 3508413198,
+          "peak_bytes": 9703424
+        }
+      }
+    },
+    {
+      "id": 16978,
+      "source": "solutions/extra/16978/library.ez",
+      "source_sha256": "c11b7c5e7cc4150a4b9ac8f55decc1412427e2716eb0c5b41c5a248a417e823e",
+      "source_url": "https://acmicpc.net/problem/16978",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 20,
+        "limit": 1
+      },
+      "modules": {
+        "data": "ad4596d3437f6b9777ba4427d37ba83f473c11ac3efcb49023d625d7340995c9",
+        "algorithm": "f0b6197034d50b128df6e7b21e14a607b9371de180713154067ecceda9a44d89"
+      },
+      "corpus_sha256": "0a825caa5a72867db9f0a0bf2f1292ba17df593f5e13470b35ba920e93e90b6b",
+      "profiles": {
+        "release": {
+          "correct": true,
+          "cpp_sha256": "7d18e81787172db313742edbb532a7f3794cb0c00bdbbaf96f05f2d68c6fcc5d",
+          "cpp_bytes": 6207,
+          "binary_bytes": 21760,
+          "binary_sha256": "0394b963775cb80709ffda2b346df3772cc43c7686b2a2d6ca1c11263289411e",
+          "build_ns": 2388577506,
+          "limit": [
+            {
+              "wall_ns": 106873560,
+              "user_us": 56463,
+              "system_us": 37642,
+              "peak_bytes": 48881664,
+              "stdin_sha256": "9edd0b4092a1c035398a0993d8125e6a206c7a81d04705048bd562c7c42e0c23",
+              "stdout_sha256": "0d4149d4e8211380a7a588fcdcd26d2c8d3f235f09782701f1bf8932f1f23aac"
+            },
+            {
+              "wall_ns": 79922326,
+              "user_us": 67296,
+              "system_us": 9613,
+              "peak_bytes": 48857088,
+              "stdin_sha256": "9edd0b4092a1c035398a0993d8125e6a206c7a81d04705048bd562c7c42e0c23",
+              "stdout_sha256": "0d4149d4e8211380a7a588fcdcd26d2c8d3f235f09782701f1bf8932f1f23aac"
+            },
+            {
+              "wall_ns": 93636533,
+              "user_us": 54450,
+              "system_us": 27225,
+              "peak_bytes": 48926720,
+              "stdin_sha256": "9edd0b4092a1c035398a0993d8125e6a206c7a81d04705048bd562c7c42e0c23",
+              "stdout_sha256": "0d4149d4e8211380a7a588fcdcd26d2c8d3f235f09782701f1bf8932f1f23aac"
+            }
+          ],
+          "flags": [
+            "-std=c++20",
+            "-O2"
+          ],
+          "median_wall_ns": 93636533,
+          "peak_bytes": 48926720
+        },
+        "debug": {
+          "correct": true,
+          "cpp_sha256": "0f2b8a1adf25c8105e8251e7c396f9354446aa63c5b22074100414d26a9fd453",
+          "cpp_bytes": 6456,
+          "binary_bytes": 36632,
+          "binary_sha256": "5d03800da46f7909e610ed43ecbbd4d67e365a49ee4138cf9943e51e65931f16",
+          "build_ns": 2381966882,
+          "limit": [
+            {
+              "wall_ns": 478561971,
+              "user_us": 442144,
+              "system_us": 19650,
+              "peak_bytes": 48795648,
+              "stdin_sha256": "9edd0b4092a1c035398a0993d8125e6a206c7a81d04705048bd562c7c42e0c23",
+              "stdout_sha256": "0d4149d4e8211380a7a588fcdcd26d2c8d3f235f09782701f1bf8932f1f23aac"
+            }
+          ],
+          "flags": [
+            "-std=c++20",
+            "-O0"
+          ],
+          "median_wall_ns": 478561971,
+          "peak_bytes": 48795648
+        }
+      }
+    },
+    {
+      "id": 17474,
+      "source": "solutions/extra/17474/library.ez",
+      "source_sha256": "48cbd64ecf47e6f14f4107ff61d6f62971ced0a8d3b1c72e8c2cfa6cfcca6e3a",
+      "source_url": "https://acmicpc.net/problem/17474",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 20,
+        "limit": 1
+      },
+      "modules": {
+        "advanced": "8ca3a6fa606046be60f566e317209a36b4e8e41a529fc03e12b31eaaaa9345fc"
+      },
+      "corpus_sha256": "308d4e805d5026ebb0d70d14ebfb0f039da7b5e46211233603e0860f873608c8",
+      "profiles": {
+        "release": {
+          "correct": true,
+          "cpp_sha256": "f53e138f10be3ce570432a3f8b9996057a90b9178b61dcfbd09f6f2a96c82d59",
+          "cpp_bytes": 15015,
+          "binary_bytes": 26424,
+          "binary_sha256": "d94b2daa22b80f0ccaed0ba87dcfa83bdb5190d831d202a661815ff88b11e5d5",
+          "build_ns": 2931572588,
+          "limit": [
+            {
+              "wall_ns": 2132820114,
+              "user_us": 1793938,
+              "system_us": 264679,
+              "peak_bytes": 145489920,
+              "stdin_sha256": "861d880d6d9680800eecd1f8eb097dc9d5733abad642ec66c0fe93082f0620d6",
+              "stdout_sha256": "47859e22a02a3e2ec6d67cb1692d37627c66e462fc394454ad8899d0262aa7b1"
+            },
+            {
+              "wall_ns": 1464975437,
+              "user_us": 1254388,
+              "system_us": 154386,
+              "peak_bytes": 145412096,
+              "stdin_sha256": "861d880d6d9680800eecd1f8eb097dc9d5733abad642ec66c0fe93082f0620d6",
+              "stdout_sha256": "47859e22a02a3e2ec6d67cb1692d37627c66e462fc394454ad8899d0262aa7b1"
+            },
+            {
+              "wall_ns": 1660055794,
+              "user_us": 1460432,
+              "system_us": 137221,
+              "peak_bytes": 145297408,
+              "stdin_sha256": "861d880d6d9680800eecd1f8eb097dc9d5733abad642ec66c0fe93082f0620d6",
+              "stdout_sha256": "47859e22a02a3e2ec6d67cb1692d37627c66e462fc394454ad8899d0262aa7b1"
+            }
+          ],
+          "flags": [
+            "-std=c++20",
+            "-O2"
+          ],
+          "median_wall_ns": 1660055794,
+          "peak_bytes": 145489920
+        },
+        "debug": {
+          "correct": true,
+          "cpp_sha256": "0892d49556d0ccaf6c342e994ce1a40281e8a3112fab3e56fcaada27fffbffe9",
+          "cpp_bytes": 16198,
+          "binary_bytes": 46152,
+          "binary_sha256": "69afe3395b2d7e81e15936fa13942e562221931800b7520b203dfd380d9ffda8",
+          "build_ns": 2899826210,
+          "limit": [
+            {
+              "wall_ns": 9958633834,
+              "user_us": 9370183,
+              "system_us": 251938,
+              "peak_bytes": 145424384,
+              "stdin_sha256": "861d880d6d9680800eecd1f8eb097dc9d5733abad642ec66c0fe93082f0620d6",
+              "stdout_sha256": "47859e22a02a3e2ec6d67cb1692d37627c66e462fc394454ad8899d0262aa7b1"
+            }
+          ],
+          "flags": [
+            "-std=c++20",
+            "-O0"
+          ],
+          "median_wall_ns": 9958633834,
+          "peak_bytes": 145424384
+        }
+      }
+    }
+  ],
+  "ezc_sha256": "cb6198263feacec79cf4876a84c9ce92c21f392955df006c9c704d2b9aa93210",
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "script_sha256": "8525efde1ca407b695aa80c4165f5423161fed927e82528b577a635f6b4cfc10",
+  "helpers_sha256": "96efa678c642fce405c7844dc4030714f1c3c3a440d525c8a3c7967eee7d71cd",
+  "launcher_sha256": "ad01d1392d05487c6858f1f11b1f16d58d9cdf0f59e0c735d35b53e9d053b768"
+}
