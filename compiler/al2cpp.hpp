@@ -15,6 +15,7 @@ struct Backend {
 // A fresh emitter owns every compilation's dependency set and temporary IDs.
 class CppEmitter {
     Runtime runtime;
+    bool checked = true;
     std::map<int, string> functions;
     string signature(const ir::Function &f) {
         string text = type(f.result) + " " + functions.at(f.id) + "(";
@@ -68,6 +69,10 @@ class CppEmitter {
         if (e.op == O::Bool)
             return op;
         if (e.op == O::Index) {
+            if (!checked && e.domainIndex >= 0) {
+                const auto array = variable(e.args[0].id);
+                return array + ".v[" + variable(e.domainIndex) + " - " + array + ".lo]";
+            }
             runtime.use("at");
             return variable(e.args[0].id) + ".at(" + expr(e.args[1]) + ", " + line + ")";
         }
@@ -221,6 +226,7 @@ class CppEmitter {
 
   public:
     string generate(const ir::Program &p, bool debug) {
+        checked = debug;
         for (const auto &f : p.functions) {
             string name = "al_fn" + to_string(f.id);
             if (!f.name.starts_with("_") && f.name.find("__") == string::npos)

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <limits>
+#include <map>
 #include <set>
 
 namespace analysis {
@@ -29,21 +30,35 @@ inline void fold(ir::Expr &x) {
     x = {ir::Op::Int, Type::Int, x.span, std::to_string(static_cast<I>(value))};
 }
 
-inline void calls(const ir::Expr &expr, std::vector<int> &todo) {
+using Domains = std::map<int, int>; // read-only induction variable -> array
+inline void inspect(ir::Expr &expr, std::vector<int> &todo, const Domains &domains) {
     if (expr.op == ir::Op::Call)
         todo.push_back(expr.id);
-    for (const auto &arg : expr.args)
-        calls(arg, todo);
+    if (expr.op == ir::Op::Index && expr.args[1].op == ir::Op::Var) {
+        auto found = domains.find(expr.args[1].id);
+        if (found != domains.end() && found->second == expr.args[0].id)
+            expr.domainIndex = found->first;
+    }
+    for (auto &arg : expr.args)
+        inspect(arg, todo, domains);
 }
-inline void visit(ir::Block &block, std::vector<int> &todo, bool optimize) {
+inline void visit(ir::Block &block, std::vector<int> &todo, bool optimize, Domains &domains) {
     for (auto &s : block) {
         for (auto &arg : s.args) {
             if (optimize)
                 fold(arg);
-            calls(arg, todo);
+            inspect(arg, todo, domains);
         }
-        visit(s.body, todo, optimize);
-        visit(s.other, todo, optimize);
+        if (s.kind == ir::Kind::For) {
+            const auto &lo = s.args[0], &hi = s.args[1];
+            if (lo.op == ir::Op::Builtin && hi.op == ir::Op::Builtin && lo.text == "lo" &&
+                hi.text == "end" && lo.args[0].id == hi.args[0].id)
+                domains.emplace(s.id, lo.args[0].id);
+        }
+        visit(s.body, todo, optimize, domains);
+        if (s.kind == ir::Kind::For)
+            domains.erase(s.id);
+        visit(s.other, todo, optimize, domains);
     }
 }
 
@@ -52,12 +67,13 @@ inline void visit(ir::Block &block, std::vector<int> &todo, bool optimize) {
 inline void run(ir::Program &p, bool optimize) {
     std::vector<int> todo;
     std::set<int> reachable;
-    visit(p.main, todo, optimize);
+    Domains domains;
+    visit(p.main, todo, optimize, domains);
     while (!todo.empty()) {
         const int id = todo.back();
         todo.pop_back();
         if (reachable.insert(id).second)
-            visit(p.functions.at(id).body, todo, optimize);
+            visit(p.functions.at(id).body, todo, optimize, domains);
     }
     std::erase_if(p.functions, [&](const ir::Function &f) { return !reachable.contains(f.id); });
 }

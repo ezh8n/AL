@@ -14,6 +14,8 @@ struct Expr {
     std::string text;
     int id = -1;
     std::vector<Expr> args{};
+    // Proof witness: the induction variable bound to this array's exact domain.
+    int domainIndex = -1;
 };
 enum class Kind {
     Read,

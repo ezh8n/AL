@@ -38,6 +38,14 @@ print live()
         assert b"debug_only" not in plain + fast and b"<numeric>" not in plain + fast
         assert b"inline I mul" in plain and b"inline I mul" not in fast and b"14LL" in fast
         assert fast == subprocess.check_output([alc, "export", src, "--target", "cpp", "--opt"])
+        assert plain == subprocess.check_output([alc, "export", src])
+        loop = "a: int[-4..=2] = 0\nfor i in indices(a):\n    a[i] = i\n"
+        assert b"I& at(" not in emit(loop)
+        assert b"I& at(" in emit(loop, "--debug")
+        assert b"I& at(" in emit(loop.replace("a[i]", "a[i+1]"))
+        assert b"I& at(" in emit("b: int[1] = 0\n" + loop.replace("a[i]", "b[i]"))
+        assert b"I& at(" in emit(loop.replace("    a[i]", "    if true:\n        i: int = 10\n        a[i]"))
+        assert b"I& at(" in emit(loop + "i = 100\nprint a[i]\n")
         bad = subprocess.run([alc, "export", src, "--target", "llvm"], capture_output=True)
         assert bad.returncode == 1 and not bad.stdout and b"unsupported target" in bad.stderr
 

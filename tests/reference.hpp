@@ -55,14 +55,14 @@ inline I binary(const std::string &op, I a, I b, int line) {
             throw Failure{line, "integer overflow"};
         return op == "/" ? a / b : a % b;
     }
-    I result;
-    bool overflow;
-    if (op == "+") overflow = __builtin_add_overflow(a, b, &result);
-    else if (op == "-") overflow = __builtin_sub_overflow(a, b, &result);
-    else if (op == "*") overflow = __builtin_mul_overflow(a, b, &result);
+    __int128 result;
+    if (op == "+") result = static_cast<__int128>(a) + b;
+    else if (op == "-") result = static_cast<__int128>(a) - b;
+    else if (op == "*") result = static_cast<__int128>(a) * b;
     else throw std::logic_error("unexpected binary operator " + op);
-    if (overflow) throw Failure{line, "integer overflow"};
-    return result;
+    if (result < std::numeric_limits<I>::min() || result > std::numeric_limits<I>::max())
+        throw Failure{line, "integer overflow"};
+    return static_cast<I>(result);
 }
 
 // Logical coordinates are stored directly so an offset bug in codegen will
