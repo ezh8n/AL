@@ -1,72 +1,52 @@
-# AL 검사 기록 · 2026-12-19
+# AL Core 0.2.0 · M1 검사 기록
 
-## 환경과 원본
+2026-12-19 로컬 검증. 기능 변경의 최종 기준은 `19bc137`이며 `966875b`에서 타입 헤더 줄바꿈을 LF로 통일했다. [이전 보고서](TEST_REPORT_0.1.1.md)에 원본 식별값, Windows 0.1.0·0.1.1 빌드, 시간 초과 후 재시도 및 Rust 앱 검사를 보존했다. 원본 ZIP의 31개 파일은 첫 커밋 `79ff7c8`과 일치한다. 원래 예제·테스트·Studio 소스·Python 도구는 유지했다.
 
-- 로컬은 Windows 11 Home x64 10.0.26300, Intel Core Ultra 5 125H, GCC 15.2.0 (MSYS2 MinGW64, x86_64-w64-mingw32), Python 3.12.10, Rust/Cargo 1.91.1 (x86_64-pc-windows-msvc), Git 2.45.1이다. MSVC 호스트는 Rust 앱에 해당한다. AL의 생성 C++은 GCC로 빌드했다.
-- 원본 `AL-Codex-20261219.zip`의 SHA-256은 `3D348722C7937CC0792F6A14FF6824445757ACD2344C2917BD5F055086D937D8`이다. 첫 커밋 `79ff7c8`의 31개 파일이 압축 파일의 원본과 일치했다. 기존 예제·테스트·Studio 소스와 Python 도구는 바이트 단위로 유지했다.
-- 과거 Linux GCC 14.2.0에서 1,027건 및 교차 검사를 통과했다는 기록은 `git show 79ff7c8:docs/TEST_REPORT.md`로 확인할 수 있다. 이번 Windows 재실행과 구분한다. 원격 CI, Linux·macOS, Clang은 이번에 실행하지 않았다.
+## 순차 전환
 
-## 컴파일러 재현
+|단계와 커밋|실제 확인 결과|
+|---|---|
+|기준 `4a0bd1d`, 설계 `fc538fd`|기존 경로를 WSL2에서 GCC로 빌드해 1,027건과 C++ 대조 20건, 오답 축소·재생을 재현했다. [ADR 0005](adr/0005-m1-pipeline.md)에 전환 순서와 판정 조건을 먼저 기록했다.|
+|위치 `4406a8a`|바이너리 입력, CRLF·EOF·탭·주석·잘못된 바이트 등 정확한 진단 10건과 원본 1,027건, C++ 대조 및 오답 재생 통과. `e74b9bd`에서 비표준 들여쓰기 3건을 추가했다.|
+|AST → Typed HIR → AL IR `1842c55`|구조 검사, CLI 5건, 숫자 39건, 최소 방출 8개와 동일 난수 20쌍, 원본 회귀 및 C++ 대조 통과. 기존 6개 예제의 두 프로필 실행 결과 12개를 이전 경로와 대조했다.|
+|함수·재귀 `6292dd6`|잘못된 서명·캡처·호출·반환 등 18건, 직접 및 상호 재귀를 포함한 네이티브 실행 14건, 위치·원본 회귀와 C++ 대조 통과.|
+|필수 검사 `ff1c254`|두 프로필의 정수 입력·연산, 인덱스, 독립 제출 파일 빌드, 기본 회귀, 두 문제 형식의 로컬 입력 5건 통과.|
+|선택적 최적화 `332995f`|IR·AL2CPP·독립 기대값 대조 60건과 평가 순서·오류·상수 접기 대조 28건 통과. [첫 측정](../benchmarks/results/m1-before-domain/summary.json)에서 음수 도메인의 시간 비율이 1.155배였다.|
+|접근 근거 `766be7d`, 조건문 방출 `19bc137`|같은 배열·같은 읽기 전용 반복자만 검사 생략. 6개 예제의 헤더 및 도우미 목록과 극단 구간 10건을 추가했다. Clang의 중복 괄호 경고를 수정하고 최종 빌드를 재검사했다.|
 
-원본 별도 작업 사본과 수정본에서 각각 빌드했다. Windows의 현재 PowerShell 세션에서만 기존 MSYS2 도구 경로를 추가했다. `make` 대신 동일한 GCC 및 Python 명령을 사용했다.
+## 최종 빌드와 회귀
 
-```powershell
-$env:Path = "C:\msys64\mingw64\bin;" + $env:Path
-New-Item -ItemType Directory -Force build | Out-Null
-g++ -std=c++20 -O2 -Wall -Wextra compiler/alc.cpp -o build/alc.exe
-.\build\alc.exe --version
-python tests/test_compiler.py --alc build/alc.exe
-python tests/test_cpp_oracle.py --alc build/alc.exe
+Windows 11 x64는 MinGW-w64 GCC 15.2.0과 Python 3.12.10, Ubuntu 24.04 x86-64는 WSL2에서 GCC 13.3.0·Clang 18.1.3과 Python 3.12.3을 사용했다. C++20, `-O2`로 부트스트랩과 생성 프로그램을 직접 빌드했다. Windows는 [README의 PowerShell 절차](../README.md), Linux는 각각 새로운 디렉터리에서 다음을 실행했다.
+
+```sh
+make test test-cross CXX=g++
+# 별도 소스 사본에서
+make test test-cross CXX=clang++
 ```
 
-|검사|0.1.0 원본|0.1.1 개발판|
-|---|---|---|
-|부트스트랩 빌드와 버전|통과|통과|
-|기존 컴파일러 검사|1,027/1,027 통과|1,027/1,027 통과|
-|C++ oracle과 비교|Debug 10 + Release 10 통과|Debug 10 + Release 10 통과|
-|seed 32 의도적 WA와 축소 후 재생|통과|통과|
-|[두 문제 형식 로컬 입력](../benchmarks/pilot.py)|5/5|5/5|
+|회귀 항목|Windows GCC|Linux GCC|Linux Clang|
+|---|---:|---:|---:|
+|[토큰 범위·트리·IR 구조](../tests/test_pipeline.cpp)|통과|통과|통과|
+|[기존 회귀](../tests/test_compiler.py)|1,027|1,027|1,027|
+|[외부 C++ 정답기](../tests/test_cpp_oracle.py)|20 + WA 재생|20 + WA 재생|20 + WA 재생|
+|[출력 보호](../tests/test_cli.py) / [행·열 진단](../tests/test_spans.py)|5 / 13|5 / 13|5 / 13|
+|[함수 음성 / 실행](../tests/test_functions.py)|18 / 14|18 / 14|18 / 14|
+|[정수 리터럴·입력](../tests/test_numbers.py)|39|39|39|
+|[최소 번역 단위 / 동일 입력 대조](../tests/test_export.py)|8 / 20쌍|8 / 20쌍|8 / 20쌍|
+|[도달성·상수 접기·오류 순서](../tests/test_optimization.py)|28|28|28|
+|[Release 의존성 / 극단 구간 실행](../tests/test_release.py)|6 / 10|6 / 10|6 / 10|
+|[IR·AL2CPP·Python 차등 검사](../tests/test_differential.py)|60|60|60|
 
-원본 첫 시도에서는 prefix 실행이 2초를 넘겼고 교차 검사의 생성기가 seed 1에서 TLE였다. 다음 시도에서는 g++ 하위 작업이 60초를 넘겼고 교차 검사 중 기대한 반례 메타데이터를 찾지 못했다. Rust 의존성 빌드 작업과 겹쳤으나 원인을 따로 입증하지 않았다. Rust 단위 검사 종료 후 같은 원본으로 재실행했다. 원본 테스트의 시드·검사 횟수·제한 시간은 바꾸지 않았다.
+숫자는 각 검사에서 통과한 수다. 같은 코퍼스를 여러 도구 체인으로 실행했으므로 고유 사례 수를 합산하지 않는다. 기존 1,027건 중 1,000건은 난수 입력이다. C++ 비교는 Debug 10건과 Release 10건이며 의도적 오답은 seed 32에서 `[-7,-11,-1]`을 `[-1]`로 줄인 뒤 같은 실패를 확인한다. Windows에서 [재귀 예제](../examples/recursion.al)를 export 후 직접 컴파일해 입력 6의 출력 `720 1`을 확인했다.
 
-개발판 첫 전체 검사에서도 Debug sum 실행이 2초를 넘겨 중단됐다. 교차 검사와 새 검사를 마친 뒤 기존 컴파일러 검사만 단독 실행하자 1,027건이 통과했다. 테스트 도중의 시간 초과는 재현 환경의 관측값으로 남기며, 대회 문제의 시간 제한 판정으로 해석하지 않는다.
+Linux에서 별도 경로의 GCC와 Clang 빌드로 7개 예제 × 2개 프로필 × 상수 접기 사용·미사용 조합을 생성했다. 28쌍이 바이트 단위로 일치했다. 헤더 줄바꿈 정리 후 GCC·Clang 재빌드 바이너리가 각각 이전과 일치했고, Windows GCC에서는 재빌드 전후 28쌍의 방출 결과가 일치했다.
 
-기존 1,027건은 시드 비교 1,000건, 정상 사례 10건, Debug 오류 7건과 컴파일 오류 10건으로 구성된다. 난수 생성기가 두 프로필에서 순차 진행하므로 같은 입력의 프로필 간 대조는 별도 검사에 추가했다. 교차 검사는 최대 부분배열 합을 독립적인 O(n²) C++ 구현으로 검사한다. 의도적 오답은 `[-7, -11, -1]`에서 `[-1]`로 축소되며 후보 출력은 0, 기준 출력은 −1이다.
+추가로 Linux GCC에서 `-fsanitize=undefined -fno-sanitize-recover=all`을 적용한 C++ 빌드로 `test_release.py`, `test_optimization.py`, `test_differential.py`를 반복했다. 10 + 28 + 60건 모두 통과했다. 유한 검사로 임의의 프로그램이나 스택 고갈, 운영체제의 강제 종료까지 보장할 수는 없다.
 
-## M1 회귀
+## 제출과 성능
 
-원본에서 임시 소스의 상대 표기만 바꾼 `-o`가 원본을 C++로 바꾸고도 0으로 종료했다. `12x`는 12를 읽고 성공했으며 `-09223372036854775808`은 허용되지 않았다. 기존의 유효 입력은 그대로 유지하고 세 동작을 [규범](SPEC.md)에 맞췄다.
+Windows에서 `python benchmarks/pilot.py --alc build/alc.exe`에 해당하는 명령으로 BOJ 1912 형식 3건과 11659 형식 2건을 통과했다. Release 소스 합계는 원본 18,915 → 14,294바이트(24.4% 감소)였다. 0.1.1의 11,416바이트보다 커진 주된 변경은 두 프로필의 오류 처리와 정수 스캐너다. [파일 재생성과 단독 빌드](../tests/test_export.py)는 같은 프로필에서 생성한 바이트와 임시 빈 폴더에서 컴파일한 실행 결과를 비교한다. 각 예제에 허용한 전이 의존성 목록과 실제 목록의 차이는 0개였다. 생략할 수 없는 산술·입력·배열 검사는 남는다.
 
-|명령|검사 내용|결과|
-|---|---|---|
-|`python tests/test_cli.py --alc build/alc.exe`|경로 별칭, 하드 링크, 기존 파일 보존, 잘못된 출력, 성공 경로|5개 테스트 통과, 건너뜀 없음|
-|`python tests/test_numbers.py --alc build/alc.exe`|리터럴 진단 3건, 프로필별 유효 5건·잘못된 토큰 13건|39건 통과|
-|`python tests/test_export.py --alc build/alc.exe`|단언 제거와 타입 검사, 의존성, 재생성, 빈 폴더 빌드, 동일한 난수 입력 20쌍의 독립 계산|통과. 최소 예제 8개를 `-fsyntax-only`로 각각 확인|
+원본 0.1.0 대비 예제별 실행 시간 비율의 중앙값은 **0.486배**로 한도 1.10배 이내다. 개별 예제 중 `negative_domain`만 1.134배로 한도를 넘었다. [측정표와 원시 기록](BENCHMARKS.md)에서 비교군, 분산과 한계를 확인할 수 있다. 이 결과는 M1의 6개 예제에 대한 판단 근거다. 26개 문제 전체 성능, 참가자의 작성·디버깅 비용 및 온라인 AC는 평가하지 않았다.
 
-## 제출 파일 크기
-
-`python benchmarks/pilot.py --alc build/alc.exe`를 각 버전에 대해 실행했다. 원본에는 이 스크립트가 없으므로 개발판에서 `--alc`에 원본 실행 파일 경로를 지정했다. 같은 예제와 플랫폼에서 생성된 Release 파일의 실제 바이트 수다. 줄바꿈 차이가 있는 플랫폼에서는 달라질 수 있다.
-
-|예제|0.1.0|0.1.1|
-|---|---:|---:|
-|gcd|2,948|1,207|
-|kadane|3,280|1,908|
-|multi_case|3,188|1,986|
-|negative_domain|3,076|2,201|
-|prefix|3,588|2,414|
-|sum|2,835|1,700|
-|합계|18,915|11,416|
-
-7,499바이트(39.6%) 감소했다. 이 측정은 제출 소스 길이에 한정된다. 작성 토큰, 실행 시간, 최대 메모리, 작성·디버깅 시간, Nim·손작성 C++와의 성능 비교, 전체 26개 문제의 판정과 온라인 AC는 미측정이다. [검증 계획](BENCHMARKS.md)을 참조한다.
-
-## Rust
-
-최초 `cargo check --workspace --offline`은 eframe 패키지가 캐시에 없어 실패했다. 의존성을 확보한 뒤 원본에서 `cargo check --workspace`와 `cargo test --workspace --offline`을 통과했다. Rust 1.91.1과 호환되는 버전을 우선하도록 Cargo의 `CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS=fallback`을 사용했다. 생성한 `Cargo.lock`을 프로젝트에 반영하고 다음 명령을 실행했다.
-
-```powershell
-cargo check --workspace -j 2 --offline --locked
-cargo test --workspace -j 2 --offline --locked
-cargo build -p al-studio --offline --locked -j 1
-```
-
-세 명령이 모두 성공했다. 단위 테스트는 공백 비교 1건이다. 실제 창에서 편집·저장·샘플 실행·복사를 조작해 보지는 않았다. 이미 준비된 캐시에서의 오프라인 빌드 결과이며, 인터넷 차단 상태의 새 설치나 전체 GUI 작업 흐름 검증은 남아 있다.
+Studio와 스트레스 실행기의 소스는 바꾸지 않았다. 이전 Windows Rust 오프라인 빌드와 단위 테스트의 범위는 [이전 기록](TEST_REPORT_0.1.1.md)을 따른다. 이번 검증에는 실제 GUI 조작, JIT 실행, macOS, MSVC 대상 AL2CPP, 원격 CI 및 온라인 제출이 포함되지 않는다.
