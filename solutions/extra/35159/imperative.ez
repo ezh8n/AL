@@ -4,10 +4,8 @@ cs = 0
 ps = 0
 for i in 0..<len(s):
     x = byte(s,i)
-    if x == 67:
-        cs += 1
-    if x == 80:
-        ps += 1
+    cs += when(x == 67,1,0)
+    ps += when(x == 80,1,0)
 
 if cs < 2 or ps == 0 or cs+ps == len(s):
     print -1
@@ -17,19 +15,13 @@ else:
     before_p = 0
     for i in 0..<len(s):
         x = byte(s,i)
-        if x == 75:
-            answer += before_c+before_p
+        k_cost = before_c+before_p
+        cost = when(x == 75,k_cost,0)
         if x == 67:
             left = before_p
             right = ps-before_p
-            if before_c == 0:
-                answer += left
-            else:
-                if before_c == cs-1:
-                    answer += right
-                else:
-                    answer += min(left,right)
-            before_c += 1
-        if x == 80:
-            before_p += 1
+            cost = when(before_c == 0,left,when(before_c == cs-1,right,min(left,right)))
+        answer += cost
+        before_c += when(x == 67,1,0)
+        before_p += when(x == 80,1,0)
     print answer

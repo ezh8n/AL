@@ -1,0 +1,669 @@
+{
+  "version": 1,
+  "seed": 3515901,
+  "correct": true,
+  "accepted_boj": false,
+  "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+  "ezc": "ezc 0.9.0",
+  "ezc_sha256": "e3d7d9c2c2c4ec9417b57b33992830195b1ae5a7be5fff74d0d3942a34b53f28",
+  "python": "3.12.3",
+  "test_sha256": "d3f83041066159fd267bdd39eb554ba6e72e0b1dd9c1b369281677ca67d4d290",
+  "oracle_sha256": "9eeb4a24cae6158d002bab0fd7cd9bbad33be610a15815c9b3716ed4f2443d17",
+  "results": [
+    {
+      "id": 35159,
+      "batch": {
+        "short": 39,
+        "unreachable": 3189,
+        "bfs": 6612,
+        "random": 160
+      },
+      "batch_input_sha256": "ee53a4c4233baf557784e28177eacd2cf6834d915ebcddf259582a7db9f29934",
+      "batch_output_sha256": "19f1a4d197a55d222ac77bc1c66175a325f7262b2602c7b2d5fea196af09456b",
+      "single": [
+        {
+          "kind": "sample",
+          "length": 4,
+          "sha256": "3280fb3ec633d5ef8e999bd49862b19993ca9e263516f26e30baab95c3b1847d",
+          "answer": 0
+        },
+        {
+          "kind": "sample",
+          "length": 4,
+          "sha256": "8318780a434485264eeb7d1fd2327106c8e7c0699b54261e25e8e59998ff6c7e",
+          "answer": 3
+        },
+        {
+          "kind": "sample",
+          "length": 8,
+          "sha256": "c09ccce8d19763a5b537f789beff7ca538ca6b167ad7b6a7a53c41094b5ce44c",
+          "answer": 5
+        },
+        {
+          "kind": "sample",
+          "length": 22,
+          "sha256": "1eb777036fb8cd240afe910ca761e38c4284111c074fa4ab87b39bc4d60b9f03",
+          "answer": 48
+        },
+        {
+          "kind": "boundary",
+          "length": 4,
+          "sha256": "37c11585915b9ce488a115792994d17fb529b155347bdd483be4c440b1b4ddcd",
+          "answer": 1
+        },
+        {
+          "kind": "boundary",
+          "length": 4,
+          "sha256": "71f42d9e27578464539145d6befbd738eed9ea5ef32e7cc9e1a77c91f978c245",
+          "answer": 1
+        },
+        {
+          "kind": "boundary",
+          "length": 5,
+          "sha256": "245d1e499902601a8ddcddd7fb401198a7e66fd1eaf3f3f31d0192c01ec382dc",
+          "answer": 5
+        },
+        {
+          "kind": "boundary",
+          "length": 10,
+          "sha256": "0359d8b8f8738c61ff2c2aca7587e2b17596b105fe81df2bb5a081e69bbb4fe5",
+          "answer": 21
+        },
+        {
+          "kind": "boundary",
+          "length": 7,
+          "sha256": "e8fdde400dcb281e6df9f7d17f5ade8dacbe732d4ddc38b3edf0466c9eb8fa91",
+          "answer": 2
+        },
+        {
+          "kind": "boundary",
+          "length": 10,
+          "sha256": "c0526c3d6baac6c0158a65e17a6d31d9a1c6cbbd55bd4d49a12b5639ec4c9f8e",
+          "answer": 1
+        },
+        {
+          "kind": "boundary",
+          "length": 4,
+          "sha256": "7732ac18c75f6ee1ff04bd20cc0717becc77c2d693010df5c8a115b9806dd327",
+          "answer": 4
+        },
+        {
+          "kind": "unreachable",
+          "length": 4,
+          "sha256": "bb0423110c09eff0fac8cd5fb76e922a771b9be066ffa3bf672ae4d31b2696c8",
+          "answer": -1
+        },
+        {
+          "kind": "unreachable",
+          "length": 4,
+          "sha256": "bb59a87feb2836e66ea8034f62f4fe9d8e77bcd1d7e4cc89d648f701d3c03031",
+          "answer": -1
+        },
+        {
+          "kind": "unreachable",
+          "length": 4,
+          "sha256": "b5f2b0c4ed382c497a9203dad8715d462ae48c81b7429ff18e7de02e7418620c",
+          "answer": -1
+        },
+        {
+          "kind": "unreachable",
+          "length": 4,
+          "sha256": "d1330492a3c533367df174cf4db86eb7253ac8048db2b39b547e2bd5a16507f8",
+          "answer": -1
+        },
+        {
+          "kind": "scale",
+          "length": 1024,
+          "sha256": "5bb82e220858c0b5eff2a7eff230e1538dbfd74a4cb412ee9fd67d16510cf2b1",
+          "answer": 143456
+        },
+        {
+          "kind": "scale",
+          "length": 4096,
+          "sha256": "456d52dc6851cbc75c536cb3afd21334390f23e8af640a9a3e9bd79ce02cec68",
+          "answer": 2356798
+        },
+        {
+          "kind": "maximum",
+          "length": 1000000,
+          "sha256": "ccfbe3b90225d302657f4fa45a2da67a02530bae1e0619c7cccd95c4eb3f79e6",
+          "answer": 138762777469
+        },
+        {
+          "kind": "maximum",
+          "length": 1000000,
+          "sha256": "54504a5b0baaef4558ebcefb1d2fee50874af2c20f8dc52215f0aaf895d6e59f",
+          "answer": 250000250000
+        },
+        {
+          "kind": "maximum",
+          "length": 1000000,
+          "sha256": "672c0b327498312ac5c281665f858d2ba3cf1a41898db24a6562d520315aa064",
+          "answer": 0
+        },
+        {
+          "kind": "maximum",
+          "length": 1000000,
+          "sha256": "d5949b0ecb0975d719bb5aa4b1a03b92464a5d6f24b71989ac9cd16602662297",
+          "answer": 1499998
+        }
+      ],
+      "variants": {
+        "reference": {
+          "source_sha256": "479a37ebe6adca2abc7053150699d3b189e79505d1b23b14dd7014a23eb22554",
+          "profiles": {
+            "release": {
+              "batch_cpp_sha256": "020d22c96c782e6dedda0e5f918eddc2e783c0e8470ce0355f4dcf0e91b91712",
+              "cpp_sha256": "479a37ebe6adca2abc7053150699d3b189e79505d1b23b14dd7014a23eb22554",
+              "batch": 10000,
+              "single": {
+                "sample": 4,
+                "boundary": 7,
+                "unreachable": 4,
+                "scale": 2,
+                "maximum": 4
+              }
+            }
+          }
+        },
+        "imperative": {
+          "source_sha256": "531e3ac1238c35967dec6908bc68bd7621ac346ca0c1b55a715589c65abdc285",
+          "profiles": {
+            "release": {
+              "batch_cpp_sha256": "45b9b0d0daea92fe1a07c6f31b31557c3a4c63400c8283a26cfff1c63d6be267",
+              "cpp_sha256": "1e7d9504524855f5a26cf42b3e897c572dd1cffb36487e35e277ef4ff1b57ff5",
+              "batch": 10000,
+              "single": {
+                "sample": 4,
+                "boundary": 7,
+                "unreachable": 4,
+                "scale": 2,
+                "maximum": 4
+              }
+            },
+            "debug": {
+              "batch_cpp_sha256": "8b1b6a6ad4cf063e8f3212b23d015f1bba77d468a22a2d03e412fd636668296e",
+              "cpp_sha256": "eed6f0083acb3777aaa2f94ad73f086450abfa8d1907649a62a9c4ca73b7b81c",
+              "batch": 10000,
+              "single": {
+                "sample": 4,
+                "boundary": 7,
+                "unreachable": 4,
+                "scale": 2,
+                "maximum": 4
+              }
+            }
+          },
+          "explain": {
+            "version": 1,
+            "dp": [],
+            "aggregates": [],
+            "time": "O(N)",
+            "extra_space": "O(1)",
+            "scope": "N = bytes in the input string, excluding input storage and output",
+            "default_int": "i64",
+            "fused_loops": 0
+          }
+        },
+        "declarative": {
+          "source_sha256": "4524541df5d946199bcf6e6a829ae4c1a701b941d607443d1fb06519e3c04dcd",
+          "profiles": {
+            "release": {
+              "batch_cpp_sha256": "3f0ff54eeeeca34cf62597b8aabbf27c0d8fefc9930ddfbd879b0bd034c165f8",
+              "cpp_sha256": "ef3abc04a0acc73375143d4299de136b0647123a0b5c71768fc5e18ea6510352",
+              "batch": 10000,
+              "single": {
+                "sample": 4,
+                "boundary": 7,
+                "unreachable": 4,
+                "scale": 2
+              }
+            },
+            "debug": {
+              "batch_cpp_sha256": "4bdfab9be071eafaaa9d46d54dfd6b2fde88cba769f2aa8b6493bb7cf48ab900",
+              "cpp_sha256": "eb606b506ef982216e2a9e3b44d125d06c5985fca0306cfc34ecc5860ff53bed",
+              "batch": 10000,
+              "single": {
+                "sample": 4,
+                "boundary": 7,
+                "unreachable": 4,
+                "scale": 2
+              }
+            }
+          },
+          "explain": {
+            "version": 1,
+            "dp": [],
+            "aggregates": [
+              {
+                "operation": "count",
+                "requested": "reference",
+                "selected": "reference",
+                "reason": "requested reference traversal",
+                "line": 10,
+                "column": 20,
+                "time": "O(N^2)",
+                "extra_space": "O(1)"
+              },
+              {
+                "operation": "count",
+                "requested": "reference",
+                "selected": "reference",
+                "reason": "requested reference traversal",
+                "line": 11,
+                "column": 20,
+                "time": "O(N^2)",
+                "extra_space": "O(1)"
+              }
+            ],
+            "time": "O(N^2)",
+            "extra_space": "O(1)",
+            "scope": "N = bytes in the input string, excluding input storage and output",
+            "default_int": "i64",
+            "fused_loops": 1
+          }
+        },
+        "prefix": {
+          "source_sha256": "09b1806817c57bff040a78e3b1ca07b7526ae509ec14d4f63711337470527cf2",
+          "profiles": {
+            "release": {
+              "batch_cpp_sha256": "ad70626132d213bc33e2ca065d9b1d899290854c98900f814f1e2e922e26f0d4",
+              "cpp_sha256": "42a0e769ca39d758ac4707714d10bc54f799c6f455fb734fd1bc163c48af9176",
+              "batch": 10000,
+              "single": {
+                "sample": 4,
+                "boundary": 7,
+                "unreachable": 4,
+                "scale": 2,
+                "maximum": 4
+              }
+            },
+            "debug": {
+              "batch_cpp_sha256": "fdff49b88219ee4a143a5eb6271693bcc41de7aaa1a4a266e761225cdf9b9100",
+              "cpp_sha256": "7c736f4d9bfbec8d2d18c92b39a1904fe73bd62a9945fde040b9e2f8fe57ce6c",
+              "batch": 10000,
+              "single": {
+                "sample": 4,
+                "boundary": 7,
+                "unreachable": 4,
+                "scale": 2,
+                "maximum": 4
+              }
+            }
+          },
+          "explain": {
+            "version": 1,
+            "dp": [],
+            "aggregates": [
+              {
+                "operation": "count",
+                "requested": "prefix",
+                "selected": "prefix",
+                "reason": "stable bytes, increasing half-open prefix, pure literal comparison",
+                "line": 10,
+                "column": 20,
+                "time": "O(N)",
+                "extra_space": "O(1)"
+              },
+              {
+                "operation": "count",
+                "requested": "prefix",
+                "selected": "prefix",
+                "reason": "stable bytes, increasing half-open prefix, pure literal comparison",
+                "line": 11,
+                "column": 20,
+                "time": "O(N)",
+                "extra_space": "O(1)"
+              }
+            ],
+            "time": "O(N)",
+            "extra_space": "O(1)",
+            "scope": "N = bytes in the input string, excluding input storage and output",
+            "default_int": "i64",
+            "fused_loops": 1
+          }
+        },
+        "auto": {
+          "source_sha256": "a43f4a6c94fa9411f797286ba5105a81b44cf09342806eed01e5836eb67f5e6a",
+          "profiles": {
+            "release": {
+              "batch_cpp_sha256": "ad70626132d213bc33e2ca065d9b1d899290854c98900f814f1e2e922e26f0d4",
+              "cpp_sha256": "42a0e769ca39d758ac4707714d10bc54f799c6f455fb734fd1bc163c48af9176",
+              "batch": 10000,
+              "single": {
+                "sample": 4,
+                "boundary": 7,
+                "unreachable": 4,
+                "scale": 2,
+                "maximum": 4
+              }
+            },
+            "debug": {
+              "batch_cpp_sha256": "fdff49b88219ee4a143a5eb6271693bcc41de7aaa1a4a266e761225cdf9b9100",
+              "cpp_sha256": "7c736f4d9bfbec8d2d18c92b39a1904fe73bd62a9945fde040b9e2f8fe57ce6c",
+              "batch": 10000,
+              "single": {
+                "sample": 4,
+                "boundary": 7,
+                "unreachable": 4,
+                "scale": 2,
+                "maximum": 4
+              }
+            }
+          },
+          "explain": {
+            "version": 1,
+            "dp": [],
+            "aggregates": [
+              {
+                "operation": "count",
+                "requested": "auto",
+                "selected": "prefix",
+                "reason": "stable bytes, increasing half-open prefix, pure literal comparison",
+                "line": 10,
+                "column": 20,
+                "time": "O(N)",
+                "extra_space": "O(1)"
+              },
+              {
+                "operation": "count",
+                "requested": "auto",
+                "selected": "prefix",
+                "reason": "stable bytes, increasing half-open prefix, pure literal comparison",
+                "line": 11,
+                "column": 20,
+                "time": "O(N)",
+                "extra_space": "O(1)"
+              }
+            ],
+            "time": "O(N)",
+            "extra_space": "O(1)",
+            "scope": "N = bytes in the input string, excluding input storage and output",
+            "default_int": "i64",
+            "fused_loops": 1
+          }
+        }
+      }
+    },
+    {
+      "id": 10799,
+      "batch": {
+        "balanced": 2055,
+        "random": 160
+      },
+      "batch_input_sha256": "ae1dd4fefde5edf5e545820fdef2a5e988a4022a6a77af90cdd0ad5d08a5ab28",
+      "batch_output_sha256": "e0aa7c068e116fc4a2fa1d262c7f0d5d0d9b24618973b966cebf18838bf9b18c",
+      "single": [
+        {
+          "kind": "sample",
+          "length": 22,
+          "sha256": "ea21becf2bfe17efef66134c4113787c6eb7e98a9d4dd56bee0293c5b2f56d6c",
+          "answer": 17
+        },
+        {
+          "kind": "sample",
+          "length": 26,
+          "sha256": "dd977e27c05c1768df8b2cfb2cbb5181684e32e411923e0ddb1a2411bdad060b",
+          "answer": 24
+        },
+        {
+          "kind": "boundary",
+          "length": 4,
+          "sha256": "2193f30a1cf467b88b081bfe8a093c73ab4e46d3350d1e1d1cb841e655276d41",
+          "answer": 2
+        },
+        {
+          "kind": "boundary",
+          "length": 6,
+          "sha256": "b7851839dfe1167026fe40e3cdc5471d3e92fdc3f7a512d8cbd78de1fe08f18a",
+          "answer": 4
+        },
+        {
+          "kind": "boundary",
+          "length": 6,
+          "sha256": "7e3bfe69b8d6f7eb21de78337945ee2055afec6394cbd83b3c960df96bf94f0e",
+          "answer": 3
+        },
+        {
+          "kind": "boundary",
+          "length": 12,
+          "sha256": "d8179dcdd912301a10f939b693942f4e4cfc2e051c5b8d396ad151dc3749efad",
+          "answer": 9
+        },
+        {
+          "kind": "boundary",
+          "length": 8,
+          "sha256": "5bb150f83fcb157e92d2528c56a7df5dc910580f603feba9aa2b20e87dcd822f",
+          "answer": 2
+        },
+        {
+          "kind": "scale",
+          "length": 1024,
+          "sha256": "cb8b7c02b06440c6dc75c9a9a1cdb3b6bc156b0a40510a1eea8d60f6c5adfafa",
+          "answer": 2700
+        },
+        {
+          "kind": "scale",
+          "length": 4096,
+          "sha256": "63c888c7e3e89ebfa468485175fbe3166512d6256097d7f8bf9d21882ceba30a",
+          "answer": 33299
+        },
+        {
+          "kind": "maximum",
+          "length": 100000,
+          "sha256": "32e7f768baff3700a8064d75d3628523050d4745d601aae4739766e9409f7888",
+          "answer": 1314570
+        },
+        {
+          "kind": "maximum",
+          "length": 100000,
+          "sha256": "b154096ff9e424a44611a4d25fc65e7868dbbbea757e4a529bdcb0faac771622",
+          "answer": 625025000
+        },
+        {
+          "kind": "maximum",
+          "length": 100000,
+          "sha256": "02781e44a1d6a701380a41ec823466cf1c752e440996d844e6267f393060d872",
+          "answer": 99998
+        }
+      ],
+      "variants": {
+        "reference": {
+          "source_sha256": "409481d3b9ef0e7bc5f79810f440697fc553b38f89d68f447d60c03803d0a8a9",
+          "profiles": {
+            "release": {
+              "batch_cpp_sha256": "3d3ae8a1172f91e2e875738a0bfdd648a253b4593c872f0ce683ad5dd68688f2",
+              "cpp_sha256": "409481d3b9ef0e7bc5f79810f440697fc553b38f89d68f447d60c03803d0a8a9",
+              "batch": 2215,
+              "single": {
+                "sample": 2,
+                "boundary": 5,
+                "scale": 2,
+                "maximum": 3
+              }
+            }
+          }
+        },
+        "imperative": {
+          "source_sha256": "8757da4c5336b1071f14f292e854c0abafd73ed83f907c794b18341f2ceb532c",
+          "profiles": {
+            "release": {
+              "batch_cpp_sha256": "da999cc8dd273d7ab8adc395bbe009068ec2a989b5098bbcd632ebc1af1ec634",
+              "cpp_sha256": "402bd0f373976604cc60ae6ae342f0d3cdd64316cbb2e96b811210840c033de3",
+              "batch": 2215,
+              "single": {
+                "sample": 2,
+                "boundary": 5,
+                "scale": 2,
+                "maximum": 3
+              }
+            },
+            "debug": {
+              "batch_cpp_sha256": "fececd55edda7d18ae410b00f2dfb3d5af868b8c93cae2271515cf1af3b38b18",
+              "cpp_sha256": "305b96d5c49d589e58970d7a9c6b5acebb739c7121b61541c2216347147426cf",
+              "batch": 2215,
+              "single": {
+                "sample": 2,
+                "boundary": 5,
+                "scale": 2,
+                "maximum": 3
+              }
+            }
+          },
+          "explain": {
+            "version": 1,
+            "dp": [],
+            "aggregates": [],
+            "time": "O(N)",
+            "extra_space": "O(1)",
+            "scope": "N = bytes in the input string, excluding input storage and output",
+            "default_int": "i64",
+            "fused_loops": 0
+          }
+        },
+        "declarative": {
+          "source_sha256": "b1edab0e6158dc32c94228516776ce9b7e47d3c5455b8ae3c944c45f473ff01e",
+          "profiles": {
+            "release": {
+              "batch_cpp_sha256": "3f5e7f4e1f429a827be7c3e77d45030767b4887c93129aee329bb8887b0dbd6a",
+              "cpp_sha256": "b26105df2c51458c03909cac1d1104b47f01dd3b097c7c8fdfb1402e7df27da3",
+              "batch": 2215,
+              "single": {
+                "sample": 2,
+                "boundary": 5,
+                "scale": 2
+              }
+            },
+            "debug": {
+              "batch_cpp_sha256": "52afe1598a48069f1e5b283690d674fa25a3136e59fc10aea38e1982f2fec19a",
+              "cpp_sha256": "b9f08b84bc431d9e470b81c95addf2bff1dd56e43182a2e15c37b3cfe203221b",
+              "batch": 2215,
+              "single": {
+                "sample": 2,
+                "boundary": 5,
+                "scale": 2
+              }
+            }
+          },
+          "explain": {
+            "version": 1,
+            "dp": [],
+            "aggregates": [
+              {
+                "operation": "count",
+                "requested": "reference",
+                "selected": "reference",
+                "reason": "requested reference traversal",
+                "line": 5,
+                "column": 13,
+                "time": "O(N^2)",
+                "extra_space": "O(1)"
+              }
+            ],
+            "time": "O(N^2)",
+            "extra_space": "O(1)",
+            "scope": "N = bytes in the input string, excluding input storage and output",
+            "default_int": "i64",
+            "fused_loops": 0
+          }
+        },
+        "prefix": {
+          "source_sha256": "867fcd943146bcd90e7fcf622ecc448fc8fda2533d822a20a445e67686ce446c",
+          "profiles": {
+            "release": {
+              "batch_cpp_sha256": "0e57e14a410fc77a8020eee6c56eae58e9a74b7ec5bb1da93597155d7fbb37bb",
+              "cpp_sha256": "e9689a9e6d4dbeda6324f233c6f2893d0af55e8c4c53a7bf79aae70c5d37a3f7",
+              "batch": 2215,
+              "single": {
+                "sample": 2,
+                "boundary": 5,
+                "scale": 2,
+                "maximum": 3
+              }
+            },
+            "debug": {
+              "batch_cpp_sha256": "12e05649664a9ae8779aec605cdba1607f9b3900b3f5945598014004998dc32a",
+              "cpp_sha256": "3e36f0556cad8493bdeab12e98d4e8d126e67554ae5bd3e538aa6941803c660d",
+              "batch": 2215,
+              "single": {
+                "sample": 2,
+                "boundary": 5,
+                "scale": 2,
+                "maximum": 3
+              }
+            }
+          },
+          "explain": {
+            "version": 1,
+            "dp": [],
+            "aggregates": [
+              {
+                "operation": "count",
+                "requested": "prefix",
+                "selected": "prefix",
+                "reason": "stable bytes, increasing half-open prefix, pure literal comparison",
+                "line": 5,
+                "column": 13,
+                "time": "O(N)",
+                "extra_space": "O(1)"
+              }
+            ],
+            "time": "O(N)",
+            "extra_space": "O(1)",
+            "scope": "N = bytes in the input string, excluding input storage and output",
+            "default_int": "i64",
+            "fused_loops": 0
+          }
+        },
+        "auto": {
+          "source_sha256": "063bafb8d1e5bb9bb7788c9f43acff4a033743e488c24c322225c3d84d160aab",
+          "profiles": {
+            "release": {
+              "batch_cpp_sha256": "0e57e14a410fc77a8020eee6c56eae58e9a74b7ec5bb1da93597155d7fbb37bb",
+              "cpp_sha256": "e9689a9e6d4dbeda6324f233c6f2893d0af55e8c4c53a7bf79aae70c5d37a3f7",
+              "batch": 2215,
+              "single": {
+                "sample": 2,
+                "boundary": 5,
+                "scale": 2,
+                "maximum": 3
+              }
+            },
+            "debug": {
+              "batch_cpp_sha256": "12e05649664a9ae8779aec605cdba1607f9b3900b3f5945598014004998dc32a",
+              "cpp_sha256": "3e36f0556cad8493bdeab12e98d4e8d126e67554ae5bd3e538aa6941803c660d",
+              "batch": 2215,
+              "single": {
+                "sample": 2,
+                "boundary": 5,
+                "scale": 2,
+                "maximum": 3
+              }
+            }
+          },
+          "explain": {
+            "version": 1,
+            "dp": [],
+            "aggregates": [
+              {
+                "operation": "count",
+                "requested": "auto",
+                "selected": "prefix",
+                "reason": "stable bytes, increasing half-open prefix, pure literal comparison",
+                "line": 5,
+                "column": 13,
+                "time": "O(N)",
+                "extra_space": "O(1)"
+              }
+            ],
+            "time": "O(N)",
+            "extra_space": "O(1)",
+            "scope": "N = bytes in the input string, excluding input storage and output",
+            "default_int": "i64",
+            "fused_loops": 0
+          }
+        }
+      }
+    }
+  ]
+}
