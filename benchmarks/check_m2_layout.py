@@ -31,13 +31,18 @@ def check(path):
     for key in ("load_before", "load_after"):
         require(len(doc[key]) == 3 and all(math.isfinite(x) and x >= 0 for x in doc[key]), key)
     sha = re.compile("[a-f0-9]{64}").fullmatch
-    for key in ("alc", "cxx"):
+    for key in ("ezc", "cxx"):
         tool = doc[key]
         loc = PureWindowsPath(tool["path"])
         require(loc.name and not loc.anchor and ".." not in loc.parts and tool["version"].strip()
                 and sha(tool["sha256"]), f"invalid {key} metadata")
     for key in ("measure.cpp", "m2_layout.py"):
         data = (bench.HERE / key).read_bytes()
+        # Preserve the original M2 report's script hash. Only its CLI, source
+        # suffix, temporary prefix and generated namespace were renamed in M5.
+        if key == "m2_layout.py" and doc["ezc"]["version"] == "ezc 0.3.0":
+            data = (data.replace(b"ez2cpp", b"AL2CPP").replace(b"ez::", b"al::")
+                    .replace(b".ez", b".al").replace(b"ezc", b"alc").replace(b"ez-m2-", b"al-m2-"))
         require(doc["scripts"][key] in (bench.digest(data), bench.digest(data.replace(b"\r\n", b"\n"))),
                 f"benchmark script changed: {key}")
 

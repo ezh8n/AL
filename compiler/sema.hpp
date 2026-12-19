@@ -384,7 +384,7 @@ class Analyzer {
                     auto it = signatures.find(x.merge->text);
                     if (it == signatures.end() || it->second.external || it->second.result != Type::Int ||
                         it->second.types != vector<Type>{Type::Int, Type::Int})
-                        fail(x.merge->span, "expected AL merge function (int, int) -> int");
+                        fail(x.merge->span, "expected ez merge function (int, int) -> int");
                     s.merge = it->second.id;
                     const auto &id = *x.identity;
                     bool negative = id.form == ast::Form::Unary && id.token.text == "-" &&

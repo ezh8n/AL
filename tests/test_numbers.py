@@ -15,10 +15,10 @@ def run(cmd, data=b"", expected=0):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--alc", required=True, type=Path)
+    parser.add_argument("--ezc", required=True, type=Path)
     parser.add_argument("--cxx", default=os.environ.get("CXX", "g++"))
     args = parser.parse_args()
-    alc = args.alc.resolve()
+    ezc = args.ezc.resolve()
     low, high = -(2**63), 2**63 - 1
     valid = [
         (b"0 1", (0, 1)),
@@ -33,17 +33,17 @@ def main():
     cases = 0
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        source, cpp = root / "read.al", root / "read.cpp"
+        source, cpp = root / "read.ez", root / "read.cpp"
         exe = root / ("read.exe" if os.name == "nt" else "read")
         for token in ("09223372036854775808", "-09223372036854775809", "-(9223372036854775808)"):
             source.write_text(f"print {token}\n", encoding="ascii")
-            error = run([alc, "check", source], expected=1)
+            error = run([ezc, "check", source], expected=1)
             assert b"outside int64 range" in error.stderr
             cases += 1
         source.write_text("read x: int\nread a: int[1]\n"
                           "print x, a[0], -009223372036854775808, 00019\n", encoding="ascii")
         for profile in ("--debug", "--release"):
-            run([alc, "emit", source, profile, "-o", cpp])
+            run([ezc, "emit", source, profile, "-o", cpp])
             run([args.cxx, "-std=c++20", "-O2", cpp, "-o", exe])
             for data, (x, y) in valid:
                 got = run([exe], data).stdout.split()

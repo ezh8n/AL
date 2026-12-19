@@ -1,76 +1,76 @@
-# AL2CPP와 C++ 개발 환경
+# ez2cpp와 C++ 개발 환경
 
 ## 실행 경로와 상태
 
-**M3의 공통 실행기는 AL과 독립 C++ 소스를 모두 처리한다.** AL2CPP는 AL 프로그램을 C++20 소스 한 파일로 변환한다. 기존 C++ 소스는 이 변환을 건너뛴다. 두 경로 모두 네이티브 컴파일러로 빌드하고 별도 프로세스에서 실행한다. 현재 채점에 LLVM JIT나 IDE를 설치할 필요는 없다.
+**M3의 공통 실행기는 ez와 독립 C++ 소스를 모두 처리한다.** ez2cpp는 ez 프로그램을 C++20 소스 한 파일로 변환한다. 기존 C++ 소스는 이 변환을 건너뛴다. 두 경로 모두 네이티브 컴파일러로 빌드하고 별도 프로세스에서 실행한다. 현재 채점에 LLVM JIT나 IDE를 설치할 필요는 없다.
 
 |경로|처리|단계|
 |---|---|---|
-|AL AOT|AL2CPP → 단일 C++20 파일 → GCC/Clang 계열 → 실행 파일|M1 백엔드, M3 CLI와 Rust Studio의 AL 샘플 실행|
+|ez AOT|ez2cpp → 단일 C++20 파일 → GCC/Clang 계열 → 실행 파일|M1 백엔드, M3 CLI와 Rust Studio의 ez 샘플 실행|
 |독립 C++ AOT|`.cpp`, `.cc`, `.cxx` → 같은 네이티브 도구 체인|M4 CLI 검사·빌드·로컬 헤더 및 단일 파일 내보내기 지원|
-|AL과 C++ 혼합|명시한 래퍼·로컬 헤더·블록을 한 번역 단위에 조립|M4 AL2CPP 지원|
+|ez와 C++ 혼합|명시한 래퍼·로컬 헤더·블록을 한 번역 단위에 조립|M4 ez2cpp 지원|
 |C++ JIT|Clang-Repl 기반 별도 프로세스에서 증분 실행|M9 설계 결정, 연동·동작 미검증|
 
 기존 [Python 교차 비교](../tests/test_cpp_oracle.py)도 독립 회귀 경로로 유지한다. M3의 빌드와 판정 규약은 [EXECUTION](EXECUTION.md), 실제 검증 범위는 [검사 기록](TEST_REPORT.md)을 따른다.
 
 ## M1 단일 파일의 검증 기준
 
-`alc emit examples/prefix.al --release -o submission.cpp`를 실행한다. 파일 하나만 다른 빈 디렉터리로 옮겨 `g++ -std=c++20 -O2 submission.cpp -o solution`으로 빌드한다. C++ 표준 헤더와 문서화한 `__int128`과 정수 오버플로 내장 함수 확장만 허용한다. 입력·배열 생성 등의 필수 검사는 남기되 사용하지 않는 연산·디버그 단언·추적·생성기·IDE·GPT 의존성을 넣지 않는다. 결과는 같은 소스·프로필에서 경로와 무관하게 재현되어야 한다. [명세](SPEC.md)의 출력 경로 보호를 우선한다.
+`ezc emit examples/prefix.ez --release -o submission.cpp`를 실행한다. 파일 하나만 다른 빈 디렉터리로 옮겨 `g++ -std=c++20 -O2 submission.cpp -o solution`으로 빌드한다. C++ 표준 헤더와 문서화한 `__int128`과 정수 오버플로 내장 함수 확장만 허용한다. 입력·배열 생성 등의 필수 검사는 남기되 사용하지 않는 연산·디버그 단언·추적·생성기·IDE·GPT 의존성을 넣지 않는다. 결과는 같은 소스·프로필에서 경로와 무관하게 재현되어야 한다. [명세](SPEC.md)의 출력 경로 보호를 우선한다.
 
 생성 전 원본 위치와 타입을 검사하고, 프로필에서 실제로 참조하는 도우미 함수와 그 의존성을 결정적 순서로 출력한다. [내보내기 회귀](../tests/test_export.py)와 [교차 비교](../tests/test_cpp_oracle.py)는 서로 다른 질문을 확인한다. 전자는 산출물의 재현성과 독립성을, 후자는 풀이의 결과와 반례 재생을 확인한다. 상세 경계는 [아키텍처](ARCHITECTURE.md)에 둔다.
 
 ## M3 공통 빌드와 실행
 
-[빌드 계층](../compiler/jobs.hpp)은 소스를 읽어 임시 작업 폴더에 번역 단위를 만들고 컴파일러에 인자 배열로 전달한다. `--cxx`에는 실행 파일 하나를 지정한다. C++20과 Release `-O2`가 기본이며 `--debug`는 `-O0`을 사용한다. AL의 Debug 검사와 달리 직접 작성한 C++ 내부에는 AL 검사가 삽입되지 않는다.
+[빌드 계층](../compiler/jobs.hpp)은 소스를 읽어 임시 작업 폴더에 번역 단위를 만들고 컴파일러에 인자 배열로 전달한다. `--cxx`에는 실행 파일 하나를 지정한다. C++20과 Release `-O2`가 기본이며 `--debug`는 `-O0`을 사용한다. ez의 Debug 검사와 달리 직접 작성한 C++ 내부에는 ez 검사가 삽입되지 않는다.
 
 기존 C++ 파일은 원래 소스 폴더를 `-iquote`로 추가해 따옴표 형태의 상대 include를 찾는다. 독립 C++ 빌드의 의존성은 `-MMD`로 수집한다. `build`·`run`에 `--export-cpp`를 주면 로컬 헤더를 펼친 제출본 자체를 빌드하고 성공한 경우에만 저장한다. `check`는 구문과 타입 검사를 하며 `main`을 실행하지 않는다.
 
-예를 들어 [독립 C++ 정답기](../examples/stress_demo/oracle.cpp)와 [AL 풀이](../examples/kadane.al)에 같은 최대 부분배열 합 입력을 줄 수 있다. 아래는 저장소 루트의 POSIX 셸에서 공통 실행기를 사용하는 예다. 세 원소가 모두 음수이므로 두 풀이의 정답은 −1이다.
+예를 들어 [독립 C++ 정답기](../examples/stress_demo/oracle.cpp)와 [ez 풀이](../examples/kadane.ez)에 같은 최대 부분배열 합 입력을 줄 수 있다. 아래는 저장소 루트의 POSIX 셸에서 공통 실행기를 사용하는 예다. 세 원소가 모두 음수이므로 두 풀이의 정답은 −1이다.
 
 ```sh
-printf '3\n-7 -11 -1\n' | build/alc run examples/stress_demo/oracle.cpp --json
-printf '3\n-7 -11 -1\n' | build/alc verify examples/kadane.al --against examples/stress_demo/oracle.cpp --json
+printf '3\n-7 -11 -1\n' | build/ezc run examples/stress_demo/oracle.cpp --json
+printf '3\n-7 -11 -1\n' | build/ezc verify examples/kadane.ez --against examples/stress_demo/oracle.cpp --json
 ```
 
-첫 요청은 기준 출력 없이 실행하여 성공 시 OK, 두 번째 요청은 정답기와 비교하여 일치하면 AC다. `alc build FILE -o PROGRAM`으로 보관한 실행 파일을 `alc run`에 직접 넘기면 재컴파일하지 않는다. 각 명령 안에서 동일한 정규 경로의 소스는 한 번만 빌드하며, 작업 간 장기 캐시는 두지 않는다. [빌드·실행 회귀](../tests/test_jobs.py)는 공백 경로, 입력·출력 경로 충돌, 도구 실패, 시간·메모리·출력 한도와 정확 비교를 다룬다.
+첫 요청은 기준 출력 없이 실행하여 성공 시 OK, 두 번째 요청은 정답기와 비교하여 일치하면 AC다. `ezc build FILE -o PROGRAM`으로 보관한 실행 파일을 `ezc run`에 직접 넘기면 재컴파일하지 않는다. 각 명령 안에서 동일한 정규 경로의 소스는 한 번만 빌드하며, 작업 간 장기 캐시는 두지 않는다. [빌드·실행 회귀](../tests/test_jobs.py)는 공백 경로, 입력·출력 경로 충돌, 도구 실패, 시간·메모리·출력 한도와 정확 비교를 다룬다.
 
 ### 판정·측정·Studio 연결
 
 [실행기](../compiler/runner.hpp)가 자식 프로세스를 관리한다. 풀이의 `wall_us`에 C++ 빌드 시간은 포함되지 않는다. Windows의 Job Object 최대 메모리와 Linux의 RSS는 집계 범위가 다르므로 같은 지표로 합산하지 않는다. 자원 한도와 프로세스 정리는 보안 격리를 보장하지 않는다. 로컬에서 신뢰한 소스, 실행 파일, 도구에만 사용한다.
 
-[Rust 어댑터](../studio/src/runner.rs)는 샘플 실행을 `alc run --json`에 위임한다. 출력·오류를 화면 표시용 문자열로 바꾸기 전 공통 엔진에서 판정한다. Windows에서 [화면 없는 통합 테스트](IDE_DESIGN.md)로 두 프로필, AC·WA·OK·CE 응답과 Release 내보내기를 확인했다. 독립 C++의 편집·실행 화면은 M5에 연결한다.
+[Rust 어댑터](../studio/src/runner.rs)는 샘플 실행을 `ezc run --json`에 위임한다. 출력·오류를 화면 표시용 문자열로 바꾸기 전 공통 엔진에서 판정한다. Windows에서 [화면 없는 통합 테스트](IDE_DESIGN.md)로 두 프로필, AC·WA·OK·CE 응답과 Release 내보내기를 확인했다. 독립 C++의 편집·실행 화면은 M5에 연결한다.
 
 ### 교차 검증과 반례 축소
 
-- M3의 [공통 판정기](../compiler/judge.hpp)는 `verify`에서 단일 입력, `stress`에서 시드 기반 입력을 다룬다. AL2CPP 산출물과 독립 C++을 각각 후보나 정답기로 지정할 수 있다. 두 프로그램은 같은 입력 바이트로 매 사례 새 프로세스에서 실행한다.
+- M3의 [공통 판정기](../compiler/judge.hpp)는 `verify`에서 단일 입력, `stress`에서 시드 기반 입력을 다룬다. ez2cpp 산출물과 독립 C++을 각각 후보나 정답기로 지정할 수 있다. 두 프로그램은 같은 입력 바이트로 매 사례 새 프로세스에서 실행한다.
 - 오답이 나면 `--out`으로 새 폴더에 저장하고 `--shrink`로 [지원하는 입력 구조](SHRINKING.md)와 제약을 유지하며 줄일 수 있다. 생성과 축소에는 후보의 `problem` 선언 또는 `--schema`가 필요하다. C++ 후보에는 외부 명세를 지정한다. 정답기·사용자 판정기의 오류는 후보의 오답과 구분한다. `replay`는 원본과 축소본을 현재 구성으로 다시 검사한다. 기존 Python 도구의 Kadane 시드 32는 해당 생성기에만 적용하며, 엔진 간 비교에는 저장된 입력 바이트를 쓴다.
 - M4에서는 독립 C++과 혼합 프로젝트에도 같은 절차를 적용한다. 팀노트 헤더가 바뀌면 영향을 받는 조합을 다시 빌드한다. 후보와 정답기가 같은 팀노트 구현을 공유하면 그 사실을 표시하고 작은 전수 풀이도 함께 둔다.
-- M5의 Rust 기반 [AL Studio](IDE_DESIGN.md)는 문제별 작업 공간의 AL·C++ 편집기에서 같은 사례, 팀노트, Stress Lab, 반례 탐색기를 연다. 선택한 소스와 헤더의 버전, 입력과 정답기, 시드, 비교 규칙, 축소 예산을 CLI와 공유한다.
+- M5의 Rust 기반 [ez Studio](IDE_DESIGN.md)는 문제별 작업 공간의 ez·C++ 편집기에서 같은 사례, 팀노트, Stress Lab, 반례 탐색기를 연다. 선택한 소스와 헤더의 버전, 입력과 정답기, 시드, 비교 규칙, 축소 예산을 CLI와 공유한다.
 
 ## M4 명시적 상호운용
 
-[혼합 예제](../examples/m4/mixed.al)는 [헤더](../examples/m4/team/search.hpp)의 정렬과 검색 래퍼를 사용한다. 아래 명령은 같은 입력을 혼합 실행과 단일 파일로 각각 확인한다. 두 경로 모두 1부터 센 첫 위치 `3`을 출력한다.
+[혼합 예제](../examples/m4/mixed.ez)는 [헤더](../examples/m4/team/search.hpp)의 정렬과 검색 래퍼를 사용한다. 아래 명령은 같은 입력을 혼합 실행과 단일 파일로 각각 확인한다. 두 경로 모두 1부터 센 첫 위치 `3`을 출력한다.
 
 ```sh
-build/alc check examples/m4/mixed.al --cxx g++
-printf '5 3 8 3 -1 2 3\n' | build/alc run examples/m4/mixed.al
-build/alc export examples/m4/mixed.al --target cpp -o build/submission.cpp
+build/ezc check examples/m4/mixed.ez --cxx g++
+printf '5 3 8 3 -1 2 3\n' | build/ezc run examples/m4/mixed.ez
+build/ezc export examples/m4/mixed.ez --target cpp -o build/submission.cpp
 g++ -std=c++20 -O2 build/submission.cpp -o build/submission
 printf '5 3 8 3 -1 2 3\n' | build/submission
 ```
 
 ### 함수와 소유권
 
-|AL 선언|C++20 값|계약|
+|ez 선언|C++20 값|계약|
 |---|---|---|
 |`int`·`bool`|`std::int64_t`·`bool`|값 전달. 같은 너비라도 `std::int64_t`와 다른 C++ 정수 타입은 거부한다.|
-|`a: int[]`|`al::IntView`|`a.values`는 `std::span<const std::int64_t>`, `a.lo`는 논리 하한이다.|
-|`a: mut int[]`|`al::MutIntView`|원소를 바꿀 수 있는 span이다. `void` 호출문에만 허용하며 같은 호출에서 동일 배열의 다른 뷰를 금지한다.|
+|`a: int[]`|`ez::IntView`|`a.values`는 `std::span<const std::int64_t>`, `a.lo`는 논리 하한이다.|
+|`a: mut int[]`|`ez::MutIntView`|원소를 바꿀 수 있는 span이다. `void` 호출문에만 허용하며 같은 호출에서 동일 배열의 다른 뷰를 금지한다.|
 |`-> void`|`void`|독립 호출문으로 실행한다. 값을 반환하는 외부 함수는 부수 효과가 없어야 한다.|
 
-`import cpp "team/search.hpp"`와 `cpp { ... }`는 최상위 선언이다. 외부 정의는 나타난 순서로 AL 지원 코드 뒤에 놓인다. AL 표현식의 인라인 치환이나 지역 변수 캡처는 지원하지 않는다. `extern cpp fn`은 전역 함수 이름과 서명을 공개한다. AL 타입 검사 후 C++ 컴파일러가 정확한 함수 포인터 타입으로 오버로드를 선택한다. 서명 오류는 `#line`으로 AL 선언 행을 표시한다. 외부 코드 내부의 오류에는 C++ 컴파일러 진단이 포함된다.
+`import cpp "team/search.hpp"`와 `cpp { ... }`는 최상위 선언이다. 외부 정의는 나타난 순서로 ez 지원 코드 뒤에 놓인다. ez 표현식의 인라인 치환이나 지역 변수 캡처는 지원하지 않는다. `extern cpp fn`은 전역 함수 이름과 서명을 공개한다. ez 타입 검사 후 C++ 컴파일러가 정확한 함수 포인터 타입으로 오버로드를 선택한다. 서명 오류는 `#line`으로 ez 선언 행을 표시한다. 외부 코드 내부의 오류에는 C++ 컴파일러 진단이 포함된다.
 
-STL은 래퍼 안에서 사용한다. `std::sort`, `std::lower_bound`, `std::binary_search`와 `std::reverse`를 시험했다. 검색에는 같은 기준으로 정렬된 구간이 필요하다. C++ 컨테이너와 반복자는 AL 값으로 노출하지 않는다. 뷰를 저장하거나 수명을 늘리거나 저장소를 교체하지 않는다. 좌표 변환·경계·정수 범위·예외·순수성은 래퍼의 계약이다. 신뢰한 코드만 사용한다.
+STL은 래퍼 안에서 사용한다. `std::sort`, `std::lower_bound`, `std::binary_search`와 `std::reverse`를 시험했다. 검색에는 같은 기준으로 정렬된 구간이 필요하다. C++ 컨테이너와 반복자는 ez 값으로 노출하지 않는다. 뷰를 저장하거나 수명을 늘리거나 저장소를 교체하지 않는다. 좌표 변환·경계·정수 범위·예외·순수성은 래퍼의 계약이다. 신뢰한 코드만 사용한다.
 
 ### 헤더를 한 파일에 넣는 규칙
 
@@ -83,7 +83,7 @@ STL은 래퍼 안에서 사용한다. `std::sort`, `std::lower_bound`, `std::bin
 
 ## M9 선택형 C++ JIT 결정
 
-**첫 연동 엔진은 Clang-Repl로 선정한다.** LLVM 본류에서 제공하는 증분 컴파일 경로와 별도 작업자에 연결할 수 있는 `clangInterpreter` API가 요구에 맞는다. Cling의 ROOT 전용 기능을 AL의 필수 조건으로 삼을 이유는 작다. [ROOT의 두 프로젝트 관계 설명](https://root.cern/blog/cling-in-llvm/)과 [Clang-Repl의 처리 과정](https://clang.llvm.org/docs/ClangRepl.html)을 근거로 한 설계 결정이다. 두 엔진을 이 프로젝트에서 설치하거나 실행해 비교한 결과는 없다.
+**첫 연동 엔진은 Clang-Repl로 선정한다.** LLVM 본류에서 제공하는 증분 컴파일 경로와 별도 작업자에 연결할 수 있는 `clangInterpreter` API가 요구에 맞는다. Cling의 ROOT 전용 기능을 ez의 필수 조건으로 삼을 이유는 작다. [ROOT의 두 프로젝트 관계 설명](https://root.cern/blog/cling-in-llvm/)과 [Clang-Repl의 처리 과정](https://clang.llvm.org/docs/ClangRepl.html)을 근거로 한 설계 결정이다. 두 엔진을 이 프로젝트에서 설치하거나 실행해 비교한 결과는 없다.
 
 ### 후보 비교
 
@@ -94,7 +94,7 @@ STL은 래퍼 안에서 사용한다. `std::sort`, `std::lower_bound`, `std::bin
 |패키징과 유지보수|설치된 호환 엔진을 재사용하는 경우가 가장 단순하다. 직접 배포하면 LLVM·Clang 버전, 리소스 헤더, C++ 표준 라이브러리와 JIT 런타임의 조합을 관리한다. 라이브러리 API를 쓰는 작업자는 지원 버전별로 다시 빌드하고 시험한다.|[공식 빌드 지침](https://github.com/root-project/cling)은 별도 `cling-latest` LLVM 브랜치와 Cling의 조합을 사용한다. 직접 유지하면 LLVM 버전 갱신 때 그 조합과 추가 패치도 검증해야 한다.|
 |라이선스 검토|[LLVM 라이선스](https://llvm.org/LICENSE.txt)는 Apache 2.0과 LLVM 예외를 명시한다. 선택한 바이너리, 동봉 헤더와 런타임의 고지·재배포 조건을 각각 확인한다.|[Cling 라이선스](https://github.com/root-project/cling/blob/master/LICENSE.TXT)는 UI/NCSAOSL 또는 LGPL 선택지를 명시한다. 선택한 조건과 함께 LLVM·Clang과 별도 구성 요소의 조건도 확인한다.|
 
-표의 Windows 자료는 배포·빌드 사례다. 실제 지원은 아래 검증을 통과한 OS·아키텍처·엔진·표준 라이브러리 조합에만 부여한다. JIT의 MSVC 호환성은 AL2CPP의 `__int128`을 받는 컴파일러 지원 범위와 별개다. 라이선스는 고정한 버전의 파일에서 재확인하고, 외부 배포는 소유자 승인 후에만 진행한다.
+표의 Windows 자료는 배포·빌드 사례다. 실제 지원은 아래 검증을 통과한 OS·아키텍처·엔진·표준 라이브러리 조합에만 부여한다. JIT의 MSVC 호환성은 ez2cpp의 `__int128`을 받는 컴파일러 지원 범위와 별개다. 라이선스는 고정한 버전의 파일에서 재확인하고, 외부 배포는 소유자 승인 후에만 진행한다.
 
 ### 설치 용량의 근거
 
@@ -109,7 +109,7 @@ STL은 래퍼 안에서 사용한다. `std::sort`, `std::lower_bound`, `std::bin
 |MSYS2 CLANG64 [llvm](https://packages.msys2.org/packages/mingw-w64-clang-x86_64-llvm?repo=clang64), 위 합계에서 제외|23.1.8-1|88.26 MB|438.31 MB|
 |conda-forge [cling](https://anaconda.org/channels/conda-forge/packages/cling/files), win-64 단일 패키지|1.2-h3089188_1|61.96 MB|미확인|
 
-MSYS2의 세 패키지에는 JIT 밖의 도구가 들어 있고 CRT, 표준 라이브러리, 헤더 등 추가 의존성이 있다. 별도 `llvm` 패키지는 해당 `clang`의 선택 의존성으로 표시된다. Cling의 다운로드 크기에는 전용 `clangdev` 등 별도 의존성이 빠져 있다. 따라서 두 수치의 비율로 엔진 크기나 우열을 판단할 수 없다. **AL 기본 설치에서 JIT 때문에 추가할 LLVM 구성 요소의 목표는 0개다.** 선택 설치의 실제 추가 용량은 아직 측정하지 않았다.
+MSYS2의 세 패키지에는 JIT 밖의 도구가 들어 있고 CRT, 표준 라이브러리, 헤더 등 추가 의존성이 있다. 별도 `llvm` 패키지는 해당 `clang`의 선택 의존성으로 표시된다. Cling의 다운로드 크기에는 전용 `clangdev` 등 별도 의존성이 빠져 있다. 따라서 두 수치의 비율로 엔진 크기나 우열을 판단할 수 없다. **ez 기본 설치에서 JIT 때문에 추가할 LLVM 구성 요소의 목표는 0개다.** 선택 설치의 실제 추가 용량은 아직 측정하지 않았다.
 
 ### 작업자 경계와 채택 시험
 

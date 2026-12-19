@@ -16,7 +16,7 @@ template<std::integral T> T first(std::span<const T> v){return v.front();}
 int main() {std::array a{k,0}; std::cout<<first<int>(a)<<'\\n';}
 """
     def check(p, ok=True):
-        r=subprocess.run([j.alc,"check",p,"--cxx",j.cxx],capture_output=True,cwd=root,timeout=150)
+        r=subprocess.run([j.ezc,"check",p,"--cxx",j.cxx],capture_output=True,cwd=root,timeout=150)
         assert not r.stdout and (r.returncode==0)==ok, r
         if not ok:
             assert r.stderr
@@ -37,7 +37,7 @@ int main() {std::array a{k,0}; std::cout<<first<int>(a)<<'\\n';}
     assert h.read_text()=="constexpr int k=101;\n"
     profile=j.file("profile.cpp","#ifdef __OPTIMIZE__\n#error optimize\n#endif\nint main(){}\n")
     check(profile,False)
-    subprocess.run([j.alc,"check",profile,"--debug","--cxx",j.cxx],check=True)
+    subprocess.run([j.ezc,"check",profile,"--debug","--cxx",j.cxx],check=True)
     h.unlink()
     check(src,False)
     j.invoke("CE","run",src)

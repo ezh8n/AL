@@ -9,8 +9,8 @@ def main(job):
     run = job.invoke
     demo = ROOT / "examples/stress_demo"
     wrong, right, judge = (job.path / f"{name}.exe" for name in ("wrong", "right", "check"))
-    run("OK", "build", job.file("wrong.al", "print 9"), "-o", wrong)
-    run("OK", "build", job.file("right.al", "print 7"), "-o", right)
+    run("OK", "build", job.file("wrong.ez", "print 9"), "-o", wrong)
+    run("OK", "build", job.file("right.ez", "print 7"), "-o", right)
     rows = {
         "array": ("int[n]", "4 1 2 -3 4"),
         "graph": ("int[m,2]", "3 3 1 2 2 3 1 3"),
@@ -24,7 +24,7 @@ def main(job):
         schema = "problem:\n    n: int in 1..=10\n"
         if kind in ("grid","graph"):
             schema += "    m: int in 1..=10\n"
-        spec=job.file("fields.al",schema + "    a: "+typ+"\nprint n\n")
+        spec=job.file("fields.ez",schema + "    a: "+typ+"\nprint n\n")
         folder=job.path/kind
         args=["--against",right]
         data=(raw+" \t\r\n").encode()
@@ -35,14 +35,14 @@ def main(job):
         assert (folder/"original.in").read_bytes()==data and len(reduced.split())<len(data.split())
         meta=json.loads((folder/"meta.json").read_bytes())
         assert meta["history"] and meta["final"]["verdict"]=="WA" and meta["checks"]
-        subprocess.run([job.alc,"validate",spec],input=reduced,check=True)
+        subprocess.run([job.ezc,"validate",spec],input=reduced,check=True)
         for candidate,verdict in [(wrong,"WA"),(right,"AC")]:
             r=run(verdict,"replay",candidate,*args,"--case",folder)
             assert r["cases"]==2 and r["original"]["verdict"]==r["reduced_result"]["verdict"]==verdict
-    spec=demo/"arrays.al"
+    spec=demo/"arrays.ez"
     original=b"3\n-7 -11 -1\n"
     args=["--schema",spec,"--against",demo/"oracle.cpp","--shrink","array"]
-    r=run("WA","verify",demo/"buggy.al",*args,data=original)
+    r=run("WA","verify",demo/"buggy.ez",*args,data=original)
     root=job.path/r["directory"]
     assert r["builds"]==2 and list(map(int,r["reduced"].split()))==[1,-1]
     assert (root/"expected.txt").read_bytes().strip()==b"-1"
@@ -79,7 +79,7 @@ int main(int,char **v) {
           "--shrink","array","--budget","3")
     root=job.path/r["directory"]
     assert (root/"original.in").read_bytes()==subprocess.check_output(
-        [job.alc,"generate",spec,"--seed","32"])
+        [job.ezc,"generate",spec,"--seed","32"])
     run("AC","replay",right,"--against",right,"--case",root)
     # A smaller input which crashes is not a counterexample to this property.
     changing=job.file("change.cpp", """

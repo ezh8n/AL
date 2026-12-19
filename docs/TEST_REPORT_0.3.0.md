@@ -1,4 +1,4 @@
-# AL Core 0.3.0 · M2 검사 기록
+# ez Core 0.3.0 · M2 검사 기록
 
 2026-12-19 로컬 검증. 기준선은 `294b432`, 최종 컴파일러 코드는 `909d262`, IR 구조와 대조 검사 보강은 `82bf2e6`이다. [M1 검사 기록](TEST_REPORT_0.2.0.md)과 [이전 Windows 감사](TEST_REPORT_0.1.1.md)를 분리해 보존했다. M1에서 추적한 예제, Studio와 Python 스트레스 도구, 원본 컴파일러·C++ 교차 테스트는 유지했다.
 
@@ -11,7 +11,7 @@
 |2. 입력 생성 `8628daf`|Linux GCC로 재빌드했다. 난수 10,000건과 경계 10,000건의 독립 대조·재파싱, 전체 i64 극값과 한도 초과 실패 경로를 검사했다. 스키마, 기존 CLI, 함수 및 C++ 교차 비교를 다시 통과했다.|
 |3. 명목 좌표 `93b66cb`|GCC에서 초기 음성 10건과 네이티브 16건, 생성·스키마·극단 구간·차등·최적화 검사를 통과했다. 이항 내장 함수의 서로 다른 명목 좌표를 거부하도록 보강한 뒤 Clang에서 음성 16건과 네이티브 16건 및 기존 함수 검사를 통과했다.|
 |4. 다차원 `909d262`|GCC에서 정적 거부 9건, 두 프로필 실행 46건, 2차원 생성·재파싱 64건과 기존 영역의 회귀 검사가 통과했다. 동적 원소 구간은 배열 할당 전에 확인하도록 순서를 맞췄다.|
-|5. 최종 대조 `82bf2e6`|필드·규칙·심벌과 원본 위치, IR의 좌표 기원을 직접 확인했다. 46개 다차원 사례를 논리 좌표 기반 평가기로도 실행하고, [grid.al](../examples/grid.al)의 입력 명세·명목 축·배열을 함께 검사했다.|
+|5. 최종 대조 `82bf2e6`|필드·규칙·심벌과 원본 위치, IR의 좌표 기원을 직접 확인했다. 46개 다차원 사례를 논리 좌표 기반 평가기로도 실행하고, [grid.ez](../examples/grid.ez)의 입력 명세·명목 축·배열을 함께 검사했다.|
 
 ## 최종 빌드 및 검사
 
@@ -21,10 +21,10 @@ Windows 11 x64는 MinGW-w64 GCC 15.2.0, Python 3.12.10을 사용했다. Ubuntu 2
 make test test-cross CXX=g++
 # 다른 깨끗한 소스 사본에서
 make test test-cross CXX=clang++
-python3 -B benchmarks/m2_portability.py --alc build/alc
+python3 -B benchmarks/m2_portability.py --ezc build/ezc
 ```
 
-Windows에서는 [README](../README.md)의 GCC 및 Python 명령으로 같은 검사를 수행했다. 기존 `build/alc.exe`를 보존하기 위해 새 바이너리를 `build/alc-m2.exe`로 먼저 검증했다. 구조 검사는 M2용 단언을 추가한 뒤 다시 빌드했다.
+Windows에서는 [README](../README.md)의 GCC 및 Python 명령으로 같은 검사를 수행했다. 기존 `build/ezc.exe`를 보존하기 위해 새 바이너리를 `build/ezc-m2.exe`로 먼저 검증했다. 구조 검사는 M2용 단언을 추가한 뒤 다시 빌드했다.
 
 |검사|Windows GCC|Linux GCC|Linux Clang|
 |---|---:|---:|---:|

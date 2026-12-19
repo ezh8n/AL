@@ -11,3 +11,6 @@ __pycache__/
 *.o
 /.idea/
 /.vscode/
+
+.ez-cases/
+.ez-export/

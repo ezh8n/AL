@@ -1,12 +1,12 @@
 #pragma once
 #include "cpp_source.hpp"
 #include "pipeline.hpp"
-#include "al2cpp.hpp"
+#include "ez2cpp.hpp"
 
 namespace driver {
 namespace fs = std::filesystem;
 
-// C++ definitions accompany a translation. They are never treated as AL
+// C++ definitions accompany a translation. They are never treated as ez
 // instructions or analyzed by the optimizer.
 struct Translation {
     interop::Source source;
@@ -15,7 +15,7 @@ struct Translation {
 
     Translation(const std::string &raw, const fs::path &origin, bool checked, bool optimize)
         : source(interop::extract(raw, origin)), debug(checked) {
-        std::istringstream input(source.al);
+        std::istringstream input(source.ez);
         program = compile_ir(input, debug, optimize);
     }
     bool mixed() const {

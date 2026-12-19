@@ -1,6 +1,6 @@
 cpp {
     #include <algorithm>
-    void sort_values(al::MutIntView a) {
+    void sort_values(ez::MutIntView a) {
         std::sort(a.values.begin(), a.values.end());
     }
 }

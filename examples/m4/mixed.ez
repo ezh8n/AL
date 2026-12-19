@@ -1,6 +1,6 @@
 import cpp "team/search.hpp"
 cpp {
-    std::int64_t first_index(al::IntView a, std::int64_t key) {
+    std::int64_t first_index(ez::IntView a, std::int64_t key) {
         return contains(a, key) ? lower(a, key) : 0;
     }
 }

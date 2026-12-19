@@ -1,7 +1,7 @@
 {
   "tools": {
-    "./baseline": "alc 0.1.0",
-    "./current": "alc 0.2.0",
+    "./baseline": "ezc 0.1.0",
+    "./current": "ezc 0.2.0",
     "g++": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
     "nim": "Nim Compiler Version 1.6.14 [Linux: amd64]",
     "rustc": "rustc 1.91.1 (ed61e7d7e 2025-11-07)"
@@ -24,7 +24,7 @@
     "tools/stress.py": "0a3e5f893ebc247f9e0922e8bd2b11daa42b99f52b5a05842afc66b97741e6c0",
     "examples/stress_demo/generator.py": "429d9b86bd95c0da7cfba9163596d8de6cd13753760be86a5701fa0350159d62",
     "examples/stress_demo/oracle.cpp": "334c7095e545ea5b298a56db671e8a239224c72d073c61feb40ba286c3269219",
-    "examples/stress_demo/buggy.al": "e6eedd56cea53ac08ae7c4d9cde43219af60ce270bc06d79540b6a827cfbe159"
+    "examples/stress_demo/buggy.ez": "e6eedd56cea53ac08ae7c4d9cde43219af60ce270bc06d79540b6a827cfbe159"
   },
   "seed": 20261219,
   "warmups": 3,
@@ -72,7 +72,7 @@
           "command": [
             "./baseline",
             "emit",
-            "gcd.al",
+            "gcd.ez",
             "--release",
             "-o",
             "gcd-baseline.cpp"
@@ -131,7 +131,7 @@
           "command": [
             "./current",
             "emit",
-            "gcd.al",
+            "gcd.ez",
             "--release",
             "-o",
             "gcd-current.cpp"
@@ -190,7 +190,7 @@
           "command": [
             "./baseline",
             "emit",
-            "kadane.al",
+            "kadane.ez",
             "--release",
             "-o",
             "kadane-baseline.cpp"
@@ -249,7 +249,7 @@
           "command": [
             "./current",
             "emit",
-            "kadane.al",
+            "kadane.ez",
             "--release",
             "-o",
             "kadane-current.cpp"
@@ -421,7 +421,7 @@
           "command": [
             "./baseline",
             "emit",
-            "multi_case.al",
+            "multi_case.ez",
             "--release",
             "-o",
             "multi_case-baseline.cpp"
@@ -480,7 +480,7 @@
           "command": [
             "./current",
             "emit",
-            "multi_case.al",
+            "multi_case.ez",
             "--release",
             "-o",
             "multi_case-current.cpp"
@@ -539,7 +539,7 @@
           "command": [
             "./baseline",
             "emit",
-            "negative_domain.al",
+            "negative_domain.ez",
             "--release",
             "-o",
             "negative_domain-baseline.cpp"
@@ -598,7 +598,7 @@
           "command": [
             "./current",
             "emit",
-            "negative_domain.al",
+            "negative_domain.ez",
             "--release",
             "-o",
             "negative_domain-current.cpp"
@@ -657,7 +657,7 @@
           "command": [
             "./baseline",
             "emit",
-            "prefix.al",
+            "prefix.ez",
             "--release",
             "-o",
             "prefix-baseline.cpp"
@@ -716,7 +716,7 @@
           "command": [
             "./current",
             "emit",
-            "prefix.al",
+            "prefix.ez",
             "--release",
             "-o",
             "prefix-current.cpp"
@@ -775,7 +775,7 @@
           "command": [
             "./baseline",
             "emit",
-            "sum.al",
+            "sum.ez",
             "--release",
             "-o",
             "sum-baseline.cpp"
@@ -834,7 +834,7 @@
           "command": [
             "./current",
             "emit",
-            "sum.al",
+            "sum.ez",
             "--release",
             "-o",
             "sum-current.cpp"

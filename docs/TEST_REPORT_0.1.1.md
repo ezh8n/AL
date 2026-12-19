@@ -1,9 +1,9 @@
-# AL 0.1.1 검사 기록 · 2026-12-19
+# ez 0.1.1 검사 기록 · 2026-12-19
 
 ## 환경과 원본
 
-- 로컬은 Windows 11 Home x64 10.0.26300, Intel Core Ultra 5 125H, GCC 15.2.0 (MSYS2 MinGW64, x86_64-w64-mingw32), Python 3.12.10, Rust/Cargo 1.91.1 (x86_64-pc-windows-msvc), Git 2.45.1이다. MSVC 호스트는 Rust 앱에 해당한다. AL의 생성 C++은 GCC로 빌드했다.
-- 원본 `AL-Codex-20261219.zip`의 SHA-256은 `3D348722C7937CC0792F6A14FF6824445757ACD2344C2917BD5F055086D937D8`이다. 첫 커밋 `79ff7c8`의 31개 파일이 압축 파일의 원본과 일치했다. 기존 예제·테스트·Studio 소스와 Python 도구는 바이트 단위로 유지했다.
+- 로컬은 Windows 11 Home x64 10.0.26300, Intel Core Ultra 5 125H, GCC 15.2.0 (MSYS2 MinGW64, x86_64-w64-mingw32), Python 3.12.10, Rust/Cargo 1.91.1 (x86_64-pc-windows-msvc), Git 2.45.1이다. MSVC 호스트는 Rust 앱에 해당한다. ez의 생성 C++은 GCC로 빌드했다.
+- 제공된 원본 ZIP의 SHA-256은 `3D348722C7937CC0792F6A14FF6824445757ACD2344C2917BD5F055086D937D8`이다. 첫 커밋 `79ff7c8`의 31개 파일이 압축 파일의 원본과 일치했다. 기존 예제·테스트·Studio 소스와 Python 도구는 바이트 단위로 유지했다.
 - 과거 Linux GCC 14.2.0에서 1,027건 및 교차 검사를 통과했다는 기록은 `git show 79ff7c8:docs/TEST_REPORT.md`로 확인할 수 있다. 이번 Windows 재실행과 구분한다. 원격 CI, Linux·macOS, Clang은 이번에 실행하지 않았다.
 
 ## 컴파일러 재현
@@ -13,10 +13,10 @@
 ```powershell
 $env:Path = "C:\msys64\mingw64\bin;" + $env:Path
 New-Item -ItemType Directory -Force build | Out-Null
-g++ -std=c++20 -O2 -Wall -Wextra compiler/alc.cpp -o build/alc.exe
-.\build\alc.exe --version
-python tests/test_compiler.py --alc build/alc.exe
-python tests/test_cpp_oracle.py --alc build/alc.exe
+g++ -std=c++20 -O2 -Wall -Wextra compiler/ezc.cpp -o build/ezc.exe
+.\build\ezc.exe --version
+python tests/test_compiler.py --ezc build/ezc.exe
+python tests/test_cpp_oracle.py --ezc build/ezc.exe
 ```
 
 |검사|0.1.0 원본|0.1.1 개발판|
@@ -39,13 +39,13 @@ python tests/test_cpp_oracle.py --alc build/alc.exe
 
 |명령|검사 내용|결과|
 |---|---|---|
-|`python tests/test_cli.py --alc build/alc.exe`|경로 별칭, 하드 링크, 기존 파일 보존, 잘못된 출력, 성공 경로|5개 테스트 통과, 건너뜀 없음|
-|`python tests/test_numbers.py --alc build/alc.exe`|리터럴 진단 3건, 프로필별 유효 5건·잘못된 토큰 13건|39건 통과|
-|`python tests/test_export.py --alc build/alc.exe`|단언 제거와 타입 검사, 의존성, 재생성, 빈 폴더 빌드, 동일한 난수 입력 20쌍의 독립 계산|통과. 최소 예제 8개를 `-fsyntax-only`로 각각 확인|
+|`python tests/test_cli.py --ezc build/ezc.exe`|경로 별칭, 하드 링크, 기존 파일 보존, 잘못된 출력, 성공 경로|5개 테스트 통과, 건너뜀 없음|
+|`python tests/test_numbers.py --ezc build/ezc.exe`|리터럴 진단 3건, 프로필별 유효 5건·잘못된 토큰 13건|39건 통과|
+|`python tests/test_export.py --ezc build/ezc.exe`|단언 제거와 타입 검사, 의존성, 재생성, 빈 폴더 빌드, 동일한 난수 입력 20쌍의 독립 계산|통과. 최소 예제 8개를 `-fsyntax-only`로 각각 확인|
 
 ## 제출 파일 크기
 
-`python benchmarks/pilot.py --alc build/alc.exe`를 각 버전에 대해 실행했다. 원본에는 이 스크립트가 없으므로 개발판에서 `--alc`에 원본 실행 파일 경로를 지정했다. 같은 예제와 플랫폼에서 생성된 Release 파일의 실제 바이트 수다. 줄바꿈 차이가 있는 플랫폼에서는 달라질 수 있다.
+`python benchmarks/pilot.py --ezc build/ezc.exe`를 각 버전에 대해 실행했다. 원본에는 이 스크립트가 없으므로 개발판에서 `--ezc`에 원본 실행 파일 경로를 지정했다. 같은 예제와 플랫폼에서 생성된 Release 파일의 실제 바이트 수다. 줄바꿈 차이가 있는 플랫폼에서는 달라질 수 있다.
 
 |예제|0.1.0|0.1.1|
 |---|---:|---:|
@@ -66,7 +66,7 @@ python tests/test_cpp_oracle.py --alc build/alc.exe
 ```powershell
 cargo check --workspace -j 2 --offline --locked
 cargo test --workspace -j 2 --offline --locked
-cargo build -p al-studio --offline --locked -j 1
+cargo build -p ez-studio --offline --locked -j 1
 ```
 
 세 명령이 모두 성공했다. 단위 테스트는 공백 비교 1건이다. 실제 창에서 편집·저장·샘플 실행·복사를 조작해 보지는 않았다. 이미 준비된 캐시에서의 오프라인 빌드 결과이며, 인터넷 차단 상태의 새 설치나 전체 GUI 작업 흐름 검증은 남아 있다.

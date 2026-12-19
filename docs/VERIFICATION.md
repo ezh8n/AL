@@ -1,4 +1,4 @@
-# AL 검증과 재현
+# ez 검증과 재현
 
 검증 결과에는 **어떤 입력에서 어떤 가정을 두고 무엇을 확인했는가**가 남아야 한다. 예를 들어 최대 부분배열 합을 검사하려면 빈 부분배열을 허용하는지부터 정해야 한다. [문제 명세 예시](VISION.md)의 최소 길이 1은 생성기와 축소기에도 적용된다. 길이가 0인 입력에서 두 풀이가 다르면 이 문제의 반례로 쓸 수 없다.
 
@@ -10,19 +10,19 @@
 
 ## 이전 Python 도구의 호환 경로
 
-[교차 검증 테스트](../tests/test_cpp_oracle.py)는 `alc`와 C++20 컴파일러로 [Kadane 풀이](../examples/kadane.al)와 [독립적인 구간 전수 풀이](../examples/stress_demo/oracle.cpp)를 빌드한다. 프로젝트 루트에서 Windows는 다음과 같이 실행한다. Linux에서는 실행 파일의 `.exe`를 생략한다.
+[교차 검증 테스트](../tests/test_cpp_oracle.py)는 `ezc`와 C++20 컴파일러로 [Kadane 풀이](../examples/kadane.ez)와 [독립적인 구간 전수 풀이](../examples/stress_demo/oracle.cpp)를 빌드한다. 프로젝트 루트에서 Windows는 다음과 같이 실행한다. Linux에서는 실행 파일의 `.exe`를 생략한다.
 
 ```sh
-python tests/test_cpp_oracle.py --alc build/alc.exe --cxx g++
+python tests/test_cpp_oracle.py --ezc build/ezc.exe --cxx g++
 ```
 
-이 테스트는 Debug와 Release에서 각각 seed 1~10을 검사하고 [일부러 틀린 풀이](../examples/stress_demo/buggy.al)에서 seed 32의 실패를 다시 만든다. `[-7, -11, -1]`을 `[-1]`로 줄여 재실행했을 때 후보는 0, 정답기는 −1을 내야 한다. 실제 환경별 결과는 [검증 기록](STATUS.md)에 둔다.
+이 테스트는 Debug와 Release에서 각각 seed 1~10을 검사하고 [일부러 틀린 풀이](../examples/stress_demo/buggy.ez)에서 seed 32의 실패를 다시 만든다. `[-7, -11, -1]`을 `[-1]`로 줄여 재실행했을 때 후보는 0, 정답기는 −1을 내야 한다. 실제 환경별 결과는 [검증 기록](STATUS.md)에 둔다.
 
 [현재 Python 도구](../tools/stress.py)는 외부 생성기에 시작 seed부터 1씩 증가한 값을 건넨다. 정답기부터 실행하고 성공하면 후보의 출력을 바이트 단위로 공백 분리해 비교한다. 직접 자식의 시간과 표준 출력·오류 파일 크기를 주기적으로 검사한다. 사용자 코드는 신뢰할 수 있는 로컬 파일만 실행한다. 메모리 제한과 자손 프로세스 격리는 미구현이다.
 
 - 후보의 첫 실패 때 새 폴더에 `original.in`, `reduced.in`, `expected.txt`, `actual.txt`, `stderr.txt`, `meta.json`을 쓴다. 교차 검증 테스트 자체는 임시 폴더를 사용한다. 계속 보관하려면 `tools/stress.py`를 직접 실행하고 `--out`에 새 폴더 경로를 지정한다.
 - `--shrink array`는 WA에만 적용한다. 첫 정수 n과 뒤따르는 n개 정수의 개수, `--min-n` 하한 및 WA를 확인하며 구간 삭제와 값 축소를 시도한다. 다른 제약은 알지 못한다. 예산은 기본 200회이며 최종 재검사는 별도다. 전체 최소 반례를 보장하지 않는다.
-- 현재 AL에는 Debug `assert`와 경계·산술 검사가 있다. `alc generate`와 `alc validate`는 [ProblemSpec v1](PROBLEM_SPEC.md)으로 정수·배열 사례를 처리한다. 언어 내부 검증 블록, 계약, 추적 및 대화형 실행은 [로드맵](ROADMAP.md)의 설계안이다. 현재 문법은 [SPEC](SPEC.md)을 따른다.
+- 현재 ez에는 Debug `assert`와 경계·산술 검사가 있다. `ezc generate`와 `ezc validate`는 [ProblemSpec v1](PROBLEM_SPEC.md)으로 정수·배열 사례를 처리한다. 언어 내부 검증 블록, 계약, 추적 및 대화형 실행은 [로드맵](ROADMAP.md)의 설계안이다. 현재 문법은 [SPEC](SPEC.md)을 따른다.
 
 ## M2–M3 문제 명세에서 판정까지
 

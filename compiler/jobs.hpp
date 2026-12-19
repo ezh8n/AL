@@ -20,7 +20,7 @@ using std::string;
 using std::to_string;
 using std::vector;
 
-inline constexpr char version[] = "0.5.0";
+inline constexpr char version[] = "0.6.0";
 
 // JSON is a display channel. The case files always contain the original bytes.
 inline string quote(const string &s) {
@@ -87,7 +87,7 @@ inline void write(const fs::path &path, const string &bytes) {
 inline fs::path uniqueDir(const fs::path &base) {
     auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
     for (int i = 0; i < 100; ++i) {
-        auto dir = base / ("alc-" + to_string(stamp) + "-" + to_string(i));
+        auto dir = base / ("ezc-" + to_string(stamp) + "-" + to_string(i));
         if (fs::create_directory(dir))
             return dir;
     }
@@ -107,6 +107,27 @@ struct Workspace {
 inline bool sameFile(const fs::path &a, const fs::path &b) {
     return fs::weakly_canonical(fs::absolute(a)) == fs::weakly_canonical(fs::absolute(b)) ||
            (fs::exists(a) && fs::exists(b) && fs::equivalent(a, b));
+}
+
+inline bool isCpp(const fs::path &path) {
+    const auto ext = path.extension();
+    return ext == ".cpp" || ext == ".cc" || ext == ".cxx";
+}
+
+// A retired source must never fall through to the prebuilt program path.
+// Check both the command line spelling and the destination of a symlink.
+inline void requireProgram(const fs::path &file, bool allowBinary, bool schema = false) {
+    auto check = [&](const fs::path &p) {
+        auto ext = p.extension();
+        if (ext == ".al" || ext == ".AL" || ext == ".Al" || ext == ".aL")
+            throw Error("unsupported .al source, expected .ez");
+        if (schema && ext != ".ez")
+            throw Error("--schema requires a .ez source");
+        if (!allowBinary && ext != ".ez" && !isCpp(p))
+            throw Error("expected a .ez or C++ source");
+    };
+    check(file);
+    check(fs::canonical(file));
 }
 
 struct Config {
@@ -194,10 +215,16 @@ struct Config {
         if (cmd == "replay") {
             if (!has("--case"))
                 throw Error("replay requires --case");
-            auto schema = fs::path(get("--case")) / "schema.al";
+            auto schema = fs::path(get("--case")) / "schema.ez";
             if (!has("--schema") && fs::exists(schema))
                 opt["--schema"] = schema.string();
         }
+        requireProgram(source, cmd != "build" && !has("--export-cpp"));
+        for (const auto *role : {"--against", "--checker"})
+            if (has(role))
+                requireProgram(get(role), true);
+        if (has("--schema"))
+            requireProgram(get("--schema"), false, true);
         if (has("--out") && fs::exists(get("--out")))
             throw Error("--out must be a new directory");
         if (has("--budget") && !has("--shrink"))
@@ -233,11 +260,6 @@ struct Failure : Error {
     string verdict, role;
     Failure(string v, string who, const string &message) : Error(message), verdict(v), role(who) {}
 };
-
-inline bool isCpp(const fs::path &path) {
-    const auto ext = path.extension();
-    return ext == ".cpp" || ext == ".cc" || ext == ".cxx";
-}
 
 struct Program {
     fs::path path, exe;
@@ -322,10 +344,10 @@ struct Builds {
         auto stem = work.dir / role;
         p.exe = stem.string() + ".exe";
         const auto ext = path.extension();
-        if (ext != ".al" && !isCpp(path)) {
+        if (ext != ".ez" && !isCpp(path)) {
             if (cfg.cmd == "build" || (role == "candidate" && cfg.has("--export-cpp")) ||
                 !fs::is_regular_file(path))
-                throw Error("expected an AL or C++ source");
+                throw Error("expected an ez or C++ source");
             p.exe = path;
             p.prebuilt = true;
             return p;
@@ -333,7 +355,7 @@ struct Builds {
         p.source = read(path);
         string code = p.source;
         bool debug = cfg.has("--debug");
-        if (ext == ".al") {
+        if (ext == ".ez") {
             try {
                 driver::Translation unit(p.source, path, debug, cfg.has("--opt"));
                 driver::protect(unit.source, cfg.get("-o"));
@@ -341,7 +363,7 @@ struct Builds {
                 code = unit.cpp();
                 if (unit.mixed()) {
                     p.submission = code;
-                    p.schemaSource = std::move(unit.source.al);
+                    p.schemaSource = std::move(unit.source.ez);
                 }
                 p.headers = std::move(unit.source.dependencies);
                 p.spec = std::move(unit.program.spec);
@@ -369,11 +391,11 @@ struct Builds {
             compilerVersion = r.out.substr(0, r.out.find_first_of("\r\n"));
         }
         p.command = {cxx, "-std=c++20", debug ? "-O0" : "-O2"};
-        bool native = ext != ".al" && !(role == "candidate" && cfg.has("--export-cpp"));
+        bool native = ext != ".ez" && !(role == "candidate" && cfg.has("--export-cpp"));
         auto dep = stem.string() + ".d";
         if (native)
             p.command.insert(p.command.end(),
-                             {"-iquote", path.parent_path().string(), "-MMD", "-MF", dep, "-MT", "alc"});
+                             {"-iquote", path.parent_path().string(), "-MMD", "-MF", dep, "-MT", "ezc"});
         p.command.insert(p.command.end(), {cpp, "-o", p.exe.string()});
         ++count;
         auto r = tool(p.command);
@@ -443,7 +465,7 @@ struct Report {
     uint64_t peak = 0;
     string extra;
     string json() const {
-        return "{\"alc\":" + quote(version) + ",\"verdict\":" + quote(verdict) +
+        return "{\"ezc\":" + quote(version) + ",\"verdict\":" + quote(verdict) +
                ",\"role\":" + quote(role) + ",\"stdout\":" + quote(result.out) +
                ",\"stderr\":" + quote(result.err + message) +
                ",\"exit_code\":" + to_string(result.exitCode) + ",\"wall_us\":" + to_string(result.wallUs) +

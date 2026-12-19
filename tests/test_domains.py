@@ -59,24 +59,24 @@ print lo(a), end(a), len(a), sum(other), value, n
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--alc", required=True, type=Path)
+    parser.add_argument("--ezc", required=True, type=Path)
     parser.add_argument("--cxx", default=os.environ.get("CXX", "g++"))
     args = parser.parse_args()
-    alc = args.alc.resolve()
+    ezc = args.ezc.resolve()
     checks = 0
-    with tempfile.TemporaryDirectory(prefix="al-domain-") as tmp:
-        src = Path(tmp) / "domain.al"
+    with tempfile.TemporaryDirectory(prefix="ez-domain-") as tmp:
+        src = Path(tmp) / "domain.ez"
         cpp = Path(tmp) / "domain.cpp"
         exe = Path(tmp) / ("domain.exe" if os.name == "nt" else "domain")
         for tail in REJECT:
             src.write_text(PREFIX + tail + "\n", encoding="ascii")
-            r = subprocess.run([alc, "check", src], capture_output=True, timeout=20)
+            r = subprocess.run([ezc, "check", src], capture_output=True, timeout=20)
             line = len((PREFIX + tail).splitlines())
-            if r.returncode != 1 or not re.match(fr"AL:{line}:[1-9][0-9]*: ".encode(), r.stderr):
+            if r.returncode != 1 or not re.match(fr"ez:{line}:[1-9][0-9]*: ".encode(), r.stderr):
                 raise AssertionError((tail, r.returncode, r.stderr))
         src.write_text(PROGRAM, encoding="ascii")
         for profile in ("--debug", "--release"):
-            subprocess.run([alc, "emit", src, profile, "--opt", "-o", cpp], check=True, timeout=20)
+            subprocess.run([ezc, "emit", src, profile, "--opt", "-o", cpp], check=True, timeout=20)
             subprocess.run([args.cxx, "-std=c++20", "-O2", cpp, "-o", exe], check=True, timeout=90)
             for n, raw, key in [(0, 1, -2), (1, 1, 0), (4, 1, -1), (4, 4, -2),
                                 (3, 0, 0), (3, 4, 0), (3, 2, -3), (3, 2, 1)]:

@@ -5,7 +5,7 @@ from test_jobs import Job, ROOT
 
 def main(job):
     invoke = job.invoke
-    src = ROOT / "examples/problem.al"
+    src = ROOT / "examples/problem.ez"
     cpp = job.file("sum checker.cpp", """
 #include <cstdio>
 int main() {
@@ -20,9 +20,9 @@ int main() {
         assert r["cases"] == 12 and r["builds"] == 2
     r=invoke("AC","stress",src,"--against",src,"--boundary","--trials","5")
     assert r["cases"] == 5 and r["builds"] == 1
-    bad=job.file("incorrect.al","print 123\n")
+    bad=job.file("incorrect.ez","print 123\n")
     for edge in ([],["--boundary"]):
-        cmd = [job.alc, "generate", src, "--count", "2", "--seed", "32", *edge]
+        cmd = [job.ezc, "generate", src, "--count", "2", "--seed", "32", *edge]
         first = subprocess.check_output(cmd).decode().splitlines(keepends=True)[0]
         r=invoke("WA","stress",bad,"--schema",src,"--against",src,"--seed","32",*edge)
         assert r["cases"]==1 and r["input"]==first and r["expected"].strip()!="123"
@@ -33,15 +33,15 @@ int main() {
     err=job.file("error.cpp","int main(){return 37;}")
     r=invoke("TOOL_ERROR","verify",src,"--against",err,data=b"1 0")
     assert r["role"]=="oracle" and "RE" in r["stderr"] and r["cases"]==0
-    r=invoke("TOOL_ERROR","verify",src,"--against",job.file("bad.al","print ???"))
+    r=invoke("TOOL_ERROR","verify",src,"--against",job.file("bad.ez","print ???"))
     assert r["role"]=="oracle"
     invoke("TOOL_ERROR","verify",src)
     invoke("TOOL_ERROR","stress",bad,"--against",cpp)
     invoke("TOOL_ERROR","stress",src,"--against",cpp,"--trials","0")
-    constrained=job.file("small.al","problem:\n    n: int in 2..=2\n    a: int[n]\n    each(a) in 1..=2\nprint sum(a)\n")
+    constrained=job.file("small.ez","problem:\n    n: int in 2..=2\n    a: int[n]\n    each(a) in 1..=2\nprint sum(a)\n")
     r=invoke("AC","stress",src,"--against",cpp,"--schema",constrained,"--trials","3")
     assert r["cases"]==3
-    wrong=job.file("outside.al",constrained.read_text().replace("1..=2","4..=4"))
+    wrong=job.file("outside.ez",constrained.read_text().replace("1..=2","4..=4"))
     r=invoke("TOOL_ERROR","stress",src,"--against",cpp,"--schema",wrong)
     assert r["role"]=="candidate schema" and r["cases"]==0
     print("PASS: oracle attribution, profile pairs, build cache, M2 generation and schema intersection")

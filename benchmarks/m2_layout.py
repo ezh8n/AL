@@ -1,4 +1,4 @@
-"""Linux / WSL2. Compare AL2CPP array layouts with the same compiler and -O2.
+"""Linux / WSL2. Compare ez2cpp array layouts with the same compiler and -O2.
 
 Only the original Release output is timed. A separate, instrumented build checks
 the storage of each generated program. Run only with trusted local compilers.
@@ -92,17 +92,17 @@ def workload(name, h, w):
 
 def instrument(code, name):
     kind = r"Grid\s*<\s*2\s*>" if name == "named_2d" else "Arr"
-    pattern = rf"^\s*al::{kind}\s+(\w+)\s*[{{(]"
+    pattern = rf"^\s*ez::{kind}\s+(\w+)\s*[{{(]"
     found = re.findall(pattern, code, re.MULTILINE)
     body, marker, tail = code.rpartition("return 0;")
     if len(found) != 1 or not marker or tail.strip() != "}":
-        raise ValueError(f"{name}: unexpected AL2CPP layout, review probe")
+        raise ValueError(f"{name}: unexpected ez2cpp layout, review probe")
     return "#include <type_traits>\n" + body + PROBE.replace("CONTAINER", found[0]) + marker + tail
 
 
-def build(directory, alc, cxx, name, shapes):
-    (directory / (name + ".al")).write_text(SOURCES[name], encoding="utf-8")
-    run(directory, alc, "emit", name + ".al", "--release", "-o", name + ".cpp")
+def build(directory, ezc, cxx, name, shapes):
+    (directory / (name + ".ez")).write_text(SOURCES[name], encoding="utf-8")
+    run(directory, ezc, "emit", name + ".ez", "--release", "-o", name + ".cpp")
     code = (directory / (name + ".cpp")).read_text(encoding="utf-8")
     run(directory, cxx, *FLAGS, name + ".cpp", "-o", name)
     (directory / "probe.cpp").write_text(instrument(code, name), encoding="utf-8")
@@ -160,7 +160,7 @@ def summarize(rows, shapes):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--alc", type=Path, required=True)
+    parser.add_argument("--ezc", type=Path, required=True)
     parser.add_argument("--cxx", default="g++")
     parser.add_argument("--out", type=Path, required=True, help="new JSON file")
     parser.add_argument("--quick", action="store_true", help="smoke test only")
@@ -172,7 +172,7 @@ def main():
     if not shutil.which(args.cxx):
         parser.error("C++ compiler not found")
     # Keep argv[0] as clang++ even when it is a symlink to clang.
-    alc, cxx = args.alc.absolute(), Path(shutil.which(args.cxx)).absolute()
+    ezc, cxx = args.ezc.absolute(), Path(shutil.which(args.cxx)).absolute()
     shapes = dimensions(args.quick)
     warmups, samples = (1, 2) if args.quick else (3, 21)
     harness = HERE / "measure.cpp"
@@ -181,15 +181,15 @@ def main():
     report = dict(quick=args.quick, seed=SEED, shapes=shapes, warmups=warmups, samples=samples,
                   kernel=platform.release(), machine=platform.machine(), cpu=cpu,
                   cpus=len(os.sched_getaffinity(0)), python=platform.python_version(),
-                  alc=tool(alc), cxx=tool(cxx), emit_flags=["--release"], cxx_flags=FLAGS,
+                  ezc=tool(ezc), cxx=tool(cxx), emit_flags=["--release"], cxx_flags=FLAGS,
                   scripts={p.name: digest(p.read_bytes()) for p in (Path(__file__), harness)},
                   method="steady_clock fork-to-wait4, fresh process, max RSS, trial<=0 warmup",
-                  comparison="anonymous and named forms built with the same alc",
+                  comparison="anonymous and named forms built with the same ezc",
                   layout="separate probe, row-major [0..size), vector<int64_t>, object excludes payload")
-    with tempfile.TemporaryDirectory(prefix="al-m2-layout-") as scratch:
+    with tempfile.TemporaryDirectory(prefix="ez-m2-layout-") as scratch:
         directory = Path(scratch)
         run(directory, cxx, *FLAGS, harness, "-o", "measure")
-        report["builds"] = {name: build(directory, alc, cxx, name, shapes) for name in SOURCES}
+        report["builds"] = {name: build(directory, ezc, cxx, name, shapes) for name in SOURCES}
         report["load_before"] = os.getloadavg()
         report["runs"] = list(trials(directory, shapes, warmups, samples))
         report["load_after"] = os.getloadavg()

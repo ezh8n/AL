@@ -1,4 +1,4 @@
-# AL Core 0.4.0 · M3 검사 기록
+# ez Core 0.4.0 · M3 검사 기록
 
 2026-12-19 로컬 검증. 기준선은 `0236af8`이며 [M2 기록](TEST_REPORT_0.3.0.md)과 [M1 기록](TEST_REPORT_0.2.0.md)을 보존했다. 최종 실행기·CLI·구조 축소는 `49459b0`, 추가 판정기와 통합 검사 목록은 `a4611ac`, 고정 코퍼스 측정은 `321e09a`에 있다.
 
@@ -28,11 +28,11 @@ Windows 11 x64 MinGW-w64 GCC 15.2.0, WSL2 Ubuntu 24.04 x86-64 GCC 13.3.0과 Clan
 make test test-cross CXX=g++
 # 다른 깨끗한 작업 디렉터리
 make test test-cross CXX=clang++
-python3 -B benchmarks/m2_portability.py --alc build/alc
-python3 -B benchmarks/m3.py --alc build/alc --cxx g++
+python3 -B benchmarks/m2_portability.py --ezc build/ezc
+python3 -B benchmarks/m3.py --ezc build/ezc --cxx g++
 ```
 
-Windows 명령은 [README](../README.md)에 있다. Rust 엔진 검사는 `AL_M3_ALC`에 새 CLI의 절대 경로를 설정한 후 `cargo test --workspace --locked --offline -- --ignored`를 실행한다.
+Windows 명령은 [README](../README.md)에 있다. Rust 엔진 검사는 `EZ_M5_EZC`에 새 CLI의 절대 경로를 설정한 후 `cargo test --workspace --locked --offline -- --ignored`를 실행한다.
 
 원본 1,027건, CLI 파일 보호 5건, 소스 위치 13건, 함수 음성 18건·재귀 실행 14건, 정수 39건, 방출·최적화·프로필·차등 검사, 기존 C++ 대조 20건과 단일 실패 회귀를 유지했다. M2에서는 작은 입력 156건 전수, 스키마 거부 18건, 1차원 난수·경계 각 10,000건과 동적 3,072건, 명목 좌표 거부 16건·실행 16건, 다차원 거부 9건·실행 46건과 스키마 64건을 검사했다. [M2 호환성 기준](../benchmarks/results/m2-portability.json)은 줄 끝을 정규화한 방출물 36개와 2차원 난수·경계 각 10,000건의 해시를 사용한다.
 

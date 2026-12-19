@@ -1,4 +1,4 @@
-"""Compare unoptimized AL IR and native AL2CPP against independent expectations."""
+"""Compare unoptimized ez IR and native ez2cpp against independent expectations."""
 import argparse
 import math
 import os
@@ -169,30 +169,30 @@ def check(cmd, profile, data, code, text):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--alc", required=True, type=Path)
+    parser.add_argument("--ezc", required=True, type=Path)
     parser.add_argument("--cxx", default=os.environ.get("CXX", "g++"))
     args = parser.parse_args()
     suffix = ".exe" if os.name == "nt" else ""
     cxx = [args.cxx, "-std=c++20", "-O2", "-Wall", "-Wextra"]
     cases = 0
-    with tempfile.TemporaryDirectory(prefix="al-differential-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="ez-differential-") as tmp:
         root = Path(tmp)
         ref = root / ("reference" + suffix)
         driver = Path(__file__).resolve().with_name("reference.cpp")
         subprocess.run([*cxx, driver, "-o", ref], check=True, timeout=120)
-        src = root / "input.al"
+        src = root / "input.ez"
         src.write_text(SOURCE, encoding="ascii")
         for profile in ("--debug", "--release"):
             cpp = root / "generated.cpp"
             exe = root / (profile[2:] + suffix)
-            subprocess.run([args.alc.resolve(), "emit", src, profile, "--opt", "-o", cpp],
+            subprocess.run([args.ezc.resolve(), "emit", src, profile, "--opt", "-o", cpp],
                            check=True, timeout=20)
             subprocess.run([*cxx, cpp, "-o", exe], check=True, timeout=120)
             for data, code, text in fixtures(profile == "--debug"):
                 check([ref, src, profile], profile, data, code, text)
                 check([exe], profile, data, code, text)
                 cases += 1
-    print(f"PASS: {cases} IR / AL2CPP / Python comparisons (Debug and Release)")
+    print(f"PASS: {cases} IR / ez2cpp / Python comparisons (Debug and Release)")
 
 
 if __name__ == "__main__":

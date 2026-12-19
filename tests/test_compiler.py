@@ -12,24 +12,24 @@ def ok(r):
     return r.stdout
 
 def main():
-    p=argparse.ArgumentParser(); p.add_argument('--alc',required=True); p.add_argument('--cxx',default=os.getenv('CXX','g++')); args=p.parse_args()
-    alc=Path(args.alc).resolve(); rng=random.Random(20261219); cases=0
+    p=argparse.ArgumentParser(); p.add_argument('--ezc',required=True); p.add_argument('--cxx',default=os.getenv('CXX','g++')); args=p.parse_args()
+    ezc=Path(args.ezc).resolve(); rng=random.Random(20261219); cases=0
     with tempfile.TemporaryDirectory() as d:
         d=Path(d); seq=0
         def build(src, debug):
             nonlocal seq
             seq+=1; cpp=d/f'p{seq}.cpp'; exe=d/(f'p{seq}.exe' if os.name=='nt' else f'p{seq}')
             if isinstance(src, str):
-                path=d/f'p{seq}.al'; path.write_text(src,encoding='utf-8')
+                path=d/f'p{seq}.ez'; path.write_text(src,encoding='utf-8')
             else: path=src
-            ok(run([alc,'emit',path,'--debug' if debug else '--release','-o',cpp]))
+            ok(run([ezc,'emit',path,'--debug' if debug else '--release','-o',cpp]))
             ok(run([args.cxx,'-std=c++20','-O2',cpp,'-o',exe],timeout=60))
             return exe
         def check(exe, inp, expected):
             nonlocal cases
             result=run([exe],inp,timeout=2); assert ok(result).split()==str(expected).split(),(inp,expected,result.stdout); cases+=1
         for debug in (False,True):
-            ex={n:build(ROOT/'examples'/f'{n}.al',debug) for n in ('sum','prefix','kadane','negative_domain','gcd','multi_case')}
+            ex={n:build(ROOT/'examples'/f'{n}.ez',debug) for n in ('sum','prefix','kadane','negative_domain','gcd','multi_case')}
             check(ex['sum'],'0\n','0')
             check(ex['multi_case'],'3\n0\n3\n-2 8 1\n1\n5\n','0\n-2 8\n5 5')
             for _ in range(100):
@@ -49,6 +49,6 @@ def main():
             r=run([build(src,True)],''); assert r.returncode==2 and msg in r.stderr,(src,r.stderr); cases+=1
         invalid=[('x = true+2\n','expected int'),('print x\n','unknown variable'),('if 1:\n    print 0\n','expected bool'),('read a: int[3]\n    print 2\n','unexpected indentation'),('for i in 1..=5:\n    i += 1\n','mutable'),('break\n','outside a loop'),('x = 1\nx: int = 2\n','duplicate'),('if true:\n    x = 2\nprint x\n','unknown variable'),('print 9223372036854775808\n','outside int64 range'),('if true:\nprint 1\n','expected indented block')]
         for src,msg in invalid:
-            path=d/'invalid.al';path.write_text(src,encoding='utf-8');r=run([alc,'check',path]);assert r.returncode!=0 and msg in r.stderr,(src,r.stderr);cases+=1
+            path=d/'invalid.ez';path.write_text(src,encoding='utf-8');r=run([ezc,'check',path]);assert r.returncode!=0 and msg in r.stderr,(src,r.stderr);cases+=1
         print(f'PASS: {cases} checks (release + debug + randomized oracle + diagnostics)')
 if __name__=='__main__':main()

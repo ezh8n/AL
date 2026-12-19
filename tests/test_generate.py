@@ -67,7 +67,7 @@ def check_batch(batch, report, boundary):
         raise AssertionError(("coverage", boundary, lengths, elements))
 
 
-def dynamic_ranges(alc, src):
+def dynamic_ranges(ezc, src):
     # A large partial product with a later empty axis is a valid empty grid.
     large = 2**40
     cases = [
@@ -81,14 +81,14 @@ def dynamic_ranges(alc, src):
     for index, (fields, valid) in enumerate(cases):
         src.write_text("problem:\n    " + fields + "\n", encoding="ascii")
         for mode in ([], ["--boundary"]):
-            cmd = [alc, "generate", src, "--count", "512", "--seed", str(2**64-1), *mode]
+            cmd = [ezc, "generate", src, "--count", "512", "--seed", str(2**64-1), *mode]
             if not valid:
                 failed = subprocess.run(cmd, capture_output=True, timeout=60)
                 assert failed.returncode == 1 and not failed.stdout
                 assert b"64 attempts" in failed.stderr and b"case 1" in failed.stderr
                 continue
             batch = run(cmd)
-            run([alc, "validate", src, "--count", "512"], batch)
+            run([ezc, "validate", src, "--count", "512"], batch)
             for row in rows_of(batch, 512):
                 if index == 0:
                     n, m, *a = row
@@ -102,15 +102,15 @@ def dynamic_ranges(alc, src):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--alc", required=True, type=Path)
+    parser.add_argument("--ezc", required=True, type=Path)
     parser.add_argument("--cxx", default=os.environ.get("CXX", "g++"),
                         help="accepted for the common test CLI; no native build required")
-    alc = parser.parse_args().alc.resolve()
-    with tempfile.TemporaryDirectory(prefix="al-generate-") as tmp:
-        src = Path(tmp) / "generator.al"
+    ezc = parser.parse_args().ezc.resolve()
+    with tempfile.TemporaryDirectory(prefix="ez-generate-") as tmp:
+        src = Path(tmp) / "generator.ez"
         src.write_text(PROBLEM, encoding="ascii")
-        generate = [alc, "generate", src]
-        validate = [alc, "validate", src]
+        generate = [ezc, "generate", src]
+        validate = [ezc, "validate", src]
         for boundary in (False, True):
             args = ["--count", str(COUNT)] + (["--boundary"] if boundary else [])
             batch = run([*generate, "--seed", "42", *args])
@@ -140,11 +140,11 @@ def main():
         # generation budget. A truncated or empty successful case is invalid.
         huge = PROBLEM.replace("0..=4", "1000000..=1000000")
         src.write_text(huge, encoding="ascii")
-        run([alc, "check", src])
+        run([ezc, "check", src])
         partial = run([*generate, "--seed", "42", "--count", "1"], fail=True)
         if partial:
             raise AssertionError("over-budget generation emitted a partial case")
-        dynamic_ranges(alc, src)
+        dynamic_ranges(ezc, src)
     print("PASS: 10,000 random + 10,000 boundary cases, replay, stats, int64, budget, 3,072 dynamic cases and 6 expected failures")
 
 

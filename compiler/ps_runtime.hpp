@@ -3,12 +3,12 @@
 #include <string>
 
 namespace backend {
-// Called inside the generated namespace al, after I, die and any required
+// Called inside the generated namespace ez, after I, die and any required
 // arithmetic helpers. No data structure means no shared storage code either.
 inline std::string psRuntime(const std::set<std::string> &used) {
     const bool dsu=used.contains("DSU"), bit=used.contains("Fenwick"), seg=used.contains("SegTree");
     if (!dsu && !bit && !seg) return {};
-    std::string code=R"AL(struct PSStorage {
+    std::string code=R"ez(struct PSStorage {
     I lo, hi;
     std::vector<I> v;
     PSStorage(I a, I b, int line) : lo(a), hi(b) {
@@ -33,8 +33,8 @@ inline std::string psRuntime(const std::set<std::string> &used) {
         if (a<lo || a>b || b>hi) die(line,"invalid range");
     }
 };
-)AL";
-    if (dsu) code+=R"AL(struct DSU : private PSStorage {
+)ez";
+    if (dsu) code+=R"ez(struct DSU : private PSStorage {
     DSU(I a, I b, int line) : PSStorage(a,b,line) { allocate(count(),-1,line); }
 private:
     // Parents are physical indices. Only roots hold negative sizes.
@@ -60,16 +60,16 @@ public:
         return true;
     }
 };
-)AL";
-    if (bit) code+=R"AL(struct Fenwick : private PSStorage {
+)ez";
+    if (bit) code+=R"ez(struct Fenwick : private PSStorage {
     Fenwick(I a, I b, int line) : PSStorage(a,b,line) { allocate(count()+1,0,line); }
     Fenwick(I a, I b, int line, const std::vector<I> &initial) : PSStorage(a,b,line) {
         if (initial.size()!=count()) die(line,"initial length mismatch");
         allocate(count()+1,0,line);
         for (std::size_t i=1; i<v.size(); ++i) {
-            v[i]=al::add(v[i],initial[i-1],line);
+            v[i]=ez::add(v[i],initial[i-1],line);
             const auto p=i+(i & -i);
-            if (p<v.size()) v[p]=al::add(v[p],v[i],line);
+            if (p<v.size()) v[p]=ez::add(v[p],v[i],line);
         }
     }
     void add(I pos, I delta, int line) {
@@ -84,24 +84,24 @@ public:
                 die(line,"integer overflow");
         }
         for (auto i=first; i<v.size(); i+=i & -i)
-            v[i]=al::add(v[i],delta,line);
+            v[i]=ez::add(v[i],delta,line);
     }
     I prefix(I end, int line) const {
         range(lo,end,line);
         I sum=0;
         for (auto i=static_cast<std::size_t>(end-lo); i; i&=i-1)
-            sum=al::add(sum,v[i],line);
+            sum=ez::add(sum,v[i],line);
         return sum;
     }
     I query(I a, I b, int line) const {
         range(a,b,line);
         if (a==b) return 0;
         I left=prefix(a,line);
-        return al::sub(prefix(b,line),left,line);
+        return ez::sub(prefix(b,line),left,line);
     }
 };
-)AL";
-    if (seg) code+=R"AL(template<auto Merge, I Identity>
+)ez";
+    if (seg) code+=R"ez(template<auto Merge, I Identity>
 struct SegTree : private PSStorage {
 private:
     std::size_t base=1;
@@ -141,7 +141,7 @@ public:
         return Merge(left,right,line);
     }
 };
-)AL";
+)ez";
     return code;
 }
 } // namespace backend

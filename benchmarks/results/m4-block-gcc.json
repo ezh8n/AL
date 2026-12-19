@@ -17,9 +17,9 @@
   "arch": "x86_64",
   "kernel": "5.15.167.4-microsoft-standard-WSL2",
   "python": "3.12.3",
-  "alc": "alc 0.5.0",
+  "ezc": "ezc 0.5.0",
   "cxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
-  "alc_sha256": "a992eee7997e73a7ff109da8624933124017b532070309555fdc8694078d0cc3",
+  "ezc_sha256": "a992eee7997e73a7ff109da8624933124017b532070309555fdc8694078d0cc3",
   "meter_sha256": "ad01d1392d05487c6858f1f11b1f16d58d9cdf0f59e0c735d35b53e9d053b768",
   "harness_sha256": "1c345859527f0012dc1a94348946aef92a913c515b07e8886442cc5254568377",
   "stages": {
@@ -182,7 +182,7 @@
       },
       "candidate": {
         "sources": {
-          "block.al": {
+          "block.ez": {
             "bytes": 303,
             "sha256": "9fad88cea8d3c450e98f5dd38daed64514bfd73c7070af012086426b72fa4af8"
           }

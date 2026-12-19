@@ -4,7 +4,7 @@
 
 ## 한 사례를 검증하고 실행하기
 
-[examples/problem.al](../examples/problem.al)은 길이 0~3인 배열을 읽어 합을 출력한다. 길이 0에서는 배열 원소를 읽지 않는다.
+[examples/problem.ez](../examples/problem.ez)는 길이 0~3인 배열을 읽어 합을 출력한다. 길이 0에서는 배열 원소를 읽지 않는다.
 
 ```text
 problem:
@@ -19,10 +19,10 @@ print sum(a)
 다음은 Windows PowerShell 예다. 마지막 프로그램을 빌드하려면 [빌드 환경](../README.md)의 GCC가 필요하다.
 
 ```powershell
-$alc = '.\build\alc.exe'
-& $alc check examples/problem.al
-'3 -2 0 2' | & $alc validate examples/problem.al --stats
-& $alc export examples/problem.al --release --target cpp -o build/problem.cpp
+$ezc = '.\build\ezc.exe'
+& $ezc check examples/problem.ez
+'3 -2 0 2' | & $ezc validate examples/problem.ez --stats
+& $ezc export examples/problem.ez --release --target cpp -o build/problem.cpp
 g++ -std=c++20 -O2 build/problem.cpp -o build/problem.exe
 '3 -2 0 2' | .\build\problem.exe
 ```
@@ -37,7 +37,7 @@ g++ -std=c++20 -O2 build/problem.cpp -o build/problem.exe
 
 ## 입력 선언과 제약식
 
-`problem:`은 AL 실행문과 일반 함수 선언보다 앞에 한 번 둔다. 주석·빈 줄은 무시한다. M4의 `import cpp`, `cpp { ... }`, `extern cpp fn`은 그 앞에도 올 수 있다. 블록 안의 모든 행은 같은 깊이로 들여쓰며 입력 필드가 최소 하나 필요하다. 필드는 한 줄에 하나씩 선언한다. 별도의 `read`와 섞을 수 없으며 조건문이나 반복문 안의 `read`도 거부한다. 기존 `read` 프로그램은 [원래의 입력 규칙](SPEC.md)을 유지한다.
+`problem:`은 ez 실행문과 일반 함수 선언보다 앞에 한 번 둔다. 주석·빈 줄은 무시한다. M4의 `import cpp`, `cpp { ... }`, `extern cpp fn`은 그 앞에도 올 수 있다. 블록 안의 모든 행은 같은 깊이로 들여쓰며 입력 필드가 최소 하나 필요하다. 필드는 한 줄에 하나씩 선언한다. 별도의 `read`와 섞을 수 없으며 조건문이나 반복문 안의 `read`도 거부한다. 기존 `read` 프로그램은 [원래의 입력 규칙](SPEC.md)을 유지한다.
 
 |표기|의미|
 |---|---|
@@ -74,8 +74,8 @@ g++ -std=c++20 -O2 build/problem.cpp -o build/problem.exe
 ## 여러 사례의 생성과 검증
 
 ```text
-alc validate FILE [--count N] [--stats]
-alc generate FILE [--count N] [--seed S] [--boundary]
+ezc validate FILE [--count N] [--stats]
+ezc generate FILE [--count N] [--seed S] [--boundary]
 ```
 
 두 명령은 파일 전체의 구문·타입을 먼저 검사하고 `problem` 블록이 있어야 동작한다. 풀이 본문을 실행하지 않는다. 기본 사례 수는 1, 기본 시드는 1이다. 옵션 값은 부호 없는 십진 정수다. 시드는 0부터 2⁶⁴−1까지, 사례 수는 1 이상 현재 플랫폼의 `size_t` 최댓값 미만이다.
@@ -83,9 +83,9 @@ alc generate FILE [--count N] [--seed S] [--boundary]
 다음은 Linux 셸에서 위 예제의 첫 경계 사례 다섯 개를 생성하고 한 번에 검증하는 방법이다.
 
 ```sh
-build/alc generate examples/problem.al --seed 42 --boundary --count 5
-build/alc generate examples/problem.al --seed 42 --boundary --count 5 |
-    build/alc validate examples/problem.al --count 5 --stats
+build/ezc generate examples/problem.ez --seed 42 --boundary --count 5
+build/ezc generate examples/problem.ez --seed 42 --boundary --count 5 |
+    build/ezc validate examples/problem.ez --count 5 --stats
 ```
 
 첫 명령의 기대 출력은 다음과 같다.
@@ -117,14 +117,14 @@ build/alc generate examples/problem.al --seed 42 --boundary --count 5 |
 
 |단계|검사 범위|실패 결과|
 |---|---|---|
-|`alc check` 등 컴파일 단계|중복·미정의·앞선 참조 규칙 위반, 지원하지 않는 식, 정적 구간·축·상수 산술·단위 오류|표준 오류의 `AL:행:열`과 이유, 종료 1|
-|`alc validate`|현재 스칼라로 결정된 동적 길이·값 범위, 입력 토큰과 사례 수|사례와 해당 필드 또는 입력 끝 오류, 종료 1|
-|`alc generate`|실제 선택한 스칼라로 완성할 수 있는 모양과 생성 한도|시도 소진 시 사례·시드·원인, 종료 1|
+|`ezc check` 등 컴파일 단계|중복·미정의·앞선 참조 규칙 위반, 지원하지 않는 식, 정적 구간·축·상수 산술·단위 오류|표준 오류의 `ez:행:열`과 이유, 종료 1|
+|`ezc validate`|현재 스칼라로 결정된 동적 길이·값 범위, 입력 토큰과 사례 수|사례와 해당 필드 또는 입력 끝 오류, 종료 1|
+|`ezc generate`|실제 선택한 스칼라로 완성할 수 있는 모양과 생성 한도|시도 소진 시 사례·시드·원인, 종료 1|
 |내보낸 C++20 실행|입력, 동적 제약, 배열 크기·할당 및 풀이 실행 오류|런타임 진단, 종료 2|
 
 예를 들어 `n: int in -1..=3`과 `a: int[1..=n]`은 선언 자체를 검사할 수 있다. 실제 n이 0이면 빈 배열이고 −1이면 축이 역전된다. `check`가 성공해도 모든 입력 조합이 유효하다는 뜻은 아니다. 생성·통계 배치가 도중에 실패하면 앞선 사례가 이미 출력되었을 수 있으므로 종료 코드를 확인한다.
 
-[이름 해석기](../compiler/schema.hpp)는 소스의 필드 참조를 선언 순번으로 바꾸고 상수식을 검사한다. [검증기](../compiler/problem_io.hpp)와 생성기는 같은 길이·구간 계산을 사용한다. [IR 변환](../compiler/pipeline.hpp)은 필드 읽기와 최종 입력 끝 검사를 본문 앞에 붙인다. [백엔드](../compiler/al2cpp.hpp)는 필요한 검사만 포함한 C++20을 방출한다. 제출본은 `alc`나 테스트 생성기 없이 실행된다.
+[이름 해석기](../compiler/schema.hpp)는 소스의 필드 참조를 선언 순번으로 바꾸고 상수식을 검사한다. [검증기](../compiler/problem_io.hpp)와 생성기는 같은 길이·구간 계산을 사용한다. [IR 변환](../compiler/pipeline.hpp)은 필드 읽기와 최종 입력 끝 검사를 본문 앞에 붙인다. [백엔드](../compiler/ez2cpp.hpp)는 필요한 검사만 포함한 C++20을 방출한다. 제출본은 `ezc`나 테스트 생성기 없이 실행된다.
 
 **비용**을 볼 때 한 사례의 필드·축·제약식 노드 수 합을 S, 총 입력 또는 출력 바이트 수를 B라고 하자. 검증은 O(S+B) 시간에 순차로 처리한다. 생성은 시도 횟수 A에 대해 기대 O(A·S+B) 시간이다. 넓은 정수 구간에서의 난수 추출은 기대 상수 시간으로 본다. 두 도구 모두 명세와 스칼라·모양, 식 평가 스택에 O(S) 공간을 쓴다. 생성기는 M3부터 실행기와 같은 직렬화 경로를 사용하며 현재 한 건의 출력 바이트 O(B)를 임시로 보관한다. 배치 전체는 보관하지 않는다. 생성된 풀이에서는 입력 배열을 실제로 저장하므로 원소 수에 비례한 메모리가 추가된다.
 
@@ -132,4 +132,4 @@ build/alc generate examples/problem.al --seed 42 --boundary --count 5 |
 
 ## 검증에 연결하기
 
-[실행 명세](EXECUTION.md)에 따라 판정 전에 각 입력을 다시 파싱한다. 한 사례를 생성할 때마다 기존 난수 상태를 이어받는다. 외부 명세로 작은 입력을 생성하더라도 후보 및 AL 정답기의 허용 범위를 각각 검사한다. [축소](SHRINKING.md)에서도 같은 필드·축·값 제약에 명시적인 구조 규칙을 더한다.
+[실행 명세](EXECUTION.md)에 따라 판정 전에 각 입력을 다시 파싱한다. 한 사례를 생성할 때마다 기존 난수 상태를 이어받는다. 외부 명세로 작은 입력을 생성하더라도 후보 및 ez 정답기의 허용 범위를 각각 검사한다. [축소](SHRINKING.md)에서도 같은 필드·축·값 제약에 명시적인 구조 규칙을 더한다.

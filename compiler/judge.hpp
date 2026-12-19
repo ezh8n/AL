@@ -32,7 +32,7 @@ struct Judge {
         if (cfg.has("--schema")) {
             schemaText = read(cfg.get("--schema"));
             driver::Translation schema(schemaText, fs::canonical(cfg.get("--schema")), false, false);
-            schemaText = std::move(schema.source.al);
+            schemaText = std::move(schema.source.ez);
             external = std::move(schema.program.spec);
             if (!external)
                 throw Error("--schema requires a problem block");
@@ -242,7 +242,7 @@ struct Judge {
         try {
             problem::generateCases(*spec, seed, trials, cfg.has("--boundary"), [&](const string &input) {
 #ifdef _WIN32
-                // Match alc generate's native text-mode CRLF on Windows.
+                // Match ezc generate's native text-mode CRLF on Windows.
                 return check(input.substr(0, input.size() - 1) + "\r\n");
 #else
                 return check(input);

@@ -18,26 +18,26 @@ def run(args, **kwargs):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--alc", required=True, type=Path)
+    parser.add_argument("--ezc", required=True, type=Path)
     parser.add_argument("--cxx", default=os.environ.get("CXX", "g++"))
     args = parser.parse_args()
-    alc = args.alc.resolve()
-    with tempfile.TemporaryDirectory(prefix="al-export-") as tmp:
+    ezc = args.ezc.resolve()
+    with tempfile.TemporaryDirectory(prefix="ez-export-") as tmp:
         root = Path(tmp)
-        src, cpp = root / "task.al", root / "task.cpp"
+        src, cpp = root / "task.ez", root / "task.cpp"
 
         def emit(source, profile="--release"):
             src.write_text(source, encoding="ascii")
-            run([alc, "emit", src, profile, "-o", cpp])
+            run([ezc, "emit", src, profile, "-o", cpp])
             return cpp.read_bytes()
 
         simple = emit("assert gcd(2, 3) == 1\nprint 7\n")
-        assert simple == run([alc, "emit", src])
+        assert simple == run([ezc, "emit", src])
         assert b"#include <iostream>" in simple
         for absent in (b"<numeric>", b"gcd", b"assertion", b"debug", b"<vector>", b"__int128"):
             assert absent not in simple, absent
         src.write_text("assert 2\n", encoding="ascii")
-        bad = subprocess.run([alc, "emit", src, "--release"], capture_output=True, timeout=20)
+        bad = subprocess.run([ezc, "emit", src, "--release"], capture_output=True, timeout=20)
         assert bad.returncode == 1 and b"expected bool" in bad.stderr
 
         # Each of these roots needs a different subset of transitive helpers.

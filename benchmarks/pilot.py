@@ -30,19 +30,19 @@ def run(*args, data=b""):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--alc", type=Path, required=True)
+    parser.add_argument("--ezc", type=Path, required=True)
     parser.add_argument("--cxx", default=os.environ.get("CXX", "g++"))
     args = parser.parse_args()
-    alc = args.alc.resolve()
-    print(run(alc, "--version").decode().strip())
+    ezc = args.ezc.resolve()
+    print(run(ezc, "--version").decode().strip())
     with (ROOT / "benchmarks/corpus.csv").open(encoding="utf-8", newline="") as handle:
         problems = {(r["platform"], r["id"]): r for r in csv.DictReader(handle)}
     total = 0
-    with tempfile.TemporaryDirectory(prefix="al-pilot-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="ez-pilot-") as tmp:
         for name in EXAMPLES:
-            src = ROOT / "examples" / (name + ".al")
+            src = ROOT / "examples" / (name + ".ez")
             cpp = Path(tmp) / (name + ".cpp")
-            run(alc, "emit", src, "--release", "-o", cpp)
+            run(ezc, "emit", src, "--release", "-o", cpp)
             size = cpp.stat().st_size
             total += size
             print(f"{name}.cpp {size} bytes")

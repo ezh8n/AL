@@ -9,7 +9,7 @@
 
 namespace interop {
 struct Source {
-    std::string al, cpp;
+    std::string ez, cpp;
     std::vector<std::filesystem::path> dependencies;
 };
 
@@ -323,7 +323,7 @@ struct Bundler {
         // A guard already provided by a system header could silently suppress
         // nested includes that were recorded as unconditional dependencies.
         if (!guard.empty())
-            output.cpp += "\n#ifdef " + guard + "\n#error AL local header guard already defined\n#endif\n";
+            output.cpp += "\n#ifdef " + guard + "\n#error ez local header guard already defined\n#endif\n";
         int depth = 0;
         size_t start = 0;
         for (size_t i = 0; i < rows.size(); ++i) {
@@ -397,7 +397,7 @@ inline Source bundle(const std::string &raw, const std::filesystem::path &origin
 inline Source extract(const std::string &raw, const std::filesystem::path &origin) {
     using namespace detail;
     Bundler b(origin);
-    b.output.al = raw;
+    b.output.ez = raw;
     View s(raw);
     int line = 1;
     for (size_t pos = 0; pos < s.size(); ++line) {
@@ -419,12 +419,12 @@ inline Source extract(const std::string &raw, const std::filesystem::path &origi
             auto last = text.find('"', 1);
             if (!text.starts_with('"') || last == View::npos)
                 fail({line, column}, "expected a quoted local header after import cpp");
-            b.include(text.substr(1, last - 1), b.root, {"AL", line, column});
+            b.include(text.substr(1, last - 1), b.root, {"ez", line, column});
             text = trim(text.substr(last + 1));
         } else {
             auto start = pos + column;
             auto close = start + b.expand(s.substr(start), b.root / origin.filename(),
-                                          {"AL", line, column + 1}, false, true);
+                                          {"ez", line, column + 1}, false, true);
             line += int(std::count(s.begin() + pos, s.begin() + close, '\n'));
             end = std::min(s.find('\n', close), s.size());
             auto last = s.rfind('\n', close);
@@ -438,7 +438,7 @@ inline Source extract(const std::string &raw, const std::filesystem::path &origi
         // Preserve CRLF and byte offsets as well as physical line numbers.
         for (size_t i = pos; i < end; ++i)
             if (raw[i] != '\n' && raw[i] != '\r')
-                b.output.al[i] = ' ';
+                b.output.ez[i] = ' ';
         pos = end + 1;
     }
     return std::move(b.output);

@@ -22,10 +22,10 @@
   "cpu": "Intel(R) Core(TM) Ultra 5 125H",
   "cpus": 18,
   "python": "3.12.3",
-  "alc": {
-    "path": "alc",
+  "ezc": {
+    "path": "ezc",
     "sha256": "a7d9705591e32036cbd3e6c182aa9da6add3e7b2e0c0ca0cb686b1ec228ab531",
-    "version": "alc 0.3.0"
+    "version": "ezc 0.3.0"
   },
   "cxx": {
     "path": "g++",
@@ -44,7 +44,7 @@
     "measure.cpp": "ad01d1392d05487c6858f1f11b1f16d58d9cdf0f59e0c735d35b53e9d053b768"
   },
   "method": "steady_clock fork-to-wait4, fresh process, max RSS, trial<=0 warmup",
-  "comparison": "anonymous and named forms built with the same alc",
+  "comparison": "anonymous and named forms built with the same ezc",
   "layout": "separate probe, row-major [0..size), vector<int64_t>, object excludes payload",
   "builds": {
     "anonymous_1d": {

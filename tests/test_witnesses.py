@@ -10,7 +10,7 @@ def main(job, examples=ROOT / "examples/checkers"):
 #include <fstream>
 #include <iostream>
 int main() {{
-    std::ifstream f(R"al({reply.as_posix()})al", std::ios::binary);
+    std::ifstream f(R"ez({reply.as_posix()})ez", std::ios::binary);
     if (!f) return 2;
     std::cout << f.rdbuf();
 }}

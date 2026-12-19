@@ -10,7 +10,7 @@ using std::string;
 struct Fixture {
     fs::path dir =
         fs::temp_directory_path() /
-        ("alc source " + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+        ("ezc source " + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
     Fixture() {
         if (!fs::create_directory(dir))
             throw Error("cannot create test directory");
@@ -30,14 +30,14 @@ static void writeFile(const fs::path &file, const string &bytes) {
 int main() {
     Fixture temp;
     const auto root = temp.dir / "project";
-    const auto al = root / "main.al", cpp = root / "main.cpp";
+    const auto ez = root / "main.ez", cpp = root / "main.cpp";
     fs::create_directories(root / "team note");
     auto bad = [&](const string &input, const string &message, bool direct = false) {
         try {
             if (direct)
                 interop::bundle(input, cpp);
             else
-                interop::extract(input, al);
+                interop::extract(input, ez);
         } catch (const Error &e) {
             if (string(e.what()).find(message) != string::npos)
                 return;
@@ -47,8 +47,8 @@ int main() {
     };
 
     string plain = "# import cpp \"missing.hpp\"\r\ncpp = 42\r\nimport = 10\r\nprint cpp # cpp {\n";
-    auto a = interop::extract(plain, al);
-    assert(a.al == plain && a.cpp.empty() && a.dependencies.empty());
+    auto a = interop::extract(plain, ez);
+    assert(a.ez == plain && a.cpp.empty() && a.dependencies.empty());
     string code = R"src(cpp {
     // } \
         }
@@ -60,18 +60,18 @@ int main() {
         #include "ignore.h"
         /* } */ )delim";
     int f() { return [] { return 5; }(); }
-} # AL comment
+} # ez comment
 extern cpp fn f() -> int
 cpp { int g() { return 42; } }
 print f()
 )src";
-    a = interop::extract(code, al);
-    assert(a.al.size() == code.size());
+    a = interop::extract(code, ez);
+    assert(a.ez.size() == code.size());
     for (size_t i = 0; i < code.size(); ++i)
-        assert((a.al[i] == '\n') == (code[i] == '\n'));
+        assert((a.ez[i] == '\n') == (code[i] == '\n'));
     assert(a.cpp.find("ignore.h") != string::npos && a.cpp.find("int g()") != string::npos);
     assert(a.cpp.find("extern cpp") == string::npos && a.cpp.find("print") == string::npos);
-    std::istringstream stream(a.al);
+    std::istringstream stream(a.ez);
     auto lines = lex(stream);
     assert(lines.size() == 2 && lines[0].t[0].text == "extern" && lines[1].t[0].text == "print");
     assert(lines[1].t[0].span.begin == code.find("print"));
@@ -84,7 +84,7 @@ print f()
                       "#ifdef TEST\n#include <set>\n#endif\nint second;\n#endif");
     string includes = "cpp { int before; }\r\nimport cpp \"team note/first.hpp\" # two files\r\n"
                       "cpp {\r\n#include \"./second.hpp\"\r\nint after;\r\n}\r\nprint 7\r\n";
-    a = interop::extract(includes, al);
+    a = interop::extract(includes, ez);
     assert(a.dependencies == std::vector<fs::path>({fs::canonical(first), fs::canonical(second)}));
     assert(a.cpp.find("license") != string::npos && a.cpp.find("<vector>") != string::npos);
     assert(a.cpp.find("#pragma once") == string::npos && a.cpp.find(".hpp") == string::npos);
@@ -93,11 +93,11 @@ print f()
     assert(a.cpp.find("int first") < a.cpp.find("after") && a.cpp.find("after") != string::npos);
     assert(a.cpp.find("int first") == a.cpp.rfind("int first") &&
            a.cpp.find("int second") == a.cpp.rfind("int second"));
-    assert(a.al.find("print") == includes.find("print") && std::count(a.al.begin(), a.al.end(), '\r') == 7);
+    assert(a.ez.find("print") == includes.find("print") && std::count(a.ez.begin(), a.ez.end(), '\r') == 7);
 
     auto b =
         interop::bundle("#include \"second.hpp\"\n#include \"team note/first.hpp\"\nint main() {}", cpp);
-    assert(b.al.empty() && b.dependencies.size() == 2 && b.cpp.find(".hpp") == string::npos);
+    assert(b.ez.empty() && b.dependencies.size() == 2 && b.cpp.find(".hpp") == string::npos);
     assert(b.cpp.find("int first") < b.cpp.find("int second") && b.cpp.find("#ifdef TEST") != string::npos);
     string unmodified = "#if __has_include(<iostream>)\n#include <iostream>\n#endif\n"
                         "#define VAL \\\n  1\nint main(){ return VAL; }";
@@ -111,17 +111,17 @@ print f()
     assert(b.cpp.find("VALUE") != string::npos && b.cpp.find("VALUE") == b.cpp.rfind("VALUE"));
     const fs::path unicode = u8"노트.hpp";
     writeFile(root / unicode, "int value;");
-    assert(interop::extract("import cpp \"\xeb\x85\xb8\xed\x8a\xb8.hpp\"", al).cpp == "int value;\n");
+    assert(interop::extract("import cpp \"\xeb\x85\xb8\xed\x8a\xb8.hpp\"", ez).cpp == "int value;\n");
 
     bad("cpp { int x;", "unterminated cpp block");
     bad("cpp { /* }", "unterminated C++ block comment");
     bad("cpp { R\"abc(})def\" }", "unterminated C++ raw string");
     bad("cpp { \" }", "unterminated C++ literal");
-    bad("cpp {\n} more", "AL:2:3:");
+    bad("cpp {\n} more", "ez:2:3:");
     bad("import cpp <x>", "quoted local header");
     bad("import cpp \"second.hpp\" x", "unexpected text");
-    bad("if true:\n    cpp { }", "AL:2:1:");
-    bad("print 3\nimport cpp \"missing.hpp\"", "AL:2:12:");
+    bad("if true:\n    cpp { }", "ez:2:1:");
+    bad("print 3\nimport cpp \"missing.hpp\"", "ez:2:12:");
     bad("import cpp \"/abs.hpp\"", "relative local header");
     bad("import cpp \"C:/abs.hpp\"", "relative local header");
     bad("import cpp \"../outside.hpp\"", "escapes");

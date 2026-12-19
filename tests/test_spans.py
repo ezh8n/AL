@@ -23,15 +23,15 @@ CASES = [
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--alc", required=True)
-    alc = Path(parser.parse_args().alc).resolve()
+    parser.add_argument("--ezc", required=True)
+    ezc = Path(parser.parse_args().ezc).resolve()
     with tempfile.TemporaryDirectory() as tmp:
-        src = Path(tmp) / "span.al"
+        src = Path(tmp) / "span.ez"
         for raw, line, column, msg in CASES:
             src.write_bytes(raw)
-            r = subprocess.run([alc, "check", src], capture_output=True, timeout=20)
+            r = subprocess.run([ezc, "check", src], capture_output=True, timeout=20)
             text = r.stderr.decode("utf-8")
-            assert r.returncode == 1 and text.startswith(f"AL:{line}:{column}: ") and msg in text, (raw, text)
+            assert r.returncode == 1 and text.startswith(f"ez:{line}:{column}: ") and msg in text, (raw, text)
     print(f"PASS: {len(CASES)} source diagnostics")
 
 

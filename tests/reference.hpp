@@ -1,6 +1,6 @@
 #pragma once
 
-// Test oracle for resolved, unoptimized AL. No C++ emitter or generated
+// Test oracle for resolved, unoptimized ez. No C++ emitter or generated
 // runtime helpers are used here. The resolver already guaranteed types.
 #include "../compiler/pipeline.hpp"
 #include <charconv>

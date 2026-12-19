@@ -81,7 +81,7 @@ int main(int argc, char **argv) {
         if (argc > 1) return helper(self, argc, argv);
         runner::installCancellation();
         auto nonce = std::chrono::steady_clock::now().time_since_epoch().count();
-        auto dir = fs::temp_directory_path() / ("al runner " + std::to_string(nonce));
+        auto dir = fs::temp_directory_path() / ("ez runner " + std::to_string(nonce));
         check(fs::create_directory(dir), "temporary directory");
         struct Cleanup {
             fs::path dir;

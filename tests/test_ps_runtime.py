@@ -1,4 +1,4 @@
-"""Compile the actual emitted C++20 fragments, independent of AL parsing and lowering."""
+"""Compile the actual emitted C++20 fragments, independent of ez parsing and lowering."""
 import argparse
 import os
 from pathlib import Path
@@ -30,7 +30,7 @@ START = r'''
 #include <limits>
 #include <utility>
 #include <vector>
-namespace al {
+namespace ez {
 using I = std::int64_t;
 struct Failure { int line; const char *message; };
 [[noreturn]] void die(int l, const char *s) { throw Failure{l,s}; }
@@ -49,13 +49,13 @@ I sub(I a, I b, int l) {
 '''
 
 TESTS = r'''
-} // namespace al
+} // namespace ez
 #include <cassert>
 #include <random>
 #include <string_view>
 #include <type_traits>
-using namespace al;
-using Sum = SegTree<al::add,0>;
+using namespace ez;
+using Sum = SegTree<ez::add,0>;
 static_assert(!std::is_copy_constructible_v<Fenwick> &&
               !std::is_copy_constructible_v<DSU> &&
               !std::is_copy_constructible_v<Sum>);

@@ -1,7 +1,7 @@
 #include "pipeline.hpp"
 #include "generate.hpp"
 #include <charconv>
-#include "al2cpp.hpp"
+#include "ez2cpp.hpp"
 #include "judge.hpp"
 #include <filesystem>
 #include <fstream>
@@ -31,10 +31,10 @@ uint64_t number(string_view arg, const string &flag) {
 }
 Options parse_options(int argc, char **argv) {
     if (argc < 3)
-        throw Error("usage: alc check FILE | alc emit FILE [-o FILE] [--debug|--release] [--opt] | alc "
-                    "export FILE --target cpp | alc validate FILE [--count N] [--stats] | alc generate "
-                    "FILE [--count N] [--seed S] [--boundary] | alc build FILE [-o PROGRAM] | alc run FILE "
-                    "| alc verify FILE | alc stress FILE | alc replay FILE");
+        throw Error("usage: ezc check FILE | ezc emit FILE [-o FILE] [--debug|--release] [--opt] | ezc "
+                    "export FILE --target cpp | ezc validate FILE [--count N] [--stats] | ezc generate "
+                    "FILE [--count N] [--seed S] [--boundary] | ezc build FILE [-o PROGRAM] | ezc run FILE "
+                    "| ezc verify FILE | ezc stress FILE | ezc replay FILE");
     const string cmd = argv[1];
     if (cmd != "check" && cmd != "emit" && cmd != "export" && cmd != "validate" && cmd != "generate")
         throw Error("unknown command: " + cmd);
@@ -110,7 +110,7 @@ void write_cpp(const Options &options, const string &code, bool verbatim = false
 int main(int argc, char **argv) {
     try {
         if (argc == 2 && string(argv[1]) == "--version") {
-            cout << "alc " << jobs::version << "\n";
+            cout << "ezc " << jobs::version << "\n";
             return 0;
         }
         if (argc >= 2 &&
@@ -118,6 +118,7 @@ int main(int argc, char **argv) {
              string(argv[1]) == "stress" || string(argv[1]) == "replay"))
             return jobs::cli(argc, argv);
         const auto options = parse_options(argc, argv);
+        jobs::requireProgram(options.input, false);
         if (!options.output.empty() && jobs::sameFile(options.output, options.cxx))
             throw Error("output and compiler paths must differ");
         if (options.check && jobs::isCpp(options.input)) {
@@ -127,7 +128,7 @@ int main(int argc, char **argv) {
         }
         if (jobs::isCpp(options.input)) {
             if (options.generate || options.validate)
-                throw Error("command requires an AL problem block");
+                throw Error("command requires an ez problem block");
             auto source = interop::bundle(jobs::read(options.input), fs::canonical(options.input));
             driver::protect(source, options.output);
             jobs::checkCpp(source.cpp, options.cxx, {}, true, options.debug);

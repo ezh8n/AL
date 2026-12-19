@@ -1,4 +1,4 @@
-"""Check reachability, order, folding boundaries and first failure in AL2CPP."""
+"""Check reachability, order, folding boundaries and first failure in ez2cpp."""
 import argparse
 import os
 from pathlib import Path
@@ -8,18 +8,18 @@ import tempfile
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--alc", type=Path, required=True)
+    p.add_argument("--ezc", type=Path, required=True)
     p.add_argument("--cxx", default=os.environ.get("CXX", "g++"))
     args = p.parse_args()
-    alc = args.alc.resolve()
+    ezc = args.ezc.resolve()
     with tempfile.TemporaryDirectory() as tmp:
-        src = Path(tmp) / "test.al"
+        src = Path(tmp) / "test.ez"
         cpp = src.with_suffix(".cpp")
         exe = src.with_suffix(".exe" if os.name == "nt" else "")
 
         def emit(source, *flags):
             src.write_text(source, encoding="ascii")
-            return subprocess.check_output([alc, "emit", src, *flags], timeout=20)
+            return subprocess.check_output([ezc, "emit", src, *flags], timeout=20)
 
         program = """fn unused() -> int:
     return unused()
@@ -37,8 +37,8 @@ print live()
         assert b"debug_only" in debug and b"<numeric>" in debug
         assert b"debug_only" not in plain + fast and b"<numeric>" not in plain + fast
         assert b"inline I mul" in plain and b"inline I mul" not in fast and b"14LL" in fast
-        assert fast == subprocess.check_output([alc, "export", src, "--target", "cpp", "--opt"])
-        assert plain == subprocess.check_output([alc, "export", src])
+        assert fast == subprocess.check_output([ezc, "export", src, "--target", "cpp", "--opt"])
+        assert plain == subprocess.check_output([ezc, "export", src])
         loop = "a: int[-4..=2] = 0\nfor i in indices(a):\n    a[i] = i\n"
         assert b"I& at(" not in emit(loop)
         assert b"I& at(" in emit(loop, "--debug")
@@ -46,7 +46,7 @@ print live()
         assert b"I& at(" in emit("b: int[1] = 0\n" + loop.replace("a[i]", "b[i]"))
         assert b"I& at(" in emit(loop.replace("    a[i]", "    if true:\n        i: int = 10\n        a[i]"))
         assert b"I& at(" in emit(loop + "i = 100\nprint a[i]\n")
-        bad = subprocess.run([alc, "export", src, "--target", "llvm"], capture_output=True)
+        bad = subprocess.run([ezc, "export", src, "--target", "llvm"], capture_output=True)
         assert bad.returncode == 1 and not bad.stdout and b"unsupported target" in bad.stderr
 
         fixture = """read m: int

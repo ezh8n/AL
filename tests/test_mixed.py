@@ -33,7 +33,7 @@ int main() {
 
 def main(j):
     def export(source, path, ok=True):
-        r=subprocess.run([j.alc,"export",source,"--target","cpp","--cxx",j.cxx,"-o",path],
+        r=subprocess.run([j.ezc,"export",source,"--target","cpp","--cxx",j.cxx,"-o",path],
                          cwd=j.path,capture_output=True,timeout=155)
         assert r.returncode==(0 if ok else 1), (r,source)
         if not ok:
@@ -44,12 +44,12 @@ def main(j):
         (j.path/root/"team").mkdir(parents=True)
         j.file(root+"/team/one.hpp",HEADER)
         j.file(root+"/team/all.hpp",'#ifndef TEAM_ALL\n#define TEAM_ALL\n#include "team/one.hpp"\n#endif\n')
-        j.file(root+"/mixed.al",MIXED)
+        j.file(root+"/mixed.ez",MIXED)
     base=j.path/"local project"
-    al=base/"mixed.al"
-    pure=j.file("pure.al","read x, y: int\nprint x*x+y*y")
+    ez=base/"mixed.ez"
+    pure=j.file("pure.ez","read x, y: int\nprint x*x+y*y")
     cpp=j.file("local project/plain.cpp",NATIVE)
-    for src in (al,cpp):
+    for src in (ez,cpp):
         isolated=j.path/("isolated "+src.stem)
         isolated.mkdir()
         path=isolated/"only.cpp"
@@ -62,8 +62,8 @@ def main(j):
                        check=True,timeout=155)
         for x,y in ((0,0),(3,4),(-9,10)):
             assert int(subprocess.check_output([exe],input=f"{x} {y}".encode()))==x*x+y*y
-        if src==al:
-            assert code==export(j.path/"moved/mixed.al",path)
+        if src==ez:
+            assert code==export(j.path/"moved/mixed.ez",path)
         header=base/"team/one.hpp"
         assert export(src,header,False)==HEADER.encode()
     crlf=j.file("windows.cpp",b"#define X 1\\\r\n+2\r\nint main() { return X-3; }\r\n")
@@ -72,23 +72,23 @@ def main(j):
     collision=j.file("collision.cpp",'#include <cstdint>\n#include "guard.hpp"\nint main(){}\n')
     export(collision,j.path/"windows-out.cpp",False)
     for other in (pure,cpp):
-        r=j.invoke("AC","stress",al,"--against",other,"--trials","7","--seed","32")
+        r=j.invoke("AC","stress",ez,"--against",other,"--trials","7","--seed","32")
         assert r["builds"]==2 and r["cases"]==7
         assert len(r["shared_headers"])==(2 if other==cpp else 0)
-    export(j.file("bad.al","cpp {int bad = ;}\nprint 2"),path,False)
+    export(j.file("bad.ez","cpp {int bad = ;}\nprint 2"),path,False)
     assert path.read_bytes()==code
-    a=j.file("local project/another.al",MIXED.replace("print calc(x,y)","print 0"))
-    r=j.invoke("WA","verify",a,"--against",al,data=b"3 4")
+    a=j.file("local project/another.ez",MIXED.replace("print calc(x,y)","print 0"))
+    r=j.invoke("WA","verify",a,"--against",ez,data=b"3 4")
     assert len(r["shared_headers"])==2
     saved=j.path/r["directory"]
     meta=json.loads((saved/"meta.json").read_bytes())
     for item in meta["programs"]:
         assert len(item["headers"])==2
         assert (saved/item["submission"]).read_bytes().count(b"Original team fixture")==1
-    # Replaying uses the saved AL input declaration, not the previous import paths.
+    # Replaying uses the saved ez input declaration, not the previous import paths.
     (base/"team/one.hpp").unlink()
     j.invoke("AC","replay",pure,"--case",saved,"--against",pure)
-    print("PASS: nested headers, single-file rebuilds, AL/mixed/C++ comparisons and snapshots")
+    print("PASS: nested headers, single-file rebuilds, ez/mixed/C++ comparisons and snapshots")
 
 
 if __name__=="__main__":

@@ -1,4 +1,4 @@
-name: AL bootstrap verification
+name: ez bootstrap verification
 on:
   push:
   pull_request:
@@ -21,7 +21,7 @@ jobs:
         run: |
           "$CXX" --version
           python3 --version
-      - name: Compile and verify AL
+      - name: Compile and verify ez
         run: make test
-      - name: AL versus C++ oracle
+      - name: ez versus C++ oracle
         run: make test-cross

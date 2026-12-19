@@ -1,4 +1,4 @@
-"""AL DS fixtures compared to small independent models and the AL IR interpreter."""
+"""ez DS fixtures compared to small independent models and the ez IR interpreter."""
 import argparse
 from collections import deque
 from itertools import product
@@ -18,31 +18,31 @@ def execute(cmd, data="", status=0):
 
 
 def fixture(name):
-    return (ROOT/"examples"/"m4"/(name+".al")).read_text()
+    return (ROOT/"examples"/"m4"/(name+".ez")).read_text()
 
 
 class Checks:
     def __init__(self,p,dir):
-        self.alc,self.cxx=p.alc.resolve(),p.cxx
+        self.ezc,self.cxx=p.ezc.resolve(),p.cxx
         self.dir=dir
         self.ref=dir/"reference.exe"
         execute([self.cxx,"-std=c++20","-O0",ROOT/"tests/reference.cpp","-o",self.ref])
         self.rejects=self.runs=self.compiles=self.ops=0
 
     def bad(self,src,message):
-        f=self.dir/"invalid.al"
+        f=self.dir/"invalid.ez"
         f.write_text(src)
-        err=execute([self.alc,"check",f],status=1).stderr.decode()
-        assert "AL:" in err and message in err,(src,message,err)
+        err=execute([self.ezc,"check",f],status=1).stderr.decode()
+        assert "ez:" in err and message in err,(src,message,err)
         self.rejects+=1
 
     def compare(self,src,types,cases):
-        f=self.dir/"source.al"
+        f=self.dir/"source.ez"
         f.write_text(src)
         cpp=self.dir/"out.cpp"
         exe=self.dir/"native.exe"
         for profile in ("--debug","--release"):
-            execute([self.alc,"export",f,"--target","cpp",profile,"--opt","-o",cpp])
+            execute([self.ezc,"export",f,"--target","cpp",profile,"--opt","-o",cpp])
             code=cpp.read_text()
             for name in ("DSU","Fenwick","SegTree"):
                 assert ("struct "+name+" " in code)==(name in types),name
@@ -53,7 +53,7 @@ class Checks:
                 failure=expected is None or expected=="native error"
                 native=execute([exe],data,2 if failure else 0)
                 if failure:
-                    assert b"AL runtime error at line" in native.stderr
+                    assert b"ez runtime error at line" in native.stderr
                 else:
                     assert native.stdout.split()==expected.encode().split(), (src,data[:140],native.stdout[:200],expected[:200])
                 if expected!="native error":
@@ -231,7 +231,7 @@ repeat q:
     for fn in ["", "fn bigger(x: int) -> int:\n    return x\n",
                "fn bigger(x: int,y: int) -> bool:\n    return x < y\n",
                "extern cpp fn bigger(x: int,y: int) -> int\n"]:
-        c.bad(fn+"t: segtree[1] using bigger, 0","AL merge function")
+        c.bad(fn+"t: segtree[1] using bigger, 0","ez merge function")
     for invalid in ("false","x","3 + 2","--1"):
         c.bad(maximum+"x=0\nt: segtree[3] using bigger, "+invalid,"integer literal")
     c.bad("t: segtree[3]\nprint prefix(t,1)","unsupported operation")
@@ -240,10 +240,10 @@ repeat q:
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--cxx",default="g++")
-    p.add_argument("--alc",type=Path,required=True)
+    p.add_argument("--ezc",type=Path,required=True)
     p.add_argument("--stage",choices=STAGES)
     args=p.parse_args()
-    with tempfile.TemporaryDirectory(prefix="al ps ") as temp:
+    with tempfile.TemporaryDirectory(prefix="ez ps ") as temp:
         c=Checks(args,Path(temp))
         for stage in ([args.stage] if args.stage else STAGES):
             globals()[stage](c)

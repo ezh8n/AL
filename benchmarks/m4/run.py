@@ -98,11 +98,11 @@ def timed_command(command, directory):
     return time.perf_counter_ns() - start, out
 
 
-def build(stage, variant, alc, cxx, work):
+def build(stage, variant, ezc, cxx, work):
     folder = work / variant
     folder.mkdir()
     direct = variant == "manual" or stage == "standalone"
-    source = ("standalone" if stage == "block" else stage) + ".cpp" if direct else stage + ".al"
+    source = ("standalone" if stage == "block" else stage) + ".cpp" if direct else stage + ".ez"
     files = [source]
     if stage == "mixed" and not direct:
         files.append("lookup.hpp")
@@ -115,18 +115,18 @@ def build(stage, variant, alc, cxx, work):
     if variant == "manual":
         phases["g++"], _ = timed_command([cxx, *FLAGS, source, "-o", exe], folder)
     elif stage == "standalone":
-        phases["alc_build"], out = timed_command(
-            [alc, "build", source, "--release", "--cxx", cxx, "-o", exe, "--json"], folder)
+        phases["ezc_build"], out = timed_command(
+            [ezc, "build", source, "--release", "--cxx", cxx, "-o", exe, "--json"], folder)
         result = json.loads(out)
         if result["verdict"] != "OK" or result["builds"] != 1:
-            raise RuntimeError(f"unexpected alc build result: {result}")
+            raise RuntimeError(f"unexpected ezc build result: {result}")
     else:
         # GCC sees just the exported source, away from the input headers.
         isolated = folder / "isolated"
         isolated.mkdir()
         cpp = isolated / "submission.cpp"
         phases["export"], _ = timed_command(
-            [alc, "export", source, "--target", "cpp", "--release", "--cxx", cxx, "-o", cpp], folder)
+            [ezc, "export", source, "--target", "cpp", "--release", "--cxx", cxx, "-o", cpp], folder)
         code = cpp.read_bytes()
         if re.search(rb'^\s*#\s*include\s*"', code, re.MULTILINE):
             raise RuntimeError(f"{stage}: local include still present in submission")
@@ -150,7 +150,7 @@ def run_one(meter, exe, data, expected, work):
     return [wall_ns, user_us + system_us, peak_bytes]
 
 
-def compare(stage, alc, cxx, meter, work, quick, warmups, samples):
+def compare(stage, ezc, cxx, meter, work, quick, warmups, samples):
     work.mkdir()
     n, q, data, expected = workload(stage, quick)
     input_file = work / "input"
@@ -160,7 +160,7 @@ def compare(stage, alc, cxx, meter, work, quick, warmups, samples):
     binaries = {}
     variants = ("manual", "candidate")
     for name in variants:
-        binaries[name], result[name] = build(stage, name, alc, cxx, work)
+        binaries[name], result[name] = build(stage, name, ezc, cxx, work)
         result[name]["runs"] = []
     for i in range(warmups + samples):
         order = variants if i % 2 == 0 else variants[::-1]
@@ -182,7 +182,7 @@ def compare(stage, alc, cxx, meter, work, quick, warmups, samples):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--alc", type=Path, required=True)
+    parser.add_argument("--ezc", type=Path, required=True)
     parser.add_argument("--cxx", default="g++")
     parser.add_argument("--stage", action="append", choices=("all", *STAGES),
                         help="repeat to select a subset, default all")
@@ -191,7 +191,7 @@ def main():
     args = parser.parse_args()
     if sys.platform != "linux":
         parser.error("Linux or WSL2 required for wait4 peak RSS")
-    alc = args.alc.resolve(strict=True)
+    ezc = args.ezc.resolve(strict=True)
     cxx = shutil.which(args.cxx)
     if not cxx:
         parser.error("C++ compiler not found")
@@ -204,18 +204,18 @@ def main():
                   order="manual first on zero-based even rounds, candidate first on odd rounds",
                   flags=FLAGS, profile="release", arch=platform.machine(), kernel=platform.release(),
                   python=platform.python_version(),
-                  alc=subprocess.check_output([alc, "--version"], text=True).strip(),
+                  ezc=subprocess.check_output([ezc, "--version"], text=True).strip(),
                   cxx=subprocess.check_output([cxx, "--version"], text=True).splitlines()[0],
-                  alc_sha256=fingerprint(alc.read_bytes())["sha256"],
+                  ezc_sha256=fingerprint(ezc.read_bytes())["sha256"],
                   meter_sha256=fingerprint(helper.read_bytes())["sha256"],
                   harness_sha256=fingerprint(Path(__file__).read_bytes())["sha256"],
                   stages={})
-    with tempfile.TemporaryDirectory(prefix="al-m4-") as temp:
+    with tempfile.TemporaryDirectory(prefix="ez-m4-") as temp:
         base = Path(temp)
         meter = base / "measure"
         subprocess.run([cxx, *FLAGS, helper, "-o", meter], check=True, timeout=180)
         for stage in selected:
-            report["stages"][stage] = compare(stage, alc, cxx, meter, base / stage,
+            report["stages"][stage] = compare(stage, ezc, cxx, meter, base / stage,
                                                args.quick, warmups, samples)
     print(json.dumps(report, indent=2))
 

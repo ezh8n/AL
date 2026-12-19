@@ -55,7 +55,7 @@ struct Record {
     explicit Record(const Config &cfg) : path(cfg.get("--case")) {
         std::istringstream idx(read(path / "index.txt"));
         string magic, extra;
-        if (!(idx >> magic >> style >> shape) || magic != "ALCASE-1" || (idx >> extra))
+        if (!(idx >> magic >> style >> shape) || magic != "EZCASE-1" || (idx >> extra))
             throw Error("invalid or incomplete case index");
         if (shape == "-")
             shape.clear();
@@ -83,7 +83,7 @@ inline void saveFailure(const Config &cfg, const Builds &b, Report &report, cons
     saveOutput(dir / "original", first);
     saveOutput(dir, red.final);
     if (!schema.empty())
-        write(dir / "schema.al", schema);
+        write(dir / "schema.ez", schema);
 
     string sources = "[";
     size_t id = 0;
@@ -117,6 +117,6 @@ inline void saveFailure(const Config &cfg, const Builds &b, Report &report, cons
             ",\"checks\":" + list(red.checks) + "}\n";
     write(dir / "meta.json", meta);
     // Last write commits the record. A partial directory is not replayable.
-    write(dir / "index.txt", "ALCASE-1 " + mode(cfg) + " " + cfg.get("--shrink", "-") + "\n");
+    write(dir / "index.txt", "EZCASE-1 " + mode(cfg) + " " + cfg.get("--shrink", "-") + "\n");
 }
 } // namespace jobs

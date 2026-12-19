@@ -11,11 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 class Job:
     def __init__(self):
         parser = argparse.ArgumentParser()
-        parser.add_argument("--alc", type=Path, required=True)
+        parser.add_argument("--ezc", type=Path, required=True)
         parser.add_argument("--cxx", default="g++")
         args = parser.parse_args()
-        self.alc, self.cxx = args.alc.resolve(), args.cxx
-        self.temp = tempfile.TemporaryDirectory(prefix="al jobs ")
+        self.ezc, self.cxx = args.ezc.resolve(), args.cxx
+        self.temp = tempfile.TemporaryDirectory(prefix="ez jobs ")
         self.path = Path(self.temp.name)
 
     def file(self, name, data):
@@ -25,7 +25,7 @@ class Job:
 
     def invoke(self, verdict, *args, data=b""):
         code = {"AC": 0, "OK": 0, "TOOL_ERROR": 2, "CANCELLED": 130}.get(verdict, 1)
-        cmd = [self.alc, *args, "--json"]
+        cmd = [self.ezc, *args, "--json"]
         if "--cxx" not in args:
             cmd.extend(["--cxx", self.cxx])
         r = subprocess.run(cmd, input=data, capture_output=True, timeout=155, cwd=self.path)
@@ -37,7 +37,7 @@ class Job:
 
 def main(job):
     invoke = job.invoke
-    src = ROOT / "examples/problem.al"
+    src = ROOT / "examples/problem.ez"
     exe = job.path / "stand alone.exe"
     cpp = job.path / "submitted.cpp"
     inp = job.file("sample.in", "3 1 2 -1\n")
@@ -53,7 +53,7 @@ def main(job):
     r = invoke("OK", "run", exe, data=inp.read_bytes())
     assert r["stdout"].split() == ["2"]
     invoke("RE", "run", exe, data=b"1 3")
-    invoke("CE", "run", job.file("bad.al", "print bad"))
+    invoke("CE", "run", job.file("bad.ez", "print bad"))
     invoke("CE", "build", job.file("bad.cpp", "#error oops"))
     invoke("TOOL_ERROR", "run", src, "--cxx", "no-such-cxx-123")
     for k in ("--time-ms", "--output-bytes", "--memory-mib"):

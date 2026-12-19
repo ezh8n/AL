@@ -32,15 +32,15 @@ print len(a), sum(a)
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--alc", required=True, type=Path)
+    parser.add_argument("--ezc", required=True, type=Path)
     parser.add_argument("--cxx", default=os.environ.get("CXX", "g++"))
     args = parser.parse_args()
-    alc = args.alc.resolve()
+    ezc = args.ezc.resolve()
     examples = Path(__file__).resolve().parents[1] / "examples"
     for name, (array, includes, helpers) in ROOTS.items():
-        source = examples / (name + ".al")
-        code = subprocess.check_output([alc, "emit", source, "--release"], timeout=20)
-        assert code == subprocess.check_output([alc, "export", source, "--target", "cpp"], timeout=20)
+        source = examples / (name + ".ez")
+        code = subprocess.check_output([ezc, "emit", source, "--release"], timeout=20)
+        assert code == subprocess.check_output([ezc, "export", source, "--target", "cpp"], timeout=20)
         text = code.decode("ascii")
         assert "assertion failed" not in text and "debug" not in text and "trace" not in text, name
         headers = {"cstdint", "cstdlib", "iostream", *includes.split()}
@@ -51,13 +51,13 @@ def main():
         actual = re.findall(r"(?:inline (?:void|I)|I&) (\w+)\(", text)
         assert sorted(actual) == sorted(["read", "die", *helpers.split()]), (name, actual)
     with tempfile.TemporaryDirectory() as tmp:
-        src = Path(tmp) / "limits.al"
+        src = Path(tmp) / "limits.ez"
         src.write_text(EXTREMES, encoding="ascii")
         cpp = src.with_suffix(".cpp")
         exe = src.with_suffix(".exe" if os.name == "nt" else "")
         lo, hi = -(2**63), 2**63-1
         for profile in ("--release", "--debug"):
-            subprocess.run([alc, "emit", src, profile, "-o", cpp], timeout=20, check=True)
+            subprocess.run([ezc, "emit", src, profile, "-o", cpp], timeout=20, check=True)
             code = cpp.read_bytes()
             assert (b"I& at(" in code) == (profile == "--debug")
             assert b"if ((" not in code

@@ -37,7 +37,7 @@ class CppEmitter {
     void emit(const string &line, int no = 0) {
         out << string(4 * depth, ' ') << line;
         if (no)
-            out << " // AL:" << no;
+            out << " // ez:" << no;
         out << '\n';
     }
     string type(Type t) {
@@ -64,7 +64,7 @@ class CppEmitter {
         if (e.op == O::Int) {
             if (op == "-9223372036854775808") {
                 runtime.use("limits");
-                return "std::numeric_limits<al::I>::min()";
+                return "std::numeric_limits<ez::I>::min()";
             }
             return op + "LL";
         }
@@ -149,7 +149,7 @@ class CppEmitter {
             code = runtime.use("len") + "(" + a[0] + ")";
         else if ((op == "min" || op == "max") && a.size() == 2) {
             runtime.use("algorithm");
-            code = "std::" + op + "<al::I>(" + a[0] + ", " + a[1] + ")";
+            code = "std::" + op + "<ez::I>(" + a[0] + ", " + a[1] + ")";
         } else {
             string fn = op == "abs" ? "ab" : (op == "min" || op == "max") ? "a" + op : op;
             code = runtime.use(fn) + "(" + a[0] + (a.size() == 2 ? ", " + a[1] : "") + ", " + line + ")";
@@ -213,7 +213,7 @@ class CppEmitter {
                 emit(runtime.use("finish_input") + "(" + line + ");", l);
                 break;
             case K::Read:
-                emit("al::I " + v + " = " + readValue() + ";", l);
+                emit("ez::I " + v + " = " + readValue() + ";", l);
                 break;
             case K::Let:
                 emit(type(s.args[0].type) + " " + v + " = " + arg(0) + ";", l);
@@ -293,7 +293,7 @@ class CppEmitter {
                 }
                 if (s.op == "maximize" || s.op == "minimize") {
                     runtime.use("algorithm");
-                    rhs = "std::" + s.op.substr(0, 3) + "<al::I>(" + dest + ", " + rhs + ")";
+                    rhs = "std::" + s.op.substr(0, 3) + "<ez::I>(" + dest + ", " + rhs + ")";
                 } else if (s.op != "=")
                     rhs = arith(s.op.substr(0, 1), dest, rhs, l);
                 emit(pre + dest + " = " + rhs + ";", l);
@@ -306,13 +306,13 @@ class CppEmitter {
   public:
     string generate(const ir::Program &p, bool debug, const string &foreign = {}) {
         checked = debug;
-        // An imported header may define more wrappers than the AL client declares.
+        // An imported header may define more wrappers than the ez client declares.
         if (foreign.find("IntView") != string::npos) {
             runtime.use("IntView");
             runtime.use("MutIntView");
         }
         for (const auto &f : p.functions) {
-            string name = "al_fn" + to_string(f.id);
+            string name = "ez_fn" + to_string(f.id);
             if (!f.name.starts_with("_") && f.name.find("__") == string::npos)
                 name += "_" + f.name;
             functions.emplace(f.id, std::move(name));
@@ -330,7 +330,7 @@ class CppEmitter {
                     sig += ", ";
                 sig += type(f.types[i]);
             }
-            out << "#line " << f.span.line << " \"AL\"\n"
+            out << "#line " << f.span.line << " \"ez\"\n"
                 << "constexpr auto " << functions.at(f.id) << " = static_cast<" << sig << ")>(&::" << f.name
                 << ");\n"
                 << "#line 1 \"generated.cpp\"\n";
@@ -338,7 +338,7 @@ class CppEmitter {
         for (const auto &f : p.functions) {
             if (f.external)
                 continue;
-            out << "\n" << signature(f) << " { // AL:" << f.span.line << "\n";
+            out << "\n" << signature(f) << " { // ez:" << f.span.line << "\n";
             block(f.body);
             out << "}\n";
         }
@@ -349,7 +349,7 @@ class CppEmitter {
     }
 };
 
-class AL2CPP final : public Backend {
+class ez2cpp final : public Backend {
   public:
     string generate(const ir::Program &p, bool debug) const override {
         return CppEmitter().generate(p, debug);

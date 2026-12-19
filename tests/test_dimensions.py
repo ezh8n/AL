@@ -80,12 +80,12 @@ print len(a), sum(a)
 """
 
 
-def check_schema(alc, src):
+def check_schema(ezc, src):
     # Generate and reparse a batch including empty axes and a non-square grid.
     src.write_text(SCHEMA, encoding="ascii")
-    data = subprocess.check_output([alc, "generate", src, "--count", "64",
+    data = subprocess.check_output([ezc, "generate", src, "--count", "64",
                                     "--boundary", "--seed", "31"], timeout=20)
-    stats = subprocess.check_output([alc, "validate", src, "--count", "64", "--stats"],
+    stats = subprocess.check_output([ezc, "validate", src, "--count", "64", "--stats"],
                                     input=data, timeout=20)
     rows, report = data.splitlines(), stats.splitlines()
     if len(rows) != 64 or len(report) != 64:
@@ -138,24 +138,24 @@ def cases():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--alc", required=True, type=Path)
+    parser.add_argument("--ezc", required=True, type=Path)
     parser.add_argument("--cxx", default=os.environ.get("CXX", "g++"))
     args = parser.parse_args()
-    alc = args.alc.resolve()
+    ezc = args.ezc.resolve()
     checks = 0
-    with tempfile.TemporaryDirectory(prefix="al-dimensions-") as tmp:
-        src = Path(tmp) / "matrix.al"
+    with tempfile.TemporaryDirectory(prefix="ez-dimensions-") as tmp:
+        src = Path(tmp) / "matrix.ez"
         cpp = Path(tmp) / "matrix.cpp"
         exe = Path(tmp) / ("matrix.exe" if os.name == "nt" else "matrix")
-        check_schema(alc, src)
+        check_schema(ezc, src)
         for tail in REJECT:
             src.write_text(PREFIX + tail + "\n", encoding="ascii")
-            r = subprocess.run([alc, "check", src], capture_output=True, timeout=20)
-            if r.returncode != 1 or not re.match(rb"AL:[1-9][0-9]*:[1-9][0-9]*: ", r.stderr):
+            r = subprocess.run([ezc, "check", src], capture_output=True, timeout=20)
+            if r.returncode != 1 or not re.match(rb"ez:[1-9][0-9]*:[1-9][0-9]*: ", r.stderr):
                 raise AssertionError((tail, r.returncode, r.stderr))
         src.write_text(PROGRAM, encoding="ascii")
         for profile in ("--debug", "--release"):
-            subprocess.run([alc, "emit", src, profile, "--opt", "-o", cpp], check=True, timeout=20)
+            subprocess.run([ezc, "emit", src, profile, "--opt", "-o", cpp], check=True, timeout=20)
             subprocess.run([args.cxx, "-std=c++20", "-O2", cpp, "-o", exe], check=True, timeout=90)
             for data, output in cases():
                 r = subprocess.run([exe], input=data, capture_output=True, text=True, timeout=10)

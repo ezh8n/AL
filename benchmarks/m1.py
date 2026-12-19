@@ -94,9 +94,9 @@ def measured(command, data=subprocess.DEVNULL, output=subprocess.DEVNULL):
 def build(task, variant):
     """The per-solution build is one clean sample, independent of the run trials."""
     exe = f"{task}-{variant}"
-    suffix = {"cpp": "cpp", "rust": "rs", "nim": "nim"}.get(variant, "al")
+    suffix = {"cpp": "cpp", "rust": "rs", "nim": "nim"}.get(variant, "ez")
     source = Path(f"{task}.{suffix}")
-    origin = ROOT / "examples" if suffix == "al" else HERE
+    origin = ROOT / "examples" if suffix == "ez" else HERE
     source.write_text((origin / source).read_text(encoding="utf-8"), encoding="utf-8")
     phases = []
 
@@ -105,9 +105,9 @@ def build(task, variant):
 
     generated = []
     backend = None
-    if suffix in ("al", "cpp"):
+    if suffix in ("ez", "cpp"):
         cpp = source
-        if suffix == "al":
+        if suffix == "ez":
             cpp = Path(exe + ".cpp")
             phase("emit", ["./" + variant, "emit", source.name, "--release", "-o", cpp.name])
             generated.append(cpp)
@@ -154,9 +154,9 @@ def run_trials(builds, inputs, warmups, samples):
 
 def wa_trials(warmups, samples):
     demo = ROOT / "examples" / "stress_demo"
-    for file in ("generator.py", "oracle.cpp", "buggy.al"):
+    for file in ("generator.py", "oracle.cpp", "buggy.ez"):
         shutil.copyfile(demo / file, file)
-    subprocess.run(["./current", "emit", "buggy.al", "--release", "-o", "buggy.cpp"], check=True)
+    subprocess.run(["./current", "emit", "buggy.ez", "--release", "-o", "buggy.cpp"], check=True)
     for name in ("buggy", "oracle"):
         subprocess.run(FLAGS + [name + ".cpp", "-o", name], check=True)
 
@@ -221,7 +221,7 @@ def environment():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", required=True, type=Path)
-    parser.add_argument("--alc", required=True, type=Path)
+    parser.add_argument("--ezc", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path, help="new directory for raw data and summaries")
     parser.add_argument("--quick", action="store_true", help="small smoke test, no gate result")
     args = parser.parse_args()
@@ -230,9 +230,9 @@ def main():
     out = args.out.resolve()
     out.mkdir(parents=True)
     warmups, samples = (1, 2) if args.quick else (3, 21)
-    with tempfile.TemporaryDirectory(prefix="al-m1-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="ez-m1-") as tmp:
         shutil.copy2(args.baseline, Path(tmp) / "baseline")
-        shutil.copy2(args.alc, Path(tmp) / "current")
+        shutil.copy2(args.ezc, Path(tmp) / "current")
         os.chdir(tmp)
         info = environment()
         if info["tools"]["./baseline"] != "alc 0.1.0":
@@ -250,7 +250,7 @@ def main():
             for variant in variants:
                 builds[f"{task}-{variant}"] = build(task, variant)
         files = [HERE / "m1.py", HERE / "pilot.py", HERE / "measure.cpp", ROOT / "tools/stress.py"]
-        files.extend(ROOT / "examples/stress_demo" / name for name in ("generator.py", "oracle.cpp", "buggy.al"))
+        files.extend(ROOT / "examples/stress_demo" / name for name in ("generator.py", "oracle.cpp", "buggy.ez"))
         info.update(harness_sha256={p.relative_to(ROOT).as_posix(): digest(p.read_bytes())
                                     for p in files if p.is_file()},
                     seed=SEED, warmups=warmups, samples=samples, quick=args.quick,

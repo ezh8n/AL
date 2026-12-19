@@ -19,7 +19,7 @@ struct Span {
 };
 
 [[noreturn]] inline void fail(Span s, const std::string &msg) {
-    throw Error("AL:" + std::to_string(s.line) + ":" + std::to_string(s.column) + ": " + msg);
+    throw Error("ez:" + std::to_string(s.line) + ":" + std::to_string(s.column) + ": " + msg);
 }
 
 enum class TokenKind { Name, Decimal, Punctuation, Eol };

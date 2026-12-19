@@ -1,4 +1,4 @@
-"""End-to-end AL AOT vs an independent C++ AOT oracle. No JIT required."""
+"""End-to-end ez AOT vs an independent C++ AOT oracle. No JIT required."""
 import argparse
 import json
 import os
@@ -19,13 +19,13 @@ def run(args, expected=0, timeout=90, data=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--alc', required=True)
+    parser.add_argument('--ezc', required=True)
     parser.add_argument('--cxx', default=os.getenv('CXX', 'g++'))
     args = parser.parse_args()
-    alc = Path(args.alc).resolve()
+    ezc = Path(args.ezc).resolve()
     suffix = '.exe' if os.name == 'nt' else ''
     demo = ROOT / 'examples' / 'stress_demo'
-    with tempfile.TemporaryDirectory(prefix='al-cross-') as tmp:
+    with tempfile.TemporaryDirectory(prefix='ez-cross-') as tmp:
         tmp = Path(tmp)
         oracle = tmp / ('oracle' + suffix)
         run([args.cxx, '-std=c++20', '-O2', demo / 'oracle.cpp', '-o', oracle])
@@ -33,18 +33,18 @@ def main():
         def build(src, name, profile):
             cpp = tmp / f'{name}.cpp'
             binary = tmp / (name + suffix)
-            run([alc, 'emit', src, f'--{profile}', '-o', cpp])
+            run([ezc, 'emit', src, f'--{profile}', '-o', cpp])
             run([args.cxx, '-std=c++20', '-O2', cpp, '-o', binary])
             return binary
 
         common = [sys.executable, ROOT / 'tools/stress.py', '--oracle', oracle,
                   '--generator', demo / 'generator.py', '--shrink', 'array']
         for profile in ('debug', 'release'):
-            candidate = build(ROOT / 'examples/kadane.al', f'kadane-{profile}', profile)
+            candidate = build(ROOT / 'examples/kadane.ez', f'kadane-{profile}', profile)
             out = tmp / f'correct-{profile}'
             msg = run(common + ['--candidate', candidate, '--seed', '1', '--trials', '10', '--out', out])
             assert 'PASS 10 trials' in msg and not out.exists(), msg
-        bad = build(demo / 'buggy.al', 'buggy', 'release')
+        bad = build(demo / 'buggy.ez', 'buggy', 'release')
         out = tmp / 'counterexample'
         msg = run(common + ['--candidate', bad, '--seed', '32', '--trials', '1', '--out', out], expected=1)
         meta = json.loads((out / 'meta.json').read_text())

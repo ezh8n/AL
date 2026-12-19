@@ -1,18 +1,18 @@
-# AL 백엔드와 공통 의미론
+# ez 백엔드와 공통 의미론
 
-AL은 AOT 컴파일 언어다. 백엔드는 프로필이 적용된 구조화 [AL IR](IR_DESIGN.md)을 입력받는다. 최종 실행 파일은 네이티브 도구 체인이 만든다. 핵심 도구는 설치 후 오프라인에서 실행하며 GPT를 이용하지 않는다.
+ez는 AOT 컴파일 언어다. 백엔드는 프로필이 적용된 구조화 [ez IR](IR_DESIGN.md)을 입력받는다. 최종 실행 파일은 네이티브 도구 체인이 만든다. 핵심 도구는 설치 후 오프라인에서 실행하며 GPT를 이용하지 않는다.
 
 |이름|우선순위와 출력|시작·수용 조건|
 |---|---|---|
-|AL2CPP|P0, 독립 C++20 번역 단위|M1 필수. GCC·Clang 독립 빌드, 동일 입력 차등 검증, 결정적 출력, 원본 대비 비용 측정|
-|AL-Interpreter|P1, 직접 실행|M1은 테스트 전용 IR 평가기로 의미론 대조. 제품화에는 오류·스택·자원 한도와 CLI 계약 필요|
-|AL-Trace|P1, 의미 이벤트|M6. 이벤트 버전·재생 동등성, 기록 한도 초과 표시, Release에 이벤트 0개|
-|AL2LLVM|P2, 네이티브 목적 코드|C++ 경로의 측정된 병목과 이식 이익이 있을 때만 진행. 연산 오류와 호출 규약을 IR 기준으로 검증|
-|AL2WASM|P3, 브라우저 모듈|브라우저 수요와 호스트 I/O 규약, 64비트 정수·메모리·스택 한도 대조 후 채택|
+|ez2cpp|P0, 독립 C++20 번역 단위|M1 필수. GCC·Clang 독립 빌드, 동일 입력 차등 검증, 결정적 출력, 원본 대비 비용 측정|
+|ez-Interpreter|P1, 직접 실행|M1은 테스트 전용 IR 평가기로 의미론 대조. 제품화에는 오류·스택·자원 한도와 CLI 계약 필요|
+|ez-Trace|P1, 의미 이벤트|M6. 이벤트 버전·재생 동등성, 기록 한도 초과 표시, Release에 이벤트 0개|
+|ez2llvm|P2, 네이티브 목적 코드|C++ 경로의 측정된 병목과 이식 이익이 있을 때만 진행. 연산 오류와 호출 규약을 IR 기준으로 검증|
+|ez2wasm|P3, 브라우저 모듈|브라우저 수요와 호스트 I/O 규약, 64비트 정수·메모리·스택 한도 대조 후 채택|
 
-[M4 연동](CPP_INTEGRATION.md)은 AL2CPP에서만 지원한다. `driver::Translation`이 외부 원문을 `CppEmitter`에 별도로 준다. 공통 `Backend::generate`는 순수 AL IR에 사용한다. 독립 C++ 실행은 같은 네이티브 작업 계층을 쓴다. [자료구조](STDLIB.md)는 AL2CPP의 전용 저장소와 참조 평가기의 독립 모델에서 검증한다.
+[M4 연동](CPP_INTEGRATION.md)은 ez2cpp에서만 지원한다. `driver::Translation`이 외부 원문을 `CppEmitter`에 별도로 준다. 공통 `Backend::generate`는 순수 ez IR에 사용한다. 독립 C++ 실행은 같은 네이티브 작업 계층을 쓴다. [자료구조](STDLIB.md)는 ez2cpp의 전용 저장소와 참조 평가기의 독립 모델에서 검증한다.
 
-## AL2CPP 방출 순서
+## ez2cpp 방출 순서
 
 도달 가능한 함수와 연산을 수집해 표준 헤더와 필요한 헬퍼를 결정한다. 사용자가 제공한 C++ 헤더와 블록, 함수 전방 선언과 외부 서명 검사, 함수 정의, 진입점 순으로 쓴다. 소스명 충돌을 피하기 위해 컴파일 요청 안에서 결정적인 ID를 사용한다. 절대 경로·시각·로컬 헤더를 제출 파일에 쓰지 않는다. CLI의 파일 동일성 검사는 생성과 분리한다.
 
@@ -26,22 +26,22 @@ Release에는 강제 GC, 필수 VM, 가상 호출 기반 숫자 객체, 배열 �
 
 ## 드라이버와 확장
 
-현재 [Backend::generate](../compiler/al2cpp.hpp)는 읽기 전용 `ir::Program`과 Debug 여부를 받아 단일 소스 문자열을 반환한다. 이 가상 함수의 호출은 컴파일러 안에서만 일어난다. 직접 평가가 필요한 테스트는 [별도 드라이버](../tests/reference.cpp)에서 같은 IR을 받아 입력·출력 스트림을 사용한다.
+현재 [Backend::generate](../compiler/ez2cpp.hpp)는 읽기 전용 `ir::Program`과 Debug 여부를 받아 단일 소스 문자열을 반환한다. 이 가상 함수의 호출은 컴파일러 안에서만 일어난다. 직접 평가가 필요한 테스트는 [별도 드라이버](../tests/reference.cpp)에서 같은 IR을 받아 입력·출력 스트림을 사용한다.
 
 두 번째 제품 백엔드가 필요해지면 공통 요청을 `Program + Profile + Target + Options`로 묶고, 결과를 소스·목적 파일·실행 세션 중 하나와 진단 목록으로 구분한다. 파일 쓰기, 네이티브 빌드, 프로세스 실행과 판정은 드라이버가 맡는다. 컴파일러가 프로필을 한 번만 결정하게 하여 IR의 단언 처리와 백엔드의 모드가 어긋나는 요청을 금지한다.
 
 |CLI|상태와 경계|
 |---|---|
-|`alc validate main.al`, `alc generate main.al`|현재. 명세에서 입력을 검사·생성한다. 실행 파일을 만들지 않는다.|
-|`alc check main.al`|소스 진단과 타입 검사. 혼합 AL은 네이티브 검사까지 진행한다. 파일 출력 없음|
-|`alc check main.cpp`, `alc run main.cpp`|M4 독립 C++20의 구문·타입 검사와 실행. `--cxx`로 네이티브 도구를 고른다.|
-|`alc export main.cpp --target cpp`|한 파일로 펼친 로컬 헤더와 제출본의 링크 검사. [제약과 예제](CPP_INTEGRATION.md)|
-|`alc emit main.al`, `alc export main.al --target cpp`|현재. 동일한 AL2CPP와 출력 보호 규칙|
-|`alc build main.al --release`, `alc run main.al`|M3 공통 실행기. 네이티브 빌드와 실행 상태 분리|
-|`alc verify main.al --expected out`, `alc stress main.al --against ref.cpp`|M3 [판정·축소·재생](EXECUTION.md). `alc replay`는 저장한 입력 두 건을 검사한다|
-|`alc trace main.al`, `alc profile main.al`|각각 M6·M7. 이벤트와 측정 오버헤드는 제출본에서 제외|
-|`alc repl --lang cpp`|M9. 독립 C++ 세션에서 엔진 오류를 처리|
+|`ezc validate main.ez`, `ezc generate main.ez`|현재. 명세에서 입력을 검사·생성한다. 실행 파일을 만들지 않는다.|
+|`ezc check main.ez`|소스 진단과 타입 검사. 혼합 ez는 네이티브 검사까지 진행한다. 파일 출력 없음|
+|`ezc check main.cpp`, `ezc run main.cpp`|M4 독립 C++20의 구문·타입 검사와 실행. `--cxx`로 네이티브 도구를 고른다.|
+|`ezc export main.cpp --target cpp`|한 파일로 펼친 로컬 헤더와 제출본의 링크 검사. [제약과 예제](CPP_INTEGRATION.md)|
+|`ezc emit main.ez`, `ezc export main.ez --target cpp`|현재. 동일한 ez2cpp와 출력 보호 규칙|
+|`ezc build main.ez --release`, `ezc run main.ez`|M3 공통 실행기. 네이티브 빌드와 실행 상태 분리|
+|`ezc verify main.ez --expected out`, `ezc stress main.ez --against ref.cpp`|M3 [판정·축소·재생](EXECUTION.md). `ezc replay`는 저장한 입력 두 건을 검사한다|
+|`ezc trace main.ez`, `ezc profile main.ez`|각각 M6·M7. 이벤트와 측정 오버헤드는 제출본에서 제외|
+|`ezc repl --lang cpp`|M9. 독립 C++ 세션에서 엔진 오류를 처리|
 
 Rust Studio는 샘플 검사를 위해 `run --json`을 사용하고 별도 Release 생성에는 `emit`을 호출한다. 채점과 반례 관리 기능은 CLI가 제공한다.
 
-백엔드 경계는 IR을 읽는 컴파일러 내부 인터페이스다. 생성물의 언어·지원 프로필·도구 요구 사항을 구분한다. 타깃이 지원하지 않는 기능은 명시적으로 실패한다. AL2CPP 이외의 타깃을 구현한 것처럼 C++을 대신 출력하지 않는다. C++ 대화형 실행기는 AL IR을 받지 않는 별도 [JIT 작업자](CPP_INTEGRATION.md)다. 미래 백엔드에는 동일한 유효 출력, 단락·오류 순서, 런타임 종료 분류, 같은 테스트 입력과 허용된 자원 조건을 적용한다.
+백엔드 경계는 IR을 읽는 컴파일러 내부 인터페이스다. 생성물의 언어·지원 프로필·도구 요구 사항을 구분한다. 타깃이 지원하지 않는 기능은 명시적으로 실패한다. ez2cpp 이외의 타깃을 구현한 것처럼 C++을 대신 출력하지 않는다. C++ 대화형 실행기는 ez IR을 받지 않는 별도 [JIT 작업자](CPP_INTEGRATION.md)다. 미래 백엔드에는 동일한 유효 출력, 단락·오류 순서, 런타임 종료 분류, 같은 테스트 입력과 허용된 자원 조건을 적용한다.

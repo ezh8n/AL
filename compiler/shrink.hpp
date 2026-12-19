@@ -194,7 +194,7 @@ class Reducer {
     }
 
     // Find one successful contiguous deletion. All indices are zero-based
-    // offsets in the current serialized input, independent of AL axis origins.
+    // offsets in the current serialized input, independent of ez axis origins.
     template <class Make> bool chunks(const string &what, I count, I keep, Make make) {
         for (I size = count - keep; size > 0; size /= 2) {
             for (I start = 0; start <= count - size; start += size) {

@@ -160,7 +160,7 @@ inline void prepareInput(Handle &file, SECURITY_ATTRIBUTES &sa, const std::strin
     static std::atomic<unsigned> serial{0};
     for (unsigned i = 0; i != 100; ++i) {
         auto name = fs::temp_directory_path() /
-                    ("al-stdin-" + std::to_string(GetCurrentProcessId()) + "-" +
+                    ("ez-stdin-" + std::to_string(GetCurrentProcessId()) + "-" +
                      std::to_string(++serial) + ".tmp");
         file.value = CreateFileW(name.c_str(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ, &sa,
                                  CREATE_NEW, FILE_ATTRIBUTE_TEMPORARY | FILE_FLAG_DELETE_ON_CLOSE, nullptr);

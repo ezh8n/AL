@@ -31,20 +31,20 @@ ERRORS = [
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--alc", required=True, type=Path)
+    parser.add_argument("--ezc", required=True, type=Path)
     parser.add_argument("--cxx", default=os.environ.get("CXX", "g++"))
     args = parser.parse_args()
-    alc = args.alc.resolve()
+    ezc = args.ezc.resolve()
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        src = root / "main.al"
+        src = root / "main.ez"
         for case, line, column, msg in ERRORS:
             src.write_text(case, encoding="ascii")
-            r = subprocess.run([alc, "check", src], capture_output=True, timeout=20)
+            r = subprocess.run([ezc, "check", src], capture_output=True, timeout=20)
             err = r.stderr.decode()
-            if r.returncode != 1 or not err.startswith(f"AL:{line}:{column}: ") or msg not in err:
+            if r.returncode != 1 or not err.startswith(f"ez:{line}:{column}: ") or msg not in err:
                 raise AssertionError((case, line, column, msg, err))
-        demo = Path(__file__).resolve().parents[1] / "examples/recursion.al"
+        demo = Path(__file__).resolve().parents[1] / "examples/recursion.ez"
         src.write_text(demo.read_text(encoding="ascii") + """
 fn base() -> int:
     return 7
@@ -64,7 +64,7 @@ print base(), pick(odd(n), n, -1), local(n), fn + return
         for profile in ("--debug", "--release"):
             cpp = root / "main.cpp"
             exe = root / ("main.exe" if os.name == "nt" else "main")
-            subprocess.run([alc, "emit", src, profile, "-o", cpp], check=True, timeout=20)
+            subprocess.run([ezc, "emit", src, profile, "-o", cpp], check=True, timeout=20)
             subprocess.run([args.cxx, "-std=c++20", "-O2", cpp, "-o", exe], check=True, timeout=90)
             for n in (0, 1, 2, 5, 10, 19, 20):
                 output = subprocess.check_output([exe], input=f"{n}\n".encode(), timeout=10)

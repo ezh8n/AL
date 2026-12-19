@@ -17,9 +17,9 @@
   "arch": "x86_64",
   "kernel": "5.15.167.4-microsoft-standard-WSL2",
   "python": "3.12.3",
-  "alc": "alc 0.5.0",
+  "ezc": "ezc 0.5.0",
   "cxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
-  "alc_sha256": "a992eee7997e73a7ff109da8624933124017b532070309555fdc8694078d0cc3",
+  "ezc_sha256": "a992eee7997e73a7ff109da8624933124017b532070309555fdc8694078d0cc3",
   "meter_sha256": "ad01d1392d05487c6858f1f11b1f16d58d9cdf0f59e0c735d35b53e9d053b768",
   "harness_sha256": "37b2466e7e0d6b70a4e46fa082fd7ef84852ca788f83e53362e79ea7d1c949a7",
   "stages": {
@@ -189,7 +189,7 @@
         },
         "source_bytes": 438,
         "build_phases_ns": {
-          "alc_build": 604570542
+          "ezc_build": 604570542
         },
         "build_wall_ns": 604570542,
         "binary": {
@@ -488,7 +488,7 @@
       },
       "candidate": {
         "sources": {
-          "mixed.al": {
+          "mixed.ez": {
             "bytes": 224,
             "sha256": "38185ea62fabec754074ccc5c8dcd468ea7a8446714b237abbb63d3781718545"
           },
@@ -803,7 +803,7 @@
       },
       "candidate": {
         "sources": {
-          "dsu.al": {
+          "dsu.ez": {
             "bytes": 295,
             "sha256": "34a120b0be5cb8fba0eef191a969fb11a2a39261653527068bac8fabaab61abb"
           }
@@ -1114,7 +1114,7 @@
       },
       "candidate": {
         "sources": {
-          "fenwick.al": {
+          "fenwick.ez": {
             "bytes": 283,
             "sha256": "47ea8cf11c0acceabaec6587eb3b3ea324d041f2807052ba4c70e3c8c8c8dca2"
           }
@@ -1425,7 +1425,7 @@
       },
       "candidate": {
         "sources": {
-          "segtree.al": {
+          "segtree.ez": {
             "bytes": 313,
             "sha256": "7ed890dfbe554ed55c3c9852996bcc7217511df4626da58553d8505f5039e44d"
           }

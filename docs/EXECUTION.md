@@ -1,21 +1,21 @@
 # M3 로컬 실행과 채점
 
-`alc`만으로 AL·C++20·이미 빌드한 프로그램을 실행하고 결과를 비교할 수 있다. AL 소스를 빌드하려면 GCC 또는 Clang도 필요하다. 프로그램은 로컬에서 신뢰하는 것만 사용한다. 이 도구는 보안 격리 환경을 제공하지 않는다. [설계 결정](adr/0007-runner.md) · [구조별 규칙](SHRINKING.md) · [검사 결과](TEST_REPORT.md)
+`ezc`만으로 ez·C++20·이미 빌드한 프로그램을 실행하고 결과를 비교할 수 있다. ez 소스를 빌드하려면 GCC 또는 Clang도 필요하다. 프로그램은 로컬에서 신뢰하는 것만 사용한다. 이 도구는 보안 격리 환경을 제공하지 않는다. [설계 결정](adr/0007-runner.md) · [구조별 규칙](SHRINKING.md) · [검사 결과](TEST_REPORT.md)
 
 ## 명령과 입력
 
 저장소 루트에서 `build`를 PATH에 추가했거나 실행 파일 경로를 앞에 붙인다고 가정한다. 예제는 PowerShell과 Bash에서 같은 인자를 쓴다.
 
 ```sh
-alc build examples/recursion.al --release -o build/factorial.exe
-alc run examples/problem.al --debug --input examples/stress_demo/sample.in --expected examples/stress_demo/sample.out
-alc verify examples/kadane.al --schema examples/stress_demo/arrays.al --input examples/stress_demo/negative.in --against examples/stress_demo/oracle.cpp
-alc stress examples/kadane.al --schema examples/stress_demo/arrays.al --against examples/stress_demo/oracle.cpp --trials 1000 --seed 32 --json
+ezc build examples/recursion.ez --release -o build/factorial.exe
+ezc run examples/problem.ez --debug --input examples/stress_demo/sample.in --expected examples/stress_demo/sample.out
+ezc verify examples/kadane.ez --schema examples/stress_demo/arrays.ez --input examples/stress_demo/negative.in --against examples/stress_demo/oracle.cpp
+ezc stress examples/kadane.ez --schema examples/stress_demo/arrays.ez --against examples/stress_demo/oracle.cpp --trials 1000 --seed 32 --json
 ```
 
 - `build`는 `-o`가 없으면 소스의 확장자를 제거한다. Windows는 `.exe`를 붙인다. `run`은 입력 한 건을 표준 입력 또는 `--input FILE`에서 받아 그대로 실행한다. `--expected FILE`이 없으면 성공은 OK다. `--exact`는 줄 끝을 포함한 바이트를 비교한다. 기본값은 ASCII 공백으로 구분한 모든 토큰의 일치다. 빈 출력도 비교할 수 있다.
 - `verify`는 한 입력을 판정한다. `--against PROGRAM` 또는 `--expected FILE` 중 하나를 사용한다. 독립적인 `--checker PROGRAM`만 지정해도 된다. `stress`는 명세 생성기와 판정기를 반복 실행한다. 고정 정답 파일은 받지 않는다. 두 명령 모두 첫 후보 실패에서 멈춘다.
-- `.al`은 AL2CPP, `.cpp`·`.cc`·`.cxx`는 C++20으로 빌드한다. 그 밖의 경로는 이미 준비한 실행 파일이다. 경로와 인자를 셸에서 조합하지 않는다. `--cxx PATH` 기본값은 `g++`다. `--release`는 기본값으로 `-O2`, `--debug`는 `-O0`과 AL 디버그 검사를 쓴다. `--opt`는 AL의 선택적 IR 최적화를 켠다. `build`·`run`의 `--export-cpp PATH`는 선택한 프로필의 C++을 남긴다.
+- `.ez`는 ez2cpp, `.cpp`·`.cc`·`.cxx`는 C++20으로 빌드한다. 이전 `.al` 확장자는 소스·실행 파일·명세 모두에서 거부한다. 그 밖의 경로는 이미 준비한 실행 파일로 취급한다. 경로와 인자를 셸에서 조합하지 않는다. `--cxx PATH` 기본값은 `g++`다. `--release`는 기본값으로 `-O2`, `--debug`는 `-O0`과 ez 디버그 검사를 쓴다. `--opt`는 ez의 선택적 IR 최적화를 켠다. `build`·`run`의 `--export-cpp PATH`는 선택한 프로필의 C++을 남긴다.
 - 동일 명령 안에서 정규화한 소스 경로가 같으면 한 번만 빌드한다. 별도 작업 폴더에 소스 스냅샷과 프로그램을 두고 반환 시 정리한다. 로컬 헤더는 C++ 원본 폴더에서 찾는다. 작업 폴더는 한 명령 안에서 공유하므로 프로그램은 파일에 사례 간 상태를 남기지 않아야 한다. 환경·선빌드 바이너리와 일반 C++ 빌드의 개별 헤더 원문은 자동으로 보관하지 않는다.
 
 ## 독립 C++과 혼합 프로그램
@@ -26,9 +26,9 @@ alc stress examples/kadane.al --schema examples/stress_demo/arrays.al --against 
 
 ## 생성과 입력 검사
 
-후보의 [ProblemSpec](PROBLEM_SPEC.md)을 기본으로 쓴다. `--schema FILE`로 다른 AL 소스의 `problem:` 블록을 선택하면 기존 `read` 풀이도 검증할 수 있다. 작은 범위에서 생성한 각 사례를 후보와 AL 정답기에 선언된 명세로도 검사한다. 이 검사는 실제 사례 단위이며 두 명세의 전체 포함 관계를 증명하지 않는다.
+후보의 [ProblemSpec](PROBLEM_SPEC.md)을 기본으로 쓴다. `--schema FILE`로 다른 ez 소스의 `problem:` 블록을 선택하면 기존 `read` 풀이도 검증할 수 있다. 작은 범위에서 생성한 각 사례를 후보와 ez 정답기에 선언된 명세로도 검사한다. 이 검사는 실제 사례 단위이며 두 명세의 전체 포함 관계를 증명하지 않는다.
 
-`stress`는 기본적으로 시작 시드 1, 100건이다. `--boundary`로 경계 스케줄을 고를 수 있다. `generate`와 같은 SplitMix64 v1 스트림을 한 번 열고 한 사례씩 처리한다. k번째 입력은 `alc generate SCHEMA --seed S --count k`의 마지막 행이다. 경계 모드를 사용했다면 재생성에도 `--boundary`를 준다. 숫자는 10진 정수이며 생성기 실패, 유효성 검사 실패, 도구 실패는 통과 건수에 넣지 않는다. 수동 입력은 바이트 그대로 보관한다.
+`stress`는 기본적으로 시작 시드 1, 100건이다. `--boundary`로 경계 스케줄을 고를 수 있다. `generate`와 같은 SplitMix64 v1 스트림을 한 번 열고 한 사례씩 처리한다. k번째 입력은 `ezc generate SCHEMA --seed S --count k`의 마지막 행이다. 경계 모드를 사용했다면 재생성에도 `--boundary`를 준다. 숫자는 10진 정수이며 생성기 실패, 유효성 검사 실패, 도구 실패는 통과 건수에 넣지 않는다. 수동 입력은 바이트 그대로 보관한다.
 
 ## 자원과 판정
 
@@ -58,13 +58,13 @@ alc stress examples/kadane.al --schema examples/stress_demo/arrays.al --against 
 ## 실패를 재현하고 수정 확인하기
 
 ```sh
-alc verify examples/stress_demo/buggy.al --schema examples/stress_demo/arrays.al --input examples/stress_demo/negative.in --against examples/stress_demo/oracle.cpp --shrink array --budget 40 --out counterexample/demo
-alc replay examples/stress_demo/buggy.al --case counterexample/demo --against examples/stress_demo/oracle.cpp
-alc replay examples/kadane.al --case counterexample/demo --against examples/stress_demo/oracle.cpp
+ezc verify examples/stress_demo/buggy.ez --schema examples/stress_demo/arrays.ez --input examples/stress_demo/negative.in --against examples/stress_demo/oracle.cpp --shrink array --budget 40 --out counterexample/demo
+ezc replay examples/stress_demo/buggy.ez --case counterexample/demo --against examples/stress_demo/oracle.cpp
+ezc replay examples/kadane.ez --case counterexample/demo --against examples/stress_demo/oracle.cpp
 ```
 
 앞 두 명령은 의도한 WA로 1을 반환한다. 마지막 명령은 두 사례를 모두 통과하면 0을 반환한다. 같은 `--out`을 덮어쓰지 않는다. 생략하면 `counterexample/` 아래 새 경로를 만든다. 실패 기록에는 로컬 경로와 소스가 포함될 수 있으므로 외부 공유 전에 내용을 확인한다.
 
-- `original.in`과 `reduced.in`은 항상 별도로 쓴다. `original/`에 원래 실행의 정답·후보 출력과 진단을, 최상위에 마지막 채택 결과를 둔다. `schema.al`과 프로그램별 소스가 있으면 함께 저장한다. `meta.json`에는 형식·버전·시작 시드·사례 번호·명령·한도·실행 결과·축소 이력과 재확인 결과를 남긴다. `index.txt`가 마지막에 기록된다.
+- `original.in`과 `reduced.in`은 항상 별도로 쓴다. `original/`에 원래 실행의 정답·후보 출력과 진단을, 최상위에 마지막 채택 결과를 둔다. `schema.ez`와 프로그램별 소스가 있으면 함께 저장한다. `meta.json`에는 형식·버전·시작 시드·사례 번호·명령·한도·실행 결과·축소 이력과 재확인 결과를 남긴다. `index.txt`가 마지막에 기록된다.
 - `--shrink`에는 [일곱 구조](SHRINKING.md) 중 하나를 명시한다. 고정 정답은 축소할 수 없다. 원본이 WA일 때만 같은 판정·속성 ID를 재확인한다. `--budget N` 기본값은 200이다. 첫 실패 이후의 원본 재검사 1회와 제안당 최대 2회의 판정 전체가 한도에 포함된다. 예산 0이면 실행을 추가하지 않는다. 다음 2회를 확보할 수 없으면 새 제안을 받지 않는다. 판정 한 번은 정답기·후보·판정기의 한 조합이다.
 - `replay`는 저장된 명령을 실행하지 않는다. 현재 후보와 같은 방식의 판정 구성(`--against`·`--expected`·`--checker`·`--exact`)을 다시 지정한다. 저장한 명세를 기본으로 사용하고 `--schema`로 대체할 수 있다. 실행 프로필과 한도는 현재 명령 기준이다. 두 사례의 판정을 개별 보고하며 하나라도 실패하면 성공을 반환하지 않는다. 입력을 자동 재생성하거나 기존 실패 기록을 바꾸지 않는다.

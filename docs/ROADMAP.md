@@ -1,4 +1,4 @@
-# AL 개발 로드맵
+# ez 개발 로드맵
 
 이 문서가 일정과 의존성의 기준이다. [상태](STATUS.md)는 관측한 결과만 기록한다. M 번호는 릴리스 번호와 독립적이다. 과거 인수인계의 M1 공통 실행기와 M5 JIT 일정은 각각 M3·M4와 M9로 옮긴다.
 
@@ -24,7 +24,7 @@ M0에서 원본 스냅샷과 회귀 기준을 고정하고 경쟁 언어·도구
 
 ## M1 작업 단위
 
-[ADR 0005](adr/0005-m1-pipeline.md)에 따라 진단 분리 → AST·Typed HIR·구조화 AL IR → 스칼라 함수와 재귀 → 오류 보존과 선택적 최적화 순서로 단계별 빌드와 회귀 검사를 수행했다. M1의 범위는 AL2CPP와 검증용 IR 평가기다. AL-Trace는 M6, 직접 LLVM과 WASM은 필요성과 [수용 기준](BACKENDS.md)이 확인된 뒤 결정한다. 공통 CLI는 기존 check·emit과 C++ export를 지원한다. build·run·verify·stress·replay는 M3, trace는 M6, profile은 M7, C++ repl은 M9에 연결한다.
+[ADR 0005](adr/0005-m1-pipeline.md)에 따라 진단 분리 → AST·Typed HIR·구조화 ez IR → 스칼라 함수와 재귀 → 오류 보존과 선택적 최적화 순서로 단계별 빌드와 회귀 검사를 수행했다. M1의 범위는 ez2cpp와 검증용 IR 평가기다. ez-Trace는 M6, 직접 LLVM과 WASM은 필요성과 [수용 기준](BACKENDS.md)이 확인된 뒤 결정한다. 공통 CLI는 기존 check·emit과 C++ export를 지원한다. build·run·verify·stress·replay는 M3, trace는 M6, profile은 M7, C++ repl은 M9에 연결한다.
 
 1. 원본과 별도 빌드 디렉터리에서 기준선을 고정한다. 실패를 임시 경로의 작은 사례로 재현한다.
 2. `check`와 `emit`을 유지한다. 입력 파일과 동일한 출력 대상은 파일 식별자로 거부한다. 읽기·쓰기 실패를 성공으로 반환하지 않는다.

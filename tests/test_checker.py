@@ -12,14 +12,14 @@ def main(job):
     args = ["--against", oracle, "--checker", checker]
     for interval, prop in [("1,1", ""), ("3,3", ""), ("2,2","suboptimal"),
                            ("0,1","invalid-interval"), ("1,1,7","invalid-interval")]:
-        src = job.file("solution.al", "print " + interval)
+        src = job.file("solution.ez", "print " + interval)
         r = invoke("WA" if prop else "AC", "verify", src, *args, data=b"3 2 -10 2")
         if prop:
             assert r["property"] == prop and prop in r["reason"]
     r=invoke("TOOL_ERROR","verify",oracle,"--checker",checker,data=b"1 3")
     assert r["role"]=="checker" and r["cases"]==0
     invoke("TOOL_ERROR","verify",oracle,*args,"--exact")
-    src = ROOT / "examples/problem.al"
+    src = ROOT / "examples/problem.ez"
     prop = job.file("property.cpp", """
 #include <fstream>
 int main(int argc,char**argv) {
