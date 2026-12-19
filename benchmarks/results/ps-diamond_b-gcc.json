@@ -1,0 +1,162 @@
+{
+  "version": 2,
+  "revision": "",
+  "version_string": "ezc 0.9.0",
+  "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "checks_sha256": "3706a14f8362f14f85e611155e50c71e3d047fcb859d87b5dcc9bedae3c5d90e",
+  "ezc_sha256": "1e7b25b2ef8a317e15dcecdf4b3660c5c9260dcc9b89c9b1b113a9ecd4f86be4",
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "seed": 32010999,
+  "problems": [
+    {
+      "id": 4008,
+      "seed": 32015007,
+      "variants": [
+        {
+          "translate_ns": 10918832,
+          "compile_ns": 3527330136,
+          "file": "manual.ez",
+          "source_sha256": "a8beb632a3c07afea110c55b1a2ac621f5a30ee9fde52b34607f93861b8a1c6e",
+          "cpp_sha256": "50acbe3c063f504353869041b9c67a38c23a94a2a4d070252a52ebf5dfd5ddd4",
+          "cpp_bytes": 4351,
+          "binary_bytes": 21744
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 12,
+        "limit": 1
+      },
+      "resources": {},
+      "corpus_sha256": "86a57365752bcaf69b642685e8fd5c52de96418e5ae753392f1cb76a8bb925e5"
+    },
+    {
+      "id": 10067,
+      "seed": 32021066,
+      "variants": [
+        {
+          "translate_ns": 12256445,
+          "compile_ns": 3095643326,
+          "file": "manual.ez",
+          "source_sha256": "86d72a98a9f9ffc9a965adb2d5ec505c3523c26b841168f38e20a6af240aec5e",
+          "cpp_sha256": "12ef5775bb89432d762f0898f9590f66684899a12a72e18ab0a6ce5ed8aca362",
+          "cpp_bytes": 8172,
+          "binary_bytes": 22256
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 12,
+        "limit": 1
+      },
+      "resources": {},
+      "corpus_sha256": "f94a32a7bd921bb6cf9eef556e7c233df2f8935887b6fb30647f0d3b80bc736a"
+    },
+    {
+      "id": 13538,
+      "seed": 32024537,
+      "variants": [
+        {
+          "translate_ns": 11722343,
+          "compile_ns": 3360435813,
+          "file": "manual.ez",
+          "source_sha256": "518c8765641e796a9086cf8a6478bcf0303c18b6d9f06f8e7dfb239746fa94c7",
+          "cpp_sha256": "dc515fac386d372084b6eaea96ed5824af407272ce3d85fee627cfb52b844ca1",
+          "cpp_bytes": 5984,
+          "binary_bytes": 21656
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resources": {},
+      "corpus_sha256": "87089383c9210f231f64bdb0d74c864c25b81c8757f442d7b178796419577e7d"
+    },
+    {
+      "id": 13546,
+      "seed": 32024545,
+      "variants": [
+        {
+          "translate_ns": 8008428,
+          "compile_ns": 3850038317,
+          "file": "manual.ez",
+          "source_sha256": "3130a881c9f439a01f7130f43188313e05b1fc9854bf7466e997c4b52672a1ef",
+          "cpp_sha256": "b807be0e0ff693c3a7f16b4844af2bc20865f46b179b215182e54f9da23ea5db",
+          "cpp_bytes": 7402,
+          "binary_bytes": 21744
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resources": {},
+      "corpus_sha256": "7b0c3801b7e4059282662b2ee1d17c12d53aa819b42ef1d36b6fe451ea5a7f1e"
+    },
+    {
+      "id": 13554,
+      "seed": 32024553,
+      "variants": [
+        {
+          "translate_ns": 8003313,
+          "compile_ns": 3870350208,
+          "file": "manual.ez",
+          "source_sha256": "7e8256007dbb6c8473e60db0e35b62e69bea58d3c0d234118b38a530e2a18909",
+          "cpp_sha256": "c9dd11aea39b7bcef7090285a68292073f1a8f125b903137a587c63b2c700d8b",
+          "cpp_bytes": 9380,
+          "binary_bytes": 21920
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resources": {},
+      "corpus_sha256": "bacad5fd25dea10510da7d17198d89ccc0ca1b33e51b3e1363159d5e5ec232c6"
+    },
+    {
+      "id": 17410,
+      "seed": 32028409,
+      "variants": [
+        {
+          "translate_ns": 10888909,
+          "compile_ns": 2553872916,
+          "file": "manual.ez",
+          "source_sha256": "2ac515160ac2c749ac63153739da687ba5601341620bdfbba76c2b509e1734b8",
+          "cpp_sha256": "c2ff37a0779fd6f0b9ea97417684b80f37f41d1402659481e3c0af763c50290d",
+          "cpp_bytes": 5473,
+          "binary_bytes": 17672
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resources": {},
+      "corpus_sha256": "932cb43607c1bf31f2029289eb9f98096793448347ed1490a6ca9de3adb3d0e6"
+    }
+  ]
+}

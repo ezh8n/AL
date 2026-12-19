@@ -1,0 +1,77 @@
+import ez.algorithm
+
+# Pack the counts from A and B into independent 17-bit fields.
+# No prefix or exact-value count can exceed n <= 100000.
+fn move(tree: mut int[], freq: mut int[], a: int, b: int, change: int) -> void:
+    freq[a] += change
+    freq[b] += 131072*change
+    x = a
+    while x <= 100000:
+        tree[x] += change
+        x += lowbit(x)
+    x = b
+    while x <= 100000:
+        tree[x] += 131072*change
+        x += lowbit(x)
+
+read n: int
+read a: int[1..=n]
+read b: int[1..=n]
+read m: int
+left: int[m] = 0
+right: int[m] = 0
+bound: int[m] = 0
+keys: int[m] = 0
+for i in 0..<m:
+    read l, r, k: int
+    left[i] = l
+    right[i] = r
+    bound[i] = k
+    block = (l-1)/360
+    order = r
+    if block%2 == 1:
+        order = n-r
+    keys[i] = (block*(n+1)+order)*m+i
+sort(keys)
+
+# Mo order limits the number of individual insertions and removals.
+tree: int[100001] = 0
+freq: int[100001] = 0
+result: int[m] = 0
+l = 1
+r = 0
+for i in indices(keys):
+    id = keys[i]%m
+    while l > left[id]:
+        l -= 1
+        move(tree,freq,a[l],b[l],1)
+    while r < right[id]:
+        r += 1
+        move(tree,freq,a[r],b[r],1)
+    while l < left[id]:
+        move(tree,freq,a[l],b[l],-1)
+        l += 1
+    while r > right[id]:
+        move(tree,freq,a[r],b[r],-1)
+        r -= 1
+
+    # A valid pair has at least one member <= floor(sqrt(k)).
+    # Count by each small coordinate, then subtract their Cartesian overlap.
+    k = bound[id]
+    threshold = trunc(sqrt(k))
+    total = 0
+    small = 0
+    for x in 1..=threshold:
+        f = freq[x]
+        if f == 0:
+            continue
+        small += f
+        at = k/x
+        prefix = 0
+        while at > 0:
+            prefix += tree[at]
+            at -= lowbit(at)
+        total += bit_and(f,131071)*shr(prefix,17)+shr(f,17)*bit_and(prefix,131071)
+    result[id] = total-bit_and(small,131071)*shr(small,17)
+for i in indices(result):
+    print result[i]

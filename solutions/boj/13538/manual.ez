@@ -1,0 +1,62 @@
+# Every inserted number adds a root and one copied node per bit.
+# The two children of node u are at 2*u and 2*u+1. Node zero is empty.
+read m: int
+root: int[m+1] = 0
+child: int[2*(20*m+1)] = 0
+count: int[20*m+1] = 0
+n = 0
+used = 0
+repeat m:
+    read op: int
+    if op == 1:
+        read x: int
+        old = root[n]
+        n += 1
+        used += 1
+        root[n] = used
+        count[used] = count[old]+1
+        for i in 0..<19:
+            branch = bit_and(shr(x,18-i),1)
+            child[2*used+1-branch] = child[2*old+1-branch]
+            child[2*used+branch] = used+1
+            old = child[2*old+branch]
+            used += 1
+            count[used] = count[old]+1
+        continue
+    if op == 3:
+        read k: int
+        n -= k
+        continue
+
+    # Subtract two prefix versions to restrict the trie to [l,r].
+    read l, r, target: int
+    a = root[l-1]
+    b = root[r]
+    rank = target
+    result = 0
+    below = 0
+    for i in 0..<19:
+        zeros = count[child[2*b]]-count[child[2*a]]
+        branch = bit_and(shr(target,18-i),1)
+        if op == 2:
+            if zeros == 0:
+                branch = 1
+            else:
+                if zeros == count[b]-count[a]:
+                    branch = 0
+                else:
+                    branch = 1-branch
+        if op == 4 and branch == 1:
+            below += zeros
+        if op == 5:
+            branch = 0
+            if rank > zeros:
+                rank -= zeros
+                branch = 1
+        result = 2*result+branch
+        a = child[2*a+branch]
+        b = child[2*b+branch]
+    if op == 4:
+        print below+count[b]-count[a]
+    else:
+        print result

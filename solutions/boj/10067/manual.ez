@@ -1,0 +1,52 @@
+# Splitting off the last part adds prefix[j]*(prefix[i]-prefix[j]).
+# All prefixes are nondecreasing. Equal slopes retain the higher intercept.
+read n, k: int
+prefix: int[n+1] = 0
+for i in 1..=n:
+    read value: int
+    prefix[i] = prefix[i-1]+value
+
+slope: int[n+1] = 0
+offset: int[n+1] = 0
+index_of: int[n+1] = 0
+dp: int[n+1] = 0
+# Three 17-bit predecessor indices fit in one signed 64-bit cell.
+parent: int[k+1,n/3+1] = 0
+for stage in 1..=k:
+    head = 0
+    tail = 0
+    previous = dp[stage]
+    for i in stage+1..=n:
+        m = prefix[i-1]
+        y = previous-m*m
+        previous = dp[i]
+        if tail == head or slope[tail-1] != m or offset[tail-1] < y:
+            if head < tail and slope[tail-1] == m:
+                tail -= 1
+            while head+1 < tail:
+                j = tail-1
+                if not mul_le(offset[j]-y,slope[j]-slope[j-1],offset[j-1]-offset[j],m-slope[j]):
+                    break
+                tail -= 1
+            slope[tail] = m
+            offset[tail] = y
+            index_of[tail] = i-1
+            tail += 1
+        x = prefix[i]
+        while head+1 < tail and slope[head]*x+offset[head] <= slope[head+1]*x+offset[head+1]:
+            head += 1
+        dp[i] = slope[head]*x+offset[head]
+        parent[stage,i/3] += shl(index_of[head],17*(i%3))
+
+print dp[n]
+cut: int[k] = 0
+at = n
+for j in 0..<k:
+    stage = k-j
+    at = bit_and(shr(parent[stage,at/3],17*(at%3)),131071)
+    cut[stage-1] = at
+for i in indices(cut):
+    if i > 0:
+        write " "
+    write cut[i]
+print ""

@@ -1,0 +1,61 @@
+import ez.algorithm
+
+# For each left block, grow the permanent right-hand suffix only.
+# Query-local stamps avoid copying or clearing a frequency table.
+read n, k: int
+read a: int[1..=n]
+read m: int
+width = 320
+left: int[m] = 0
+right: int[m] = 0
+keys: int[m] = 0
+for i in 0..<m:
+    read l, r: int
+    left[i] = l
+    right[i] = r
+    keys[i] = (((l-1)/width)*(n+1)+r)*m+i
+sort(keys)
+
+first: int[k+1] = 0
+last: int[k+1] = 0
+block_of: int[k+1] = -1
+short_last: int[k+1] = 0
+stamp: int[k+1] = -1
+result: int[m] = 0
+block = -1
+boundary = 0
+cursor = 0
+best = 0
+for i in 0..<m:
+    id = keys[i]%m
+    l = left[id]
+    r = right[id]
+    if (l-1)/width != block:
+        block = (l-1)/width
+        boundary = (block+1)*width
+        cursor = boundary
+        best = 0
+    while cursor < r:
+        cursor += 1
+        x = a[cursor]
+        if block_of[x] != block:
+            first[x] = cursor
+            block_of[x] = block
+        last[x] = cursor
+        maximize best, cursor-first[x]
+
+    value = best
+    p = min(r,boundary)
+    while p >= l:
+        x = a[p]
+        if block_of[x] == block:
+            maximize value, last[x]-p
+        else:
+            if stamp[x] != id:
+                stamp[x] = id
+                short_last[x] = p
+            maximize value, short_last[x]-p
+        p -= 1
+    result[id] = value
+for i in 0..<m:
+    print result[i]

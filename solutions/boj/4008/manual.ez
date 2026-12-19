@@ -1,0 +1,29 @@
+# For prefix x and a previous cut at p the candidate is
+# a*x*x+b*x+c + (-2*a*p)*x + dp[p]+a*p*p-b*p.
+# Slopes and query coordinates both increase.
+read n: int
+read a, b, c: int
+slope: int[n+1] = 0
+offset: int[n+1] = 0
+head = 0
+tail = 1
+x = 0
+best = 0
+repeat n:
+    read value: int
+    x += value
+    while head+1 < tail and slope[head]*x+offset[head] <= slope[head+1]*x+offset[head+1]:
+        head += 1
+    best = a*x*x+b*x+c+slope[head]*x+offset[head]
+    m = -2*a*x
+    y = best+a*x*x-b*x
+    # Drop a middle line if its first winning coordinate is too late.
+    while head+1 < tail:
+        j = tail-1
+        if not mul_le(offset[j]-y,slope[j]-slope[j-1],offset[j-1]-offset[j],m-slope[j]):
+            break
+        tail -= 1
+    slope[tail] = m
+    offset[tail] = y
+    tail += 1
+print best
