@@ -2,11 +2,14 @@ CXX ?= g++
 CXXFLAGS ?= -O2 -std=c++20 -Wall -Wextra
 .PHONY: all test clean
 all: build/alc
-build/alc: compiler/alc.cpp
+build/alc: compiler/alc.cpp compiler/runtime.hpp
 	mkdir -p build
 	$(CXX) $(CXXFLAGS) $< -o $@
 test: build/alc
-	python3 tests/test_compiler.py --alc build/alc
+	python3 tests/test_compiler.py --alc build/alc --cxx "$(CXX)"
+	python3 tests/test_cli.py --alc build/alc
+	python3 tests/test_numbers.py --alc build/alc --cxx "$(CXX)"
+	python3 tests/test_export.py --alc build/alc --cxx "$(CXX)"
 clean:
 	rm -rf build
 
