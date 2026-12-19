@@ -1,6 +1,6 @@
 # ez
 
-**ez 0.7.0**은 알고리즘 문제의 입력 조건을 정의하고, 풀이를 검증하고, C++20 제출 파일을 만드는 언어와 개발 도구다. ez 소스의 확장자는 `.ez`만 지원한다. 컴파일러 `ezc`와 Windows용 **ez Studio**에서 순수 ez, 독립 C++20, 두 언어를 혼합한 풀이를 실행할 수 있다.
+**ez 0.8.0**은 알고리즘 문제의 입력 조건을 정의하고, 풀이를 검증하고, C++20 제출 파일을 만드는 언어와 개발 도구다. ez 소스의 확장자는 `.ez`만 지원한다. 컴파일러 `ezc`와 Windows용 **ez Studio**에서 순수 ez, 독립 C++20, 두 언어를 혼합한 풀이를 실행할 수 있다.
 
 한 작업 공간에서 샘플을 검사하고, 정답기와 출력이 달라지는 입력을 찾아 줄이고, 수정한 풀이로 반례를 재생한다. 입력 검증·생성, 명목 도메인, 다차원 배열, DSU·Fenwick Tree·Segment Tree를 지원한다. [알고리즘 계약](docs/CONTRACTS.md)을 검사하고 [두 풀이의 상태](docs/TRACE.md)를 나란히 재생할 수 있다.
 
@@ -31,6 +31,25 @@ make test
 make test-cross
 ```
 
+## 반복 횟수를 예측하고 실행값과 대조하기
+
+```powershell
+.\build\ezc.exe profile examples/m7/cost.ez --static
+.\build\ezc.exe profile examples/m7/cost.ez --input examples/m7/cost.in
+```
+
+[예제](examples/m7/cost.ez)는 최대 네 행을 읽는다. 실제 입력에는 세 행이 있고 둘째 행에서 멈춘다. `iterations`의 상계는 4, 실제 값은 2다. Studio에서 **Complexity**를 열고 **Ctrl+Shift+P**를 누르면 [지표별 결과](docs/COST.md)를 확인할 수 있다.
+
+## 대화형 문제를 로컬에서 검사하기
+
+```powershell
+.\build\ezc.exe interact examples/m7/lost.ez --protocol cf1167b --seed 42 --record lost.record
+.\build\ezc.exe interact examples/m7/lost.cpp --replay lost.record
+.\build\ezc.exe interact examples/m7/sphinx.cpp --protocol sphinx --sweep
+```
+
+첫 명령은 [ez 풀이](examples/m7/lost.ez)와 판정기의 질문·응답을 새 파일에 기록한다. 둘째는 [C++ 풀이](examples/m7/lost.cpp)의 질문을 원문과 대조한다. 셋째는 64개의 숨은 상태에 각각 여섯 가지 응답 전략을 검사한다. [대화형 실행 안내](docs/INTERACTIVE.md)에서 한도와 첫 불일치의 의미를 확인할 수 있다. Studio에서는 **Interactive**를 열고 **Ctrl+Shift+I**로 실행한 뒤 **Ctrl+Shift+L**로 재생한다.
+
 ## 최종 답이 같은 두 풀이의 첫 차이 찾기
 
 ```powershell
@@ -46,7 +65,7 @@ Studio에서 `examples/m6` 폴더를 열고 `prefix.ez`를 선택한다. **Sampl
 |−2, 3|3|3|
 |−2, 3, −4|3|3|
 
-추적은 `track`으로 지정한 셀과 `observe`로 표시한 값에 한정된다. 기본 예산은 1만 이벤트다. [화면 사용법](docs/IDE_DESIGN.md) · [검사 근거](docs/CONTRACTS.md) · [측정 결과](docs/BENCHMARKS.md) · [다음 단계 M7](docs/HANDOFF.md)
+추적은 `track`으로 지정한 셀과 `observe`로 표시한 값에 한정된다. 기본 예산은 1만 이벤트다. [화면 사용법](docs/IDE_DESIGN.md) · [검사 근거](docs/CONTRACTS.md) · [측정 결과](docs/BENCHMARKS.md) · [다음 단계 M8](docs/HANDOFF.md)
 
 ## Windows에서 ez Studio 시작하기
 

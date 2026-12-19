@@ -1,4 +1,4 @@
-# ez Core 0.7.0 개발 명세
+# ez Core 0.8.0 개발 명세
 
 ez 소스와 ProblemSpec 파일의 확장자는 `.ez`다. 명령 이름은 `ezc`다. 이전 확장자는 열거나 실행하지 않는다. M4의 언어 의미론과 판정 규칙을 유지한다. 아래 언어 규칙과 [M3 실행 및 판정 규칙](EXECUTION.md)이 현재 규범이다. `verify`·`stress`·`replay`는 CLI 명령이며 ez 구문에 예약어를 추가하지 않는다. 실제 구현·검증 여부는 [STATUS](STATUS.md), 문법은 [GRAMMAR](GRAMMAR.md), 타입 규칙은 [TYPE_SYSTEM](TYPE_SYSTEM.md)을 따른다.
 
@@ -92,6 +92,12 @@ repeat q:
 
 [연동 규칙](CPP_INTEGRATION.md)에 따라 최상위에서 헤더와 C++ 블록을 제공한다. `extern cpp fn`으로 공개한 전역 함수만 ez에서 호출한다. 스칼라와 원소를 빌려 쓰는 1차원 뷰를 허용한다. 값 반환 함수는 순수해야 하고, 가변 뷰는 `void` 호출문에 한정한다. 배열 뷰·저장소의 수명과 외부 코드의 안전성은 작성자가 보장한다. 함수 인자와 단락의 기존 평가 순서는 유지한다.
 
+## 대화형 출력과 분석
+
+`query cf1167b i, j`와 `answer cf1167b a, b, c, d, e, f`는 각각 `? `와 `! `를 먼저 쓴다. `query sphinx a, b, c`와 `answer sphinx x, y, z`에는 접두사가 없다. 모두 정수 인수를 왼쪽부터 평가해 공백으로 나누고 줄바꿈과 flush를 수행한다. 함수 안에서는 금지한다. 응답은 명시적 `read`로 받는다. 이 입출력 효과는 Release와 단일 C++20 제출본에도 남는다.
+
+[비용 프로필](COST.md)은 Release의 동일한 IR로 상계와 한 입력의 횟수를 보고한다. `--static`에서는 네이티브 코드를 만들거나 실행하지 않는다. [대화 재생](INTERACTIVE.md)은 현재 풀이가 같은 바이트를 보냈을 때만 저장한 응답을 돌려준다. 두 채널 모두 자체 v1 규약을 사용한다. M6의 추적 형식과 계약 검사는 유지한다.
+
 ## CLI 계약
 
 ```text
@@ -103,13 +109,17 @@ ezc emit FILE [--cxx PATH] [-o FILE] [--debug|--release|--trace] [--opt]
 ezc export FILE [--cxx PATH] [--target cpp] [-o FILE] [--debug|--release] [--opt]
 ezc build FILE [-o PROGRAM]
 ezc run FILE [--input IN] [--expected OUT]
+ezc profile FILE.ez [--static | --input IN] [--opt] [--cxx PATH] [--json]
+ezc interact FILE --protocol cf1167b|sphinx [--seed S] [--hidden CSV] [--lie-at N --lie-value V]
+                  [--delay-ms N] [--idle-ms N] [--record PATH | --sweep]
+ezc interact FILE --replay PATH [--idle-ms N]
 ezc trace FILE [--input IN] [--trace-limit N] [--cxx PATH] [--opt] [--json]
 ezc verify FILE [--input IN] (--against REF | --expected OUT | --checker PROGRAM)
 ezc stress FILE (--against REF | --checker PROGRAM) [--trials N] [--seed S] [--boundary]
 ezc replay FILE --case DIR (--against REF | --expected OUT | --checker PROGRAM)
 ```
 
-`build`부터 `replay`까지는 [실행 명세](EXECUTION.md)의 한도·프로필·조합·실패 규칙을 따른다. `--checker`에는 별도의 참조도 줄 수 있다. `--json`은 한 명령에 결과 객체 하나를 출력한다. CLI와 ez2cpp의 방출 버전은 모두 0.7.0이다.
+`build`부터 `replay`까지는 [실행 명세](EXECUTION.md)의 한도·프로필·조합·실패 규칙을 따른다. `--checker`에는 별도의 참조도 줄 수 있다. `--json`은 한 명령에 결과 객체 하나를 출력한다. CLI와 ez2cpp의 방출 버전은 모두 0.8.0이다.
 
 `validate`는 입력을 검사하고 `--stats`에서 사례별 토큰·배열·예산 정보를 JSON 한 줄로 쓴다. `generate`는 스키마로 한 줄에 한 사례를 생성한다. 둘 다 컴파일 단계에서 전체 소스를 확인하고 풀이 본문을 실행하지 않는다. 실패는 종료 1이다. 기본 시드와 사례 수는 1이다. [지원 옵션·생성 예산·재현 규칙](PROBLEM_SPEC.md)을 따른다.
 

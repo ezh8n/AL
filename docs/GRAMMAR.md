@@ -1,4 +1,4 @@
-# ez Core 0.7.0 문법
+# ez Core 0.8.0 문법
 
 아래 EBNF는 유효한 소스의 구조다. 인용부호는 터미널, 대괄호는 선택, 중괄호는 반복이다. `NL`은 마지막 행의 EOF도 포함한다. 빈 파일은 허용한다. 첫 문장은 열 1에서 시작한다. 공백 들여쓰기의 증가와 기존 수준으로의 복귀가 `INDENT`와 `DEDENT`를 만든다. 한 줄에는 한 문장만 쓴다.
 
@@ -31,6 +31,9 @@ stmt        = simple, NL
 simple      = "domain", id, "=", range
             | "read", id, { ",", id }, ":", "int", [ shape ]
             | "print", expr, { ",", expr }
+            | "query", "cf1167b", expr, ",", expr
+            | "answer", "cf1167b", expr, ",", expr, ",", expr, ",", expr, ",", expr, ",", expr
+            | ( "query" | "answer" ), "sphinx", expr, ",", expr, ",", expr
             | "assert", expr | "return", expr
             | ( "contract" | "invariant" | "ensures" ), id, ",", expr, { ",", expr }
             | ( "decreases" | "sorted" | "monotone" | "nonnegative" ), id, ",", expr
@@ -98,3 +101,5 @@ for v in vertex:
 ## 문맥에 따라 해석하는 지시문
 
 계약과 관측 지시문은 문장 시작에 해당 단어와 식별자가 연속해서 올 때만 인식한다. `track = 1`처럼 기존 변수 이름은 유지한다. `invariant`·`decreases`·`ensures`는 루프 본문 시작에 연속해서 나타나야 한다. 불리언 검사에 붙이는 증거는 8개 이하다. [계약](CONTRACTS.md)과 [관측 지시문](TRACE.md)의 제약을 따른다.
+
+`query`와 `answer`는 문장 시작에서 `cf1167b` 또는 `sphinx`가 뒤따를 때만 [대화형 출력](INTERACTIVE.md)으로 해석한다. 기존 `query(tree, l, r)`와 `query = 4`는 그대로 동작한다.
