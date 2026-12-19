@@ -318,6 +318,7 @@ class Parser {
     Expr expr(Tokens &t, int minp = 1) {
         auto a = unary(t);
         while (prec(t.peek()) >= minp) {
+            if (t.at(">") && t.here(1).text==">") break;
             int p = prec(t.peek());
             if (p == 4 && (a.form == Form::Chain ||
                            (a.form == Form::Binary && prec(a.token.text) == 4))) {
@@ -333,6 +334,26 @@ class Parser {
             e.args.push_back(std::move(a));
             e.args.push_back(expr(t, p + 1));
             a = std::move(e);
+        }
+        if (minp==1) {
+            while (t.at("|>") || (t.at(">") && t.here(1).text==">")) {
+                Token op=t.next();
+                if (op.text==">") {
+                    t.need(">");
+                    op.text=">>";
+                    Expr pair{Form::Binary,op};
+                    pair.args.push_back(std::move(a));
+                    pair.args.push_back(primary(t));
+                    a=std::move(pair);
+                } else {
+                    auto stage=primary(t);
+                    if (stage.form==Form::Name) stage.form=Form::Apply;
+                    if (stage.form!=Form::Apply)
+                        fail(stage.token.span,"pipeline stage requires a function name or call");
+                    stage.args.insert(stage.args.begin(),std::move(a));
+                    a=std::move(stage);
+                }
+            }
         }
         return a;
     }
@@ -498,7 +519,8 @@ class Parser {
             t.need(")");
         }
         t.need("->");
-        f.result = t.at("void") ? t.next() : scalarType(t, external);
+        f.result = !external && t.at("fn") && t.here(1).text=="(" ?
+            type_syntax::parameter(t) : t.at("void") ? t.next() : scalarType(t, external);
         if (external)
             t.end();
         else
@@ -748,7 +770,16 @@ class Parser {
             if (t.at("fn") && t.here(1).text=="(") {
                 s.type=type_syntax::parameter(t).text;
                 t.need("=");
-                s.args.push_back(expr(t));
+                if (t.here(1).text=="=>") {
+                    auto types=type_syntax::parts(s.type);
+                    if (types.size()!=2) fail(t.here().span,"arrow lambda requires one parameter");
+                    auto p=name(t);
+                    t.need("=>");
+                    Expr body{Form::Lambda,p};
+                    body.special={p,{types[0],p.span,TokenKind::Name},{types[1],p.span,TokenKind::Name}};
+                    body.args.push_back(expr(t));
+                    s.args.push_back(std::move(body));
+                } else s.args.push_back(expr(t));
                 t.end();
                 return s;
             }

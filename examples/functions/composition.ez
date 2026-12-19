@@ -1,0 +1,17 @@
+fn offset<T: Integer>(by: T) -> fn(T) -> T:
+    return lambda[by: T](x: T) -> T: x+by
+
+fn multiply(a: int, b: int) -> int:
+    return a*b
+
+fn pass_twice<T>(fn1: fn(T) -> T, x: T) -> T:
+    return fn1(fn1(x))
+
+bias = 3
+add: fn(int) -> int = offset(bias)
+double: fn(int) -> int = partial(multiply,2)
+square: fn(int) -> int = x => x*x
+score: fn(int) -> int = add >> double >> square
+bias = 100
+print score(2), 2 |> add |> double |> square
+print pass_twice(add >> double,1)

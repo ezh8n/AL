@@ -14,11 +14,13 @@ class Specializer {
     vector<Function> pending;
 
 #include "static_functions.hpp"
+#include "composition.hpp"
 
     static void replace(Token &tok, const Env &env) {
         tok.text = type_syntax::substitute(tok.text,env,tok.span);
     }
     void expression(Expr &e, const Env &env) {
+        if (composition(e)) fail(e.token.span,"composition requires a static callback position");
         if (e.form==Form::Lambda)
             fail(e.token.span,"a lambda requires a static function type");
         if (e.form==Form::Name && !env.empty()) {
@@ -128,19 +130,8 @@ class Specializer {
             if (alias(s)) {
                 auto name=s.names.front();
                 auto type=type_syntax::substitute(s.type,env,name.span);
-                auto id=target(s.args.front(),type,env);
+                auto id=binding(s.args.front(),type,env,snapshots[&s]);
                 verify({name,type,id},{},signatures.at(id),name.span);
-                auto found=slots.find(id);
-                if (found!=slots.end() && ungroup(s.args.front()).form==Form::Lambda) {
-                    const auto &fields=found->second;
-                    for (std::size_t i=0;i<fields.size();++i) {
-                        const auto &field=fields[i];
-                        Stmt init{Kind::Decl,field.name,{field.name},field.type.text};
-                        init.args.push_back(capturedValue(s.args.front(),field,i));
-                        expression(init.args.front(),env);
-                        snapshots[&s].push_back(std::move(init));
-                    }
-                }
                 env["$fn$"+name.text]=id;
                 continue;
             }
@@ -199,6 +190,10 @@ class Specializer {
         for (auto &fn:p.functions) {
             if (!unique.insert(fn.name.text).second)
                 fail(fn.name.span,"duplicate function '"+fn.name.text+"'");
+            if (type_syntax::callback(fn.result.text)) {
+                registerFactory(std::move(fn));
+                continue;
+            }
             bool callbacks=std::any_of(fn.params.begin(),fn.params.end(),
                 [](const Param &p){return type_syntax::callback(p.type.text);});
             if (callbacks) {

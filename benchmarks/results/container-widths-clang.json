@@ -1,0 +1,389 @@
+{
+  "version": 1,
+  "seed": 360614,
+  "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+  "flags": [
+    "-std=c++20",
+    "-O2"
+  ],
+  "script_sha256": "566bcc6c38d3917102d4a63da28f9e931e4b3dc7e9981a24496b69581edc33ee",
+  "measure_sha256": "ad01d1392d05487c6858f1f11b1f16d58d9cdf0f59e0c735d35b53e9d053b768",
+  "execution": "Linux wait4, wall time includes startup, one warmup per binary and size",
+  "builds": {
+    "ez_u16": {
+      "compile_ns": 2331277996,
+      "cpp_sha256": "64baf8cc926a2f750d68f228f9a9d37f764278897ed376721e8bc6fa3db3348b",
+      "cpp_bytes": 4484,
+      "binary_bytes": 17608
+    },
+    "cpp_u16": {
+      "compile_ns": 2382237775,
+      "cpp_sha256": "68cce9baee85a8667e74e42657da5f703118ac5d867702bbd54c97a37f14a876",
+      "cpp_bytes": 475,
+      "binary_bytes": 17040
+    },
+    "ez_u64": {
+      "compile_ns": 3363189408,
+      "cpp_sha256": "40a15971a5b96a1aa854ab22c3288bf58833cf1e807de2928c43753cbbe96c88",
+      "cpp_bytes": 4484,
+      "binary_bytes": 17608
+    },
+    "cpp_u64": {
+      "compile_ns": 2943247923,
+      "cpp_sha256": "e801c591df9ad08a8dd10ab22f209b00b2219cf0be0084285d3aab33eccfa248",
+      "cpp_bytes": 475,
+      "binary_bytes": 17040
+    }
+  },
+  "cases": [
+    {
+      "n": 131072,
+      "expected": 4292936355,
+      "order": [
+        [
+          "cpp_u16",
+          "ez_u64",
+          "ez_u16",
+          "cpp_u64"
+        ],
+        [
+          "cpp_u16",
+          "cpp_u64",
+          "ez_u16",
+          "ez_u64"
+        ],
+        [
+          "ez_u64",
+          "ez_u16",
+          "cpp_u16",
+          "cpp_u64"
+        ],
+        [
+          "cpp_u16",
+          "ez_u16",
+          "cpp_u64",
+          "ez_u64"
+        ],
+        [
+          "cpp_u16",
+          "cpp_u64",
+          "ez_u64",
+          "ez_u16"
+        ],
+        [
+          "cpp_u16",
+          "cpp_u64",
+          "ez_u16",
+          "ez_u64"
+        ]
+      ],
+      "observations": {
+        "cpp_u16": [
+          {
+            "wall_ns": 2767721,
+            "cpu_us": 2485,
+            "peak_bytes": 3743744
+          },
+          {
+            "wall_ns": 6224449,
+            "cpu_us": 773,
+            "peak_bytes": 3641344
+          },
+          {
+            "wall_ns": 6768520,
+            "cpu_us": 2247,
+            "peak_bytes": 3813376
+          },
+          {
+            "wall_ns": 3323250,
+            "cpu_us": 0,
+            "peak_bytes": 3837952
+          },
+          {
+            "wall_ns": 5203225,
+            "cpu_us": 0,
+            "peak_bytes": 3764224
+          }
+        ],
+        "cpp_u64": [
+          {
+            "wall_ns": 3547307,
+            "cpu_us": 3103,
+            "peak_bytes": 4284416
+          },
+          {
+            "wall_ns": 3470061,
+            "cpu_us": 3056,
+            "peak_bytes": 4288512
+          },
+          {
+            "wall_ns": 6594612,
+            "cpu_us": 6248,
+            "peak_bytes": 4255744
+          },
+          {
+            "wall_ns": 3092243,
+            "cpu_us": 0,
+            "peak_bytes": 4341760
+          },
+          {
+            "wall_ns": 3341066,
+            "cpu_us": 2927,
+            "peak_bytes": 4337664
+          }
+        ],
+        "ez_u16": [
+          {
+            "wall_ns": 5268947,
+            "cpu_us": 0,
+            "peak_bytes": 3833856
+          },
+          {
+            "wall_ns": 4988851,
+            "cpu_us": 4551,
+            "peak_bytes": 3805184
+          },
+          {
+            "wall_ns": 5849352,
+            "cpu_us": 955,
+            "peak_bytes": 3805184
+          },
+          {
+            "wall_ns": 3621223,
+            "cpu_us": 3199,
+            "peak_bytes": 3731456
+          },
+          {
+            "wall_ns": 2160378,
+            "cpu_us": 0,
+            "peak_bytes": 3723264
+          }
+        ],
+        "ez_u64": [
+          {
+            "wall_ns": 3165007,
+            "cpu_us": 0,
+            "peak_bytes": 4239360
+          },
+          {
+            "wall_ns": 6950095,
+            "cpu_us": 6546,
+            "peak_bytes": 4239360
+          },
+          {
+            "wall_ns": 4449876,
+            "cpu_us": 4045,
+            "peak_bytes": 4292608
+          },
+          {
+            "wall_ns": 3738005,
+            "cpu_us": 2670,
+            "peak_bytes": 4317184
+          },
+          {
+            "wall_ns": 6472018,
+            "cpu_us": 4772,
+            "peak_bytes": 4317184
+          }
+        ]
+      },
+      "summary": {
+        "cpp_u16": {
+          "wall_ns": 5203225,
+          "cpu_us": 773,
+          "peak_bytes": 3764224
+        },
+        "cpp_u64": {
+          "wall_ns": 3470061,
+          "cpu_us": 3056,
+          "peak_bytes": 4288512
+        },
+        "ez_u16": {
+          "wall_ns": 4988851,
+          "cpu_us": 955,
+          "peak_bytes": 3805184
+        },
+        "ez_u64": {
+          "wall_ns": 4449876,
+          "cpu_us": 4045,
+          "peak_bytes": 4292608
+        }
+      }
+    },
+    {
+      "n": 4194304,
+      "expected": 137374409760,
+      "order": [
+        [
+          "ez_u16",
+          "cpp_u64",
+          "cpp_u16",
+          "ez_u64"
+        ],
+        [
+          "cpp_u64",
+          "ez_u64",
+          "cpp_u16",
+          "ez_u16"
+        ],
+        [
+          "cpp_u64",
+          "ez_u16",
+          "ez_u64",
+          "cpp_u16"
+        ],
+        [
+          "ez_u64",
+          "ez_u16",
+          "cpp_u64",
+          "cpp_u16"
+        ],
+        [
+          "cpp_u64",
+          "cpp_u16",
+          "ez_u64",
+          "ez_u16"
+        ],
+        [
+          "ez_u64",
+          "ez_u16",
+          "cpp_u64",
+          "cpp_u16"
+        ]
+      ],
+      "observations": {
+        "cpp_u64": [
+          {
+            "wall_ns": 25648860,
+            "cpu_us": 16412,
+            "peak_bytes": 36720640
+          },
+          {
+            "wall_ns": 30003438,
+            "cpu_us": 29118,
+            "peak_bytes": 36786176
+          },
+          {
+            "wall_ns": 40345351,
+            "cpu_us": 39060,
+            "peak_bytes": 36728832
+          },
+          {
+            "wall_ns": 33851173,
+            "cpu_us": 28794,
+            "peak_bytes": 36737024
+          },
+          {
+            "wall_ns": 21410146,
+            "cpu_us": 11504,
+            "peak_bytes": 36716544
+          }
+        ],
+        "ez_u64": [
+          {
+            "wall_ns": 32017234,
+            "cpu_us": 27016,
+            "peak_bytes": 36769792
+          },
+          {
+            "wall_ns": 27832028,
+            "cpu_us": 26805,
+            "peak_bytes": 36716544
+          },
+          {
+            "wall_ns": 36988209,
+            "cpu_us": 26778,
+            "peak_bytes": 36814848
+          },
+          {
+            "wall_ns": 24085737,
+            "cpu_us": 23225,
+            "peak_bytes": 36777984
+          },
+          {
+            "wall_ns": 25249786,
+            "cpu_us": 21495,
+            "peak_bytes": 36642816
+          }
+        ],
+        "cpp_u16": [
+          {
+            "wall_ns": 26110769,
+            "cpu_us": 21067,
+            "peak_bytes": 11649024
+          },
+          {
+            "wall_ns": 17601611,
+            "cpu_us": 16954,
+            "peak_bytes": 11702272
+          },
+          {
+            "wall_ns": 25622514,
+            "cpu_us": 19526,
+            "peak_bytes": 11620352
+          },
+          {
+            "wall_ns": 28529384,
+            "cpu_us": 20004,
+            "peak_bytes": 11587584
+          },
+          {
+            "wall_ns": 24835545,
+            "cpu_us": 17082,
+            "peak_bytes": 11558912
+          }
+        ],
+        "ez_u16": [
+          {
+            "wall_ns": 23832355,
+            "cpu_us": 20605,
+            "peak_bytes": 11694080
+          },
+          {
+            "wall_ns": 33414746,
+            "cpu_us": 32358,
+            "peak_bytes": 11644928
+          },
+          {
+            "wall_ns": 23752050,
+            "cpu_us": 22106,
+            "peak_bytes": 11579392
+          },
+          {
+            "wall_ns": 28875825,
+            "cpu_us": 28060,
+            "peak_bytes": 11706368
+          },
+          {
+            "wall_ns": 19967050,
+            "cpu_us": 13998,
+            "peak_bytes": 11526144
+          }
+        ]
+      },
+      "summary": {
+        "cpp_u64": {
+          "wall_ns": 30003438,
+          "cpu_us": 28794,
+          "peak_bytes": 36728832
+        },
+        "ez_u64": {
+          "wall_ns": 27832028,
+          "cpu_us": 26778,
+          "peak_bytes": 36769792
+        },
+        "cpp_u16": {
+          "wall_ns": 25622514,
+          "cpu_us": 19526,
+          "peak_bytes": 11620352
+        },
+        "ez_u16": {
+          "wall_ns": 23832355,
+          "cpu_us": 22106,
+          "peak_bytes": 11644928
+        }
+      }
+    }
+  ],
+  "correct": true
+}

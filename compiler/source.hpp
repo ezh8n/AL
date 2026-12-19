@@ -92,7 +92,7 @@ inline std::vector<Line> lex(std::istream &in) {
                 token(start, TokenKind::Decimal);
             } else {
                 for (std::string op : {"..=", "..<", "==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "%=",
-                                       "&&", "||", "->"}) {
+                                       "&&", "||", "->", "|>", "=>"}) {
                     if (s.compare(start, op.size(), op) == 0) {
                         p = start + op.size();
                         break;

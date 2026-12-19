@@ -115,6 +115,7 @@ string lambda(const Expr &e,const Env &env) {
 string target(const Expr &arg,const string &expected,const Env &env,bool defer=false) {
     if (arg.form==Form::Group) return target(arg.args.front(),expected,env,defer);
     if (arg.form==Form::Lambda) return lambda(arg,env);
+    if (composition(arg)) return compose(arg,env);
     if (arg.form!=Form::Name &&
         !(arg.form==Form::Index && arg.args.front().form==Form::Name))
         fail(arg.token.span,"expected a static function name or a typed lambda");
@@ -179,9 +180,10 @@ void bind(Expr &call,const Function &source,const Env &env) {
         at.span=arg.token.span;
         needs.push_back({at,param.type.text,name});
         key.push_back(name);
-        if (auto found=slots.find(name); found!=slots.end() && forwarded.insert(name).second) {
+        if (auto found=slots.find(name); found!=slots.end()) {
             const auto &fields=found->second;
             for (std::size_t j=0;j<fields.size();++j) {
+                if (!forwarded.insert(fields[j].name.text).second) continue;
                 params.push_back(fields[j]);
                 runtime.push_back(capturedValue(arg,fields[j],j));
             }
