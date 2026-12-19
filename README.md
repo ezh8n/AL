@@ -1,5 +1,24 @@
 # ez
 
+ez는 알고리즘 문제를 풀고 검증하며 독립 C++20 제출본을 생성하는 정적 타입 AOT 언어다.
+
+## 실전 풀이부터 시작하기
+
+[320문제와 풀이](docs/BOJ_320.md) · [표준 모듈 16개](docs/PS_LIBRARY.md) · [직접 구현 예제 30종](docs/MANUAL_IMPLEMENTATION.md) · [남은 과제](docs/LANGUAGE_GAPS.md)
+
+```ez
+import ez.algorithm
+v = vector()
+while not eof():
+    read x: int
+    push_back(v,x)
+sort(v)
+for i in indices(v):
+    print v[i]
+```
+
+공백으로 구분한 정수를 EOF까지 읽고 오름차순으로 출력한다. 소스를 `main.ez`로 저장하고 `ezc run main.ez`로 실행한다. `ezc export main.ez --target cpp --release -o main.cpp`는 제출용 단일 파일을 만든다. Studio의 `.ez` 편집기에서 **Library** 또는 **Ctrl+Space**로 모듈, 함수 서명, BOJ 번호를 검색한다. 빈 편집기에서 예제를 불러온 뒤 기존 샘플 실행과 내보내기를 그대로 사용한다. 로컬 검증과 공식 채점은 구분한다.
+
 **ez 0.9.0**은 알고리즘 문제의 입력 조건을 정의하고, 풀이를 검증하고, C++20 제출 파일을 만드는 언어와 개발 도구다. ez 소스의 확장자는 `.ez`만 지원한다. 컴파일러 `ezc`와 Windows용 **ez Studio**에서 순수 ez, 독립 C++20, 두 언어를 혼합한 풀이를 실행할 수 있다.
 
 한 작업 공간에서 샘플을 검사하고, 정답기와 출력이 달라지는 입력을 찾아 줄이고, 수정한 풀이로 반례를 재생한다. 입력 검증·생성, 명목 도메인, 다차원 배열, DSU·Fenwick Tree·Segment Tree를 지원한다. [알고리즘 계약](docs/CONTRACTS.md)을 검사하고 [두 풀이의 상태](docs/TRACE.md)를 나란히 재생할 수 있다.

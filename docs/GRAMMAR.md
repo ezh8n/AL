@@ -1,5 +1,25 @@
 # ez Core 0.9.0 문법
 
+## 실전 트랙 추가 생성 규칙
+
+아래 M8 표에 다음 형태를 합친다. 중괄호와 대괄호 표기는 기존 EBNF 규칙을 따른다.
+
+```ebnf
+modulePath  = id, { ".", id } ;
+use         = "import", modulePath, NL
+            | "from", modulePath, "import", binding, { ",", binding }, NL ;
+binding     = id, [ "as", id ] ;
+record      = "struct", id, ":", NL, INDENT, field, { field }, DEDENT ;
+field       = id, ":", "int", NL ;
+parameters  = "<", id, { ",", id }, ">" ;
+borrow      = [ "mut" ], "int", "[", "]" ;
+special     = id, "[", actual, { ",", actual }, "]", "(", [ arguments ], ")" ;
+actual      = id | "int" | "bool" ;
+arguments   = expr, { ",", expr } ;
+```
+
+가져오기는 선두에 둔다. `fn`의 이름 뒤에 선택적으로 `parameters`를 둔다. 함수 인자는 기존 스칼라 외에 읽기 전용 문자열, 구조체, 정수 배열 대여를 허용한다. 호출은 `pick[int,less](x,y)`와 같다. `p.x`와 `a[i].x`는 필드 선택이다. `v = vector()`는 지역 소유 벡터를 도입한다. `write`의 인수는 `print`와 같다. 문자열·실수·비트 규칙은 [명세](SPEC.md)에 있다.
+
 아래 EBNF는 유효한 소스의 구조다. 인용부호는 터미널, 대괄호는 선택, 중괄호는 반복이다. `NL`은 마지막 행의 EOF도 포함한다. 빈 파일은 허용한다. 첫 문장은 열 1에서 시작한다. 공백 들여쓰기의 증가와 기존 수준으로의 복귀가 `INDENT`와 `DEDENT`를 만든다. 한 줄에는 한 문장만 쓴다.
 
 ```ebnf

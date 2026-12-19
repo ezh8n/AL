@@ -1,5 +1,13 @@
 # PS 표준 라이브러리
 
+## 실전 트랙의 표준 모듈
+
+[공개 함수 93개의 서명·전제·시간과 공간](PS_LIBRARY.md) · [직접 구현](MANUAL_IMPLEMENTATION.md) · [팀 노트 대조](TEAMNOTE_COVERAGE.md) · [가져오기](MODULE_SYSTEM.md)
+
+`ez.core`와 `ez.io`는 언어 내장 기능을 보완한다. `ez.collections`, `ez.algorithm`, `ez.ds`, `ez.bit`, `ez.util`은 정수 버퍼를 사용한다. `ez.graph`, `ez.flow`, `ez.tree`는 정점 및 간선 규칙을 공유한다. `ez.math`, `ez.poly`, `ez.dp`, `ez.string`, `ez.geometry`는 해당 분야의 API를 제공한다. `ez.testing`의 작은 결정적 생성기는 기존 ProblemSpec 및 검증 엔진과 함께 쓸 수 있다. 모듈이 존재한다고 모든 관련 알고리즘이 구현된 것은 아니다.
+
+특히 `ez.ds`의 덧셈·합 전용 버전은 [10999](../solutions/boj/10999/library.ez)에서 사용한다. [사용자 정의 작용](../examples/library/ds/lazy_action.ez)은 별도의 유효 플래그로 대입 0과 갱신 없음을 구분한다. 모든 동적 구간 인자는 반열린 형태이며 `l..=r` 선언을 수동으로 변환할 때 `r+1` 표현 가능성을 점검한다. [실측](PERFORMANCE_PS.md)을 참고한다.
+
 M4의 자료구조는 **연결 여부를 관리하는 DSU**, **점 덧셈과 구간 합을 처리하는 Fenwick Tree**, **점 대입과 순서 있는 구간 집계를 처리하는 Segment Tree**다. ez2cpp가 사용한 자료구조와 필요한 보조 코드를 C++20 제출본에 넣는다. 별도 라이브러리 링크나 `import`는 필요 없다. 배열과 정수 내장은 [언어 명세](SPEC.md), 혼합 프로그램의 경계는 [M4 API](M4_API.md)를 따른다.
 
 ## 어떤 자료구조를 쓸까

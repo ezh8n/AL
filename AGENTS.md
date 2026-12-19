@@ -1,5 +1,12 @@
 # ez 개발 규칙
 
+## M8 이후 실전 트랙
+
+- [현황](docs/HANDOFF.md)을 읽고 `python -B tools/select_boj.py`로 고정 분포를 검사한다. 문제 번호나 난이도를 임의로 바꾸지 않는다.
+- 순수 풀이에는 외부 코드나 문제별 컴파일러 분기를 넣지 않는다. `solutions/boj/<번호>` 아래 `manual.ez`와 `library.ez`, 대조용 기준 코드를 구분한다. 팀 노트 원본, 문제 본문, 계정 정보, 실제 실패 입력 디렉터리나 바이너리는 커밋하지 않는다.
+- 표준 모듈은 `stdlib/*.ez`에서 편집한 후 `python tools/embed_stdlib.py`로 내장본을 갱신한다. `make test test-cross`, `python tools/algorithm_coverage.py --check`와 `python tools/boj_progress.py --check`를 실행한다. Studio를 다시 빌드해야 내장 예제와 함수 목록도 바뀐다.
+- `tools/boj_test.py`의 `--samples`는 개인 보관 예제 파일이다. 예제 없이 새로 실행하면 예제 통과를 가정하지 않는다. 두 제출 컴파일러에서 실행하고 데이터·소스 해시를 대조한다. 온라인 제출은 수행하지 않는다. 결과가 바뀌면 [10개 단위 기록](docs/BOJ_320.md)과 보고서를 같이 갱신한다.
+
 현재 기준은 **ez 0.9.0 · M8**이다. 언어 이름은 ez, 소스 확장자는 `.ez`, 컴파일러는 `ezc`, Windows 앱은 ez Studio다. 예전 확장자의 자동 인식·변환·실행은 지원하지 않는다. 독립 C++20 소스와 헤더는 [연동 규칙](docs/CPP_INTEGRATION.md)을 따른다. 다음 단계는 [M9 선택형 JIT와 실전 평가](docs/HANDOFF.md)다.
 
 M1 이후에는 [IR 계약](docs/IR_DESIGN.md), [백엔드](docs/BACKENDS.md), [최적화](docs/OPTIMIZATION.md)를 함께 확인한다. 파서는 C++을 만들지 않는다. 타입과 심벌은 HIR에서 확정하며 IR은 C++ 이름과 분리한다. 새 연산에는 음성 진단, 두 프로필, 독립 기대값 및 IR 대조 검사를 추가한다. 부호 있는 오버플로와 범위 밖 접근을 C++의 정의되지 않은 동작으로 넘기지 않는다. 오프라인 AOT 경로에 필수 VM·GC·LLVM·JIT를 넣지 않는다.
