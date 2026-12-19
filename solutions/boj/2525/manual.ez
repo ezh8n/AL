@@ -1,0 +1,4 @@
+read h,m: int
+read d: int
+t = (60*h+m+d)%1440
+print t/60, t%60

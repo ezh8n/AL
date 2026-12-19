@@ -1,0 +1,10 @@
+read n,x: int
+first = true
+repeat n:
+    read y: int
+    if y < x:
+        if not first:
+            write " "
+        write y
+        first = false
+print ""

@@ -1,0 +1,9 @@
+read total: int
+read n: int
+repeat n:
+    read unit,count: int
+    total -= unit*count
+if total == 0:
+    print "Yes"
+else:
+    print "No"

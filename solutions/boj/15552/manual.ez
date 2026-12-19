@@ -1,0 +1,4 @@
+read t: int
+repeat t:
+    read a,b: int
+    print a+b

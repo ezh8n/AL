@@ -1,0 +1,11 @@
+import ez.algorithm
+
+read dice: int[3]
+sort(dice)
+if dice[0] == dice[2]:
+    print 10000+1000*dice[1]
+else:
+    if dice[0] == dice[1] or dice[1] == dice[2]:
+        print 1000+100*dice[1]
+    else:
+        print 100*dice[2]

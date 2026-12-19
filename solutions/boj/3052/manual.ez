@@ -1,0 +1,5 @@
+seen: int[42] = 0
+repeat 10:
+    read x: int
+    seen[x%42] = 1
+print sum(seen)

@@ -1,0 +1,8 @@
+read n: int
+read a: int[n]
+read x: int
+answer = 0
+for i in indices(a):
+    if a[i] == x:
+        answer += 1
+print answer

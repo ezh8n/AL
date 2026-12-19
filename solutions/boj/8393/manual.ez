@@ -1,0 +1,2 @@
+read n: int
+print n*(n+1)/2

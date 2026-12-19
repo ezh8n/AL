@@ -1,0 +1,3 @@
+read n: int
+read scores: int[n]
+print ratio(100*sum(scores),n*max(scores))

@@ -1,0 +1,7 @@
+present: int[1..=30] = 0
+repeat 28:
+    read x: int
+    present[x] = 1
+for i in indices(present):
+    if present[i] == 0:
+        print i

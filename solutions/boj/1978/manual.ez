@@ -1,0 +1,17 @@
+fn prime(x: int) -> bool:
+    if x < 2:
+        return false
+    d = 2
+    while d*d <= x:
+        if x%d == 0:
+            return false
+        d += 1
+    return true
+
+read n: int
+count = 0
+repeat n:
+    read x: int
+    if prime(x):
+        count += 1
+print count

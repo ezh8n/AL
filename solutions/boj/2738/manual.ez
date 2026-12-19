@@ -1,0 +1,9 @@
+read n,m: int
+read a: int[n,m]
+read b: int[n,m]
+for i in 0..<n:
+    for j in 0..<m:
+        if j > 0:
+            write " "
+        write a[i,j]+b[i,j]
+    print ""

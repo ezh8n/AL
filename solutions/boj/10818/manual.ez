@@ -1,0 +1,3 @@
+read n: int
+read a: int[n]
+print min(a), max(a)

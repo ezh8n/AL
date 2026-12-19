@@ -1,0 +1,5 @@
+import ez.algorithm
+
+read a: int[3]
+sort(a)
+print a[1]

@@ -1,0 +1,5 @@
+read n: int
+for row in 1..=n:
+    repeat row:
+        write "*"
+    print ""

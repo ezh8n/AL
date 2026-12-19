@@ -1,0 +1,13 @@
+read n: int
+answer = 0
+# The digit sum of a generator of n <= 1,000,000 is at most 54.
+for x in max(1,n-54)..<n:
+    y = x
+    total = x
+    while y > 0:
+        total += y%10
+        y /= 10
+    if total == n:
+        answer = x
+        break
+print answer

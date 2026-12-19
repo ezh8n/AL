@@ -1,0 +1,5 @@
+while true:
+    read a,b: int
+    if a == 0 and b == 0:
+        break
+    print a+b

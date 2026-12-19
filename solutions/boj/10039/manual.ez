@@ -1,0 +1,5 @@
+total = 0
+repeat 5:
+    read x: int
+    total += max(x,40)
+print total/5

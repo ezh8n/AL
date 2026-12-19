@@ -1,0 +1,12 @@
+best = -1
+row = 0
+col = 0
+for i in 1..=9:
+    for j in 1..=9:
+        read x: int
+        if x > best:
+            best = x
+            row = i
+            col = j
+print best
+print row,col

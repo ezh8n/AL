@@ -1,0 +1,17 @@
+read n,m: int
+a: int[1..=n] = 0
+for i in indices(a):
+    a[i] = i
+repeat m:
+    read l,r: int
+    while l < r:
+        x = a[l]
+        a[l] = a[r]
+        a[r] = x
+        l += 1
+        r -= 1
+for i in indices(a):
+    if i > 1:
+        write " "
+    write a[i]
+print ""

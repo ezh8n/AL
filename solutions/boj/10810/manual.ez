@@ -1,0 +1,11 @@
+read n,m: int
+a: int[1..=n] = 0
+repeat m:
+    read l,r,x: int
+    for i in l..=r:
+        a[i] = x
+for i in indices(a):
+    if i > 1:
+        write " "
+    write a[i]
+print ""

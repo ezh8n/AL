@@ -1,0 +1,5 @@
+read t: int
+for i in 1..=t:
+    read a,b: int
+    write "Case #",i,": "
+    print a,"+",b,"=",a+b

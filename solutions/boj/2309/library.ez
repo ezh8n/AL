@@ -1,0 +1,16 @@
+import ez.algorithm
+
+read h: int[9]
+sort(h)
+extra = sum(h)-100
+done = false
+for i in 0..<9:
+    for j in i+1..<9:
+        if h[i]+h[j] == extra:
+            for k in 0..<9:
+                if k != i and k != j:
+                    print h[k]
+            done = true
+            break
+    if done:
+        break
