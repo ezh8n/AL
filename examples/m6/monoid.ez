@@ -1,0 +1,7 @@
+fn largest(a: int, b: int) -> int:
+    return max(a, b)
+read n: int
+read values: int[n]
+monoid maxima, largest, 0, values
+tree: segtree[n] using largest, 0 = values
+print query(tree, 0, n)

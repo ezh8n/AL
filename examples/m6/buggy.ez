@@ -1,0 +1,13 @@
+# A wrong initialization loses negative prefixes. Input -2 3 -4 rejoins at prefix 1.
+read n: int
+read a: int[n]
+best = 0
+total = 0
+lowest = 0
+for i in indices(a):
+    total += a[i]
+    track totals, i, total
+    maximize best, total - lowest
+    minimize lowest, total
+    observe prefix, i, best
+print best

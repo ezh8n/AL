@@ -51,12 +51,12 @@ inline ir::Expr lower(const hir::Expr &x) {
 inline ir::Expr bound(std::string op, const ir::Expr &arg) {
     return {ir::Op::Builtin, Type::Int, arg.span, op, -1, {arg}};
 }
-inline ir::Block lower(const hir::Block &block, bool debug) {
+inline ir::Block lower(const hir::Block &block, bool debug, bool trace = false) {
     ir::Block result;
     for (const auto &s : block) {
         using H = hir::Kind;
         using K = ir::Kind;
-        if (s.kind == H::Assert && !debug)
+        if (((s.kind == H::Assert || s.kind == H::Contract) && !debug) || (s.kind == H::Trace && !trace))
             continue;
         ir::Stmt r{K::Let, s.span, s.id, s.op};
         const bool array = s.shape != ast::Shape::None;
@@ -81,6 +81,12 @@ inline ir::Block lower(const hir::Block &block, bool debug) {
             break;
         case H::Print:
             r.kind = K::Print;
+            break;
+        case H::Trace:
+        case H::Contract:
+            r.kind = s.kind == H::Trace ? K::Trace : K::Contract;
+            r.label = s.label;
+            r.merge = s.merge;
             break;
         case H::Assert:
             r.kind = K::Assert;
@@ -120,8 +126,8 @@ inline ir::Block lower(const hir::Block &block, bool debug) {
             if (s.shape == ast::Shape::Closed)
                 r.args[1] = bound("closed_end", r.args[1]);
         }
-        r.body = lower(s.body, debug);
-        r.other = lower(s.other, debug);
+        r.body = lower(s.body, debug, trace);
+        r.other = lower(s.other, debug, trace);
         result.push_back(std::move(r));
     }
     return result;
@@ -159,21 +165,24 @@ inline ir::Block inputs(const problem::ProblemSpec &p) {
 }
 } // namespace lowering
 
-inline ir::Program compile_ir(std::istream &input, bool debug, bool optimize) {
+inline ir::Program compile_ir(std::istream &input, bool debug, bool optimize, bool trace = false) {
     auto lines = lex(input);
     auto ast = ast::Parser(lines).parse();
     auto typed = hir::Analyzer().analyze(ast);
     ir::Program program;
+    program.trace = trace;
     for (const auto &f : typed.functions)
         program.functions.push_back({f.id, f.name.text, f.name.span, f.result, f.types, f.params,
-                                     lowering::lower(f.body, debug), f.external});
-    program.main = lowering::lower(typed.main, debug);
+                                     lowering::lower(f.body, debug, trace), f.external});
+    program.main = lowering::lower(typed.main, debug, trace);
     if (typed.spec) {
         program.spec = std::move(typed.spec);
         auto inputs = lowering::inputs(*program.spec);
         program.main.insert(program.main.begin(), std::make_move_iterator(inputs.begin()),
                             std::make_move_iterator(inputs.end()));
     }
+    if (debug)
+        analysis::contracts(program);
     analysis::run(program, optimize);
     return program;
 }

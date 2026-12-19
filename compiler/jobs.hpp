@@ -1,6 +1,7 @@
 #pragma once
 #include "translation.hpp"
 #include "runner.hpp"
+#include "trace.hpp"
 #ifdef _WIN32
 #include <io.h>
 #include <fcntl.h>
@@ -20,7 +21,7 @@ using std::string;
 using std::to_string;
 using std::vector;
 
-inline constexpr char version[] = "0.6.0";
+inline constexpr char version[] = "0.7.0";
 
 // JSON is a display channel. The case files always contain the original bytes.
 inline string quote(const string &s) {
@@ -150,6 +151,9 @@ struct Config {
             throw Error("invalid number for " + key);
         return n;
     }
+    uint64_t traceLimit() const {
+        return number("--trace-limit", 10000, 0, 100000);
+    }
     runner::Limits limits(const problem::ProblemSpec *spec) const {
         runner::Limits l;
         if (spec && spec->timeNs)
@@ -170,7 +174,10 @@ struct Config {
         source = args[2];
         std::set<string> flags = {"--release", "--debug", "--opt", "--json"};
         std::set<string> values = {"--cxx", "--export-cpp"};
-        if (cmd == "build")
+        if (cmd == "trace") {
+            flags = {"--opt", "--json"};
+            values = {"--cxx", "--trace-limit", "--input", "--time-ms", "--memory-mib", "--output-bytes"};
+        } else if (cmd == "build")
             values.insert("-o");
         else {
             flags.insert("--exact");
@@ -219,7 +226,12 @@ struct Config {
             if (!has("--schema") && fs::exists(schema))
                 opt["--schema"] = schema.string();
         }
-        requireProgram(source, cmd != "build" && !has("--export-cpp"));
+        if (cmd == "trace") {
+            traceLimit();
+            if (fs::path(source).extension() != ".ez" || fs::canonical(source).extension() != ".ez")
+                throw Error("trace requires a .ez source");
+        }
+        requireProgram(source, cmd != "build" && cmd != "trace" && !has("--export-cpp"));
         for (const auto *role : {"--against", "--checker"})
             if (has(role))
                 requireProgram(get(role), true);
@@ -357,7 +369,8 @@ struct Builds {
         bool debug = cfg.has("--debug");
         if (ext == ".ez") {
             try {
-                driver::Translation unit(p.source, path, debug, cfg.has("--opt"));
+                const bool trace = cfg.cmd == "trace";
+                driver::Translation unit(p.source, path, debug || trace, cfg.has("--opt"), trace);
                 driver::protect(unit.source, cfg.get("-o"));
                 driver::protect(unit.source, cfg.get("--export-cpp"));
                 code = unit.cpp();
@@ -505,19 +518,38 @@ inline string caseInput(const Config &cfg) {
 }
 
 inline void execute(const Config &cfg, Builds &builds, Report &report) {
+    const bool trace = cfg.cmd == "trace";
+    const string runId = trace ? quote(builds.work.dir.filename().string()) : "";
+    if (trace)
+        report.extra = ",\"trace\":" + tracing::Log(cfg.traceLimit()).json(runId, false);
     auto &candidate = builds.build(cfg.source, "candidate");
     report.limits = cfg.limits(candidate.spec ? &*candidate.spec : nullptr);
-    report.extra =
+    const string metadata =
         ",\"compiler\":" + quote(builds.compilerVersion) + ",\"command\":" + list(candidate.command);
+    report.extra += metadata;
     if (cfg.cmd == "build") {
         fs::copy_file(candidate.exe, cfg.get("-o"), fs::copy_options::overwrite_existing);
         return;
     }
     auto &r = report.result;
-    r = runner::run({candidate.exe.string()}, caseInput(cfg), report.limits, builds.work.dir);
+    vector<string> argv{candidate.exe.string()};
+    if (trace)
+        argv.insert(argv.end(), {"trace.log", to_string(cfg.traceLimit())});
+    r = runner::run(argv, caseInput(cfg), report.limits, builds.work.dir);
     report.peak = r.peakBytes;
     report.cases = 1;
     report.verdict = r.status;
+    if (trace) {
+        tracing::Log log(cfg.traceLimit());
+        const bool closed = log.read(builds.work.dir / "trace.log");
+        if (!closed && r.status == "OK") {
+            report.verdict = "TOOL_ERROR";
+            report.role = "trace";
+            report.message = "missing, incomplete or invalid trace records";
+        }
+        report.extra = metadata + ",\"trace\":" + log.json(runId, closed && r.status == "OK");
+        return;
+    }
     if (r.status == "OK" && cfg.has("--expected")) {
         auto ref = read(cfg.get("--expected"));
         report.verdict = (cfg.has("--exact") ? r.out == ref : tokensEqual(r.out, ref)) ? "AC" : "WA";

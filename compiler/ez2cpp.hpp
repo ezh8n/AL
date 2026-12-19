@@ -1,6 +1,8 @@
 #pragma once
 #include "ir.hpp"
 #include "runtime.hpp"
+#include "contracts.hpp"
+#include "trace.hpp"
 #include <map>
 
 namespace backend {
@@ -165,6 +167,95 @@ class CppEmitter {
         --depth;
         emit("}");
     }
+    static bool clause(const ir::Stmt &s) {
+        return s.kind == ir::Kind::Contract &&
+               (s.op == "invariant" || s.op == "ensures" || s.op == "decreases");
+    }
+    void diagnostic(const ir::Stmt &s) {
+        const auto line = s.span.line;
+        auto arg = [&](size_t i) { return expr(s.args.at(i)); };
+        const auto n = to_string(s.id);
+        const string record = "ez_contract::records[" + n + "]";
+        if (s.op == "monoid") {
+            emit("ez_contract::monoid(" + record + ", " + functions.at(s.merge) + ", " + arg(0) +
+                     ", " + arg(1) + ");", line);
+        } else if (s.op == "topological") {
+            emit("ez_contract::topological(" + record + ", " + arg(0) + ", " + arg(1) +
+                     ", " + arg(2) + ");", line);
+        } else if (s.op == "sorted" || s.op == "nonnegative" || s.op == "monotone") {
+            const auto mode = s.op == "sorted" ? "0" : s.op == "nonnegative" ? "1" : "2";
+            emit("ez_contract::scan(" + record + ", " + arg(0) + ", " + mode + ");", line);
+        } else if (s.op == "decreases") {
+            const auto current = fresh(), prev = "prev" + n;
+            emit("const auto " + current + " = " + arg(0) + ";", line);
+            emit(record + ".require(" + current + " >= 0 && (" + prev + " < 0 || " + current +
+                     " < " + prev + "), \"expected strictly decreasing nonnegative measure\", {" +
+                     prev + ", " + current + "});", line);
+            emit(prev + " = " + current + ";");
+        } else {
+            string witnesses;
+            for (size_t i = 1; i < s.args.size(); ++i) {
+                if (i > 1)
+                    witnesses += ", ";
+                witnesses += arg(i);
+            }
+            emit("if (!" + record + ".check(" + arg(0) + ")) " + record +
+                     ".reject(\"condition is false\", {" + witnesses + "});", line);
+        }
+    }
+
+    // Clauses are scoped to a single activation. The innermost loop owns
+    // break; a function return exits every enclosing loop, inside out.
+    std::vector<const ir::Block *> loops;
+    void onExit(const ir::Block &body) {
+        for (const auto &c : body) {
+            if (!clause(c))
+                break;
+            if (c.op == "ensures")
+                diagnostic(c);
+        }
+    }
+    void loop(const ir::Stmt &s) {
+        const auto &body = s.body;
+        const bool guarded = !body.empty() && clause(body.front());
+        for (const auto &c : body) {
+            if (!clause(c))
+                break;
+            if (c.op == "decreases")
+                emit(runtime.use("I") + " prev" + to_string(c.id) + " = -1;");
+        }
+        string test;
+        if (s.kind == ir::Kind::While) {
+            test = expr(s.args.at(0), false);
+            emit("while (" + (guarded ? "true" : test) + ") {", s.span.line);
+        } else {
+            auto end = fresh(), v = variable(s.id);
+            auto lo = expr(s.args[0]), hi = expr(s.args[1]);
+            test = v + " < " + end;
+            emit("for (" + runtime.use("I") + " " + v + " = " + lo + ", " + end + " = " + hi +
+                     "; " + (guarded ? "" : test) + "; ++" + v + ") {", s.span.line);
+        }
+        ++depth;
+        loops.push_back(&body);
+        if (guarded) {
+            for (const auto &c : body) {
+                if (!clause(c))
+                    break;
+                if (c.op != "ensures")
+                    diagnostic(c);
+            }
+            emit("if (!(" + test + ")) {");
+            ++depth;
+            onExit(body);
+            emit("break;");
+            --depth;
+            emit("}");
+        }
+        block(body);
+        loops.pop_back();
+        --depth;
+        emit("}");
+    }
     void block(const ir::Block &body) {
         using K = ir::Kind;
         for (const auto &s : body) {
@@ -253,33 +344,44 @@ class CppEmitter {
                          ", \"assertion failed\");",
                      l);
                 break;
+            case K::Trace: {
+                const auto key = fresh();
+                emit("if (ez_trace::enabled()) {", l);
+                ++depth;
+                emit("const auto " + key + " = " + arg(0) + ";");
+                emit(string("ez_trace::event(") + (s.op == "observe" ? "true" : "false") +
+                         ", \"" + s.label + "\", " + line + ", " + to_string(s.span.column) +
+                         ", " + key + ", " + arg(1) + ");");
+                --depth;
+                emit("}");
+                break;
+            }
+            case K::Contract:
+                if (!clause(s))
+                    diagnostic(s);
+                break;
             case K::If:
-            case K::While:
-                // The condition already encloses the entire comparison.
-                emit(string(s.kind == K::If ? "if" : "while") + " (" + expr(s.args.at(0), false) + ") {",
-                     l);
+                emit("if (" + expr(s.args.at(0), false) + ") {", l);
                 nested(s.body);
                 if (!s.other.empty()) {
                     emit("else {");
                     nested(s.other);
                 }
                 break;
-            case K::For: {
-                auto end = fresh();
-                auto lo = arg(0), hi = arg(1);
-                emit("for (" + runtime.use("I") + " " + v + " = " + lo + ", " + end + " = " + hi + "; " +
-                         v + " < " + end + "; ++" + v + ") {",
-                     l);
-                nested(s.body);
+            case K::While:
+            case K::For:
+                loop(s);
                 break;
-            }
             case K::Break:
+                onExit(*loops.back());
                 emit("break;", l);
                 break;
             case K::Continue:
                 emit("continue;", l);
                 break;
             case K::Return:
+                for (auto it = loops.rbegin(); it != loops.rend(); ++it)
+                    onExit(**it);
                 emit("return " + arg(0) + ";", l);
                 break;
             case K::Store: {
@@ -342,10 +444,15 @@ class CppEmitter {
             block(f.body);
             out << "}\n";
         }
-        out << "\nint main(){\n    std::ios::sync_with_stdio(false); std::cin.tie(nullptr);\n";
+        out << (p.trace ? "\nint main(int argc, char** argv){\n" : "\nint main(){\n");
+        out << "    std::ios::sync_with_stdio(false); std::cin.tie(nullptr);\n";
+        if (p.trace)
+            emit("ez_trace::start(argc, argv);");
         block(p.main);
+        if (p.trace)
+            emit("ez_trace::finish();");
         out << "    return 0;\n}\n";
-        return runtime.prelude(debug) + foreign + out.str();
+        return runtime.prelude(debug) + contractPrelude(p) + (p.trace ? tracePrelude() : "") + foreign + out.str();
     }
 };
 

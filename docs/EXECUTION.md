@@ -11,10 +11,12 @@ ezc build examples/recursion.ez --release -o build/factorial.exe
 ezc run examples/problem.ez --debug --input examples/stress_demo/sample.in --expected examples/stress_demo/sample.out
 ezc verify examples/kadane.ez --schema examples/stress_demo/arrays.ez --input examples/stress_demo/negative.in --against examples/stress_demo/oracle.cpp
 ezc stress examples/kadane.ez --schema examples/stress_demo/arrays.ez --against examples/stress_demo/oracle.cpp --trials 1000 --seed 32 --json
+ezc trace examples/m6/prefix.ez --input examples/m6/rejoin.in --trace-limit 6
 ```
 
 - `build`는 `-o`가 없으면 소스의 확장자를 제거한다. Windows는 `.exe`를 붙인다. `run`은 입력 한 건을 표준 입력 또는 `--input FILE`에서 받아 그대로 실행한다. `--expected FILE`이 없으면 성공은 OK다. `--exact`는 줄 끝을 포함한 바이트를 비교한다. 기본값은 ASCII 공백으로 구분한 모든 토큰의 일치다. 빈 출력도 비교할 수 있다.
 - `verify`는 한 입력을 판정한다. `--against PROGRAM` 또는 `--expected FILE` 중 하나를 사용한다. 독립적인 `--checker PROGRAM`만 지정해도 된다. `stress`는 명세 생성기와 판정기를 반복 실행한다. 고정 정답 파일은 받지 않는다. 두 명령 모두 첫 후보 실패에서 멈춘다.
+- [`trace`](TRACE.md)는 `.ez` 풀이 하나를 선택한 입력 한 건으로 실행해 표준 출력에 JSON 보고서 한 건을 쓴다. 풀이의 출력은 `stdout` 필드에서 읽는다. `--trace-limit N`은 `track`과 `observe`를 합친 이벤트 한도다. 기본값은 10,000이며 0부터 100,000까지 지정할 수 있다. 한도를 넘어도 풀이와 계약 검사는 계속된다. `--input`을 생략하면 표준 입력을 읽는다.
 - `.ez`는 ez2cpp, `.cpp`·`.cc`·`.cxx`는 C++20으로 빌드한다. ez는 `.ez`만 받으며 이전 확장자는 소스·실행 파일·명세 모두에서 거부한다. 그 밖의 경로는 이미 준비한 실행 파일로 취급한다. 경로와 인자를 셸에서 조합하지 않는다. `--cxx PATH` 기본값은 `g++`다. `--release`는 기본값으로 `-O2`, `--debug`는 `-O0`과 ez 디버그 검사를 쓴다. `--opt`는 ez의 선택적 IR 최적화를 켠다. `build`·`run`의 `--export-cpp PATH`는 선택한 프로필의 C++을 남긴다.
 - 동일 명령 안에서 정규화한 소스 경로가 같으면 한 번만 빌드한다. 별도 작업 폴더에 소스 스냅샷과 프로그램을 두고 반환 시 정리한다. 로컬 헤더는 C++ 원본 폴더에서 찾는다. 작업 폴더는 한 명령 안에서 공유하므로 프로그램은 파일에 사례 간 상태를 남기지 않아야 한다. 환경·선빌드 바이너리와 일반 C++ 빌드의 개별 헤더 원문은 자동으로 보관하지 않는다.
 
@@ -29,11 +31,15 @@ ezc stress examples/kadane.ez --schema examples/stress_demo/arrays.ez --against 
 |F6|선택한 샘플로 `verify`를 호출한다. **Oracle**이 있으면 `--against`, 없으면 비교가 켜진 샘플의 `--expected`를 사용한다. **Checker**는 단독으로도 지정할 수 있다.|
 |F7|`stress`에 **Seed**, **Trials**, 선택한 경계 스케줄을 전달한다. 초기 설정은 시드 32, 100건이다. 고정 기대값을 사용하지 않는다.|
 |F9|**Cases**에서 선택한 폴더를 `replay --case`에 전달한다. 원본과 축소본을 현재 풀이 및 현재 판정 설정으로 확인한다.|
+|F10|**Trace**에서 선택 샘플로 현재 `.ez` 풀이를 추적한다. B에 다른 풀이를 고르면 같은 입력으로 두 번째 `trace`를 호출한다. **Pin A**로 고정한 기록은 같은 입력에서 다시 쓴다.|
+|F11|**Trace**의 두 기록에서 첫 관측 차이로 이동한다. 화면에 있는 기록으로 위치를 찾으므로 재빌드나 재실행이 없다.|
 |Ctrl+Shift+E|항상 `export --release --target cpp`를 요청한다. 실행 판정 없이 생성한 파일과 종료 상태를 읽는다.|
 
 **Verify**의 **Schema**는 F6·F7·F9에 적용한다. **Shrink**는 F6·F7에서만 설정할 수 있으며 초기값은 Off다. 구조를 선택하면 초기 예산은 100이다. 고정 기대값은 축소에 쓸 수 없고 **Exact bytes**는 **Checker**와 함께 쓸 수 없다. F6·F7에서 저장한 반례는 작업 공간의 `.ez-cases` 아래에 둔다. **Cases → Refresh**는 `index.txt`가 있는 사례를 다시 찾는다. **Use reduced as new sample**은 축소한 입력만 새 샘플로 가져온다.
 
 Studio의 **ms**와 **MiB**는 0일 때 해당 CLI 옵션을 생략한다. 기본 프로필은 Release다. 헤더 탐색, Windows 도구 설정, 미리보기와 제출 파일의 차이는 [C++ 연동](CPP_INTEGRATION.md)을 따른다.
+
+F10은 선택한 샘플 입력, 편집 중인 파일, C++ 컴파일러, 최적화와 실행 한도를 사용한다. 전용 추적 프로필이 적용되므로 화면의 Debug 선택과 무관하다. 기대값·정답기·판정기·외부 명세는 적용하지 않는다. 두 풀이의 관측 차이는 [추적 화면](TRACE.md)에서 확인한다. 채점 결과가 필요하면 F5 또는 F6을 사용한다.
 
 ## 독립 C++과 혼합 프로그램
 
@@ -60,6 +66,8 @@ Studio의 **ms**와 **MiB**는 0일 때 해당 CLI 옵션을 생략한다. 기�
 시간은 프로세스 시작을 포함한 벽시계로 측정한다. 메모리는 초과가 관측되면 종료한다. 순간적인 초과나 할당 실패를 모두 사전에 막지는 못한다. Windows는 Job 전체의 최고 커밋량, Linux는 직접 자식의 RSS 표본과 `wait4` 최고 RSS를 사용한다. Linux 수치는 자손 전체의 동시 사용량 합이 아니다. 증거 없는 비정상 종료는 RE다.
 
 `--json`은 판정, 역할, 출력, 오류, 종료 코드, 경과 마이크로초, 메모리 바이트, 실행 한도, 검사 사례 수, 실제 빌드 수를 반환한다. `wall_us`와 `peak_bytes`는 표시 중인 후보 한 건의 값이다. `max_child_bytes`는 채점용 자식별 최고치 중 최댓값이다. JSON의 손상된 UTF-8 바이트는 U+FFFD로 표시하며 파일은 원래 바이트를 유지한다.
+
+`trace`는 `--json`을 생략해도 같은 보고서에 `trace` 객체를 추가한다. `--output-bytes`는 풀이의 표준 출력과 오류에 적용한다. 이벤트는 별도 파일에 기록하며 시간·메모리 사용량에는 추적 비용이 포함된다. 실행 성공 여부는 `verdict`로, 남은 기록의 범위는 `trace.complete`와 `trace.truncated`로 확인한다. 계약 실패는 RE이며 진단과 기록된 이벤트를 함께 볼 수 있다. 잘못된 요청은 추적 객체가 없을 수 있다.
 
 |종료 코드|의미|
 |---|---|
@@ -91,3 +99,4 @@ ezc replay examples/kadane.ez --case counterexample/demo --against examples/stre
 - `original.in`과 `reduced.in`은 항상 별도로 쓴다. `original/`에 원래 실행의 정답·후보 출력과 진단을, 최상위에 마지막 채택 결과를 둔다. `schema.ez`와 프로그램별 소스가 있으면 함께 저장한다. `meta.json`에는 형식·버전·시작 시드·사례 번호·명령·한도·실행 결과·축소 이력과 재확인 결과를 남긴다. `index.txt`가 마지막에 기록된다.
 - `--shrink`에는 [일곱 구조](SHRINKING.md) 중 하나를 명시한다. 고정 정답은 축소할 수 없다. 원본이 WA일 때만 같은 판정·속성 ID를 재확인한다. `--budget N` 기본값은 200이다. 첫 실패 이후의 원본 재검사 1회와 제안당 최대 2회의 판정 전체가 한도에 포함된다. 예산 0이면 실행을 추가하지 않는다. 다음 2회를 확보할 수 없으면 새 제안을 받지 않는다. 판정 한 번은 정답기·후보·판정기의 한 조합이다.
 - `replay`는 저장된 명령을 실행하지 않는다. 현재 후보와 같은 방식의 판정 구성(`--against`·`--expected`·`--checker`·`--exact`)을 다시 지정한다. 저장한 명세를 기본으로 사용하고 `--schema`로 대체할 수 있다. 실행 프로필과 한도는 현재 명령 기준이다. 두 사례의 판정을 개별 보고하며 하나라도 실패하면 성공을 반환하지 않는다. 입력을 자동 재생성하거나 기존 실패 기록을 바꾸지 않는다.
+- 반례의 내부 상태를 보려면 `ezc trace examples/m6/buggy.ez --input counterexample/demo/reduced.in`처럼 추적문이 있는 풀이와 입력 한 건을 선택한다. `original.in`으로 바꾸면 원본을 추적한다. `replay --case`는 [추적 JSON](TRACE.md)을 읽지 않는다.

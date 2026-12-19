@@ -47,4 +47,24 @@ int main() {
     assert(p.main.at(4).axes == std::vector<int>({row, -1}));
     const auto &index = p.main.at(5).body.at(0).args.at(0);
     assert(index.args[1].coordinate == row && index.domainIndex == -1);
+
+    // Even helpers reachable only from finite tests must disappear in Release.
+    const std::string diagnostics =
+        "fn combine(a: int, b: int) -> int:\n    return max(a, b)\n"
+        "read n: int\nread a: int[n]\nmonoid laws, combine, 0, a\n"
+        "contract literal, 1+2==3\ncontract unknown, n>1\n"
+        "while n>0:\n    decreases width, n\n    n-=1\n"
+        "    track values, n, a[n]\n    observe current, n, a[n]\n";
+    std::istringstream raw(diagnostics), debug(diagnostics), release(diagnostics);
+    const auto traced = compile_ir(raw, true, false, true);
+    assert(traced.trace && traced.contracts.size() == 4 && traced.functions.size() == 1);
+    assert(traced.contracts[1].proven && !traced.contracts[2].proven);
+    assert(traced.main.back().body.size() == 4);
+    assert(traced.main.back().body.back().kind == ir::Kind::Trace);
+    assert(traced.main.back().body.back().label == "current");
+    const auto checked = compile_ir(debug, true, true);
+    assert(checked.main.back().body.size() == 2 && !checked.trace);
+    const auto stripped = compile_ir(release, false, true);
+    assert(stripped.contracts.empty() && stripped.functions.empty() && !stripped.trace);
+    assert(stripped.main.size() == 3 && stripped.main.back().body.size() == 1);
 }

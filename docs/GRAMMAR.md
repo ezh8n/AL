@@ -1,4 +1,4 @@
-# ez Core 0.6.0 문법
+# ez Core 0.7.0 문법
 
 아래 EBNF는 유효한 소스의 구조다. 인용부호는 터미널, 대괄호는 선택, 중괄호는 반복이다. `NL`은 마지막 행의 EOF도 포함한다. 빈 파일은 허용한다. 첫 문장은 열 1에서 시작한다. 공백 들여쓰기의 증가와 기존 수준으로의 복귀가 `INDENT`와 `DEDENT`를 만든다. 한 줄에는 한 문장만 쓴다.
 
@@ -32,6 +32,11 @@ simple      = "domain", id, "=", range
             | "read", id, { ",", id }, ":", "int", [ shape ]
             | "print", expr, { ",", expr }
             | "assert", expr | "return", expr
+            | ( "contract" | "invariant" | "ensures" ), id, ",", expr, { ",", expr }
+            | ( "decreases" | "sorted" | "monotone" | "nonnegative" ), id, ",", expr
+            | "topological", id, ",", expr, ",", expr, ",", expr
+            | "monoid", id, ",", id, ",", expr, ",", expr
+            | ( "track" | "observe" ), id, ",", expr, ",", expr
             | "break" | "continue"
             | ( "maximize" | "minimize" ), expr, ",", expr
             | id, ":", ( "int", [ shape ] | "bool" ), "=", expr
@@ -89,3 +94,7 @@ for v in vertex:
 ```
 
 문제 필드는 입력값을 바인딩하므로 같은 이름의 `read`를 반복하지 않는다. 일반 `read`와 스키마 자동 소비는 함께 쓸 수 없다. 세부 사항은 [ProblemSpec](PROBLEM_SPEC.md)을 따른다. M3 `verify`, M6 계약 및 M8 선언식은 각 단계에서 먼저 모호성·예약어 이행·오류 예제를 결정한다.
+
+## 문맥에 따라 해석하는 지시문
+
+계약과 관측 지시문은 문장 시작에 해당 단어와 식별자가 연속해서 올 때만 인식한다. `track = 1`처럼 기존 변수 이름은 유지한다. `invariant`·`decreases`·`ensures`는 루프 본문 시작에 연속해서 나타나야 한다. 불리언 검사에 붙이는 증거는 8개 이하다. [계약](CONTRACTS.md)과 [관측 지시문](TRACE.md)의 제약을 따른다.

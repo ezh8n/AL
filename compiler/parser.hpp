@@ -38,6 +38,8 @@ enum class Kind {
     Decl,
     Print,
     Assert,
+    Contract,
+    Trace,
     If,
     While,
     For,
@@ -353,6 +355,21 @@ class Parser {
             }
         } else if (t.eat("print")) {
             s.kind = Kind::Print;
+            do {
+                s.args.push_back(expr(t));
+            } while (t.eat(","));
+        } else if (t.here(1).kind == TokenKind::Name &&
+                   (op == "contract" || op == "invariant" || op == "decreases" || op == "ensures" ||
+                    op == "monoid" || op == "sorted" || op == "monotone" || op == "nonnegative" ||
+                    op == "topological" || op == "observe" || op == "track")) {
+            t.next();
+            s.kind = op == "observe" || op == "track" ? Kind::Trace : Kind::Contract;
+            s.names.push_back(name(t));
+            t.need(",");
+            if (op == "monoid") {
+                s.merge = name(t);
+                t.need(",");
+            }
             do {
                 s.args.push_back(expr(t));
             } while (t.eat(","));

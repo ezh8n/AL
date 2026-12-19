@@ -1,0 +1,19 @@
+# Find the first true predicate in a monotone binary array.
+read n: int
+read p: int[n]
+monotone ordered, p
+l = 0
+r = n
+while l < r:
+    invariant bounds, 0 <= l and l <= r and r <= n, l, r, n
+    decreases width, r - l
+    ensures converged, l == r, l, r
+    mid = l + (r - l) / 2
+    track interval, 0, l
+    track interval, 1, r
+    observe probe, mid, p[mid]
+    if p[mid] == 0:
+        l = mid + 1
+        continue
+    r = mid
+print l

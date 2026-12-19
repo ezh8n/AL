@@ -30,6 +30,82 @@ inline void fold(ir::Expr &x) {
     x = {ir::Op::Int, Type::Int, x.span, std::to_string(static_cast<I>(value))};
 }
 
+// Use only the ranges of input scalars which are never overwritten. A
+// possible store in any branch or nested loop invalidates that symbol for the
+// entire analysis. Contracts are checked independently of this proof.
+using Ranges = std::map<int, problem::Bounds>;
+inline void discardWrites(const ir::Block &block, Ranges &ranges) {
+    for (const auto &s : block) {
+        if (s.kind == ir::Kind::Store && s.args[0].op == ir::Op::Var)
+            ranges.erase(s.args[0].id);
+        discardWrites(s.body, ranges);
+        discardWrites(s.other, ranges);
+    }
+}
+inline std::optional<problem::Bounds> bounds(const ir::Expr &x, const Ranges &ranges) {
+    if (x.op == ir::Op::Int) {
+        const auto n = std::stoll(x.text);
+        return problem::Bounds{n, n};
+    }
+    if (x.op == ir::Op::Var && ranges.contains(x.id))
+        return ranges.at(x.id);
+    return {};
+}
+inline bool proven(const ir::Expr &x, const Ranges &ranges) {
+    using O = ir::Op;
+    if (x.op == O::Bool)
+        return x.text == "true";
+    if (x.op != O::Binary)
+        return false;
+    const auto &op = x.text;
+    const auto &a = x.args.at(0), &b = x.args.at(1);
+    if (op == "&&")
+        return proven(a, ranges) && proven(b, ranges);
+    if (op == "||")
+        return proven(a, ranges);
+    if (a.op == O::Var && b.op == O::Var && a.id == b.id)
+        return op == "==" || op == "<=" || op == ">=";
+    const auto left = bounds(a, ranges), right = bounds(b, ranges);
+    if (!left || !right)
+        return false;
+    const bool le = left->hi <= right->lo, ge = left->lo >= right->hi;
+    const bool lt = left->hi < right->lo, gt = left->lo > right->hi;
+    return (op == "==" && le && ge) || (op == "!=" && (lt || gt)) ||
+           (op == "<" && lt) || (op == ">" && gt) ||
+           (op == "<=" && le) || (op == ">=" && ge);
+}
+inline void contracts(ir::Program &p) {
+    Ranges ranges;
+    if (p.spec) {
+        for (const auto &field : p.spec->fields) {
+            if (!field.axes.empty() || !field.values)
+                continue;
+            const auto &r = *field.values;
+            if (r.lo.op == "int" && r.hi.op == "int" &&
+                (r.lo.value < r.hi.value || (r.lo.value == r.hi.value && r.closed)))
+                ranges.emplace(field.symbol, problem::limits(r, {}));
+        }
+        discardWrites(p.main, ranges);
+    }
+    auto visitBlock = [&](const auto &self, const ir::Block &block) -> void {
+        for (const auto &s : block) {
+            if (s.kind == ir::Kind::Contract) {
+                const bool boolean = s.op == "contract" || s.op == "invariant" || s.op == "ensures";
+                auto predicate = s.args[0];
+                fold(predicate);
+                p.contracts.push_back({s.label, s.op, s.span, boolean && proven(predicate, ranges)});
+                if (int(p.contracts.size()) != s.id + 1)
+                    throw std::logic_error("invalid contract order");
+            }
+            self(self, s.body);
+            self(self, s.other);
+        }
+    };
+    for (const auto &f : p.functions)
+        visitBlock(visitBlock, f.body);
+    visitBlock(visitBlock, p.main);
+}
+
 using Domains = std::map<int, int>; // read-only induction variable -> array
 inline void inspect(ir::Expr &expr, std::vector<int> &todo, const Domains &domains) {
     if (expr.op == ir::Op::Call)

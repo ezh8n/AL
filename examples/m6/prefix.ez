@@ -1,0 +1,17 @@
+problem:
+    n: int in 1..=50000
+    a: int[n]
+    each(a) in -1000..=1000
+contract valid_count, 1 <= n and n <= 50000, n
+best = a[0]
+ending = 0
+for i in indices(a):
+    invariant within, 0 <= i and i <= n, i, n
+    decreases remaining, n - i
+    ensures complete, i == n, i
+    ending = max(a[i], ending + a[i])
+    maximize best, ending
+    contract dominates, best >= a[i], best, a[i]
+    track dp, i, ending
+    observe prefix, i, best
+print best

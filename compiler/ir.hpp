@@ -28,6 +28,8 @@ enum class Kind {
     ReadArray,
     Print,
     Assert,
+    Contract,
+    Trace,
     If,
     While,
     For,
@@ -51,6 +53,7 @@ struct Stmt {
     std::vector<int> axes{};
     int merge = -1;
     std::int64_t identity = 0;
+    std::string label{};
 };
 using Block = std::vector<Stmt>;
 struct Function {
@@ -63,9 +66,16 @@ struct Function {
     Block body;
     bool external = false;
 };
+struct Contract {
+    std::string id, kind;
+    Span span;
+    bool proven;
+};
 struct Program {
     std::vector<Function> functions;
     Block main;
     std::optional<problem::ProblemSpec> spec{};
+    std::vector<Contract> contracts{};
+    bool trace = false;
 };
 } // namespace ir

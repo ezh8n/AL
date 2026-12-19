@@ -344,6 +344,9 @@ class Interpreter {
                 }
                 output << '\n';
                 break;
+            case Kind::Contract:
+            case Kind::Trace:
+                throw std::logic_error("diagnostic instructions require ez2cpp");
             case Kind::Assert:
                 if (debug && !arg(0)) throw Failure{line, "assertion failed"};
                 break;
@@ -393,6 +396,8 @@ class Interpreter {
         : input(in), output(out), debug(checks) {}
 
     void run(const ir::Program &program) {
+        if (program.trace || !program.contracts.empty())
+            throw std::logic_error("contract and trace profiles require ez2cpp");
         for (const auto &fn : program.functions) {
             if (fn.external) throw std::logic_error("external functions unsupported by reference interpreter");
             functions.emplace(fn.id, &fn);

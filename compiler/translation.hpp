@@ -13,10 +13,10 @@ struct Translation {
     ir::Program program;
     bool debug;
 
-    Translation(const std::string &raw, const fs::path &origin, bool checked, bool optimize)
+    Translation(const std::string &raw, const fs::path &origin, bool checked, bool optimize, bool trace = false)
         : source(interop::extract(raw, origin)), debug(checked) {
         std::istringstream input(source.ez);
-        program = compile_ir(input, debug, optimize);
+        program = compile_ir(input, debug, optimize, trace);
     }
     bool mixed() const {
         return !source.cpp.empty() || std::any_of(program.functions.begin(), program.functions.end(),

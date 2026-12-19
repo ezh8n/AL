@@ -1,10 +1,16 @@
-# ez Core 0.6.0 개발 명세
+# ez Core 0.7.0 개발 명세
 
 ez 소스와 ProblemSpec 파일의 확장자는 `.ez`다. 명령 이름은 `ezc`다. 이전 확장자는 열거나 실행하지 않는다. M4의 언어 의미론과 판정 규칙을 유지한다. 아래 언어 규칙과 [M3 실행 및 판정 규칙](EXECUTION.md)이 현재 규범이다. `verify`·`stress`·`replay`는 CLI 명령이며 ez 구문에 예약어를 추가하지 않는다. 실제 구현·검증 여부는 [STATUS](STATUS.md), 문법은 [GRAMMAR](GRAMMAR.md), 타입 규칙은 [TYPE_SYSTEM](TYPE_SYSTEM.md)을 따른다.
 
 진단 형식은 `ez:행:열: 이유`다. 행과 UTF-8 바이트 열은 1부터 센다. 탭은 한 바이트다. 내부 위치는 단일 파일 ID 0과 0부터 시작하는 반열림 바이트 구간이다. CRLF는 두 바이트, 한 줄바꿈이다. 줄 끝에 토큰이 없으면 줄 끝 또는 주석 시작의 빈 구간을 가리킨다. 소스는 바이너리로 읽고 UTF-8 주석을 허용한다. 비ASCII 토큰 오류는 잘린 문자를 출력하지 않는다. 편집기에서 문자·UTF-16 열로 바꿀 때는 해당 행의 UTF-8 접두사를 디코딩한다.
 
 들여쓰기 중 세로 탭, 폼 피드, 단독 CR은 잘못된 공백이다. Release에서 동일한 도메인의 읽기 전용 반복 인덱스는 소속 범위가 구조적으로 보장될 때만 중복 접근 검사를 생략한다.
+
+## 알고리즘 계약과 관측
+
+[계약 명세](CONTRACTS.md)의 검사 시점과 근거 규칙, [추적 v1](TRACE.md)의 관측·복원·비교 규칙을 적용한다. 계약과 추적 지시문은 모든 프로필에서 구문·타입 검사를 받는다. `check --contracts`는 정적 판단과 미실행 목록을 JSON으로 표시한다. `run --debug`는 계약을 실행한다. `trace`는 추가로 상태 변경과 관측점을 기록한다. `emit --trace`는 비용 측정에 쓰는 독립 계측 C++20을 만든다. `--contracts`와 `--trace`는 `--release`와 함께 쓸 수 없다. `export`는 추적 프로필을 허용하지 않는다.
+
+`track object, key, value`는 논리 셀의 현재 값을 설정한다. `observe point, key, value`는 풀이 사이에 대응하는 관측점을 기록한다. 이름은 식별자, 키는 정수, 값은 정수 또는 불리언이다. 같은 관측점의 이전 값은 마지막 키와 무관하게 직전 관측값이다. 기록이 잘리거나 실행이 중단되면 그 이후에 대해 동등성을 주장할 수 없다.
 
 ## 함수와 반환
 
@@ -90,19 +96,20 @@ repeat q:
 
 ```text
 ezc --version
-ezc check FILE [--cxx PATH] [--debug|--release]
+ezc check FILE [--cxx PATH] [--debug|--release] [--contracts]
 ezc validate FILE [--count N] [--stats]
 ezc generate FILE [--count N] [--seed S] [--boundary]
-ezc emit FILE [--cxx PATH] [-o FILE] [--debug|--release] [--opt]
+ezc emit FILE [--cxx PATH] [-o FILE] [--debug|--release|--trace] [--opt]
 ezc export FILE [--cxx PATH] [--target cpp] [-o FILE] [--debug|--release] [--opt]
 ezc build FILE [-o PROGRAM]
 ezc run FILE [--input IN] [--expected OUT]
+ezc trace FILE [--input IN] [--trace-limit N] [--cxx PATH] [--opt] [--json]
 ezc verify FILE [--input IN] (--against REF | --expected OUT | --checker PROGRAM)
 ezc stress FILE (--against REF | --checker PROGRAM) [--trials N] [--seed S] [--boundary]
 ezc replay FILE --case DIR (--against REF | --expected OUT | --checker PROGRAM)
 ```
 
-`build`부터 `replay`까지는 [실행 명세](EXECUTION.md)의 한도·프로필·조합·실패 규칙을 따른다. `--checker`에는 별도의 참조도 줄 수 있다. `--json`은 한 명령에 결과 객체 하나를 출력한다. CLI 버전은 0.6.0이며 ez2cpp 방출 버전은 0.3.0을 유지한다.
+`build`부터 `replay`까지는 [실행 명세](EXECUTION.md)의 한도·프로필·조합·실패 규칙을 따른다. `--checker`에는 별도의 참조도 줄 수 있다. `--json`은 한 명령에 결과 객체 하나를 출력한다. CLI와 ez2cpp의 방출 버전은 모두 0.7.0이다.
 
 `validate`는 입력을 검사하고 `--stats`에서 사례별 토큰·배열·예산 정보를 JSON 한 줄로 쓴다. `generate`는 스키마로 한 줄에 한 사례를 생성한다. 둘 다 컴파일 단계에서 전체 소스를 확인하고 풀이 본문을 실행하지 않는다. 실패는 종료 1이다. 기본 시드와 사례 수는 1이다. [지원 옵션·생성 예산·재현 규칙](PROBLEM_SPEC.md)을 따른다.
 
@@ -114,4 +121,4 @@ ezc replay FILE --case DIR (--against REF | --expected OUT | --checker PROGRAM)
 
 ### 이후 버전과의 경계
 
-언어 내부의 `verify` 블록, `invariant`, `require`는 제안이다. 문자열·그래프·비트 연산·모듈·선언적 최적화는 지원 범위 밖이다.
+언어 내부의 `verify` 블록과 `require`는 제안이다. 문자열·그래프·비트 연산·모듈·선언적 최적화는 지원 범위 밖이다.

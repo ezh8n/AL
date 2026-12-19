@@ -27,6 +27,8 @@ enum class Kind {
     Let,
     Print,
     Assert,
+    Contract,
+    Trace,
     If,
     While,
     For,
@@ -49,6 +51,7 @@ struct Stmt {
     vector<int> axes{};
     int merge = -1;
     std::int64_t identity = 0;
+    std::string label{};
 };
 using Block = vector<Stmt>;
 struct Function {
@@ -333,12 +336,106 @@ class Analyzer {
         s.shape = ast::Shape::HalfOpen;
     }
 
-    Block block(const ast::Block &input) {
+    std::set<string> contractNames;
+    std::set<int> mergeChecks;
+
+    // Diagnostics must not call user code with hidden effects. A finite monoid
+    // test separately checks the transitive call graph of its merge function.
+    static void observable(const Expr &e) {
+        if (e.op == Op::Call)
+            fail(e.span, "observe the result of a function via a local variable");
+        for (const auto &arg : e.args)
+            observable(arg);
+    }
+    void diagnostic(const ast::Stmt &x, Stmt &s, bool prefix) {
+        const auto &name = x.names.front();
+        const auto &op = x.head.text;
+        const auto &a = s.args;
+        if (name.text.size() > 64)
+            fail(name.span, "diagnostic name exceeds 64 bytes");
+        s.label = name.text;
+        s.op = op;
+        for (const auto &e : a)
+            observable(e);
+        auto count = [&](size_t n) {
+            if (a.size() != n)
+                fail(s.span, op + " expects " + std::to_string(n) + " expressions");
+        };
+        auto array = [&](const Expr &e) {
+            expect(e, Type::Array);
+            if (arrays.at(e.id).size() != 1)
+                fail(e.span, op + " requires a one-dimensional array");
+        };
+        if (x.kind == ast::Kind::Trace) {
+            s.kind = Kind::Trace;
+            count(2);
+            expect(a[0], Type::Int);
+            if (!isScalar(a[1].type))
+                fail(a[1].span, "expected scalar trace value");
+            return;
+        }
+        s.kind = Kind::Contract;
+        s.id = int(contractNames.size());
+        if (!contractNames.insert(name.text).second)
+            fail(name.span, "duplicate contract ID '" + name.text + "'");
+        if (contractNames.size() > 4096)
+            fail(name.span, "too many contracts");
+        if (!prefix && (op == "invariant" || op == "ensures" || op == "decreases"))
+            fail(s.span, op + " must appear at the beginning of a loop");
+        if (op == "monoid") {
+            count(2);
+            const auto it = signatures.find(x.merge->text);
+            if (it == signatures.end() || it->second.external || it->second.result != Type::Int ||
+                it->second.types != vector<Type>{Type::Int, Type::Int})
+                fail(x.merge->span, "expected ez merge function (int, int) -> int");
+            mergeChecks.insert(s.merge = it->second.id);
+            expect(a[0], Type::Int);
+            array(a[1]);
+        } else if (op == "sorted" || op == "monotone" || op == "nonnegative" || op == "topological") {
+            count(op == "topological" ? 3 : 1);
+            for (const auto &e : a)
+                array(e);
+        } else if (op == "decreases") {
+            count(1);
+            expect(a[0], Type::Int);
+        } else {
+            expect(a[0], Type::Bool);
+            if (a.size() > 9)
+                fail(s.span, "at most eight witness values");
+            for (size_t i = 1; i < a.size(); ++i)
+                if (!isScalar(a[i].type))
+                    fail(a[i].span, "expected a scalar witness");
+        }
+    }
+
+    static void checkMerge(const Block &body, std::set<int> &pending) {
+        auto calls = [&](const auto &self, const Expr &e) -> void {
+            if (e.op == Op::Call)
+                pending.insert(e.id);
+            for (const auto &arg : e.args)
+                self(self, arg);
+        };
+        for (const auto &s : body) {
+            if (s.kind == Kind::Trace || s.kind == Kind::Contract)
+                fail(s.span, "monoid test cannot invoke other diagnostics");
+            if (s.merge >= 0)
+                pending.insert(s.merge);
+            for (const auto &a : s.args)
+                calls(calls, a);
+            checkMerge(s.body, pending);
+            checkMerge(s.other, pending);
+        }
+    }
+    Block block(const ast::Block &input, bool loopPrefix = false) {
         Block out;
         for (const auto &x : input) {
             using A = ast::Kind;
             const auto at = x.head.span;
             const auto &op = x.head.text;
+            const bool clause = x.kind == A::Contract &&
+                                (op == "invariant" || op == "ensures" || op == "decreases");
+            if (!clause)
+                loopPrefix = false;
             Stmt s{Kind::Let, at};
             s.shape = x.shape;
             if (hasSpec && x.kind == A::Read)
@@ -444,6 +541,10 @@ class Analyzer {
                     else if (v.type == Type::Array)
                         fail(v.span, "print array elements using a loop");
                 break;
+            case A::Trace:
+            case A::Contract:
+                diagnostic(x, s, loopPrefix);
+                break;
             case A::Assert:
                 s.kind = Kind::Assert;
                 expect(a[0], Type::Bool);
@@ -482,7 +583,7 @@ class Analyzer {
                     s.id = ++uid;
                 if (loop)
                     ++loops;
-                s.body = block(x.body);
+                s.body = block(x.body, loop);
                 if (loop)
                     --loops;
                 scopes.pop_back();
@@ -573,6 +674,17 @@ class Analyzer {
             }
         }
         result.main = block(p.main);
+        std::set<int> seen;
+        while (!mergeChecks.empty()) {
+            int id = *mergeChecks.begin();
+            mergeChecks.erase(mergeChecks.begin());
+            if (!seen.insert(id).second)
+                continue;
+            const auto &fn = result.functions.at(id);
+            if (fn.external)
+                fail(fn.name.span, "monoid test cannot call external code");
+            checkMerge(fn.body, mergeChecks);
+        }
         return result;
     }
 };
