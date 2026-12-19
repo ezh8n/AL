@@ -1,10 +1,20 @@
-# ez 실전 검증 인계와 M9 준비
+# ez 실행 가능한 의사코드 개발판 인계
 
-## 실전 트랙 인계 · 2026-12-19
+## 확인 순서
+
+1. [현재 상태](STATUS.md)와 [로드맵](ROADMAP.md)을 읽고 `make test test-cross`를 GCC와 Clang 각각의 깨끗한 빌드에서 실행한다. Linux의 `make test-ps`는 최대 입력과 [추가 8문제](M14_APPLICATIONS.md)를 포함한다.
+2. `ezc explain solutions/extra/35159/auto.ez --json`과 같은 명령의 `--strategy reference` 출력을 대조한다. 실제 측정 시에는 최대 길이에서 직접 O(N²) 참조를 실행하지 않는다. 작은 입력으로 참조와 독립 정답기를 비교한 후 최대 입력은 선형 풀이끼리 대조한다.
+3. `python -B tools/algorithm_coverage.py --check`와 `python -B tools/boj_progress.py --check`로 근거를 확인한다. [미완료 119항목](TEAMNOTE_COVERAGE.md)은 실제 사용한 문제와 두 컴파일러의 한계 실행 자료를 갖추기 전까지 TESTED를 유지한다. 팀 노트 원본과 비공개 예제 입력은 포함하지 않는다.
+4. Windows Full을 빌드한 뒤 `python -B tests/test_windows_math.py --ezc PATH_TO_FULL/ezc.exe --out native.json`으로 공용 도구 경로 없이 확인한다. [GUI 절차](IDE_DESIGN.md)는 활성 작업이 있는 편집, 전략 비교, 복원, 중단, 재시작을 검사한다. 설치형과 Portable은 동일한 원본에서 패키징한다. [배포 규약](DISTRIBUTION.md)을 유지한다.
+5. 다음 우선순위는 미지원 [언어 기능](LANGUAGE_GAPS.md), 비용 상계 확대, 개별 알고리즘 최대 입력 근거 보강과 독립 Windows 환경 실험이다. 초기 측정과 기준선은 보존한다.
+
+코드 기준은 `5102ce4`의 수치 처리, `90a6c6f`의 수열·집합, `1b79b45`의 접근 위치, `9b91b4a`의 최종 모듈 소스와 `cbaa586`의 Studio다. JIT는 별도 장기 평가 과제다.
+
+## 이전 실전 트랙의 이력
 
 기존 평가 순서 수정의 검증 대상은 `ff55041`이다. GCC와 Clang에서 갱신된 평가 순서 회귀를 통과했고 Windows·Linux에서 M2 지문 36개와 격자 20,000개가 일치했다. Windows에서 패키지 설치·갱신·제거, Portable 실행, Lite와 CLI 분리, 내장 도구와 Studio 재시작을 검사했다. [검증 보고서](TEST_REPORT.md)와 [배포 결과](../benchmarks/results/ps-distribution.json)를 확인한다.
 
-M8 0.9.0 기준선은 `d54a151`이다. 실전 트랙은 Phase 6의 안정화 단계다. M9의 선택형 JIT는 다음 마일스톤으로 남는다. 기존 Windows 일체형 도구 환경을 유지한다.
+M8 0.9.0 기준선은 `d54a151`이다. 실전 트랙은 Phase 6의 안정화 단계다. 기존 Windows 일체형 도구 환경을 유지한다.
 
 | 증거 | 검사 범위 |
 |---|---|
@@ -34,7 +44,7 @@ ez 0.9.0의 [선언식 DP](DP.md)는 명시적 전략과 참조 전개를 함께
 2. M7 [프로토콜과 재생](INTERACTIVE.md), M6 [추적 v1](TRACE.md), M3 [반례](SHRINKING.md)를 그대로 읽을 수 있어야 한다.
 3. [Full 배포판](INSTALLATION.md)을 개발 도구와 네트워크가 없는 새 Windows x64 일반 사용자 환경에서 대화식으로 설치한다. 첫 F5와 C++20, 연결·바로가기, 재설치와 제거, 설정 보존을 확인한다. [격리 설치 시험](../scripts/test-distribution.ps1)의 범위와 구별한다. 공개 릴리스는 별도 승인 후에만 진행한다.
 
-## M9 수용 기준
+## 이전 계획에서 분리한 장기 평가 기준
 
 - [C++ 연동 설계](CPP_INTEGRATION.md)에 따라 Clang-Repl과 Cling을 Windows 배포 용량, 지원 범위, 라이선스, 유지보수 비용으로 비교한다. 별도 프로세스의 세션에서 재시작, STL, 오류와 비정상 종료 복구, 엔진이 없는 경우를 검사한다. Full의 기본 AOT 경로에 선택형 JIT 의존성을 추가하지 않는다.
 - [문제 목록](../benchmarks/corpus.csv)을 출발점으로 1,000문제 목표의 층화 표본과 제외 규칙을 고정한다. 문제별 해법·판정·재현 자료, 미검증 항목과 누락을 함께 남긴다. 실전 제출은 별도 권한과 대회 규정을 확인한다.

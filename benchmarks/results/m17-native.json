@@ -1,0 +1,84 @@
+{
+  "ezc_sha256": "507cad224dd3a2e2dfa1ea627b4822265d34e68b79a0fad0627771c4578f6d98",
+  "path_restricted": true,
+  "clean_vm": false,
+  "native": [
+    {
+      "source": "examples/m9/generics.ez",
+      "stdout": [
+        "answer",
+        "43",
+        "1",
+        "9"
+      ],
+      "compiler": "clang version 23.1.8 (https://github.com/llvm/llvm-project.git 8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3)",
+      "peak_bytes": 3354624,
+      "wall_us": 773712
+    },
+    {
+      "source": "examples/m9/numbers.ez",
+      "stdout": [
+        "-128",
+        "340282366920938463463374607431768211455",
+        "0.5",
+        "X",
+        "-170141183460469231731687303715884105728",
+        "-32768",
+        "127",
+        "254",
+        "42",
+        "64",
+        "9",
+        "1"
+      ],
+      "compiler": "clang version 23.1.8 (https://github.com/llvm/llvm-project.git 8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3)",
+      "peak_bytes": 3354624,
+      "wall_us": 807264
+    },
+    {
+      "source": "examples/m11/search.ez",
+      "stdout": [
+        "5",
+        "0",
+        "8",
+        "5",
+        "11",
+        "10",
+        "8",
+        "2",
+        "3",
+        "0",
+        "4",
+        "5",
+        "3",
+        "0",
+        "2",
+        "0"
+      ],
+      "compiler": "clang version 23.1.8 (https://github.com/llvm/llvm-project.git 8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3)",
+      "peak_bytes": 3366912,
+      "wall_us": 843266
+    },
+    {
+      "source": "solutions/extra/35159/auto.ez",
+      "stdout": [
+        "0"
+      ],
+      "compiler": "clang version 23.1.8 (https://github.com/llvm/llvm-project.git 8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3)",
+      "peak_bytes": 3358720,
+      "wall_us": 788485
+    },
+    {
+      "source": "solutions/extra/13547/library.ez",
+      "stdout": [
+        "2",
+        "1"
+      ],
+      "compiler": "clang version 23.1.8 (https://github.com/llvm/llvm-project.git 8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3)",
+      "peak_bytes": 3342336,
+      "wall_us": 805268
+    }
+  ],
+  "reference": "O(N^2)",
+  "optimized": "O(N)"
+}
