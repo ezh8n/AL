@@ -1,8 +1,10 @@
 # AL Studio 설계
 
-## M3에서 사용할 수 있는 기능
+## M4 시점의 Studio 기능
 
-[AL Studio](../studio/src/main.rs)는 Rust와 eframe/egui로 만든 데스크톱 프로토타입이다. AL 소스 하나를 열고 편집·저장하며 입력 한 건으로 실행하고 생성된 C++을 확인할 수 있다. **샘플 판정은 CLI와 같은 `alc run`이 담당한다.** Windows에서 현재 작업 폴더의 `build/alc.exe`를 우선 찾고 없으면 `PATH`의 `alc`를 사용한다. Linux의 기본 경로는 `build/alc`다. M2까지의 실행 파일에는 `run`이 없으므로 **AL compiler**에 M3 빌드를 지정한다. **C++ compiler**의 기본값은 `g++`다.
+[AL Studio](../studio/src/main.rs)는 Rust와 eframe/egui로 만든 데스크톱 프로토타입이다. AL 소스 하나를 열고 편집·저장하며 입력 한 건으로 실행하고 생성된 C++을 확인할 수 있다. **샘플 판정은 CLI와 같은 `alc run`이 담당한다.** Windows에서 현재 작업 폴더의 `build/alc.exe`를 우선 찾고 없으면 `PATH`의 `alc`를 사용한다. Linux의 기본 경로는 `build/alc`다. M2까지의 실행 파일에는 `run`이 없으므로 **AL compiler**에 M3 이상 빌드를 지정한다. **C++ compiler**의 기본값은 `g++`다.
+
+[M4의 C++ 연동](CPP_INTEGRATION.md)은 CLI에서 사용한다. 현재 편집 버퍼는 임시 디렉터리에 저장되므로 원래 소스 옆의 팀 헤더가 자동으로 따라가지 않는다. 독립 C++ 편집, 원본 경로를 보존한 혼합 작업과 헤더 변경 감지는 [M5 작업](HANDOFF.md)에 포함한다.
 
 |화면에서 하는 일|[Rust 어댑터](../studio/src/runner.rs)의 동작|
 |---|---|
@@ -18,7 +20,7 @@
 
 ### Windows에서 화면 없이 재검증
 
-저장소 루트에서 M3 실행 파일과 C++20 컴파일러를 준비하고 Cargo 의존성을 미리 내려받는다. 아래는 PowerShell 예시다. `AL_M3_ALC`는 통합 테스트에서만 사용한다. 다른 이름으로 빌드했다면 그 경로로 바꾼다.
+저장소 루트에서 M3 이상 실행 파일과 C++20 컴파일러를 준비하고 Cargo 의존성을 미리 내려받는다. 아래는 PowerShell 예시다. `AL_M3_ALC`는 통합 테스트에서만 사용한다. 다른 이름으로 빌드했다면 그 경로로 바꾼다.
 
 ```powershell
 cargo check --workspace --locked --offline

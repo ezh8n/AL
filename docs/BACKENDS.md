@@ -33,7 +33,9 @@ Release에는 강제 GC, 필수 VM, 가상 호출 기반 숫자 객체, 배열 �
 |CLI|상태와 경계|
 |---|---|
 |`alc validate main.al`, `alc generate main.al`|현재. 명세에서 입력을 검사·생성한다. 실행 파일을 만들지 않는다.|
-|`alc check main.al`|현재. 소스 진단과 타입 검사, 파일 출력 없음|
+|`alc check main.al`|소스 진단과 타입 검사. 혼합 AL은 네이티브 검사까지 진행한다. 파일 출력 없음|
+|`alc check main.cpp`, `alc run main.cpp`|M4 독립 C++20의 구문·타입 검사와 실행. `--cxx`로 네이티브 도구를 고른다.|
+|`alc export main.cpp --target cpp`|한 파일로 펼친 로컬 헤더와 제출본의 링크 검사. [제약과 예제](CPP_INTEGRATION.md)|
 |`alc emit main.al`, `alc export main.al --target cpp`|현재. 동일한 AL2CPP와 출력 보호 규칙|
 |`alc build main.al --release`, `alc run main.al`|M3 공통 실행기. 네이티브 빌드와 실행 상태 분리|
 |`alc verify main.al --expected out`, `alc stress main.al --against ref.cpp`|M3 [판정·축소·재생](EXECUTION.md). `alc replay`는 저장한 입력 두 건을 검사한다|
