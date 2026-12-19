@@ -46,6 +46,11 @@ function Invoke-PackageProcess([string]$Executable, [string[]]$Arguments, [strin
     } finally { $p.Dispose() }
 }
 function Invoke-PackageJob([string[]]$Options, [string]$InputText = '', [string]$Verdict = 'OK') {
+    # This is a packaging check. Fresh binaries may wait for Windows to
+    # scan them. The runner suite separately tests exact time limits.
+    if ($Options[0] -ne 'build' -and $Options -notcontains '--time-ms') {
+        $Options += @('--time-ms','10000')
+    }
     $exit = if ($Verdict -eq 'WA') { 1 } else { 0 }
     $out = Invoke-PackageProcess $ezc ($Options + @('--json')) $InputText $exit | ConvertFrom-Json
     if ($out.verdict -ne $Verdict) { throw "Unexpected $($out.verdict) for $Options" }
