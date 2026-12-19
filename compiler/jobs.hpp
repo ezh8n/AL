@@ -349,7 +349,12 @@ struct Builds {
                 throw Failure(role == "candidate" ? "CE" : "TOOL_ERROR", role, e.what());
             }
         } else if (role == "candidate" && cfg.has("--export-cpp")) {
-            auto source = interop::bundle(p.source, path);
+            interop::Source source;
+            try {
+                source = interop::bundle(p.source, path);
+            } catch (const Error &e) {
+                throw Failure("CE", role, e.what());
+            }
             driver::protect(source, cfg.get("-o"));
             driver::protect(source, cfg.get("--export-cpp"));
             code = std::move(source.cpp);

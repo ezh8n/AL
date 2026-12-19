@@ -129,6 +129,9 @@ print f()
     bad("#define SOURCE \"second.hpp\"\n# include SOURCE", "macro includes", true);
     bad("#include </absolute.hpp>", "expected literal", true);
     bad("#include <../outside.hpp>", "expected literal", true);
+    writeFile(root / "depth.hpp", "#if __INCLUDE_LEVEL__ == 0\nint nested;\n#endif\n");
+    bad("#include \"depth.hpp\"", "__INCLUDE_LEVEL__", true);
+    assert(interop::bundle("// __INCLUDE_LEVEL__\n", cpp).cpp == "// __INCLUDE_LEVEL__\n");
     bad("#if __has_include(HEADER)\n#endif", "unsupported", true);
     bad("// test\r#include \"missing.h\"\n", "LF or CRLF", true);
     bad("#include_next \"second.hpp\"", "unsupported", true);

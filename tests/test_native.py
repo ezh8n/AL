@@ -41,6 +41,8 @@ int main() {std::array a{k,0}; std::cout<<first<int>(a)<<'\\n';}
     h.unlink()
     check(src,False)
     j.invoke("CE","run",src)
+    j.invoke("CE","run",src,"--export-cpp",out)
+    assert out.read_text()=="previous"
     print("PASS: native C++20, three extensions, source-local headers, edits, cache and failed outputs")
 
 

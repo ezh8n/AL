@@ -135,6 +135,8 @@ inline Scan scan(View s, Location here, bool block) {
                 } while (p < s.size() && (word(s[p]) || s[p] == '.' || s[p] == '\''));
             } else if (word(c)) {
                 auto id = identifier(s.substr(p));
+                if (id == "__INCLUDE_LEVEL__")
+                    here.error("cannot preserve __INCLUDE_LEVEL__ when bundling C++");
                 advance(p + id.size());
                 if (p < s.size() && s[p] == '"' &&
                     (id == "R" || id == "u8R" || id == "uR" || id == "UR" || id == "LR")) {
