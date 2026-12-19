@@ -175,7 +175,32 @@ def generate():
 def render(prog,cov):
     data=read(CORPUS/"manifest.json")
     ps={p["id"]:p for p in data["problems"]}
+    gcc,clang=read(RESULTS/"m18-regression.json")
+    win=read(RESULTS/"boj-windows.json")
+    for key in ("revision","sources","verified_local","cases","samples","comparison_sha256","checks_sha256"):
+        if gcc[key]!=clang[key]:
+            raise ValueError(f"M18 reports differ on {key}")
+    if not (win["checked"] and not win["accepted_boj"] and win["problems"]==gcc["verified_local"]==len(ps)
+            and win["variants"]==gcc["sources"] and win["cases"]["sample"]==gcc["samples"]
+            and win["judge_sha256"]==gcc["checks_sha256"]
+            and win["total_executions"]==sum(win["executions"].values())):
+        raise ValueError("inconsistent cross-platform evidence")
+    tree=gcc["revision"].removeprefix("compiler-tree-")
     out=["# BOJ 실전 검증 320", "",
+         "## M18 재검사", "",
+         f"컴파일러 트리 {tree}에서 [Linux 보고서](../benchmarks/results/m18-regression.json)는 "
+         f"GCC와 Clang 각각 {gcc['verified_local']}문제·{gcc['sources']}변형·{gcc['cases']:,}개 입력"
+         f"(보관 예제 {gcc['samples']}개 포함)의 로컬 통과를 기록한다. 기준선과 소스, 생성 C++20, 사례 종류별 개수, "
+         "입력 지문을 문제별로 대조했다. 빌드와 실행 절차는 [짝 검증기](../tools/m15_regression.py)를 따른다.", "",
+         f"[Windows 실행 기록](../benchmarks/results/boj-windows.json)은 동일한 {win['variants']}개 제출본에서 "
+         f"별도 PE를 만들고 Windows {win['platform_release']}에서 {sum(win['cases'].values()):,}개 입력, "
+         f"변형 포함 {win['total_executions']:,}회 실행했음을 나타낸다. 컴파일은 WSL의 MinGW GCC에서 수행했다. "
+         "Windows용 ezc가 내보낸 코드도 줄바꿈을 정규화한 후 동일했다. "
+         "[재현 절차](PS_STRATEGIES.md)에서 OS별 표본 범위와 도구 체인을 구별한다. 온라인 제출은 0건이다.", "",
+         "## 추가 전략의 집계 기준", "",
+         "기존 320문제와 334개 변형을 고정한다. [8개 대표 문제](PS_STRATEGIES.md), [구간 덧셈](RANGE_BENCH.md), "
+         "[배낭과 선형 점화식](DP_STRATEGIES.md), [접두 집계](BOJ_35159.md)는 총 12개 대표 문제의 추가 근거다. "
+         "새 변형의 입력과 실행 수는 기존 2,507건에 더하지 않는다. 원문과 개인 보관 예제 입력, 자동 제출 없이 로컬 결과만 공개한다.", "",
          "`python tools/boj_progress.py --write`로 갱신한다. 동일 번호의 변형은 한 번만 센다.",
          "[M15 재빌드 대조](../benchmarks/results/m15-regression.json)에서 양쪽 도구별로 334개 풀이와 2,507사례를 검사했다. [35159·10799의 추가 풀이](BOJ_35159.md)는 고정 320문제 수에 합산하지 않는다.",
          "난이도는 2026-04-12 [solved.ac 아카이브](https://github.com/Hiyabye/solvedac/tree/4c67dbc6dcec323dd3af0c03d639077aabb66389/data) 기준이다. 조사일은 2026-12-19이다.",
