@@ -1,0 +1,11 @@
+# A closing ')' finishes either a laser or a bar. '(' has ASCII code 40.
+read s: string
+answer = 0
+for i in 0..<len(s) strategy reference:
+    opens = count(j in 0..<i where byte(s,j) == 40)
+    if byte(s,i) == 41:
+        if byte(s,i-1) == 40:
+            answer += opens-(i-opens)-1
+        else:
+            answer += 1
+print answer

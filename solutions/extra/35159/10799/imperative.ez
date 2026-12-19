@@ -1,0 +1,13 @@
+read s: string
+answer = 0
+depth = 0
+for i in 0..<len(s):
+    if byte(s,i) == 40:
+        depth += 1
+    else:
+        depth -= 1
+        if byte(s,i-1) == 40:
+            answer += depth
+        else:
+            answer += 1
+print answer

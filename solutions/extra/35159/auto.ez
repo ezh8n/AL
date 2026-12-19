@@ -1,0 +1,25 @@
+# ASCII codes: C = 67, K = 75, P = 80.
+read s: string
+cs = count(j in 0..<len(s) where byte(s,j) == 67)
+ps = count(j in 0..<len(s) where byte(s,j) == 80)
+if cs < 2 or ps == 0 or cs+ps == len(s):
+    print -1
+else:
+    answer = 0
+    for i in 0..<len(s):
+        before_c = count(j in 0..<i where byte(s,j) == 67)
+        before_p = count(j in 0..<i where byte(s,j) == 80)
+        x = byte(s,i)
+        if x == 75:
+            answer += before_c+before_p
+        if x == 67:
+            left = before_p
+            right = ps-before_p
+            if before_c == 0:
+                answer += left
+            else:
+                if before_c == cs-1:
+                    answer += right
+                else:
+                    answer += min(left,right)
+    print answer

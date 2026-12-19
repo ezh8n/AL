@@ -1,0 +1,5829 @@
+{
+  "version": 1,
+  "seed": 3515901,
+  "quick": false,
+  "correct": true,
+  "accepted_boj": false,
+  "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "cpu": "Intel(R) Core(TM) Ultra 5 125H",
+  "cores": 18,
+  "ezc": "ezc 0.9.0",
+  "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+  "ezc_sha256": "e69cc3d5c6347fb6d0416def55787b0cee5ddb1548032abe3c6414d2e1c77c7d",
+  "script_sha256": "2d8b40a672284220ac55ec1cb5d3f56e3894fa5e8b6605e6be01c43bbcf1954f",
+  "generator_sha256": "d3f83041066159fd267bdd39eb554ba6e72e0b1dd9c1b369281677ca67d4d290",
+  "launcher_sha256": "ad01d1392d05487c6858f1f11b1f16d58d9cdf0f59e0c735d35b53e9d053b768",
+  "helpers_sha256": "1b5df71272545b072a927a8030bfab34c881baa443dc82146227f2c1a2fa6b2a",
+  "flags": [
+    "-std=c++20",
+    "-O2"
+  ],
+  "build_repetitions": 3,
+  "build_columns": [
+    "export_ns",
+    "native_compile_ns",
+    "total_ns"
+  ],
+  "warmups": 2,
+  "trials": 20,
+  "run_columns": [
+    "wall_ns",
+    "user_us",
+    "system_us",
+    "peak_bytes"
+  ],
+  "note": "Reference is handwritten C++20. Declarative uses the quadratic reference strategy and runs only through length 4096. Ratios use the same-input C++ median. Goals apply only to linear ez variants on maximum input. Static audit is not an allocation count.",
+  "results": [
+    {
+      "id": 35159,
+      "build_order": [
+        [
+          "auto",
+          "reference",
+          "prefix",
+          "declarative",
+          "imperative"
+        ],
+        [
+          "auto",
+          "prefix",
+          "reference",
+          "imperative",
+          "declarative"
+        ],
+        [
+          "auto",
+          "reference",
+          "imperative",
+          "declarative",
+          "prefix"
+        ]
+      ],
+      "builds": {
+        "auto": {
+          "source": {
+            "bytes": 771,
+            "lines": 25,
+            "tokens": 185,
+            "sha256": "ea9d024b96eb12c75b913a185d426126c129eec314d1f13113254e5682a0d58b"
+          },
+          "generated": {
+            "bytes": 2865,
+            "lines": 75,
+            "tokens": 799,
+            "sha256": "2b999db8e2d448837f1123a08d648e35f2be0a3ddaea0f153dad05f937f07237"
+          },
+          "binary_bytes": 17328,
+          "binary_sha256": "8d3bd68bcf4476efed3d626b6dfb63ad2bf3c3c92a84c437731a9f9a93010f8b",
+          "release_audit": {
+            "input_string_declarations": 1,
+            "array_or_slice_markers": 0,
+            "trace_markers": 0
+          },
+          "samples": [
+            [
+              2057419,
+              769823709,
+              771881128
+            ],
+            [
+              2615211,
+              1034174561,
+              1036789772
+            ],
+            [
+              2342786,
+              822038449,
+              824381235
+            ]
+          ],
+          "emit_ns": {
+            "median": 2342786,
+            "mad": 272425
+          },
+          "cxx_ns": {
+            "median": 822038449,
+            "mad": 52214740
+          },
+          "build_ns": {
+            "median": 824381235,
+            "mad": 52500107
+          },
+          "explain": {
+            "version": 1,
+            "dp": [],
+            "aggregates": [
+              {
+                "operation": "count",
+                "requested": "auto",
+                "selected": "prefix",
+                "reason": "stable bytes, increasing half-open prefix, pure literal comparison",
+                "line": 10,
+                "column": 20,
+                "time": "O(N)",
+                "extra_space": "O(1)"
+              },
+              {
+                "operation": "count",
+                "requested": "auto",
+                "selected": "prefix",
+                "reason": "stable bytes, increasing half-open prefix, pure literal comparison",
+                "line": 11,
+                "column": 20,
+                "time": "O(N)",
+                "extra_space": "O(1)"
+              }
+            ],
+            "time": "O(N)",
+            "extra_space": "O(1)",
+            "scope": "N = bytes in the input string, excluding input storage and output",
+            "default_int": "i64",
+            "fused_loops": 1
+          }
+        },
+        "reference": {
+          "source": {
+            "bytes": 941,
+            "lines": 36,
+            "tokens": 265,
+            "sha256": "479a37ebe6adca2abc7053150699d3b189e79505d1b23b14dd7014a23eb22554"
+          },
+          "generated": null,
+          "binary_bytes": 17000,
+          "binary_sha256": "0d1a903b0a572fced9065c60e5dc265df526589c7938a437df993ebb6f473a4f",
+          "samples": [
+            [
+              0,
+              827673399,
+              827673399
+            ],
+            [
+              0,
+              778747460,
+              778747460
+            ],
+            [
+              0,
+              1073083338,
+              1073083338
+            ]
+          ],
+          "emit_ns": {
+            "median": 0,
+            "mad": 0
+          },
+          "cxx_ns": {
+            "median": 827673399,
+            "mad": 48925939
+          },
+          "build_ns": {
+            "median": 827673399,
+            "mad": 48925939
+          }
+        },
+        "prefix": {
+          "source": {
+            "bytes": 787,
+            "lines": 25,
+            "tokens": 187,
+            "sha256": "fc409b8399ccc443d0cf4ba4a6e2f8886b322e0754a9089bf0ef403eaa5c0e28"
+          },
+          "generated": {
+            "bytes": 2865,
+            "lines": 75,
+            "tokens": 799,
+            "sha256": "2b999db8e2d448837f1123a08d648e35f2be0a3ddaea0f153dad05f937f07237"
+          },
+          "binary_bytes": 17328,
+          "binary_sha256": "d848fecf8a21171e960ff265b75f0f83ad769ae62f9b0b13f8f75ccf36367761",
+          "release_audit": {
+            "input_string_declarations": 1,
+            "array_or_slice_markers": 0,
+            "trace_markers": 0
+          },
+          "samples": [
+            [
+              2630692,
+              1031974475,
+              1034605167
+            ],
+            [
+              2745801,
+              929852897,
+              932598698
+            ],
+            [
+              2908601,
+              921257178,
+              924165779
+            ]
+          ],
+          "emit_ns": {
+            "median": 2745801,
+            "mad": 115109
+          },
+          "cxx_ns": {
+            "median": 929852897,
+            "mad": 8595719
+          },
+          "build_ns": {
+            "median": 932598698,
+            "mad": 8432919
+          },
+          "explain": {
+            "version": 1,
+            "dp": [],
+            "aggregates": [
+              {
+                "operation": "count",
+                "requested": "prefix",
+                "selected": "prefix",
+                "reason": "stable bytes, increasing half-open prefix, pure literal comparison",
+                "line": 10,
+                "column": 20,
+                "time": "O(N)",
+                "extra_space": "O(1)"
+              },
+              {
+                "operation": "count",
+                "requested": "prefix",
+                "selected": "prefix",
+                "reason": "stable bytes, increasing half-open prefix, pure literal comparison",
+                "line": 11,
+                "column": 20,
+                "time": "O(N)",
+                "extra_space": "O(1)"
+              }
+            ],
+            "time": "O(N)",
+            "extra_space": "O(1)",
+            "scope": "N = bytes in the input string, excluding input storage and output",
+            "default_int": "i64",
+            "fused_loops": 1
+          }
+        },
+        "declarative": {
+          "source": {
+            "bytes": 790,
+            "lines": 25,
+            "tokens": 187,
+            "sha256": "8868294b2db3930d7d7d93ae6cbd7d233a1225efa636a55f386c87d5777de2d2"
+          },
+          "generated": {
+            "bytes": 2941,
+            "lines": 66,
+            "tokens": 922,
+            "sha256": "16fbf37a572a8d45797ae202ffd519b537d211d1837f6017e6bf9406e2f97834"
+          },
+          "binary_bytes": 17336,
+          "binary_sha256": "6289521c12f1f37a9190ef58c9ae0665475a58f4b63b10545ad62c25145801e4",
+          "release_audit": {
+            "input_string_declarations": 1,
+            "array_or_slice_markers": 0,
+            "trace_markers": 0
+          },
+          "samples": [
+            [
+              3406688,
+              982300507,
+              985707195
+            ],
+            [
+              2294476,
+              831921503,
+              834215979
+            ],
+            [
+              3092014,
+              870758055,
+              873850069
+            ]
+          ],
+          "emit_ns": {
+            "median": 3092014,
+            "mad": 314674
+          },
+          "cxx_ns": {
+            "median": 870758055,
+            "mad": 38836552
+          },
+          "build_ns": {
+            "median": 873850069,
+            "mad": 39634090
+          },
+          "explain": {
+            "version": 1,
+            "dp": [],
+            "aggregates": [
+              {
+                "operation": "count",
+                "requested": "reference",
+                "selected": "reference",
+                "reason": "requested reference traversal",
+                "line": 10,
+                "column": 20,
+                "time": "O(N^2)",
+                "extra_space": "O(1)"
+              },
+              {
+                "operation": "count",
+                "requested": "reference",
+                "selected": "reference",
+                "reason": "requested reference traversal",
+                "line": 11,
+                "column": 20,
+                "time": "O(N^2)",
+                "extra_space": "O(1)"
+              }
+            ],
+            "time": "O(N^2)",
+            "extra_space": "O(1)",
+            "scope": "N = bytes in the input string, excluding input storage and output",
+            "default_int": "i64",
+            "fused_loops": 1
+          }
+        },
+        "imperative": {
+          "source": {
+            "bytes": 777,
+            "lines": 35,
+            "tokens": 160,
+            "sha256": "59709654c8371da3dcb4f1052708dec2144b3d7c2748b5c5c302e5a7cf4c6426"
+          },
+          "generated": {
+            "bytes": 2778,
+            "lines": 70,
+            "tokens": 806,
+            "sha256": "fffa70106b950aff42bc12617fadd9a1feac249e97569d1423fe5214fd8e7c5f"
+          },
+          "binary_bytes": 17336,
+          "binary_sha256": "377efa297c0bb37e19118c4f48f5c0e6aa265ec8405a28a2a84870508b606edb",
+          "release_audit": {
+            "input_string_declarations": 1,
+            "array_or_slice_markers": 0,
+            "trace_markers": 0
+          },
+          "samples": [
+            [
+              3197421,
+              980486657,
+              983684078
+            ],
+            [
+              2455900,
+              726960689,
+              729416589
+            ],
+            [
+              3514804,
+              1072764758,
+              1076279562
+            ]
+          ],
+          "emit_ns": {
+            "median": 3197421,
+            "mad": 317383
+          },
+          "cxx_ns": {
+            "median": 980486657,
+            "mad": 92278101
+          },
+          "build_ns": {
+            "median": 983684078,
+            "mad": 92595484
+          },
+          "explain": {
+            "version": 1,
+            "dp": [],
+            "aggregates": [],
+            "time": "O(N)",
+            "extra_space": "O(1)",
+            "scope": "N = bytes in the input string, excluding input storage and output",
+            "default_int": "i64",
+            "fused_loops": 0
+          }
+        }
+      },
+      "cases": [
+        {
+          "length": 1024,
+          "stdin_sha256": "5bb82e220858c0b5eff2a7eff230e1538dbfd74a4cb412ee9fd67d16510cf2b1",
+          "stdout_sha256": "40b00991ada4f413e9acc5e10073345728f1f89967d189262cc2e828b996c0e5",
+          "answer": 143456,
+          "correct": true,
+          "results": {
+            "reference": {
+              "samples": [
+                [
+                  1562414,
+                  1364,
+                  0,
+                  3760128
+                ],
+                [
+                  2307689,
+                  0,
+                  0,
+                  3837952
+                ],
+                [
+                  2254127,
+                  0,
+                  523,
+                  3764224
+                ],
+                [
+                  2156155,
+                  0,
+                  0,
+                  3813376
+                ],
+                [
+                  2589070,
+                  0,
+                  0,
+                  3641344
+                ],
+                [
+                  2224210,
+                  0,
+                  0,
+                  3870720
+                ],
+                [
+                  3140336,
+                  2135,
+                  0,
+                  3842048
+                ],
+                [
+                  2580349,
+                  0,
+                  0,
+                  3764224
+                ],
+                [
+                  2254734,
+                  0,
+                  0,
+                  3801088
+                ],
+                [
+                  1569523,
+                  1420,
+                  0,
+                  3723264
+                ],
+                [
+                  2547283,
+                  0,
+                  1865,
+                  3747840
+                ],
+                [
+                  2288015,
+                  0,
+                  0,
+                  3858432
+                ],
+                [
+                  2360427,
+                  0,
+                  1980,
+                  3801088
+                ],
+                [
+                  2462299,
+                  2163,
+                  0,
+                  3842048
+                ],
+                [
+                  2771746,
+                  0,
+                  0,
+                  3764224
+                ],
+                [
+                  1902582,
+                  1769,
+                  0,
+                  3854336
+                ],
+                [
+                  3134184,
+                  0,
+                  2739,
+                  3641344
+                ],
+                [
+                  2357481,
+                  0,
+                  0,
+                  3837952
+                ],
+                [
+                  2512068,
+                  0,
+                  0,
+                  3641344
+                ],
+                [
+                  2254474,
+                  0,
+                  0,
+                  3727360
+                ],
+                [
+                  2372193,
+                  0,
+                  0,
+                  3764224
+                ],
+                [
+                  1630948,
+                  0,
+                  0,
+                  3801088
+                ]
+              ],
+              "wall_ns": {
+                "median": 2358954.0,
+                "mad": 170721.5
+              },
+              "peak_bytes": {
+                "median": 3782656.0,
+                "mad": 55296.0
+              },
+              "max_peak_bytes": 3870720,
+              "time_ratio": 1.0,
+              "memory_ratio": 1.0
+            },
+            "imperative": {
+              "samples": [
+                [
+                  2420579,
+                  0,
+                  0,
+                  3756032
+                ],
+                [
+                  2304842,
+                  0,
+                  875,
+                  3866624
+                ],
+                [
+                  2349015,
+                  0,
+                  0,
+                  3829760
+                ],
+                [
+                  1552995,
+                  1382,
+                  0,
+                  3874816
+                ],
+                [
+                  1983795,
+                  0,
+                  0,
+                  3850240
+                ],
+                [
+                  1725665,
+                  0,
+                  0,
+                  3862528
+                ],
+                [
+                  2718636,
+                  0,
+                  0,
+                  3641344
+                ],
+                [
+                  2713949,
+                  0,
+                  0,
+                  3796992
+                ],
+                [
+                  1671656,
+                  0,
+                  0,
+                  3637248
+                ],
+                [
+                  1731911,
+                  0,
+                  0,
+                  3833856
+                ],
+                [
+                  2441254,
+                  2205,
+                  0,
+                  3801088
+                ],
+                [
+                  1784755,
+                  0,
+                  0,
+                  3862528
+                ],
+                [
+                  2256412,
+                  0,
+                  0,
+                  3854336
+                ],
+                [
+                  2330465,
+                  2151,
+                  0,
+                  3637248
+                ],
+                [
+                  2201052,
+                  0,
+                  0,
+                  3862528
+                ],
+                [
+                  2373835,
+                  0,
+                  2226,
+                  3825664
+                ],
+                [
+                  2352952,
+                  0,
+                  0,
+                  3870720
+                ],
+                [
+                  2185483,
+                  0,
+                  835,
+                  3702784
+                ],
+                [
+                  2904971,
+                  0,
+                  0,
+                  3833856
+                ],
+                [
+                  2464173,
+                  0,
+                  781,
+                  3870720
+                ],
+                [
+                  2576051,
+                  0,
+                  0,
+                  3760128
+                ],
+                [
+                  2180960,
+                  0,
+                  0,
+                  3649536
+                ]
+              ],
+              "wall_ns": {
+                "median": 2293438.5,
+                "mad": 226673.5
+              },
+              "peak_bytes": {
+                "median": 3831808.0,
+                "mad": 32768.0
+              },
+              "max_peak_bytes": 3874816,
+              "time_ratio": 0.9722268853059449,
+              "memory_ratio": 1.0129940443963183
+            },
+            "declarative": {
+              "samples": [
+                [
+                  2514096,
+                  2321,
+                  0,
+                  3719168
+                ],
+                [
+                  3137372,
+                  0,
+                  0,
+                  3796992
+                ],
+                [
+                  3090204,
+                  2930,
+                  0,
+                  3760128
+                ],
+                [
+                  2827518,
+                  0,
+                  0,
+                  3641344
+                ],
+                [
+                  3682707,
+                  3385,
+                  0,
+                  3862528
+                ],
+                [
+                  3441760,
+                  1004,
+                  0,
+                  3645440
+                ],
+                [
+                  3924333,
+                  0,
+                  0,
+                  3645440
+                ],
+                [
+                  3424334,
+                  0,
+                  0,
+                  3833856
+                ],
+                [
+                  3481461,
+                  0,
+                  0,
+                  3772416
+                ],
+                [
+                  3502090,
+                  0,
+                  0,
+                  3641344
+                ],
+                [
+                  2890807,
+                  0,
+                  0,
+                  3645440
+                ],
+                [
+                  3917225,
+                  3705,
+                  0,
+                  3743744
+                ],
+                [
+                  3323779,
+                  3059,
+                  0,
+                  3833856
+                ],
+                [
+                  3788444,
+                  0,
+                  1321,
+                  3837952
+                ],
+                [
+                  3002380,
+                  0,
+                  2821,
+                  3870720
+                ],
+                [
+                  3704464,
+                  0,
+                  0,
+                  3723264
+                ],
+                [
+                  3172648,
+                  2944,
+                  0,
+                  3862528
+                ],
+                [
+                  3545853,
+                  3268,
+                  0,
+                  3719168
+                ],
+                [
+                  2557043,
+                  2359,
+                  0,
+                  3702784
+                ],
+                [
+                  3315722,
+                  0,
+                  948,
+                  3796992
+                ],
+                [
+                  3883971,
+                  0,
+                  0,
+                  3870720
+                ],
+                [
+                  3432949,
+                  0,
+                  0,
+                  3829760
+                ]
+              ],
+              "wall_ns": {
+                "median": 3437354.5,
+                "mad": 265908.0
+              },
+              "peak_bytes": {
+                "median": 3766272.0,
+                "mad": 69632.0
+              },
+              "max_peak_bytes": 3870720,
+              "time_ratio": 1.4571519834638573,
+              "memory_ratio": 0.9956686518678939
+            },
+            "prefix": {
+              "samples": [
+                [
+                  2288807,
+                  0,
+                  0,
+                  3866624
+                ],
+                [
+                  1481991,
+                  1339,
+                  0,
+                  3649536
+                ],
+                [
+                  1619702,
+                  1415,
+                  0,
+                  3772416
+                ],
+                [
+                  2448513,
+                  2274,
+                  0,
+                  3760128
+                ],
+                [
+                  2140699,
+                  0,
+                  0,
+                  3870720
+                ],
+                [
+                  2683937,
+                  0,
+                  0,
+                  3796992
+                ],
+                [
+                  2085610,
+                  0,
+                  0,
+                  3870720
+                ],
+                [
+                  1519002,
+                  0,
+                  0,
+                  3837952
+                ],
+                [
+                  1844243,
+                  1694,
+                  0,
+                  3870720
+                ],
+                [
+                  2571523,
+                  1948,
+                  0,
+                  3866624
+                ],
+                [
+                  2303624,
+                  0,
+                  0,
+                  3760128
+                ],
+                [
+                  2383304,
+                  0,
+                  2209,
+                  3801088
+                ],
+                [
+                  1587410,
+                  1342,
+                  0,
+                  3637248
+                ],
+                [
+                  1856633,
+                  0,
+                  1112,
+                  3706880
+                ],
+                [
+                  1544678,
+                  1337,
+                  0,
+                  3702784
+                ],
+                [
+                  2807242,
+                  0,
+                  0,
+                  3649536
+                ],
+                [
+                  2586979,
+                  0,
+                  0,
+                  3760128
+                ],
+                [
+                  2063866,
+                  0,
+                  1870,
+                  3719168
+                ],
+                [
+                  2790439,
+                  0,
+                  1853,
+                  3809280
+                ],
+                [
+                  2614531,
+                  0,
+                  0,
+                  3756032
+                ],
+                [
+                  2383035,
+                  0,
+                  1534,
+                  3649536
+                ],
+                [
+                  2418649,
+                  0,
+                  0,
+                  3833856
+                ]
+              ],
+              "wall_ns": {
+                "median": 2343329.5,
+                "mad": 275332.5
+              },
+              "peak_bytes": {
+                "median": 3766272.0,
+                "mad": 61440.0
+              },
+              "max_peak_bytes": 3870720,
+              "time_ratio": 0.9933765134886056,
+              "memory_ratio": 0.9956686518678939
+            },
+            "auto": {
+              "samples": [
+                [
+                  1690391,
+                  0,
+                  0,
+                  3764224
+                ],
+                [
+                  1454954,
+                  0,
+                  0,
+                  3833856
+                ],
+                [
+                  2189117,
+                  0,
+                  0,
+                  3719168
+                ],
+                [
+                  2104917,
+                  0,
+                  0,
+                  3854336
+                ],
+                [
+                  2434075,
+                  2271,
+                  0,
+                  3862528
+                ],
+                [
+                  2138521,
+                  0,
+                  0,
+                  3760128
+                ],
+                [
+                  2560430,
+                  2360,
+                  0,
+                  3641344
+                ],
+                [
+                  2546355,
+                  0,
+                  0,
+                  3837952
+                ],
+                [
+                  1659564,
+                  0,
+                  0,
+                  3719168
+                ],
+                [
+                  2503270,
+                  1220,
+                  0,
+                  3768320
+                ],
+                [
+                  2575710,
+                  0,
+                  2402,
+                  3719168
+                ],
+                [
+                  2484725,
+                  0,
+                  0,
+                  3756032
+                ],
+                [
+                  2340240,
+                  2108,
+                  0,
+                  3637248
+                ],
+                [
+                  2218042,
+                  0,
+                  0,
+                  3702784
+                ],
+                [
+                  2151120,
+                  0,
+                  0,
+                  3801088
+                ],
+                [
+                  2456393,
+                  0,
+                  0,
+                  3645440
+                ],
+                [
+                  2140971,
+                  1882,
+                  0,
+                  3641344
+                ],
+                [
+                  2503814,
+                  0,
+                  0,
+                  3813376
+                ],
+                [
+                  2874853,
+                  0,
+                  0,
+                  3645440
+                ],
+                [
+                  2292121,
+                  0,
+                  0,
+                  3649536
+                ],
+                [
+                  1989198,
+                  795,
+                  0,
+                  3801088
+                ],
+                [
+                  1785656,
+                  0,
+                  0,
+                  3809280
+                ]
+              ],
+              "wall_ns": {
+                "median": 2316180.5,
+                "mad": 182374.5
+              },
+              "peak_bytes": {
+                "median": 3737600.0,
+                "mad": 73728.0
+              },
+              "max_peak_bytes": 3862528,
+              "time_ratio": 0.9818675989442779,
+              "memory_ratio": 0.9880887926367081
+            }
+          },
+          "schedule": [
+            [
+              "auto",
+              "declarative",
+              "prefix",
+              "reference",
+              "imperative"
+            ],
+            [
+              "imperative",
+              "reference",
+              "prefix",
+              "declarative",
+              "auto"
+            ],
+            [
+              "declarative",
+              "auto",
+              "imperative",
+              "prefix",
+              "reference"
+            ],
+            [
+              "reference",
+              "prefix",
+              "imperative",
+              "auto",
+              "declarative"
+            ],
+            [
+              "declarative",
+              "imperative",
+              "auto",
+              "prefix",
+              "reference"
+            ],
+            [
+              "reference",
+              "prefix",
+              "auto",
+              "imperative",
+              "declarative"
+            ],
+            [
+              "declarative",
+              "auto",
+              "imperative",
+              "prefix",
+              "reference"
+            ],
+            [
+              "reference",
+              "prefix",
+              "imperative",
+              "auto",
+              "declarative"
+            ],
+            [
+              "reference",
+              "declarative",
+              "prefix",
+              "imperative",
+              "auto"
+            ],
+            [
+              "auto",
+              "imperative",
+              "prefix",
+              "declarative",
+              "reference"
+            ],
+            [
+              "declarative",
+              "reference",
+              "prefix",
+              "auto",
+              "imperative"
+            ],
+            [
+              "imperative",
+              "auto",
+              "prefix",
+              "reference",
+              "declarative"
+            ],
+            [
+              "imperative",
+              "reference",
+              "prefix",
+              "auto",
+              "declarative"
+            ],
+            [
+              "declarative",
+              "auto",
+              "prefix",
+              "reference",
+              "imperative"
+            ],
+            [
+              "prefix",
+              "imperative",
+              "declarative",
+              "reference",
+              "auto"
+            ],
+            [
+              "auto",
+              "reference",
+              "declarative",
+              "imperative",
+              "prefix"
+            ],
+            [
+              "declarative",
+              "reference",
+              "imperative",
+              "auto",
+              "prefix"
+            ],
+            [
+              "prefix",
+              "auto",
+              "imperative",
+              "reference",
+              "declarative"
+            ],
+            [
+              "reference",
+              "imperative",
+              "auto",
+              "declarative",
+              "prefix"
+            ],
+            [
+              "prefix",
+              "declarative",
+              "auto",
+              "imperative",
+              "reference"
+            ],
+            [
+              "prefix",
+              "declarative",
+              "imperative",
+              "reference",
+              "auto"
+            ],
+            [
+              "auto",
+              "reference",
+              "imperative",
+              "declarative",
+              "prefix"
+            ]
+          ]
+        },
+        {
+          "length": 4096,
+          "stdin_sha256": "456d52dc6851cbc75c536cb3afd21334390f23e8af640a9a3e9bd79ce02cec68",
+          "stdout_sha256": "ac97d85491a8a5501aa45b0d6a809295602f20800e27abc7fd65f5ef373b6a69",
+          "answer": 2356798,
+          "correct": true,
+          "results": {
+            "reference": {
+              "samples": [
+                [
+                  2453425,
+                  1930,
+                  0,
+                  3780608
+                ],
+                [
+                  2782030,
+                  2466,
+                  0,
+                  3837952
+                ],
+                [
+                  2405542,
+                  2089,
+                  0,
+                  3661824
+                ],
+                [
+                  2347495,
+                  0,
+                  0,
+                  3657728
+                ],
+                [
+                  2813200,
+                  2639,
+                  0,
+                  3821568
+                ],
+                [
+                  3298884,
+                  0,
+                  0,
+                  3842048
+                ],
+                [
+                  2611421,
+                  2397,
+                  0,
+                  3825664
+                ],
+                [
+                  2795512,
+                  2075,
+                  0,
+                  3776512
+                ],
+                [
+                  1931151,
+                  0,
+                  0,
+                  3756032
+                ],
+                [
+                  2753815,
+                  0,
+                  0,
+                  3649536
+                ],
+                [
+                  3270578,
+                  2315,
+                  0,
+                  3837952
+                ],
+                [
+                  2788398,
+                  0,
+                  0,
+                  3780608
+                ],
+                [
+                  2096996,
+                  1791,
+                  0,
+                  3731456
+                ],
+                [
+                  2765830,
+                  0,
+                  1660,
+                  3649536
+                ],
+                [
+                  1899021,
+                  0,
+                  1652,
+                  3768320
+                ],
+                [
+                  1780238,
+                  1552,
+                  0,
+                  3862528
+                ],
+                [
+                  2382104,
+                  0,
+                  0,
+                  3661824
+                ],
+                [
+                  2450515,
+                  2250,
+                  0,
+                  3772416
+                ],
+                [
+                  1541582,
+                  0,
+                  0,
+                  3887104
+                ],
+                [
+                  2986399,
+                  0,
+                  0,
+                  3756032
+                ],
+                [
+                  1889114,
+                  1692,
+                  0,
+                  3719168
+                ],
+                [
+                  2810966,
+                  1151,
+                  0,
+                  3809280
+                ]
+              ],
+              "wall_ns": {
+                "median": 2530968.0,
+                "mad": 281115.0
+              },
+              "peak_bytes": {
+                "median": 3770368.0,
+                "mad": 53248.0
+              },
+              "max_peak_bytes": 3887104,
+              "time_ratio": 1.0,
+              "memory_ratio": 1.0
+            },
+            "imperative": {
+              "samples": [
+                [
+                  2432209,
+                  2250,
+                  0,
+                  3817472
+                ],
+                [
+                  2409662,
+                  0,
+                  2107,
+                  3756032
+                ],
+                [
+                  2445108,
+                  0,
+                  0,
+                  3641344
+                ],
+                [
+                  2484841,
+                  0,
+                  0,
+                  3649536
+                ],
+                [
+                  2577459,
+                  2367,
+                  0,
+                  3710976
+                ],
+                [
+                  3054427,
+                  2019,
+                  0,
+                  3653632
+                ],
+                [
+                  3088654,
+                  0,
+                  0,
+                  3846144
+                ],
+                [
+                  2276064,
+                  0,
+                  0,
+                  3653632
+                ],
+                [
+                  2729533,
+                  2438,
+                  0,
+                  3764224
+                ],
+                [
+                  2253377,
+                  0,
+                  0,
+                  3645440
+                ],
+                [
+                  2372243,
+                  0,
+                  149,
+                  3710976
+                ],
+                [
+                  3109996,
+                  0,
+                  317,
+                  3764224
+                ],
+                [
+                  3352212,
+                  0,
+                  1047,
+                  3756032
+                ],
+                [
+                  3007784,
+                  0,
+                  1138,
+                  3768320
+                ],
+                [
+                  3050874,
+                  0,
+                  0,
+                  3768320
+                ],
+                [
+                  3790067,
+                  0,
+                  2628,
+                  3805184
+                ],
+                [
+                  2581040,
+                  2406,
+                  0,
+                  3653632
+                ],
+                [
+                  2581585,
+                  2354,
+                  0,
+                  3653632
+                ],
+                [
+                  2362915,
+                  0,
+                  0,
+                  3645440
+                ],
+                [
+                  2470442,
+                  450,
+                  0,
+                  3649536
+                ],
+                [
+                  2571170,
+                  0,
+                  0,
+                  3842048
+                ],
+                [
+                  2672072,
+                  0,
+                  0,
+                  3731456
+                ]
+              ],
+              "wall_ns": {
+                "median": 2581312.5,
+                "mad": 213733.5
+              },
+              "peak_bytes": {
+                "median": 3710976.0,
+                "mad": 57344.0
+              },
+              "max_peak_bytes": 3846144,
+              "time_ratio": 1.0198914012346265,
+              "memory_ratio": 0.9842476914720261
+            },
+            "declarative": {
+              "samples": [
+                [
+                  22102486,
+                  21702,
+                  0,
+                  3846144
+                ],
+                [
+                  24315211,
+                  15675,
+                  0,
+                  3883008
+                ],
+                [
+                  18377097,
+                  18120,
+                  0,
+                  3731456
+                ],
+                [
+                  18671857,
+                  17850,
+                  0,
+                  3756032
+                ],
+                [
+                  22892782,
+                  13338,
+                  0,
+                  3764224
+                ],
+                [
+                  30716031,
+                  30360,
+                  0,
+                  3842048
+                ],
+                [
+                  26002148,
+                  25728,
+                  0,
+                  3756032
+                ],
+                [
+                  20919218,
+                  16986,
+                  0,
+                  3874816
+                ],
+                [
+                  26777021,
+                  17048,
+                  0,
+                  3809280
+                ],
+                [
+                  27492651,
+                  26168,
+                  0,
+                  3817472
+                ],
+                [
+                  24333650,
+                  17344,
+                  0,
+                  3645440
+                ],
+                [
+                  21688871,
+                  15231,
+                  0,
+                  3846144
+                ],
+                [
+                  20512555,
+                  20247,
+                  0,
+                  3842048
+                ],
+                [
+                  26019808,
+                  13810,
+                  6905,
+                  3842048
+                ],
+                [
+                  23820371,
+                  13879,
+                  0,
+                  3731456
+                ],
+                [
+                  22241503,
+                  21914,
+                  0,
+                  3846144
+                ],
+                [
+                  23837521,
+                  15495,
+                  7747,
+                  3678208
+                ],
+                [
+                  24502210,
+                  24217,
+                  0,
+                  3776512
+                ],
+                [
+                  21638378,
+                  14289,
+                  0,
+                  3710976
+                ],
+                [
+                  20183944,
+                  13050,
+                  0,
+                  3768320
+                ],
+                [
+                  25040270,
+                  24651,
+                  0,
+                  3764224
+                ],
+                [
+                  20213030,
+                  17974,
+                  0,
+                  3837952
+                ]
+              ],
+              "wall_ns": {
+                "median": 23356576.5,
+                "mad": 2541465.0
+              },
+              "peak_bytes": {
+                "median": 3772416.0,
+                "mad": 53248.0
+              },
+              "max_peak_bytes": 3874816,
+              "time_ratio": 9.228317584418294,
+              "memory_ratio": 1.0005431830526887
+            },
+            "prefix": {
+              "samples": [
+                [
+                  2735857,
+                  0,
+                  1528,
+                  3842048
+                ],
+                [
+                  2378937,
+                  0,
+                  0,
+                  3805184
+                ],
+                [
+                  2361189,
+                  0,
+                  0,
+                  3645440
+                ],
+                [
+                  2527789,
+                  0,
+                  0,
+                  3870720
+                ],
+                [
+                  1700920,
+                  1525,
+                  0,
+                  3837952
+                ],
+                [
+                  3198386,
+                  2302,
+                  0,
+                  3821568
+                ],
+                [
+                  3340305,
+                  0,
+                  0,
+                  3727360
+                ],
+                [
+                  2652716,
+                  2434,
+                  0,
+                  3878912
+                ],
+                [
+                  3497374,
+                  3208,
+                  0,
+                  3731456
+                ],
+                [
+                  2844258,
+                  0,
+                  0,
+                  3776512
+                ],
+                [
+                  2334940,
+                  2156,
+                  0,
+                  3821568
+                ],
+                [
+                  2471203,
+                  0,
+                  2215,
+                  3776512
+                ],
+                [
+                  1753467,
+                  1474,
+                  0,
+                  3653632
+                ],
+                [
+                  2618180,
+                  0,
+                  0,
+                  3858432
+                ],
+                [
+                  2928307,
+                  0,
+                  307,
+                  3719168
+                ],
+                [
+                  2824904,
+                  0,
+                  0,
+                  3878912
+                ],
+                [
+                  2816900,
+                  0,
+                  0,
+                  3846144
+                ],
+                [
+                  2690120,
+                  2436,
+                  0,
+                  3764224
+                ],
+                [
+                  2448496,
+                  0,
+                  2285,
+                  3817472
+                ],
+                [
+                  2385281,
+                  2196,
+                  0,
+                  3698688
+                ],
+                [
+                  2759233,
+                  2555,
+                  0,
+                  3837952
+                ],
+                [
+                  2490009,
+                  0,
+                  0,
+                  3768320
+                ]
+              ],
+              "wall_ns": {
+                "median": 2635448.0,
+                "mad": 199133.0
+              },
+              "peak_bytes": {
+                "median": 3796992.0,
+                "mad": 55296.0
+              },
+              "max_peak_bytes": 3878912,
+              "time_ratio": 1.041280648352725,
+              "memory_ratio": 1.007061379684954
+            },
+            "auto": {
+              "samples": [
+                [
+                  2403312,
+                  0,
+                  0,
+                  3727360
+                ],
+                [
+                  3113485,
+                  1615,
+                  0,
+                  3817472
+                ],
+                [
+                  2690857,
+                  0,
+                  0,
+                  3837952
+                ],
+                [
+                  2319089,
+                  0,
+                  0,
+                  3883008
+                ],
+                [
+                  1829839,
+                  0,
+                  0,
+                  3645440
+                ],
+                [
+                  2278001,
+                  0,
+                  0,
+                  3751936
+                ],
+                [
+                  2870695,
+                  0,
+                  0,
+                  3870720
+                ],
+                [
+                  2350486,
+                  2075,
+                  0,
+                  3727360
+                ],
+                [
+                  2966678,
+                  0,
+                  0,
+                  3842048
+                ],
+                [
+                  2584717,
+                  0,
+                  0,
+                  3772416
+                ],
+                [
+                  3456336,
+                  0,
+                  0,
+                  3645440
+                ],
+                [
+                  2682883,
+                  2002,
+                  0,
+                  3878912
+                ],
+                [
+                  1935408,
+                  1491,
+                  0,
+                  3842048
+                ],
+                [
+                  2407473,
+                  0,
+                  0,
+                  3842048
+                ],
+                [
+                  3147713,
+                  0,
+                  0,
+                  3805184
+                ],
+                [
+                  2262934,
+                  2093,
+                  0,
+                  3776512
+                ],
+                [
+                  2491362,
+                  2358,
+                  0,
+                  3846144
+                ],
+                [
+                  2598300,
+                  0,
+                  0,
+                  3883008
+                ],
+                [
+                  2374460,
+                  0,
+                  0,
+                  3768320
+                ],
+                [
+                  1481711,
+                  0,
+                  0,
+                  3633152
+                ],
+                [
+                  1918328,
+                  0,
+                  1203,
+                  3842048
+                ],
+                [
+                  2038637,
+                  0,
+                  0,
+                  3751936
+                ]
+              ],
+              "wall_ns": {
+                "median": 2390966.5,
+                "mad": 295903.5
+              },
+              "peak_bytes": {
+                "median": 3821568.0,
+                "mad": 51200.0
+              },
+              "max_peak_bytes": 3883008,
+              "time_ratio": 0.9446846028871168,
+              "memory_ratio": 1.0135795763172188
+            }
+          },
+          "schedule": [
+            [
+              "declarative",
+              "imperative",
+              "prefix",
+              "auto",
+              "reference"
+            ],
+            [
+              "reference",
+              "auto",
+              "prefix",
+              "imperative",
+              "declarative"
+            ],
+            [
+              "declarative",
+              "imperative",
+              "auto",
+              "prefix",
+              "reference"
+            ],
+            [
+              "reference",
+              "prefix",
+              "auto",
+              "imperative",
+              "declarative"
+            ],
+            [
+              "reference",
+              "auto",
+              "prefix",
+              "declarative",
+              "imperative"
+            ],
+            [
+              "imperative",
+              "declarative",
+              "prefix",
+              "auto",
+              "reference"
+            ],
+            [
+              "reference",
+              "auto",
+              "prefix",
+              "declarative",
+              "imperative"
+            ],
+            [
+              "imperative",
+              "declarative",
+              "prefix",
+              "auto",
+              "reference"
+            ],
+            [
+              "auto",
+              "imperative",
+              "prefix",
+              "declarative",
+              "reference"
+            ],
+            [
+              "reference",
+              "declarative",
+              "prefix",
+              "imperative",
+              "auto"
+            ],
+            [
+              "prefix",
+              "declarative",
+              "imperative",
+              "reference",
+              "auto"
+            ],
+            [
+              "auto",
+              "reference",
+              "imperative",
+              "declarative",
+              "prefix"
+            ],
+            [
+              "auto",
+              "imperative",
+              "declarative",
+              "prefix",
+              "reference"
+            ],
+            [
+              "reference",
+              "prefix",
+              "declarative",
+              "imperative",
+              "auto"
+            ],
+            [
+              "prefix",
+              "declarative",
+              "imperative",
+              "reference",
+              "auto"
+            ],
+            [
+              "auto",
+              "reference",
+              "imperative",
+              "declarative",
+              "prefix"
+            ],
+            [
+              "reference",
+              "auto",
+              "imperative",
+              "prefix",
+              "declarative"
+            ],
+            [
+              "declarative",
+              "prefix",
+              "imperative",
+              "auto",
+              "reference"
+            ],
+            [
+              "imperative",
+              "declarative",
+              "prefix",
+              "reference",
+              "auto"
+            ],
+            [
+              "auto",
+              "reference",
+              "prefix",
+              "declarative",
+              "imperative"
+            ],
+            [
+              "reference",
+              "auto",
+              "declarative",
+              "imperative",
+              "prefix"
+            ],
+            [
+              "prefix",
+              "imperative",
+              "declarative",
+              "auto",
+              "reference"
+            ]
+          ]
+        },
+        {
+          "length": 1000000,
+          "stdin_sha256": "ccfbe3b90225d302657f4fa45a2da67a02530bae1e0619c7cccd95c4eb3f79e6",
+          "stdout_sha256": "35182ab5c0c783ae25e3fa3c944076b6cbf851dd0e40f990eb52eeeb9f1ddefe",
+          "answer": 138762777469,
+          "correct": true,
+          "results": {
+            "reference": {
+              "samples": [
+                [
+                  17788092,
+                  14904,
+                  0,
+                  4378624
+                ],
+                [
+                  17395761,
+                  6892,
+                  6892,
+                  4239360
+                ],
+                [
+                  19652730,
+                  15119,
+                  0,
+                  4243456
+                ],
+                [
+                  15979765,
+                  7083,
+                  7083,
+                  4239360
+                ],
+                [
+                  17723318,
+                  8720,
+                  8720,
+                  4354048
+                ],
+                [
+                  18798296,
+                  18396,
+                  0,
+                  4235264
+                ],
+                [
+                  12771626,
+                  8150,
+                  0,
+                  4354048
+                ],
+                [
+                  13321816,
+                  0,
+                  12923,
+                  4235264
+                ],
+                [
+                  15041138,
+                  12452,
+                  0,
+                  4235264
+                ],
+                [
+                  12544709,
+                  4803,
+                  0,
+                  4284416
+                ],
+                [
+                  14928657,
+                  13329,
+                  0,
+                  4235264
+                ],
+                [
+                  21659553,
+                  19178,
+                  0,
+                  4382720
+                ],
+                [
+                  14193778,
+                  5308,
+                  5308,
+                  4222976
+                ],
+                [
+                  22460854,
+                  6731,
+                  6731,
+                  4182016
+                ],
+                [
+                  14579887,
+                  14304,
+                  0,
+                  4218880
+                ],
+                [
+                  19861040,
+                  13178,
+                  0,
+                  4349952
+                ],
+                [
+                  22257801,
+                  18542,
+                  0,
+                  4284416
+                ],
+                [
+                  17496169,
+                  16128,
+                  0,
+                  4284416
+                ],
+                [
+                  17893449,
+                  9716,
+                  0,
+                  4198400
+                ],
+                [
+                  21718124,
+                  18182,
+                  0,
+                  4304896
+                ],
+                [
+                  18264981,
+                  16032,
+                  0,
+                  4145152
+                ],
+                [
+                  24784542,
+                  12210,
+                  12210,
+                  4317184
+                ]
+              ],
+              "wall_ns": {
+                "median": 17808383.5,
+                "mad": 3054111.5
+              },
+              "peak_bytes": {
+                "median": 4241408.0,
+                "mad": 43008.0
+              },
+              "max_peak_bytes": 4382720,
+              "time_ratio": 1.0,
+              "memory_ratio": 1.0
+            },
+            "imperative": {
+              "samples": [
+                [
+                  35241108,
+                  31434,
+                  0,
+                  4239360
+                ],
+                [
+                  40650778,
+                  34608,
+                  0,
+                  4247552
+                ],
+                [
+                  38013870,
+                  31549,
+                  0,
+                  4182016
+                ],
+                [
+                  33023937,
+                  31631,
+                  0,
+                  4251648
+                ],
+                [
+                  32707147,
+                  32247,
+                  0,
+                  4239360
+                ],
+                [
+                  31884510,
+                  23633,
+                  7877,
+                  4222976
+                ],
+                [
+                  29555014,
+                  19358,
+                  9679,
+                  4300800
+                ],
+                [
+                  35598355,
+                  28591,
+                  0,
+                  4317184
+                ],
+                [
+                  26616770,
+                  26209,
+                  0,
+                  4317184
+                ],
+                [
+                  36810832,
+                  36368,
+                  0,
+                  4227072
+                ],
+                [
+                  31080532,
+                  30624,
+                  0,
+                  4300800
+                ],
+                [
+                  38121100,
+                  28349,
+                  9449,
+                  4169728
+                ],
+                [
+                  30209571,
+                  19768,
+                  9884,
+                  4284416
+                ],
+                [
+                  30684385,
+                  27979,
+                  0,
+                  4198400
+                ],
+                [
+                  31361108,
+                  30927,
+                  0,
+                  4239360
+                ],
+                [
+                  33025593,
+                  32032,
+                  0,
+                  4284416
+                ],
+                [
+                  41235686,
+                  30575,
+                  10191,
+                  4247552
+                ],
+                [
+                  45122910,
+                  26311,
+                  13155,
+                  4284416
+                ],
+                [
+                  34555252,
+                  34164,
+                  0,
+                  4194304
+                ],
+                [
+                  41601477,
+                  24763,
+                  8254,
+                  4251648
+                ],
+                [
+                  41355610,
+                  27198,
+                  9066,
+                  4247552
+                ],
+                [
+                  38257389,
+                  22661,
+                  7553,
+                  4231168
+                ]
+              ],
+              "wall_ns": {
+                "median": 33790422.5,
+                "mad": 3343444.5
+              },
+              "peak_bytes": {
+                "median": 4247552.0,
+                "mad": 36864.0
+              },
+              "max_peak_bytes": 4317184,
+              "time_ratio": 1.8974446782325864,
+              "memory_ratio": 1.0014485755673588,
+              "time_goal_1_2": false,
+              "memory_goal_1_2": true
+            },
+            "prefix": {
+              "samples": [
+                [
+                  47585836,
+                  47120,
+                  0,
+                  4354048
+                ],
+                [
+                  39724937,
+                  30608,
+                  0,
+                  4239360
+                ],
+                [
+                  37944628,
+                  37578,
+                  0,
+                  4300800
+                ],
+                [
+                  32114360,
+                  27271,
+                  0,
+                  4177920
+                ],
+                [
+                  28021481,
+                  18381,
+                  9190,
+                  4247552
+                ],
+                [
+                  33610328,
+                  22112,
+                  11056,
+                  4239360
+                ],
+                [
+                  27435717,
+                  27000,
+                  0,
+                  4354048
+                ],
+                [
+                  35480413,
+                  27475,
+                  0,
+                  4354048
+                ],
+                [
+                  31273342,
+                  30807,
+                  0,
+                  4239360
+                ],
+                [
+                  37256174,
+                  29533,
+                  0,
+                  4321280
+                ],
+                [
+                  39239458,
+                  38863,
+                  0,
+                  4145152
+                ],
+                [
+                  32562216,
+                  32121,
+                  0,
+                  4284416
+                ],
+                [
+                  34483092,
+                  32723,
+                  0,
+                  4300800
+                ],
+                [
+                  34673085,
+                  25046,
+                  0,
+                  4284416
+                ],
+                [
+                  40284611,
+                  38473,
+                  0,
+                  4198400
+                ],
+                [
+                  31636355,
+                  31167,
+                  0,
+                  4235264
+                ],
+                [
+                  37231265,
+                  36865,
+                  0,
+                  4317184
+                ],
+                [
+                  44310052,
+                  29312,
+                  9770,
+                  4194304
+                ],
+                [
+                  38110908,
+                  28143,
+                  0,
+                  4382720
+                ],
+                [
+                  42120935,
+                  31165,
+                  10388,
+                  4284416
+                ],
+                [
+                  42670947,
+                  41160,
+                  0,
+                  4284416
+                ],
+                [
+                  39732635,
+                  39256,
+                  0,
+                  4227072
+                ]
+              ],
+              "wall_ns": {
+                "median": 36355839.0,
+                "mad": 3585209.5
+              },
+              "peak_bytes": {
+                "median": 4284416.0,
+                "mad": 45056.0
+              },
+              "max_peak_bytes": 4382720,
+              "time_ratio": 2.0415013524388668,
+              "memory_ratio": 1.0101400289715114,
+              "time_goal_1_2": false,
+              "memory_goal_1_2": true
+            },
+            "auto": {
+              "samples": [
+                [
+                  35683153,
+                  24124,
+                  8041,
+                  4304896
+                ],
+                [
+                  34081690,
+                  32888,
+                  0,
+                  4222976
+                ],
+                [
+                  33851927,
+                  28626,
+                  0,
+                  4317184
+                ],
+                [
+                  32268860,
+                  15729,
+                  15729,
+                  4280320
+                ],
+                [
+                  30961055,
+                  30496,
+                  0,
+                  4251648
+                ],
+                [
+                  40318512,
+                  37056,
+                  0,
+                  4280320
+                ],
+                [
+                  31018580,
+                  30547,
+                  0,
+                  4268032
+                ],
+                [
+                  28338356,
+                  27956,
+                  0,
+                  4317184
+                ],
+                [
+                  38771498,
+                  33611,
+                  0,
+                  4349952
+                ],
+                [
+                  37466094,
+                  29590,
+                  0,
+                  4317184
+                ],
+                [
+                  39605605,
+                  29291,
+                  9763,
+                  4239360
+                ],
+                [
+                  35383376,
+                  34772,
+                  0,
+                  4349952
+                ],
+                [
+                  31545623,
+                  31107,
+                  0,
+                  4354048
+                ],
+                [
+                  38530159,
+                  27983,
+                  9327,
+                  4161536
+                ],
+                [
+                  41811508,
+                  33933,
+                  0,
+                  4321280
+                ],
+                [
+                  30856441,
+                  16832,
+                  8416,
+                  4243456
+                ],
+                [
+                  40456313,
+                  27107,
+                  9035,
+                  4182016
+                ],
+                [
+                  33074955,
+                  23800,
+                  7933,
+                  4354048
+                ],
+                [
+                  33387860,
+                  25120,
+                  0,
+                  4358144
+                ],
+                [
+                  29241398,
+                  18959,
+                  9479,
+                  4145152
+                ],
+                [
+                  38430254,
+                  28151,
+                  9383,
+                  4198400
+                ],
+                [
+                  35547859,
+                  34547,
+                  0,
+                  4259840
+                ]
+              ],
+              "wall_ns": {
+                "median": 34617651.5,
+                "mad": 3708903.5
+              },
+              "peak_bytes": {
+                "median": 4280320.0,
+                "mad": 40960.0
+              },
+              "max_peak_bytes": 4358144,
+              "time_ratio": 1.943896339608814,
+              "memory_ratio": 1.0091743119266054,
+              "time_goal_1_2": false,
+              "memory_goal_1_2": true
+            }
+          },
+          "schedule": [
+            [
+              "auto",
+              "reference",
+              "imperative",
+              "prefix"
+            ],
+            [
+              "prefix",
+              "imperative",
+              "reference",
+              "auto"
+            ],
+            [
+              "reference",
+              "imperative",
+              "prefix",
+              "auto"
+            ],
+            [
+              "auto",
+              "prefix",
+              "imperative",
+              "reference"
+            ],
+            [
+              "auto",
+              "prefix",
+              "imperative",
+              "reference"
+            ],
+            [
+              "reference",
+              "imperative",
+              "prefix",
+              "auto"
+            ],
+            [
+              "imperative",
+              "prefix",
+              "reference",
+              "auto"
+            ],
+            [
+              "auto",
+              "reference",
+              "prefix",
+              "imperative"
+            ],
+            [
+              "imperative",
+              "prefix",
+              "auto",
+              "reference"
+            ],
+            [
+              "reference",
+              "auto",
+              "prefix",
+              "imperative"
+            ],
+            [
+              "auto",
+              "reference",
+              "prefix",
+              "imperative"
+            ],
+            [
+              "imperative",
+              "prefix",
+              "reference",
+              "auto"
+            ],
+            [
+              "prefix",
+              "auto",
+              "reference",
+              "imperative"
+            ],
+            [
+              "imperative",
+              "reference",
+              "auto",
+              "prefix"
+            ],
+            [
+              "reference",
+              "prefix",
+              "auto",
+              "imperative"
+            ],
+            [
+              "imperative",
+              "auto",
+              "prefix",
+              "reference"
+            ],
+            [
+              "prefix",
+              "reference",
+              "imperative",
+              "auto"
+            ],
+            [
+              "auto",
+              "imperative",
+              "reference",
+              "prefix"
+            ],
+            [
+              "imperative",
+              "reference",
+              "prefix",
+              "auto"
+            ],
+            [
+              "auto",
+              "prefix",
+              "reference",
+              "imperative"
+            ],
+            [
+              "auto",
+              "reference",
+              "prefix",
+              "imperative"
+            ],
+            [
+              "imperative",
+              "prefix",
+              "reference",
+              "auto"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": 10799,
+      "build_order": [
+        [
+          "reference",
+          "prefix",
+          "declarative",
+          "imperative",
+          "auto"
+        ],
+        [
+          "imperative",
+          "declarative",
+          "prefix",
+          "auto",
+          "reference"
+        ],
+        [
+          "prefix",
+          "imperative",
+          "auto",
+          "reference",
+          "declarative"
+        ]
+      ],
+      "builds": {
+        "reference": {
+          "source": {
+            "bytes": 512,
+            "lines": 22,
+            "tokens": 129,
+            "sha256": "409481d3b9ef0e7bc5f79810f440697fc553b38f89d68f447d60c03803d0a8a9"
+          },
+          "generated": null,
+          "binary_bytes": 16944,
+          "binary_sha256": "db286f9156509610bd71402c835b1ac7fed5930a604f40c027147b5e7bc2151b",
+          "samples": [
+            [
+              0,
+              2031911406,
+              2031911406
+            ],
+            [
+              0,
+              1022286480,
+              1022286480
+            ],
+            [
+              0,
+              926548949,
+              926548949
+            ]
+          ],
+          "emit_ns": {
+            "median": 0,
+            "mad": 0
+          },
+          "cxx_ns": {
+            "median": 1022286480,
+            "mad": 95737531
+          },
+          "build_ns": {
+            "median": 1022286480,
+            "mad": 95737531
+          }
+        },
+        "prefix": {
+          "source": {
+            "bytes": 333,
+            "lines": 11,
+            "tokens": 78,
+            "sha256": "867fcd943146bcd90e7fcf622ecc448fc8fda2533d822a20a445e67686ce446c"
+          },
+          "generated": {
+            "bytes": 1620,
+            "lines": 41,
+            "tokens": 519,
+            "sha256": "4034c91adf7e3585293d115792a870b2b1783f4c776de7837fea99d997c40598"
+          },
+          "binary_bytes": 17328,
+          "binary_sha256": "4ef39a8212dc7679e8214a9544df5949d7b9105eb6f1a2c83ef60235009975c0",
+          "release_audit": {
+            "input_string_declarations": 1,
+            "array_or_slice_markers": 0,
+            "trace_markers": 0
+          },
+          "samples": [
+            [
+              5642651,
+              1929268643,
+              1934911294
+            ],
+            [
+              5117840,
+              1235667794,
+              1240785634
+            ],
+            [
+              4018211,
+              1019357176,
+              1023375387
+            ]
+          ],
+          "emit_ns": {
+            "median": 5117840,
+            "mad": 524811
+          },
+          "cxx_ns": {
+            "median": 1235667794,
+            "mad": 216310618
+          },
+          "build_ns": {
+            "median": 1240785634,
+            "mad": 217410247
+          },
+          "explain": {
+            "version": 1,
+            "dp": [],
+            "aggregates": [
+              {
+                "operation": "count",
+                "requested": "prefix",
+                "selected": "prefix",
+                "reason": "stable bytes, increasing half-open prefix, pure literal comparison",
+                "line": 5,
+                "column": 13,
+                "time": "O(N)",
+                "extra_space": "O(1)"
+              }
+            ],
+            "time": "O(N)",
+            "extra_space": "O(1)",
+            "scope": "N = bytes in the input string, excluding input storage and output",
+            "default_int": "i64",
+            "fused_loops": 0
+          }
+        },
+        "declarative": {
+          "source": {
+            "bytes": 336,
+            "lines": 11,
+            "tokens": 78,
+            "sha256": "b1edab0e6158dc32c94228516776ce9b7e47d3c5455b8ae3c944c45f473ff01e"
+          },
+          "generated": {
+            "bytes": 1664,
+            "lines": 36,
+            "tokens": 577,
+            "sha256": "b26105df2c51458c03909cac1d1104b47f01dd3b097c7c8fdfb1402e7df27da3"
+          },
+          "binary_bytes": 17336,
+          "binary_sha256": "c63da19ec8770d962488a8799829851197757ad652ea8d6d1a136fc53a6f3d50",
+          "release_audit": {
+            "input_string_declarations": 1,
+            "array_or_slice_markers": 0,
+            "trace_markers": 0
+          },
+          "samples": [
+            [
+              7101970,
+              2033349066,
+              2040451036
+            ],
+            [
+              2825571,
+              1180634899,
+              1183460470
+            ],
+            [
+              2544113,
+              925801604,
+              928345717
+            ]
+          ],
+          "emit_ns": {
+            "median": 2825571,
+            "mad": 281458
+          },
+          "cxx_ns": {
+            "median": 1180634899,
+            "mad": 254833295
+          },
+          "build_ns": {
+            "median": 1183460470,
+            "mad": 255114753
+          },
+          "explain": {
+            "version": 1,
+            "dp": [],
+            "aggregates": [
+              {
+                "operation": "count",
+                "requested": "reference",
+                "selected": "reference",
+                "reason": "requested reference traversal",
+                "line": 5,
+                "column": 13,
+                "time": "O(N^2)",
+                "extra_space": "O(1)"
+              }
+            ],
+            "time": "O(N^2)",
+            "extra_space": "O(1)",
+            "scope": "N = bytes in the input string, excluding input storage and output",
+            "default_int": "i64",
+            "fused_loops": 0
+          }
+        },
+        "imperative": {
+          "source": {
+            "bytes": 238,
+            "lines": 13,
+            "tokens": 60,
+            "sha256": "8757da4c5336b1071f14f292e854c0abafd73ed83f907c794b18341f2ceb532c"
+          },
+          "generated": {
+            "bytes": 1558,
+            "lines": 40,
+            "tokens": 495,
+            "sha256": "402bd0f373976604cc60ae6ae342f0d3cdd64316cbb2e96b811210840c033de3"
+          },
+          "binary_bytes": 17336,
+          "binary_sha256": "3adc081a8c8bf3280bfda8b1fa579b9398830fce46760f6c4f45a1ccfd81706d",
+          "release_audit": {
+            "input_string_declarations": 1,
+            "array_or_slice_markers": 0,
+            "trace_markers": 0
+          },
+          "samples": [
+            [
+              4424062,
+              2104098566,
+              2108522628
+            ],
+            [
+              4126394,
+              1298020333,
+              1302146727
+            ],
+            [
+              3564875,
+              1182001723,
+              1185566598
+            ]
+          ],
+          "emit_ns": {
+            "median": 4126394,
+            "mad": 297668
+          },
+          "cxx_ns": {
+            "median": 1298020333,
+            "mad": 116018610
+          },
+          "build_ns": {
+            "median": 1302146727,
+            "mad": 116580129
+          },
+          "explain": {
+            "version": 1,
+            "dp": [],
+            "aggregates": [],
+            "time": "O(N)",
+            "extra_space": "O(1)",
+            "scope": "N = bytes in the input string, excluding input storage and output",
+            "default_int": "i64",
+            "fused_loops": 0
+          }
+        },
+        "auto": {
+          "source": {
+            "bytes": 317,
+            "lines": 11,
+            "tokens": 76,
+            "sha256": "063bafb8d1e5bb9bb7788c9f43acff4a033743e488c24c322225c3d84d160aab"
+          },
+          "generated": {
+            "bytes": 1620,
+            "lines": 41,
+            "tokens": 519,
+            "sha256": "4034c91adf7e3585293d115792a870b2b1783f4c776de7837fea99d997c40598"
+          },
+          "binary_bytes": 17328,
+          "binary_sha256": "35e54c6546b684169f813201354bb1633d7ea5ca1f17ec845670f2debee70324",
+          "release_audit": {
+            "input_string_declarations": 1,
+            "array_or_slice_markers": 0,
+            "trace_markers": 0
+          },
+          "samples": [
+            [
+              4873707,
+              1557116478,
+              1561990185
+            ],
+            [
+              2711160,
+              1120927549,
+              1123638709
+            ],
+            [
+              2817099,
+              1070518628,
+              1073335727
+            ]
+          ],
+          "emit_ns": {
+            "median": 2817099,
+            "mad": 105939
+          },
+          "cxx_ns": {
+            "median": 1120927549,
+            "mad": 50408921
+          },
+          "build_ns": {
+            "median": 1123638709,
+            "mad": 50302982
+          },
+          "explain": {
+            "version": 1,
+            "dp": [],
+            "aggregates": [
+              {
+                "operation": "count",
+                "requested": "auto",
+                "selected": "prefix",
+                "reason": "stable bytes, increasing half-open prefix, pure literal comparison",
+                "line": 5,
+                "column": 13,
+                "time": "O(N)",
+                "extra_space": "O(1)"
+              }
+            ],
+            "time": "O(N)",
+            "extra_space": "O(1)",
+            "scope": "N = bytes in the input string, excluding input storage and output",
+            "default_int": "i64",
+            "fused_loops": 0
+          }
+        }
+      },
+      "cases": [
+        {
+          "length": 1024,
+          "stdin_sha256": "cb8b7c02b06440c6dc75c9a9a1cdb3b6bc156b0a40510a1eea8d60f6c5adfafa",
+          "stdout_sha256": "bf2482b63830eece54e19c2936d224632b547ed421192d633ad16220274ec441",
+          "answer": 2700,
+          "correct": true,
+          "results": {
+            "reference": {
+              "samples": [
+                [
+                  2328335,
+                  2120,
+                  0,
+                  3637248
+                ],
+                [
+                  1580981,
+                  216,
+                  0,
+                  3756032
+                ],
+                [
+                  1516531,
+                  0,
+                  0,
+                  3833856
+                ],
+                [
+                  1791673,
+                  0,
+                  0,
+                  3706880
+                ],
+                [
+                  2268228,
+                  2081,
+                  0,
+                  3833856
+                ],
+                [
+                  1608025,
+                  125,
+                  0,
+                  3776512
+                ],
+                [
+                  1841114,
+                  1236,
+                  0,
+                  3833856
+                ],
+                [
+                  1774946,
+                  680,
+                  0,
+                  3837952
+                ],
+                [
+                  1308351,
+                  0,
+                  0,
+                  3756032
+                ],
+                [
+                  2128262,
+                  0,
+                  0,
+                  3764224
+                ],
+                [
+                  2419062,
+                  0,
+                  0,
+                  3649536
+                ],
+                [
+                  1634589,
+                  0,
+                  0,
+                  3809280
+                ],
+                [
+                  1609155,
+                  1220,
+                  0,
+                  3760128
+                ],
+                [
+                  2168116,
+                  1104,
+                  0,
+                  3637248
+                ],
+                [
+                  1712082,
+                  0,
+                  0,
+                  3772416
+                ],
+                [
+                  1489200,
+                  0,
+                  0,
+                  3723264
+                ],
+                [
+                  2287535,
+                  0,
+                  660,
+                  3796992
+                ],
+                [
+                  1554499,
+                  1013,
+                  0,
+                  3837952
+                ],
+                [
+                  2201793,
+                  1845,
+                  0,
+                  3837952
+                ],
+                [
+                  1528247,
+                  1361,
+                  0,
+                  3719168
+                ],
+                [
+                  1849051,
+                  1302,
+                  0,
+                  3809280
+                ],
+                [
+                  2249995,
+                  0,
+                  0,
+                  3706880
+                ]
+              ],
+              "wall_ns": {
+                "median": 1783309.5,
+                "mad": 260920.5
+              },
+              "peak_bytes": {
+                "median": 3774464.0,
+                "mad": 57344.0
+              },
+              "max_peak_bytes": 3837952,
+              "time_ratio": 1.0,
+              "memory_ratio": 1.0
+            },
+            "imperative": {
+              "samples": [
+                [
+                  1377032,
+                  1197,
+                  0,
+                  3825664
+                ],
+                [
+                  2240903,
+                  0,
+                  0,
+                  3706880
+                ],
+                [
+                  1523390,
+                  0,
+                  0,
+                  3645440
+                ],
+                [
+                  1998694,
+                  1736,
+                  0,
+                  3702784
+                ],
+                [
+                  1782350,
+                  0,
+                  0,
+                  3768320
+                ],
+                [
+                  2288321,
+                  912,
+                  0,
+                  3768320
+                ],
+                [
+                  2327682,
+                  0,
+                  0,
+                  3760128
+                ],
+                [
+                  1556971,
+                  1341,
+                  0,
+                  3825664
+                ],
+                [
+                  1464306,
+                  0,
+                  0,
+                  3645440
+                ],
+                [
+                  1821101,
+                  1649,
+                  0,
+                  3809280
+                ],
+                [
+                  2346621,
+                  0,
+                  0,
+                  3637248
+                ],
+                [
+                  1743808,
+                  1379,
+                  0,
+                  3870720
+                ],
+                [
+                  2143900,
+                  0,
+                  0,
+                  3645440
+                ],
+                [
+                  1506796,
+                  176,
+                  0,
+                  3760128
+                ],
+                [
+                  2207955,
+                  0,
+                  0,
+                  3698688
+                ],
+                [
+                  2274756,
+                  1645,
+                  0,
+                  3743744
+                ],
+                [
+                  2013115,
+                  1338,
+                  0,
+                  3641344
+                ],
+                [
+                  2570536,
+                  1117,
+                  0,
+                  3702784
+                ],
+                [
+                  1518999,
+                  0,
+                  0,
+                  3706880
+                ],
+                [
+                  1517206,
+                  0,
+                  0,
+                  3719168
+                ],
+                [
+                  1479304,
+                  20,
+                  0,
+                  3637248
+                ],
+                [
+                  1405502,
+                  0,
+                  0,
+                  3645440
+                ]
+              ],
+              "wall_ns": {
+                "median": 1801725.5,
+                "mad": 308675.5
+              },
+              "peak_bytes": {
+                "median": 3704832.0,
+                "mad": 59392.0
+              },
+              "max_peak_bytes": 3870720,
+              "time_ratio": 1.0103268669852317,
+              "memory_ratio": 0.9815518176885513
+            },
+            "declarative": {
+              "samples": [
+                [
+                  2346132,
+                  0,
+                  0,
+                  3837952
+                ],
+                [
+                  2908609,
+                  176,
+                  0,
+                  3833856
+                ],
+                [
+                  1795014,
+                  91,
+                  0,
+                  3702784
+                ],
+                [
+                  2423780,
+                  1831,
+                  0,
+                  3768320
+                ],
+                [
+                  2811291,
+                  0,
+                  2596,
+                  3723264
+                ],
+                [
+                  2191123,
+                  1999,
+                  0,
+                  3837952
+                ],
+                [
+                  2700723,
+                  0,
+                  0,
+                  3796992
+                ],
+                [
+                  2064914,
+                  0,
+                  0,
+                  3862528
+                ],
+                [
+                  2669999,
+                  0,
+                  0,
+                  3862528
+                ],
+                [
+                  2110169,
+                  0,
+                  0,
+                  3833856
+                ],
+                [
+                  2798960,
+                  0,
+                  0,
+                  3645440
+                ],
+                [
+                  2292619,
+                  2110,
+                  0,
+                  3768320
+                ],
+                [
+                  2242504,
+                  1353,
+                  0,
+                  3796992
+                ],
+                [
+                  3015022,
+                  2749,
+                  0,
+                  3743744
+                ],
+                [
+                  2847639,
+                  0,
+                  0,
+                  3637248
+                ],
+                [
+                  2965559,
+                  0,
+                  0,
+                  3772416
+                ],
+                [
+                  3041272,
+                  0,
+                  0,
+                  3825664
+                ],
+                [
+                  2144840,
+                  1951,
+                  0,
+                  3809280
+                ],
+                [
+                  2332545,
+                  0,
+                  0,
+                  3670016
+                ],
+                [
+                  1998004,
+                  0,
+                  0,
+                  3723264
+                ],
+                [
+                  2183659,
+                  1990,
+                  0,
+                  3772416
+                ],
+                [
+                  2871393,
+                  0,
+                  1324,
+                  3809280
+                ]
+              ],
+              "wall_ns": {
+                "median": 2378162.5,
+                "mad": 317904.5
+              },
+              "peak_bytes": {
+                "median": 3772416.0,
+                "mad": 49152.0
+              },
+              "max_peak_bytes": 3862528,
+              "time_ratio": 1.3335668878565385,
+              "memory_ratio": 0.9994574064026045
+            },
+            "prefix": {
+              "samples": [
+                [
+                  2454393,
+                  1599,
+                  0,
+                  3870720
+                ],
+                [
+                  1552087,
+                  0,
+                  1344,
+                  3764224
+                ],
+                [
+                  1404326,
+                  0,
+                  0,
+                  3833856
+                ],
+                [
+                  1295756,
+                  0,
+                  0,
+                  3719168
+                ],
+                [
+                  2326360,
+                  0,
+                  0,
+                  3837952
+                ],
+                [
+                  1666876,
+                  0,
+                  0,
+                  3796992
+                ],
+                [
+                  2132568,
+                  0,
+                  0,
+                  3833856
+                ],
+                [
+                  1475875,
+                  0,
+                  0,
+                  3870720
+                ],
+                [
+                  1359520,
+                  0,
+                  0,
+                  3866624
+                ],
+                [
+                  1922665,
+                  0,
+                  0,
+                  3641344
+                ],
+                [
+                  2195477,
+                  2012,
+                  0,
+                  3801088
+                ],
+                [
+                  1409268,
+                  0,
+                  0,
+                  3719168
+                ],
+                [
+                  2562039,
+                  1806,
+                  0,
+                  3833856
+                ],
+                [
+                  2298897,
+                  0,
+                  0,
+                  3870720
+                ],
+                [
+                  1391585,
+                  0,
+                  0,
+                  3833856
+                ],
+                [
+                  1840100,
+                  1624,
+                  0,
+                  3649536
+                ],
+                [
+                  2269799,
+                  0,
+                  0,
+                  3862528
+                ],
+                [
+                  1847873,
+                  0,
+                  257,
+                  3756032
+                ],
+                [
+                  1622937,
+                  0,
+                  433,
+                  3829760
+                ],
+                [
+                  1454969,
+                  0,
+                  0,
+                  3809280
+                ],
+                [
+                  1721910,
+                  0,
+                  0,
+                  3837952
+                ],
+                [
+                  1654511,
+                  0,
+                  0,
+                  3756032
+                ]
+              ],
+              "wall_ns": {
+                "median": 1694393.0,
+                "mad": 287596.0
+              },
+              "peak_bytes": {
+                "median": 3831808.0,
+                "mad": 32768.0
+              },
+              "max_peak_bytes": 3870720,
+              "time_ratio": 0.9501396140154023,
+              "memory_ratio": 1.0151926207270754
+            },
+            "auto": {
+              "samples": [
+                [
+                  1795005,
+                  0,
+                  0,
+                  3817472
+                ],
+                [
+                  1440787,
+                  0,
+                  0,
+                  3874816
+                ],
+                [
+                  1357840,
+                  0,
+                  0,
+                  3641344
+                ],
+                [
+                  1850789,
+                  1679,
+                  0,
+                  3665920
+                ],
+                [
+                  2227720,
+                  0,
+                  0,
+                  3706880
+                ],
+                [
+                  1381764,
+                  0,
+                  0,
+                  3719168
+                ],
+                [
+                  2158982,
+                  0,
+                  1578,
+                  3637248
+                ],
+                [
+                  1663995,
+                  0,
+                  0,
+                  3813376
+                ],
+                [
+                  1546314,
+                  0,
+                  1274,
+                  3649536
+                ],
+                [
+                  2231241,
+                  2051,
+                  0,
+                  3702784
+                ],
+                [
+                  2267302,
+                  0,
+                  0,
+                  3649536
+                ],
+                [
+                  1536401,
+                  0,
+                  0,
+                  3637248
+                ],
+                [
+                  1849538,
+                  0,
+                  0,
+                  3874816
+                ],
+                [
+                  1728567,
+                  146,
+                  0,
+                  3637248
+                ],
+                [
+                  1347245,
+                  1168,
+                  0,
+                  3862528
+                ],
+                [
+                  2313794,
+                  2062,
+                  0,
+                  3870720
+                ],
+                [
+                  1510780,
+                  1346,
+                  0,
+                  3796992
+                ],
+                [
+                  1671110,
+                  1486,
+                  0,
+                  3702784
+                ],
+                [
+                  1695103,
+                  0,
+                  1455,
+                  3870720
+                ],
+                [
+                  1869200,
+                  1255,
+                  0,
+                  3747840
+                ],
+                [
+                  1479420,
+                  0,
+                  0,
+                  3796992
+                ],
+                [
+                  1407317,
+                  0,
+                  0,
+                  3825664
+                ]
+              ],
+              "wall_ns": {
+                "median": 1683106.5,
+                "mad": 194890.0
+              },
+              "peak_bytes": {
+                "median": 3713024.0,
+                "mad": 75776.0
+              },
+              "max_peak_bytes": 3874816,
+              "time_ratio": 0.9438106509273909,
+              "memory_ratio": 0.9837221920781335
+            }
+          },
+          "schedule": [
+            [
+              "reference",
+              "imperative",
+              "prefix",
+              "declarative",
+              "auto"
+            ],
+            [
+              "auto",
+              "declarative",
+              "prefix",
+              "imperative",
+              "reference"
+            ],
+            [
+              "reference",
+              "imperative",
+              "declarative",
+              "auto",
+              "prefix"
+            ],
+            [
+              "prefix",
+              "auto",
+              "declarative",
+              "imperative",
+              "reference"
+            ],
+            [
+              "reference",
+              "auto",
+              "prefix",
+              "declarative",
+              "imperative"
+            ],
+            [
+              "imperative",
+              "declarative",
+              "prefix",
+              "auto",
+              "reference"
+            ],
+            [
+              "auto",
+              "imperative",
+              "prefix",
+              "declarative",
+              "reference"
+            ],
+            [
+              "reference",
+              "declarative",
+              "prefix",
+              "imperative",
+              "auto"
+            ],
+            [
+              "auto",
+              "prefix",
+              "reference",
+              "imperative",
+              "declarative"
+            ],
+            [
+              "declarative",
+              "imperative",
+              "reference",
+              "prefix",
+              "auto"
+            ],
+            [
+              "reference",
+              "declarative",
+              "prefix",
+              "auto",
+              "imperative"
+            ],
+            [
+              "imperative",
+              "auto",
+              "prefix",
+              "declarative",
+              "reference"
+            ],
+            [
+              "declarative",
+              "prefix",
+              "auto",
+              "imperative",
+              "reference"
+            ],
+            [
+              "reference",
+              "imperative",
+              "auto",
+              "prefix",
+              "declarative"
+            ],
+            [
+              "declarative",
+              "reference",
+              "imperative",
+              "prefix",
+              "auto"
+            ],
+            [
+              "auto",
+              "prefix",
+              "imperative",
+              "reference",
+              "declarative"
+            ],
+            [
+              "reference",
+              "declarative",
+              "imperative",
+              "auto",
+              "prefix"
+            ],
+            [
+              "prefix",
+              "auto",
+              "imperative",
+              "declarative",
+              "reference"
+            ],
+            [
+              "imperative",
+              "reference",
+              "prefix",
+              "declarative",
+              "auto"
+            ],
+            [
+              "auto",
+              "declarative",
+              "prefix",
+              "reference",
+              "imperative"
+            ],
+            [
+              "auto",
+              "imperative",
+              "reference",
+              "prefix",
+              "declarative"
+            ],
+            [
+              "declarative",
+              "prefix",
+              "reference",
+              "imperative",
+              "auto"
+            ]
+          ]
+        },
+        {
+          "length": 4096,
+          "stdin_sha256": "63c888c7e3e89ebfa468485175fbe3166512d6256097d7f8bf9d21882ceba30a",
+          "stdout_sha256": "acb668cb7b22c8ccf430eede2fa996ae603179a84b78cb264d521f5c1c51632a",
+          "answer": 33299,
+          "correct": true,
+          "results": {
+            "reference": {
+              "samples": [
+                [
+                  1752812,
+                  0,
+                  0,
+                  3649536
+                ],
+                [
+                  1507938,
+                  0,
+                  0,
+                  3764224
+                ],
+                [
+                  1448989,
+                  0,
+                  0,
+                  3731456
+                ],
+                [
+                  1948387,
+                  1458,
+                  0,
+                  3846144
+                ],
+                [
+                  1699179,
+                  0,
+                  0,
+                  3842048
+                ],
+                [
+                  2477869,
+                  2258,
+                  0,
+                  3821568
+                ],
+                [
+                  1797179,
+                  0,
+                  0,
+                  3649536
+                ],
+                [
+                  2136708,
+                  1878,
+                  0,
+                  3805184
+                ],
+                [
+                  2464952,
+                  1853,
+                  0,
+                  3878912
+                ],
+                [
+                  1517328,
+                  1325,
+                  0,
+                  3878912
+                ],
+                [
+                  1675336,
+                  1503,
+                  0,
+                  3641344
+                ],
+                [
+                  1728679,
+                  1441,
+                  0,
+                  3637248
+                ],
+                [
+                  2312141,
+                  0,
+                  0,
+                  3645440
+                ],
+                [
+                  1778023,
+                  0,
+                  715,
+                  3715072
+                ],
+                [
+                  1691613,
+                  1517,
+                  0,
+                  3710976
+                ],
+                [
+                  2855156,
+                  1884,
+                  0,
+                  3870720
+                ],
+                [
+                  1858817,
+                  1246,
+                  0,
+                  3764224
+                ],
+                [
+                  1529670,
+                  1354,
+                  0,
+                  3751936
+                ],
+                [
+                  1640936,
+                  0,
+                  0,
+                  3842048
+                ],
+                [
+                  1489869,
+                  0,
+                  0,
+                  3846144
+                ],
+                [
+                  1932765,
+                  1734,
+                  0,
+                  3645440
+                ],
+                [
+                  2651521,
+                  0,
+                  1939,
+                  3715072
+                ]
+              ],
+              "wall_ns": {
+                "median": 1787601.0,
+                "mad": 209358.5
+              },
+              "peak_bytes": {
+                "median": 3758080.0,
+                "mad": 86016.0
+              },
+              "max_peak_bytes": 3878912,
+              "time_ratio": 1.0,
+              "memory_ratio": 1.0
+            },
+            "imperative": {
+              "samples": [
+                [
+                  2236721,
+                  0,
+                  0,
+                  3645440
+                ],
+                [
+                  2225249,
+                  0,
+                  0,
+                  3805184
+                ],
+                [
+                  2194997,
+                  0,
+                  1420,
+                  3764224
+                ],
+                [
+                  2360762,
+                  0,
+                  0,
+                  3833856
+                ],
+                [
+                  1678657,
+                  0,
+                  0,
+                  3842048
+                ],
+                [
+                  2257198,
+                  0,
+                  0,
+                  3764224
+                ],
+                [
+                  2624569,
+                  0,
+                  2332,
+                  3727360
+                ],
+                [
+                  1734972,
+                  0,
+                  0,
+                  3854336
+                ],
+                [
+                  1708426,
+                  0,
+                  0,
+                  3653632
+                ],
+                [
+                  1457819,
+                  0,
+                  0,
+                  3649536
+                ],
+                [
+                  2267678,
+                  0,
+                  0,
+                  3874816
+                ],
+                [
+                  2354699,
+                  2145,
+                  0,
+                  3801088
+                ],
+                [
+                  2467560,
+                  0,
+                  0,
+                  3731456
+                ],
+                [
+                  1828012,
+                  472,
+                  0,
+                  3649536
+                ],
+                [
+                  1766300,
+                  1557,
+                  0,
+                  3727360
+                ],
+                [
+                  2149107,
+                  0,
+                  0,
+                  3817472
+                ],
+                [
+                  2310089,
+                  0,
+                  0,
+                  3751936
+                ],
+                [
+                  1578580,
+                  0,
+                  0,
+                  3809280
+                ],
+                [
+                  2318596,
+                  0,
+                  0,
+                  3645440
+                ],
+                [
+                  1561581,
+                  1349,
+                  0,
+                  3821568
+                ],
+                [
+                  2269335,
+                  0,
+                  0,
+                  3883008
+                ],
+                [
+                  1918991,
+                  0,
+                  0,
+                  3833856
+                ]
+              ],
+              "wall_ns": {
+                "median": 2172052.0,
+                "mad": 274284.5
+              },
+              "peak_bytes": {
+                "median": 3782656.0,
+                "mad": 53248.0
+              },
+              "max_peak_bytes": 3883008,
+              "time_ratio": 1.2150653305743284,
+              "memory_ratio": 1.0065395095367848
+            },
+            "declarative": {
+              "samples": [
+                [
+                  9448256,
+                  2868,
+                  0,
+                  3645440
+                ],
+                [
+                  13155560,
+                  11347,
+                  0,
+                  3817472
+                ],
+                [
+                  11575998,
+                  3799,
+                  0,
+                  3833856
+                ],
+                [
+                  11191218,
+                  3714,
+                  0,
+                  3842048
+                ],
+                [
+                  10258786,
+                  4416,
+                  0,
+                  3809280
+                ],
+                [
+                  12943133,
+                  4303,
+                  0,
+                  3833856
+                ],
+                [
+                  13967916,
+                  13360,
+                  0,
+                  3817472
+                ],
+                [
+                  12151667,
+                  11660,
+                  0,
+                  3776512
+                ],
+                [
+                  11923198,
+                  9742,
+                  0,
+                  3833856
+                ],
+                [
+                  10832784,
+                  5732,
+                  0,
+                  3837952
+                ],
+                [
+                  11288534,
+                  2350,
+                  0,
+                  3764224
+                ],
+                [
+                  10064642,
+                  9660,
+                  0,
+                  3870720
+                ],
+                [
+                  12501339,
+                  10797,
+                  0,
+                  3649536
+                ],
+                [
+                  12221387,
+                  4764,
+                  0,
+                  3805184
+                ],
+                [
+                  13027076,
+                  11641,
+                  0,
+                  3874816
+                ],
+                [
+                  11402572,
+                  10987,
+                  0,
+                  3657728
+                ],
+                [
+                  10252174,
+                  1243,
+                  0,
+                  3833856
+                ],
+                [
+                  12308428,
+                  7998,
+                  0,
+                  3776512
+                ],
+                [
+                  10397392,
+                  8582,
+                  0,
+                  3842048
+                ],
+                [
+                  11655546,
+                  5367,
+                  0,
+                  3653632
+                ],
+                [
+                  13138569,
+                  7948,
+                  0,
+                  3727360
+                ],
+                [
+                  11192049,
+                  8146,
+                  0,
+                  3772416
+                ]
+              ],
+              "wall_ns": {
+                "median": 11615772.0,
+                "mad": 737822.0
+              },
+              "peak_bytes": {
+                "median": 3813376.0,
+                "mad": 32768.0
+              },
+              "max_peak_bytes": 3874816,
+              "time_ratio": 6.497966828168031,
+              "memory_ratio": 1.0147138964577658
+            },
+            "prefix": {
+              "samples": [
+                [
+                  2422493,
+                  0,
+                  0,
+                  3842048
+                ],
+                [
+                  2080940,
+                  1492,
+                  0,
+                  3805184
+                ],
+                [
+                  1739797,
+                  0,
+                  319,
+                  3878912
+                ],
+                [
+                  2251250,
+                  0,
+                  0,
+                  3768320
+                ],
+                [
+                  2237179,
+                  2049,
+                  0,
+                  3612672
+                ],
+                [
+                  2442251,
+                  2244,
+                  0,
+                  3878912
+                ],
+                [
+                  2558576,
+                  0,
+                  1705,
+                  3842048
+                ],
+                [
+                  1559367,
+                  0,
+                  0,
+                  3710976
+                ],
+                [
+                  1702077,
+                  0,
+                  0,
+                  3846144
+                ],
+                [
+                  1702620,
+                  1445,
+                  0,
+                  3842048
+                ],
+                [
+                  1699409,
+                  1478,
+                  0,
+                  3731456
+                ],
+                [
+                  1454158,
+                  0,
+                  0,
+                  3764224
+                ],
+                [
+                  2566499,
+                  2261,
+                  0,
+                  3645440
+                ],
+                [
+                  2343624,
+                  0,
+                  0,
+                  3821568
+                ],
+                [
+                  1614206,
+                  0,
+                  0,
+                  3821568
+                ],
+                [
+                  1744560,
+                  1565,
+                  0,
+                  3821568
+                ],
+                [
+                  2511440,
+                  0,
+                  445,
+                  3653632
+                ],
+                [
+                  2507998,
+                  0,
+                  1699,
+                  3645440
+                ],
+                [
+                  1622537,
+                  1450,
+                  0,
+                  3870720
+                ],
+                [
+                  2487161,
+                  1803,
+                  0,
+                  3710976
+                ],
+                [
+                  1866898,
+                  0,
+                  0,
+                  3870720
+                ],
+                [
+                  1661489,
+                  0,
+                  0,
+                  3805184
+                ]
+              ],
+              "wall_ns": {
+                "median": 1805729.0,
+                "mad": 298966.5
+              },
+              "peak_bytes": {
+                "median": 3813376.0,
+                "mad": 57344.0
+              },
+              "max_peak_bytes": 3878912,
+              "time_ratio": 1.0101409654615319,
+              "memory_ratio": 1.0147138964577658
+            },
+            "auto": {
+              "samples": [
+                [
+                  1637384,
+                  1420,
+                  0,
+                  3842048
+                ],
+                [
+                  1580206,
+                  0,
+                  0,
+                  3842048
+                ],
+                [
+                  2037811,
+                  1484,
+                  0,
+                  3735552
+                ],
+                [
+                  2286693,
+                  0,
+                  0,
+                  3776512
+                ],
+                [
+                  1581642,
+                  0,
+                  0,
+                  3772416
+                ],
+                [
+                  2263127,
+                  2065,
+                  0,
+                  3653632
+                ],
+                [
+                  1727941,
+                  0,
+                  0,
+                  3842048
+                ],
+                [
+                  2634032,
+                  0,
+                  0,
+                  3878912
+                ],
+                [
+                  1690866,
+                  0,
+                  0,
+                  3805184
+                ],
+                [
+                  2362571,
+                  2052,
+                  0,
+                  3768320
+                ],
+                [
+                  2179966,
+                  0,
+                  674,
+                  3805184
+                ],
+                [
+                  2309250,
+                  0,
+                  0,
+                  3842048
+                ],
+                [
+                  1459021,
+                  0,
+                  0,
+                  3633152
+                ],
+                [
+                  1420923,
+                  0,
+                  0,
+                  3760128
+                ],
+                [
+                  1912405,
+                  0,
+                  0,
+                  3780608
+                ],
+                [
+                  2390995,
+                  0,
+                  635,
+                  3645440
+                ],
+                [
+                  1564842,
+                  0,
+                  0,
+                  3780608
+                ],
+                [
+                  1470270,
+                  1255,
+                  0,
+                  3776512
+                ],
+                [
+                  1709864,
+                  0,
+                  0,
+                  3842048
+                ],
+                [
+                  2303462,
+                  0,
+                  1465,
+                  3649536
+                ],
+                [
+                  1408428,
+                  1243,
+                  0,
+                  3645440
+                ],
+                [
+                  1645195,
+                  1438,
+                  0,
+                  3846144
+                ]
+              ],
+              "wall_ns": {
+                "median": 1820173.0,
+                "mad": 360472.5
+              },
+              "peak_bytes": {
+                "median": 3776512.0,
+                "mad": 53248.0
+              },
+              "max_peak_bytes": 3878912,
+              "time_ratio": 1.0182210683480262,
+              "memory_ratio": 1.0049046321525885
+            }
+          },
+          "schedule": [
+            [
+              "imperative",
+              "reference",
+              "auto",
+              "prefix",
+              "declarative"
+            ],
+            [
+              "declarative",
+              "prefix",
+              "auto",
+              "reference",
+              "imperative"
+            ],
+            [
+              "imperative",
+              "reference",
+              "declarative",
+              "prefix",
+              "auto"
+            ],
+            [
+              "auto",
+              "prefix",
+              "declarative",
+              "reference",
+              "imperative"
+            ],
+            [
+              "reference",
+              "imperative",
+              "declarative",
+              "auto",
+              "prefix"
+            ],
+            [
+              "prefix",
+              "auto",
+              "declarative",
+              "imperative",
+              "reference"
+            ],
+            [
+              "prefix",
+              "reference",
+              "auto",
+              "declarative",
+              "imperative"
+            ],
+            [
+              "imperative",
+              "declarative",
+              "auto",
+              "reference",
+              "prefix"
+            ],
+            [
+              "declarative",
+              "imperative",
+              "prefix",
+              "reference",
+              "auto"
+            ],
+            [
+              "auto",
+              "reference",
+              "prefix",
+              "imperative",
+              "declarative"
+            ],
+            [
+              "declarative",
+              "prefix",
+              "reference",
+              "auto",
+              "imperative"
+            ],
+            [
+              "imperative",
+              "auto",
+              "reference",
+              "prefix",
+              "declarative"
+            ],
+            [
+              "declarative",
+              "prefix",
+              "imperative",
+              "auto",
+              "reference"
+            ],
+            [
+              "reference",
+              "auto",
+              "imperative",
+              "prefix",
+              "declarative"
+            ],
+            [
+              "declarative",
+              "imperative",
+              "prefix",
+              "reference",
+              "auto"
+            ],
+            [
+              "auto",
+              "reference",
+              "prefix",
+              "imperative",
+              "declarative"
+            ],
+            [
+              "imperative",
+              "reference",
+              "prefix",
+              "auto",
+              "declarative"
+            ],
+            [
+              "declarative",
+              "auto",
+              "prefix",
+              "reference",
+              "imperative"
+            ],
+            [
+              "declarative",
+              "prefix",
+              "imperative",
+              "reference",
+              "auto"
+            ],
+            [
+              "auto",
+              "reference",
+              "imperative",
+              "prefix",
+              "declarative"
+            ],
+            [
+              "auto",
+              "declarative",
+              "prefix",
+              "imperative",
+              "reference"
+            ],
+            [
+              "reference",
+              "imperative",
+              "prefix",
+              "declarative",
+              "auto"
+            ]
+          ]
+        },
+        {
+          "length": 100000,
+          "stdin_sha256": "32e7f768baff3700a8064d75d3628523050d4745d601aae4739766e9409f7888",
+          "stdout_sha256": "fc91992d8584502f4329e9e5e077ff4eeef0ef364d15cc92cbbe146675090f28",
+          "answer": 1314570,
+          "correct": true,
+          "results": {
+            "reference": {
+              "samples": [
+                [
+                  2477267,
+                  0,
+                  151,
+                  3862528
+                ],
+                [
+                  2441466,
+                  2259,
+                  0,
+                  3919872
+                ],
+                [
+                  2493256,
+                  0,
+                  0,
+                  3837952
+                ],
+                [
+                  2989620,
+                  0,
+                  0,
+                  3932160
+                ],
+                [
+                  2718765,
+                  0,
+                  0,
+                  3948544
+                ],
+                [
+                  3030342,
+                  2238,
+                  0,
+                  3985408
+                ],
+                [
+                  3473798,
+                  0,
+                  1798,
+                  3997696
+                ],
+                [
+                  3049905,
+                  0,
+                  0,
+                  3768320
+                ],
+                [
+                  2435614,
+                  0,
+                  0,
+                  3780608
+                ],
+                [
+                  2193428,
+                  0,
+                  0,
+                  3768320
+                ],
+                [
+                  2383695,
+                  0,
+                  0,
+                  3969024
+                ],
+                [
+                  2232786,
+                  0,
+                  0,
+                  3780608
+                ],
+                [
+                  2807459,
+                  1308,
+                  0,
+                  3969024
+                ],
+                [
+                  2543058,
+                  0,
+                  0,
+                  3837952
+                ],
+                [
+                  2946193,
+                  0,
+                  0,
+                  3837952
+                ],
+                [
+                  2302700,
+                  0,
+                  0,
+                  3964928
+                ],
+                [
+                  2263465,
+                  2101,
+                  0,
+                  3948544
+                ],
+                [
+                  2318342,
+                  0,
+                  0,
+                  3948544
+                ],
+                [
+                  3641174,
+                  0,
+                  0,
+                  3948544
+                ],
+                [
+                  3001868,
+                  2556,
+                  0,
+                  3997696
+                ],
+                [
+                  2901484,
+                  0,
+                  0,
+                  3776512
+                ],
+                [
+                  2073310,
+                  1888,
+                  0,
+                  3891200
+                ]
+              ],
+              "wall_ns": {
+                "median": 2630911.5,
+                "mad": 343460.0
+              },
+              "peak_bytes": {
+                "median": 3940352.0,
+                "mad": 53248.0
+              },
+              "max_peak_bytes": 3997696,
+              "time_ratio": 1.0,
+              "memory_ratio": 1.0
+            },
+            "imperative": {
+              "samples": [
+                [
+                  2447173,
+                  0,
+                  0,
+                  3772416
+                ],
+                [
+                  2664909,
+                  0,
+                  2442,
+                  3776512
+                ],
+                [
+                  3217720,
+                  0,
+                  0,
+                  3895296
+                ],
+                [
+                  3108411,
+                  0,
+                  0,
+                  4005888
+                ],
+                [
+                  2770768,
+                  0,
+                  0,
+                  3772416
+                ],
+                [
+                  2245399,
+                  0,
+                  205,
+                  3772416
+                ],
+                [
+                  3361963,
+                  0,
+                  2420,
+                  3854336
+                ],
+                [
+                  2704977,
+                  2514,
+                  0,
+                  3969024
+                ],
+                [
+                  3273798,
+                  0,
+                  0,
+                  3903488
+                ],
+                [
+                  2760450,
+                  2471,
+                  0,
+                  3960832
+                ],
+                [
+                  2609176,
+                  0,
+                  0,
+                  3837952
+                ],
+                [
+                  2985115,
+                  2211,
+                  0,
+                  3883008
+                ],
+                [
+                  2444305,
+                  0,
+                  0,
+                  4005888
+                ],
+                [
+                  3011794,
+                  0,
+                  0,
+                  3854336
+                ],
+                [
+                  3154271,
+                  0,
+                  896,
+                  3895296
+                ],
+                [
+                  2326001,
+                  0,
+                  0,
+                  3944448
+                ],
+                [
+                  2547029,
+                  0,
+                  0,
+                  3895296
+                ],
+                [
+                  3506182,
+                  3231,
+                  0,
+                  3973120
+                ],
+                [
+                  2236558,
+                  0,
+                  0,
+                  3895296
+                ],
+                [
+                  2864253,
+                  2140,
+                  0,
+                  3883008
+                ],
+                [
+                  2218883,
+                  0,
+                  0,
+                  3878912
+                ],
+                [
+                  3196539,
+                  0,
+                  0,
+                  3891200
+                ]
+              ],
+              "wall_ns": {
+                "median": 2817510.5,
+                "mad": 354983.0
+              },
+              "peak_bytes": {
+                "median": 3895296.0,
+                "mad": 40960.0
+              },
+              "max_peak_bytes": 4005888,
+              "time_ratio": 1.0709256088621757,
+              "memory_ratio": 0.9885654885654885,
+              "time_goal_1_2": true,
+              "memory_goal_1_2": true
+            },
+            "prefix": {
+              "samples": [
+                [
+                  2556195,
+                  0,
+                  0,
+                  3772416
+                ],
+                [
+                  3217310,
+                  2675,
+                  0,
+                  3772416
+                ],
+                [
+                  2558503,
+                  0,
+                  2338,
+                  3948544
+                ],
+                [
+                  2495033,
+                  0,
+                  0,
+                  3969024
+                ],
+                [
+                  2272422,
+                  0,
+                  0,
+                  3764224
+                ],
+                [
+                  2538012,
+                  0,
+                  0,
+                  3825664
+                ],
+                [
+                  2700368,
+                  0,
+                  0,
+                  3772416
+                ],
+                [
+                  2543467,
+                  2353,
+                  0,
+                  3903488
+                ],
+                [
+                  2527526,
+                  469,
+                  0,
+                  3878912
+                ],
+                [
+                  2591187,
+                  0,
+                  0,
+                  3772416
+                ],
+                [
+                  3214249,
+                  1035,
+                  0,
+                  3842048
+                ],
+                [
+                  2425707,
+                  2238,
+                  0,
+                  3997696
+                ],
+                [
+                  2603614,
+                  2425,
+                  0,
+                  3883008
+                ],
+                [
+                  2342374,
+                  2151,
+                  0,
+                  4001792
+                ],
+                [
+                  2453136,
+                  0,
+                  0,
+                  3837952
+                ],
+                [
+                  2813771,
+                  1356,
+                  0,
+                  3969024
+                ],
+                [
+                  3303623,
+                  1227,
+                  0,
+                  3768320
+                ],
+                [
+                  2456845,
+                  0,
+                  0,
+                  4005888
+                ],
+                [
+                  2385344,
+                  0,
+                  0,
+                  3997696
+                ],
+                [
+                  2958524,
+                  0,
+                  0,
+                  3936256
+                ],
+                [
+                  2214529,
+                  0,
+                  0,
+                  3936256
+                ],
+                [
+                  3901092,
+                  0,
+                  0,
+                  3883008
+                ]
+              ],
+              "wall_ns": {
+                "median": 2540739.5,
+                "mad": 135214.0
+              },
+              "peak_bytes": {
+                "median": 3893248.0,
+                "mad": 71680.0
+              },
+              "max_peak_bytes": 4005888,
+              "time_ratio": 0.9657259470719559,
+              "memory_ratio": 0.988045738045738,
+              "time_goal_1_2": true,
+              "memory_goal_1_2": true
+            },
+            "auto": {
+              "samples": [
+                [
+                  2537999,
+                  0,
+                  0,
+                  3903488
+                ],
+                [
+                  2282316,
+                  0,
+                  0,
+                  3936256
+                ],
+                [
+                  3506855,
+                  2701,
+                  0,
+                  3854336
+                ],
+                [
+                  2720537,
+                  0,
+                  0,
+                  3854336
+                ],
+                [
+                  2646659,
+                  0,
+                  0,
+                  3973120
+                ],
+                [
+                  2760658,
+                  1449,
+                  0,
+                  3895296
+                ],
+                [
+                  2191385,
+                  0,
+                  0,
+                  4005888
+                ],
+                [
+                  2692683,
+                  0,
+                  0,
+                  3960832
+                ],
+                [
+                  2996916,
+                  2755,
+                  0,
+                  3964928
+                ],
+                [
+                  2481709,
+                  0,
+                  0,
+                  3829760
+                ],
+                [
+                  2468315,
+                  0,
+                  0,
+                  3969024
+                ],
+                [
+                  2123861,
+                  0,
+                  0,
+                  3854336
+                ],
+                [
+                  3148153,
+                  0,
+                  0,
+                  3969024
+                ],
+                [
+                  2107158,
+                  0,
+                  0,
+                  3969024
+                ],
+                [
+                  2570786,
+                  0,
+                  0,
+                  3891200
+                ],
+                [
+                  3213024,
+                  0,
+                  2843,
+                  4005888
+                ],
+                [
+                  2284439,
+                  0,
+                  0,
+                  3878912
+                ],
+                [
+                  3227856,
+                  3017,
+                  0,
+                  3796992
+                ],
+                [
+                  2908867,
+                  1716,
+                  0,
+                  3784704
+                ],
+                [
+                  2515182,
+                  0,
+                  0,
+                  3969024
+                ],
+                [
+                  3208375,
+                  2938,
+                  0,
+                  3883008
+                ],
+                [
+                  2978843,
+                  0,
+                  0,
+                  3895296
+                ]
+              ],
+              "wall_ns": {
+                "median": 2706610.0,
+                "mad": 281269.5
+              },
+              "peak_bytes": {
+                "median": 3895296.0,
+                "mad": 67584.0
+              },
+              "max_peak_bytes": 4005888,
+              "time_ratio": 1.028772727626908,
+              "memory_ratio": 0.9885654885654885,
+              "time_goal_1_2": true,
+              "memory_goal_1_2": true
+            }
+          },
+          "schedule": [
+            [
+              "prefix",
+              "auto",
+              "imperative",
+              "reference"
+            ],
+            [
+              "reference",
+              "imperative",
+              "auto",
+              "prefix"
+            ],
+            [
+              "reference",
+              "auto",
+              "imperative",
+              "prefix"
+            ],
+            [
+              "prefix",
+              "imperative",
+              "auto",
+              "reference"
+            ],
+            [
+              "reference",
+              "auto",
+              "prefix",
+              "imperative"
+            ],
+            [
+              "imperative",
+              "prefix",
+              "auto",
+              "reference"
+            ],
+            [
+              "reference",
+              "prefix",
+              "imperative",
+              "auto"
+            ],
+            [
+              "auto",
+              "imperative",
+              "prefix",
+              "reference"
+            ],
+            [
+              "reference",
+              "prefix",
+              "imperative",
+              "auto"
+            ],
+            [
+              "auto",
+              "imperative",
+              "prefix",
+              "reference"
+            ],
+            [
+              "auto",
+              "reference",
+              "prefix",
+              "imperative"
+            ],
+            [
+              "imperative",
+              "prefix",
+              "reference",
+              "auto"
+            ],
+            [
+              "auto",
+              "imperative",
+              "prefix",
+              "reference"
+            ],
+            [
+              "reference",
+              "prefix",
+              "imperative",
+              "auto"
+            ],
+            [
+              "reference",
+              "auto",
+              "imperative",
+              "prefix"
+            ],
+            [
+              "prefix",
+              "imperative",
+              "auto",
+              "reference"
+            ],
+            [
+              "imperative",
+              "reference",
+              "auto",
+              "prefix"
+            ],
+            [
+              "prefix",
+              "auto",
+              "reference",
+              "imperative"
+            ],
+            [
+              "imperative",
+              "prefix",
+              "reference",
+              "auto"
+            ],
+            [
+              "auto",
+              "reference",
+              "prefix",
+              "imperative"
+            ],
+            [
+              "auto",
+              "imperative",
+              "prefix",
+              "reference"
+            ],
+            [
+              "reference",
+              "prefix",
+              "imperative",
+              "auto"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}
