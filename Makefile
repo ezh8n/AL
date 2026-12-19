@@ -8,6 +8,9 @@ build/alc: compiler/alc.cpp $(wildcard compiler/*.hpp)
 test: build/alc
 	$(CXX) $(CXXFLAGS) tests/test_pipeline.cpp -o build/test_pipeline
 	build/test_pipeline
+	$(CXX) $(CXXFLAGS) -pthread tests/test_runner.cpp -o build/test_runner
+	build/test_runner
+	python3 tests/test_jobs.py --alc build/alc --cxx "$(CXX)"
 	python3 tests/test_compiler.py --alc build/alc --cxx "$(CXX)"
 	python3 tests/test_cli.py --alc build/alc
 	python3 tests/test_spans.py --alc build/alc

@@ -1,0 +1,392 @@
+#pragma once
+#include "pipeline.hpp"
+#include "al2cpp.hpp"
+#include "runner.hpp"
+#include <charconv>
+#include <chrono>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <map>
+#include <set>
+#include <sstream>
+
+namespace jobs {
+namespace fs = std::filesystem;
+using std::string;
+using std::to_string;
+using std::vector;
+
+inline constexpr char version[] = "0.4.0";
+
+// JSON is a display channel. The case files always contain the original bytes.
+inline string quote(const string &s) {
+    string out = "\"";
+    constexpr char hex[] = "0123456789abcdef";
+    for (size_t i = 0; i < s.size();) {
+        unsigned char c = s[i++];
+        if (c == '"' || c == '\\') {
+            out += '\\';
+            out += c;
+        } else if (c < 32) {
+            out += "\\u00";
+            out += hex[c >> 4];
+            out += hex[c & 15];
+        } else if (c < 128)
+            out += c;
+        else {
+            size_t n = c < 0xc2 || c > 0xf4 ? 0 : c < 0xe0 ? 1 : c < 0xf0 ? 2 : 3;
+            bool valid = n && n <= s.size() - i;
+            for (size_t j = 0; valid && j < n; ++j)
+                valid = (s[i + j] & 0xc0) == 0x80;
+            if (valid) {
+                unsigned char b = s[i];
+                valid = !(c == 0xe0 && b < 0xa0) && !(c == 0xed && b >= 0xa0) && !(c == 0xf0 && b < 0x90) &&
+                        !(c == 0xf4 && b >= 0x90);
+            }
+            if (valid) {
+                out.append(s, i - 1, n + 1);
+                i += n;
+            } else
+                out += "\\ufffd";
+        }
+    }
+    return out + '"';
+}
+
+inline string list(const vector<string> &values) {
+    string out = "[";
+    for (const auto &x : values) {
+        if (out.size() > 1)
+            out += ',';
+        out += quote(x);
+    }
+    return out + ']';
+}
+
+inline string read(const fs::path &path) {
+    std::ifstream file(path, std::ios::binary);
+    if (!file || !fs::is_regular_file(path))
+        throw Error("cannot read " + path.string());
+    string bytes{std::istreambuf_iterator<char>(file), {}};
+    if (file.bad())
+        throw Error("read failed: " + path.string());
+    return bytes;
+}
+inline void write(const fs::path &path, const string &bytes) {
+    std::ofstream file(path, std::ios::binary);
+    file << bytes;
+    file.close();
+    if (!file)
+        throw Error("cannot write " + path.string());
+}
+
+inline fs::path uniqueDir(const fs::path &base) {
+    auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
+    for (int i = 0; i < 100; ++i) {
+        auto dir = base / ("alc-" + to_string(stamp) + "-" + to_string(i));
+        if (fs::create_directory(dir))
+            return dir;
+    }
+    throw Error("cannot create job directory");
+}
+
+struct Workspace {
+    fs::path dir = uniqueDir(fs::temp_directory_path());
+    Workspace() = default;
+    Workspace(const Workspace &) = delete;
+    ~Workspace() {
+        std::error_code ec;
+        fs::remove_all(dir, ec);
+    }
+};
+
+inline bool sameFile(const fs::path &a, const fs::path &b) {
+    return fs::weakly_canonical(fs::absolute(a)) == fs::weakly_canonical(fs::absolute(b)) ||
+           (fs::exists(a) && fs::exists(b) && fs::equivalent(a, b));
+}
+
+struct Config {
+    string cmd, source;
+    std::map<string, string> opt;
+    vector<string> argv;
+    bool has(const string &key) const {
+        return opt.count(key) != 0;
+    }
+    string get(const string &key, const string &fallback = "") const {
+        return has(key) ? opt.at(key) : fallback;
+    }
+    uint64_t number(const string &key, uint64_t fallback, uint64_t min, uint64_t max) const {
+        if (!has(key))
+            return fallback;
+        auto &s = opt.at(key);
+        uint64_t n = 0;
+        auto r = std::from_chars(s.data(), s.data() + s.size(), n);
+        if (r.ec != std::errc{} || r.ptr != s.data() + s.size() || n < min || n > max)
+            throw Error("invalid number for " + key);
+        return n;
+    }
+    runner::Limits limits(const problem::ProblemSpec *spec) const {
+        runner::Limits l;
+        if (spec && spec->timeNs)
+            l.timeMs = 1 + (spec->timeNs - 1) / 1000000;
+        if (spec && spec->memoryBytes)
+            l.memoryBytes = spec->memoryBytes;
+        l.timeMs = number("--time-ms", l.timeMs, 1, UINT32_MAX);
+        if (has("--memory-mib"))
+            l.memoryBytes = number("--memory-mib", 0, 1, UINT64_MAX >> 20) << 20;
+        l.outputBytes = number("--output-bytes", l.outputBytes, 1, SIZE_MAX);
+        return l;
+    }
+    void parse(int argc, char **args) {
+        argv.assign(args + 1, args + argc);
+        cmd = args[1];
+        if (argc < 3)
+            throw Error("missing program for " + cmd);
+        source = args[2];
+        std::set<string> flags = {"--release", "--debug", "--opt", "--json"};
+        std::set<string> values = {"--cxx", "--export-cpp"};
+        if (cmd == "build")
+            values.insert("-o");
+        else {
+            flags.insert("--exact");
+            values.insert({"--time-ms", "--memory-mib", "--output-bytes", "--input", "--expected"});
+        }
+        for (int i = 3; i < argc; ++i) {
+            string k = args[i];
+            if (has(k))
+                throw Error("duplicate option: " + k);
+            if (flags.count(k))
+                opt[k] = "1";
+            else if (values.count(k) && i + 1 < argc && args[i + 1][0])
+                opt[k] = args[++i];
+            else
+                throw Error("unknown option or missing value: " + k);
+        }
+        if (has("--debug") && has("--release"))
+            throw Error("conflicting profiles");
+        if (has("--exact") && !has("--expected"))
+            throw Error("--exact requires --expected");
+        limits(nullptr);
+        if (cmd == "build" && !has("-o")) {
+            auto path = fs::path(source);
+#ifdef _WIN32
+            path.replace_extension(".exe");
+#else
+            path.replace_extension();
+#endif
+            opt["-o"] = path.string();
+        }
+        for (string key : {"--export-cpp", "-o"})
+            if (has(key)) {
+                vector<string> inputs = {source, get("--cxx"), get("--input"), get("--expected")};
+                if (key == "-o")
+                    inputs.push_back(get("--export-cpp"));
+                for (const auto &in : inputs)
+                    if (!in.empty() && sameFile(in, get(key)))
+                        throw Error("input and output paths must differ");
+            }
+    }
+};
+
+struct Failure : Error {
+    string verdict, role;
+    Failure(string v, string who, const string &message) : Error(message), verdict(v), role(who) {}
+};
+
+struct Program {
+    fs::path path, exe;
+    string source;
+    vector<string> command;
+    std::optional<problem::ProblemSpec> spec;
+    bool prebuilt = false;
+};
+
+struct Builds {
+    const Config &cfg;
+    Workspace work;
+    std::map<fs::path, Program> cache;
+    string cxx, compilerVersion;
+    size_t count = 0;
+    explicit Builds(const Config &config) : cfg(config), cxx(cfg.get("--cxx", "g++")) {
+        if (fs::path(cxx).has_parent_path())
+            cxx = fs::absolute(cxx).string();
+    }
+    runner::Result tool(const vector<string> &argv) {
+        auto r = runner::run(argv, "", {120000, 0, 4194304}, work.dir);
+        if (r.status == "CANCELLED")
+            throw Failure("CANCELLED", "compiler", "cancelled");
+        if (r.status != "OK" && r.status != "RE")
+            throw Failure("TOOL_ERROR", "compiler", argv[0] + " " + r.status + ": " + r.err);
+        return r;
+    }
+    Program &build(const string &file, const string &role) {
+        auto path = fs::canonical(file);
+        auto [it, added] = cache.try_emplace(path);
+        Program &p = it->second;
+        if (!added)
+            return p;
+        p.path = path;
+        auto stem = work.dir / role;
+        p.exe = stem.string() + ".exe";
+        const auto ext = path.extension();
+        if (ext != ".al" && ext != ".cpp" && ext != ".cc" && ext != ".cxx") {
+            if (cfg.cmd == "build" || (role == "candidate" && cfg.has("--export-cpp")) ||
+                !fs::is_regular_file(path))
+                throw Error("expected an AL or C++ source");
+            p.exe = path;
+            p.prebuilt = true;
+            return p;
+        }
+        p.source = read(path);
+        string code = p.source;
+        bool debug = cfg.has("--debug");
+        if (ext == ".al") {
+            try {
+                std::istringstream input(p.source);
+                auto ir = compile_ir(input, debug, cfg.has("--opt"));
+                code = backend::AL2CPP{}.generate(ir, debug);
+                p.spec = std::move(ir.spec);
+            } catch (const Error &e) {
+                throw Failure(role == "candidate" ? "CE" : "TOOL_ERROR", role, e.what());
+            }
+        }
+        auto cpp = stem.string() + ".cpp";
+        write(cpp, code);
+        if (role == "candidate" && cfg.has("--export-cpp"))
+            write(cfg.get("--export-cpp"), code);
+        if (compilerVersion.empty()) {
+            auto r = tool({cxx, "--version"});
+            if (r.status != "OK" || r.out.empty())
+                throw Failure("TOOL_ERROR", "compiler", "cannot query " + cxx);
+            compilerVersion = r.out.substr(0, r.out.find_first_of("\r\n"));
+        }
+        p.command = {cxx, "-std=c++20", debug ? "-O0" : "-O2"};
+        if (ext != ".al")
+            p.command.insert(p.command.end(), {"-iquote", path.parent_path().string()});
+        p.command.insert(p.command.end(), {cpp, "-o", p.exe.string()});
+        ++count;
+        auto r = tool(p.command);
+        if (r.status != "OK" || !fs::is_regular_file(p.exe))
+            throw Failure(role == "candidate" && r.status == "RE" ? "CE" : "TOOL_ERROR", role,
+                          r.err + r.out);
+        return p;
+    }
+};
+
+inline bool tokensEqual(const string &a, const string &b) {
+    size_t i = 0, j = 0;
+    auto token = [](const string &s, size_t &at) {
+        auto ws = [](char c) { return c == ' ' || (c >= '\t' && c <= '\r'); };
+        while (at < s.size() && ws(s[at]))
+            ++at;
+        auto start = at;
+        while (at < s.size() && !ws(s[at]))
+            ++at;
+        return std::string_view(s).substr(start, at - start);
+    };
+    while (true) {
+        auto x = token(a, i), y = token(b, j);
+        if (x != y)
+            return false;
+        if (x.empty())
+            return true;
+    }
+}
+
+struct Report {
+    string verdict = "OK", role = "candidate", message;
+    runner::Result result{};
+    runner::Limits limits{};
+    size_t cases = 0, builds = 0;
+    uint64_t peak = 0;
+    string extra;
+    string json() const {
+        return "{\"alc\":" + quote(version) + ",\"verdict\":" + quote(verdict) +
+               ",\"role\":" + quote(role) + ",\"stdout\":" + quote(result.out) +
+               ",\"stderr\":" + quote(result.err + message) +
+               ",\"exit_code\":" + to_string(result.exitCode) + ",\"wall_us\":" + to_string(result.wallUs) +
+               ",\"peak_bytes\":" + to_string(result.peakBytes) +
+               ",\"max_child_bytes\":" + to_string(peak) + ",\"cases\":" + to_string(cases) +
+               ",\"builds\":" + to_string(builds) + ",\"time_ms\":" + to_string(limits.timeMs) +
+               ",\"memory_bytes\":" + to_string(limits.memoryBytes) +
+               ",\"output_bytes\":" + to_string(limits.outputBytes) + extra + "}";
+    }
+    int finish(bool jsonMode, bool plain) const {
+        if (jsonMode)
+            std::cout << json() << '\n';
+        else {
+            if (plain)
+                std::cout << result.out;
+            std::cerr << result.err << message;
+            if (!plain || verdict != "OK")
+                std::cerr << "\n" << role << " " << verdict << " (" << cases << " cases)\n";
+        }
+        if (!std::cout.flush())
+            return 2;
+        if (verdict == "OK" || verdict == "AC")
+            return 0;
+        if (verdict == "CANCELLED")
+            return 130;
+        return verdict == "TOOL_ERROR" ? 2 : 1;
+    }
+};
+
+inline string caseInput(const Config &cfg) {
+    if (cfg.has("--input"))
+        return read(cfg.get("--input"));
+    string data{std::istreambuf_iterator<char>(std::cin), {}};
+    if (std::cin.bad())
+        throw Error("stdin read failed");
+    return data;
+}
+
+inline void execute(const Config &cfg, Builds &builds, Report &report) {
+    auto &candidate = builds.build(cfg.source, "candidate");
+    report.limits = cfg.limits(candidate.spec ? &*candidate.spec : nullptr);
+    report.extra =
+        ",\"compiler\":" + quote(builds.compilerVersion) + ",\"command\":" + list(candidate.command);
+    if (cfg.cmd == "build") {
+        fs::copy_file(candidate.exe, cfg.get("-o"), fs::copy_options::overwrite_existing);
+        return;
+    }
+    auto &r = report.result;
+    r = runner::run({candidate.exe.string()}, caseInput(cfg), report.limits, builds.work.dir);
+    report.peak = r.peakBytes;
+    report.cases = 1;
+    report.verdict = r.status;
+    if (r.status == "OK" && cfg.has("--expected")) {
+        auto ref = read(cfg.get("--expected"));
+        report.verdict = (cfg.has("--exact") ? r.out == ref : tokensEqual(r.out, ref)) ? "AC" : "WA";
+    }
+}
+
+inline int cli(int argc, char **argv) {
+    runner::installCancellation();
+    Config cfg;
+    Report report;
+    bool jsonMode = false;
+    for (int i = 3; i < argc; ++i)
+        jsonMode |= string(argv[i]) == "--json";
+    try {
+        cfg.parse(argc, argv);
+        Builds builds(cfg);
+        try {
+            execute(cfg, builds, report);
+        } catch (...) {
+            report.builds = builds.count;
+            throw;
+        }
+        report.builds = builds.count;
+    } catch (const Failure &e) {
+        report.verdict = e.verdict;
+        report.role = e.role;
+        report.message = e.what();
+    } catch (const std::exception &e) {
+        report.verdict = runner::cancelled() ? "CANCELLED" : "TOOL_ERROR";
+        report.role = "request";
+        report.message = e.what();
+    }
+    return report.finish(jsonMode, cfg.cmd == "run");
+}
+} // namespace jobs
