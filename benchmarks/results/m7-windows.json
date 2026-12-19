@@ -1,0 +1,589 @@
+{
+  "version": 1,
+  "mode": "quick",
+  "seed": 20261219,
+  "system": "Windows",
+  "machine": "AMD64",
+  "sphinx_lie_value": 100000,
+  "p95": "nearest rank",
+  "timing": "reported delivery_us per message, including final answer, excluding build",
+  "digest": "SHA256 of compact JSON lines [protocol,seed,hidden,lie_at,verdict,[[turn,from,text with LF],...]] in case order",
+  "protocols": {
+    "cf1167b": {
+      "cases": 2,
+      "accepted": 2,
+      "replayed": 2,
+      "queries_each": 4,
+      "record_bytes": 733,
+      "source_sha256": "182fc78adb5070d2ec90efe39d105f8dbd77fea466ca53bfb09f0813fc0affab",
+      "normalized_sha256": "34e72b3fe07a516b0fe82f079c8a7f6d69e775c644c1166e146508649228850a",
+      "replay_sha256": "34e72b3fe07a516b0fe82f079c8a7f6d69e775c644c1166e146508649228850a",
+      "delivery": {
+        "record": {
+          "solution": {
+            "messages": 10,
+            "wire_bytes": 94,
+            "crlf_messages": 10,
+            "median_us": 35.0,
+            "p95_us": 53,
+            "max_us": 53,
+            "delivery_us_counts": [
+              [
+                25,
+                1
+              ],
+              [
+                27,
+                1
+              ],
+              [
+                30,
+                1
+              ],
+              [
+                32,
+                1
+              ],
+              [
+                33,
+                1
+              ],
+              [
+                37,
+                1
+              ],
+              [
+                39,
+                1
+              ],
+              [
+                41,
+                1
+              ],
+              [
+                43,
+                1
+              ],
+              [
+                53,
+                1
+              ]
+            ]
+          },
+          "judge": {
+            "messages": 8,
+            "wire_bytes": 31,
+            "crlf_messages": 0,
+            "median_us": 33.0,
+            "p95_us": 77,
+            "max_us": 77,
+            "delivery_us_counts": [
+              [
+                25,
+                1
+              ],
+              [
+                26,
+                1
+              ],
+              [
+                31,
+                1
+              ],
+              [
+                33,
+                2
+              ],
+              [
+                34,
+                1
+              ],
+              [
+                50,
+                1
+              ],
+              [
+                77,
+                1
+              ]
+            ]
+          }
+        },
+        "replay": {
+          "solution": {
+            "messages": 10,
+            "wire_bytes": 94,
+            "crlf_messages": 10,
+            "median_us": 30.0,
+            "p95_us": 104,
+            "max_us": 104,
+            "delivery_us_counts": [
+              [
+                16,
+                1
+              ],
+              [
+                22,
+                1
+              ],
+              [
+                23,
+                1
+              ],
+              [
+                27,
+                1
+              ],
+              [
+                28,
+                1
+              ],
+              [
+                32,
+                1
+              ],
+              [
+                37,
+                2
+              ],
+              [
+                40,
+                1
+              ],
+              [
+                104,
+                1
+              ]
+            ]
+          },
+          "judge": {
+            "messages": 8,
+            "wire_bytes": 31,
+            "crlf_messages": 0,
+            "median_us": 23.5,
+            "p95_us": 62,
+            "max_us": 62,
+            "delivery_us_counts": [
+              [
+                15,
+                1
+              ],
+              [
+                21,
+                1
+              ],
+              [
+                23,
+                2
+              ],
+              [
+                24,
+                1
+              ],
+              [
+                44,
+                1
+              ],
+              [
+                48,
+                1
+              ],
+              [
+                62,
+                1
+              ]
+            ]
+          }
+        }
+      }
+    },
+    "sphinx": {
+      "cases": 6,
+      "accepted": 6,
+      "replayed": 6,
+      "queries_each": 5,
+      "record_bytes": 2354,
+      "source_sha256": "57d25ec9014e694086eb637ca812f8e46e12c72b52cc42abcc6f656571089a41",
+      "normalized_sha256": "d5cd9584e50d8f63620edaaa1c80804c8fff72d9dce3bdb515e1223f7d2b40fd",
+      "replay_sha256": "d5cd9584e50d8f63620edaaa1c80804c8fff72d9dce3bdb515e1223f7d2b40fd",
+      "delivery": {
+        "record": {
+          "solution": {
+            "messages": 36,
+            "wire_bytes": 252,
+            "crlf_messages": 36,
+            "median_us": 32.0,
+            "p95_us": 86,
+            "max_us": 208,
+            "delivery_us_counts": [
+              [
+                14,
+                4
+              ],
+              [
+                18,
+                2
+              ],
+              [
+                19,
+                1
+              ],
+              [
+                22,
+                2
+              ],
+              [
+                23,
+                2
+              ],
+              [
+                25,
+                2
+              ],
+              [
+                27,
+                1
+              ],
+              [
+                28,
+                1
+              ],
+              [
+                29,
+                1
+              ],
+              [
+                31,
+                2
+              ],
+              [
+                33,
+                2
+              ],
+              [
+                34,
+                4
+              ],
+              [
+                35,
+                1
+              ],
+              [
+                36,
+                2
+              ],
+              [
+                40,
+                1
+              ],
+              [
+                42,
+                3
+              ],
+              [
+                48,
+                1
+              ],
+              [
+                65,
+                1
+              ],
+              [
+                69,
+                1
+              ],
+              [
+                86,
+                1
+              ],
+              [
+                208,
+                1
+              ]
+            ]
+          },
+          "judge": {
+            "messages": 30,
+            "wire_bytes": 90,
+            "crlf_messages": 0,
+            "median_us": 28.0,
+            "p95_us": 57,
+            "max_us": 59,
+            "delivery_us_counts": [
+              [
+                13,
+                2
+              ],
+              [
+                14,
+                2
+              ],
+              [
+                17,
+                1
+              ],
+              [
+                18,
+                1
+              ],
+              [
+                20,
+                2
+              ],
+              [
+                21,
+                1
+              ],
+              [
+                23,
+                1
+              ],
+              [
+                24,
+                1
+              ],
+              [
+                25,
+                2
+              ],
+              [
+                28,
+                3
+              ],
+              [
+                29,
+                1
+              ],
+              [
+                30,
+                2
+              ],
+              [
+                31,
+                1
+              ],
+              [
+                32,
+                2
+              ],
+              [
+                35,
+                1
+              ],
+              [
+                38,
+                1
+              ],
+              [
+                43,
+                1
+              ],
+              [
+                44,
+                1
+              ],
+              [
+                47,
+                1
+              ],
+              [
+                51,
+                1
+              ],
+              [
+                57,
+                1
+              ],
+              [
+                59,
+                1
+              ]
+            ]
+          }
+        },
+        "replay": {
+          "solution": {
+            "messages": 36,
+            "wire_bytes": 252,
+            "crlf_messages": 36,
+            "median_us": 32.0,
+            "p95_us": 50,
+            "max_us": 113,
+            "delivery_us_counts": [
+              [
+                21,
+                1
+              ],
+              [
+                22,
+                2
+              ],
+              [
+                24,
+                1
+              ],
+              [
+                26,
+                2
+              ],
+              [
+                27,
+                2
+              ],
+              [
+                28,
+                2
+              ],
+              [
+                29,
+                5
+              ],
+              [
+                31,
+                1
+              ],
+              [
+                32,
+                4
+              ],
+              [
+                33,
+                3
+              ],
+              [
+                34,
+                1
+              ],
+              [
+                35,
+                1
+              ],
+              [
+                37,
+                1
+              ],
+              [
+                39,
+                1
+              ],
+              [
+                40,
+                2
+              ],
+              [
+                42,
+                1
+              ],
+              [
+                43,
+                1
+              ],
+              [
+                49,
+                2
+              ],
+              [
+                50,
+                2
+              ],
+              [
+                113,
+                1
+              ]
+            ]
+          },
+          "judge": {
+            "messages": 30,
+            "wire_bytes": 90,
+            "crlf_messages": 0,
+            "median_us": 30.5,
+            "p95_us": 63,
+            "max_us": 94,
+            "delivery_us_counts": [
+              [
+                22,
+                4
+              ],
+              [
+                24,
+                1
+              ],
+              [
+                25,
+                1
+              ],
+              [
+                27,
+                2
+              ],
+              [
+                28,
+                1
+              ],
+              [
+                29,
+                4
+              ],
+              [
+                30,
+                2
+              ],
+              [
+                31,
+                1
+              ],
+              [
+                32,
+                1
+              ],
+              [
+                35,
+                2
+              ],
+              [
+                37,
+                1
+              ],
+              [
+                42,
+                1
+              ],
+              [
+                44,
+                1
+              ],
+              [
+                45,
+                1
+              ],
+              [
+                47,
+                2
+              ],
+              [
+                48,
+                1
+              ],
+              [
+                49,
+                1
+              ],
+              [
+                58,
+                1
+              ],
+              [
+                63,
+                1
+              ],
+              [
+                94,
+                1
+              ]
+            ]
+          }
+        }
+      }
+    }
+  }
+}
