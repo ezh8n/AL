@@ -67,6 +67,39 @@ def check_batch(batch, report, boundary):
         raise AssertionError(("coverage", boundary, lengths, elements))
 
 
+def dynamic_ranges(alc, src):
+    # A large partial product with a later empty axis is a valid empty grid.
+    large = 2**40
+    cases = [
+        ("n: int in 0..=3\n    m: int in n+1..=n+3\n    a: int[n,m]\n    each(a) in n..=m", True),
+        ("n: int in -4..=2\n    a: int[n]", True),
+        (f"n: int in {large}..={large}\n    a: int[n,n,0]", True),
+        ("n: int in 0..=2\n    a: int[0]\n    each(a) in n+1..=n", False),
+        (f"n: int in {HIGH}..={HIGH}\n    a: int[n+1]", False),
+        (f"n: int in {large}..={large}\n    a: int[n,n]", False),
+    ]
+    for index, (fields, valid) in enumerate(cases):
+        src.write_text("problem:\n    " + fields + "\n", encoding="ascii")
+        for mode in ([], ["--boundary"]):
+            cmd = [alc, "generate", src, "--count", "512", "--seed", str(2**64-1), *mode]
+            if not valid:
+                failed = subprocess.run(cmd, capture_output=True, timeout=60)
+                assert failed.returncode == 1 and not failed.stdout
+                assert b"64 attempts" in failed.stderr and b"case 1" in failed.stderr
+                continue
+            batch = run(cmd)
+            run([alc, "validate", src, "--count", "512"], batch)
+            for row in rows_of(batch, 512):
+                if index == 0:
+                    n, m, *a = row
+                    assert 0 <= n <= 3 and n < m <= n+3 and len(a) == n*m
+                    assert all(n <= x <= m for x in a)
+                elif index == 1:
+                    assert 0 <= row[0] <= 2 and len(row) == row[0]+1
+                else:
+                    assert row == [large]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--alc", required=True, type=Path)
@@ -111,7 +144,8 @@ def main():
         partial = run([*generate, "--seed", "42", "--count", "1"], fail=True)
         if partial:
             raise AssertionError("over-budget generation emitted a partial case")
-    print("PASS: 10,000 random + 10,000 boundary cases, replay, stats, int64 and generation budget")
+        dynamic_ranges(alc, src)
+    print("PASS: 10,000 random + 10,000 boundary cases, replay, stats, int64, budget, 3,072 dynamic cases and 6 expected failures")
 
 
 if __name__ == "__main__":
