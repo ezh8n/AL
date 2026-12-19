@@ -6,6 +6,7 @@ import hashlib
 import importlib.util
 import json
 import math
+import os
 from pathlib import Path
 import random
 import re
@@ -94,7 +95,13 @@ def verify(args, p, module, samples, temp):
             compiled = None
             cache = args.cache / (key + Path(args.cxx).name) if args.cache else None
             if cache and cache.is_file():
-                shutil.copy(cache, exe)
+                # A sibling subprocess may transiently inherit the writer of
+                # a just-copied file until exec. On POSIX link the immutable
+                # cache inode instead of opening the program for writing.
+                if os.name == "posix" and cache.stat().st_dev == work.stat().st_dev:
+                    os.link(cache, exe)
+                else:
+                    shutil.copy(cache, exe)
             else:
                 r = subprocess.run([args.cxx, "-std=c++20", "-O2", cpp, "-o", exe], cwd=work,
                                    capture_output=True, timeout=150)
@@ -102,7 +109,12 @@ def verify(args, p, module, samples, temp):
                     raise ValueError(r.stderr.decode(errors="replace")[:500])
                 compiled = time.perf_counter_ns() - translated
                 if cache:
-                    shutil.copy(exe, cache)
+                    # Multiple submissions can generate identical C++. A cache
+                    # hit must never observe a partially written executable.
+                    with tempfile.TemporaryDirectory(dir=cache.parent) as staging:
+                        ready = Path(staging)/"compiled"
+                        shutil.copy(exe, ready)
+                        os.replace(ready, cache)
             builds.append((src.name,exe))
             report["variants"].append({"translate_ns":translated-start, "compile_ns":compiled,
                                        "file":src.name,"source_sha256":digest(src.read_bytes()),
