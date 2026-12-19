@@ -4,7 +4,7 @@ read t: int
 read q: int[t]
 limit = max(q)
 size = 1
-while size <= 2*limit:
+while size <= limit:
     size *= 2
 prime: int[limit+1] = 1
 prime[0] = 0
@@ -18,8 +18,13 @@ while i*i <= limit:
             j += i
     i += 1
 pairs: int[size] = 0
-for k in 2..=limit:
-    pairs[k] = prime[k]
+# Represent an odd prime p as (p-1)/2. The only even-even pair is 2+2.
+for k in 1..<limit/2:
+    pairs[k] = prime[2*k+1]
 square_mod(pairs,998244353)
 for k in 0..<t:
-    print (pairs[q[k]] + prime[q[k]/2])/2
+    if q[k] == 4:
+        print 1
+    else:
+        index = q[k]/2-1
+        print (pairs[index] + prime[q[k]/2])/2
