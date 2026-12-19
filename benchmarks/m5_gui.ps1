@@ -134,7 +134,7 @@ try {
     $fresh = $runRoot + ' fresh ' + [char]0xD55C + [char]0xAE00
     Write-Output "First-run files retained in $fresh"
     Invoke-StudioProbe -Executable $studio -RunRoot $fresh -Fresh
-    foreach ($image in @('first-run.png', 'dp-strategy.png')) {
+    foreach ($image in @('first-run.png', 'dp-strategy.png', 'algorithm-plan.png', 'algorithm-compare.png')) {
         if (-not (Test-Path -LiteralPath (Join-Path $fresh $image) -PathType Leaf)) {
             throw "No rendered frame for $image"
         }

@@ -753,7 +753,7 @@ impl Studio {
         ui.small("Use trusted local code and compilers only.");
         ui.label("Ctrl+P  Folder   ·   Ctrl+N  New   ·   Ctrl+Tab  Switch   ·   Ctrl+B  Sidebar");
         ui.label("F8  Diagnostic   ·   Ctrl+PgUp / PgDn  Code pages   ·   Esc  Cancel");
-        ui.label("Ctrl+Space  Library and completion   ·   Ctrl+Shift+A  Explain & compare");
+        ui.label("Ctrl+Space  Library and completion   ·   Ctrl+Shift+A  Plan   ·   Ctrl+Shift+K  Run both");
         ui.label("F10  Trace   ·   F11  First difference   ·   Space  Play or pause");
     }
     pub fn popup(&mut self, ctx: &egui::Context) {

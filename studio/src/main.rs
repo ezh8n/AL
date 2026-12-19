@@ -312,21 +312,51 @@ impl Studio {
             Err(e) => self.note = e.to_string(),
         }
     }
-    fn new_dialog(&mut self) {
-        self.use_template = true;
-        self.new_file = (1..)
+    fn unused_name(&self, stem: &str) -> String {
+        (1..)
             .map(|n| {
                 if n == 1 {
-                    "main.ez".to_owned()
+                    format!("{stem}.ez")
                 } else {
-                    format!("main{n}.ez")
+                    format!("{stem}{n}.ez")
                 }
             })
             .find(|name| {
                 !self.ws.files.contains(name) && !self.ws.tabs.iter().any(|b| &b.path == name)
             })
-            .unwrap();
+            .unwrap()
+    }
+    fn new_dialog(&mut self) {
+        self.use_template = true;
+        self.new_file = self.unused_name("main");
         self.dialog = Some("New file");
+    }
+    fn range_example(&mut self) -> io::Result<()> {
+        self.ws.create(
+            &self.unused_name("range-demo"),
+            strategy::RANGE_EXAMPLE.into(),
+        )?;
+        let demo = client::Sample {
+            input: strategy::RANGE_INPUT.into(),
+            compare: true,
+            expected: "20\n".into(),
+        };
+        let position = self
+            .cfg
+            .samples
+            .iter()
+            .position(|s| s.compare && s.input == demo.input && s.expected == demo.expected)
+            .unwrap_or_else(|| {
+                self.cfg.samples.push(demo);
+                self.cfg.samples.len() - 1
+            });
+        self.cfg.selected = position;
+        self.cfg.tab = 0;
+        self.changed();
+        self.edit.reset();
+        self.view = View::Editor;
+        self.note = "RangeSum draft ready  ·  Ctrl+Shift+A plan  ·  Ctrl+Shift+K run both".into();
+        Ok(())
     }
     fn create_file(&mut self) -> io::Result<()> {
         let body = if self.use_template {
@@ -402,7 +432,9 @@ impl Studio {
         self.trace_panel.pause();
         self.view = match action {
             Action::Trace => View::Trace,
-            Action::Profile | Action::StaticProfile | Action::Explain => View::Complexity,
+            Action::Profile | Action::StaticProfile | Action::Explain | Action::Compare => {
+                View::Complexity
+            }
             Action::Interact | Action::ReplayInteraction => View::Interactive,
             _ => View::Editor,
         };
@@ -554,6 +586,7 @@ impl Studio {
             (Key::B, Action::Build),
             (Key::P, Action::Profile),
             (Key::A, Action::Explain),
+            (Key::K, Action::Compare),
             (Key::I, Action::Interact),
             (Key::L, Action::ReplayInteraction),
         ] {

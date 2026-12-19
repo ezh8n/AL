@@ -1,0 +1,62 @@
+{
+  "ezc_sha256": "990c7908be230508af03ea1de013c3009dcb2e51c6e02e509b6611c809402866",
+  "path_restricted": true,
+  "clean_vm": false,
+  "network_blocked": false,
+  "native": [
+    {
+      "source": "examples/functions/compose.ez",
+      "mode": "run",
+      "output": "10 4 81",
+      "compiler_from_run": "clang version 23.1.8 (https://github.com/llvm/llvm-project.git 8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3)",
+      "peak_bytes": 3330048,
+      "wall_us": 959065
+    },
+    {
+      "source": "examples/functions/outcomes.ez",
+      "mode": "run",
+      "output": "21 -1 zero divisor 42 21",
+      "compiler_from_run": "clang version 23.1.8 (https://github.com/llvm/llvm-project.git 8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3)",
+      "peak_bytes": 3334144,
+      "wall_us": 896945
+    },
+    {
+      "source": "examples/algorithm/history.ez",
+      "mode": "compare",
+      "output": "6 9 12",
+      "compiler_from_run": "clang version 23.1.8 (https://github.com/llvm/llvm-project.git 8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3)",
+      "peak_bytes": 3350528,
+      "wall_us": 915463,
+      "reference": "Direct",
+      "selected": "PersistentTree"
+    },
+    {
+      "source": "examples/algorithm/search.ez",
+      "mode": "run",
+      "output": "1 0 1",
+      "compiler_from_run": "clang version 23.1.8 (https://github.com/llvm/llvm-project.git 8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3)",
+      "peak_bytes": 3330048,
+      "wall_us": 1251027
+    },
+    {
+      "source": "examples/algorithm/range.ez",
+      "mode": "compare",
+      "output": "20",
+      "compiler_from_run": "clang version 23.1.8 (https://github.com/llvm/llvm-project.git 8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3)",
+      "peak_bytes": 3358720,
+      "wall_us": 910840,
+      "reference": "Direct",
+      "selected": "TwoFenwick"
+    },
+    {
+      "source": "examples/aop/backpack.ez",
+      "mode": "compare",
+      "output": "11",
+      "compiler_from_run": "clang version 23.1.8 (https://github.com/llvm/llvm-project.git 8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3)",
+      "peak_bytes": 3317760,
+      "wall_us": 1058208,
+      "reference": "reference",
+      "selected": "descending"
+    }
+  ]
+}

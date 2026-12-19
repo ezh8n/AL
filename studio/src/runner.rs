@@ -28,6 +28,7 @@ pub enum Action {
     Profile,
     StaticProfile,
     Explain,
+    Compare,
     Interact,
     ReplayInteraction,
     Doctor,
@@ -45,7 +46,8 @@ impl Action {
             Self::Trace => "trace",
             Self::Profile => "profile",
             Self::StaticProfile => "static profile",
-            Self::Explain => "explain",
+            Self::Explain => "plan",
+            Self::Compare => "compare",
             Self::Interact => "interact",
             Self::ReplayInteraction => "interaction replay",
             Self::Doctor => "doctor",
@@ -427,7 +429,7 @@ fn interactive_args(cmd: &mut Command, j: &Job, scratch: &Scratch, replay: bool)
 fn strategy_command(j: &Job, source: bool, reference: bool) -> io::Result<Command> {
     source_path(&j.root, &j.source, true)?;
     let mut cmd = compiler_command(j)?;
-    cmd.arg(if source { "emit" } else { "explain" })
+    cmd.arg(if source { "emit" } else { "plan" })
         .arg(&j.source)
         .arg(if source { "--release" } else { "--json" });
     if reference {
@@ -440,9 +442,77 @@ fn strategy_command(j: &Job, source: bool, reference: bool) -> io::Result<Comman
     Ok(cmd)
 }
 
-// The same isolated snapshot and optimizer flags feed all four requests.
+// A separate, explicit action runs both strategies. Never add an expected
+// answer or an oracle to this comparison of the two actual byte streams.
+fn compare_command(j: &Job, scratch: &Scratch) -> io::Result<Command> {
+    source_path(&j.root, &j.source, true)?;
+    let mut cmd = compiler_command(j)?;
+    cmd.arg("compare")
+        .arg(&j.source)
+        .args(["--json", "--input"])
+        .arg(scratch.data("compare.in", &j.input)?)
+        .args(["--output-bytes", "1048576"]);
+    if let Some(ms) = j.time_ms {
+        cmd.arg("--time-ms").arg(ms.to_string());
+    }
+    if let Some(mib) = j.memory_mib {
+        cmd.arg("--memory-mib").arg(mib.to_string());
+    }
+    if j.opt {
+        cmd.arg("--opt");
+    }
+    configure_cxx(&mut cmd, &j.cxx)?;
+    Ok(cmd)
+}
+
+fn comparison_report(
+    output: std::process::Output,
+    mut pair: crate::strategy::Comparison,
+) -> io::Result<Report> {
+    let diagnostic = String::from_utf8_lossy(&output.stderr);
+    let json: Value = serde_json::from_slice(&output.stdout)
+        .map_err(|e| io::Error::other(format!("Invalid ezc compare JSON: {e}\n{diagnostic}")))?;
+    let execution = crate::strategy::Execution::decode(&json, output.status.code())?;
+    let verdict = json["verdict"].as_str().unwrap_or_default().to_owned();
+    let mut messages = Vec::new();
+    for (side, data) in [
+        ("Comparison", &json),
+        ("Reference", &json["reference"]),
+        ("Selected", &json["selected"]),
+    ] {
+        if let Some(s) = data["stderr"].as_str().filter(|s| !s.is_empty()) {
+            messages.push(format!("{side}\n{s}"));
+        }
+    }
+    if !diagnostic.is_empty() {
+        messages.push(diagnostic.into_owned());
+    }
+    let mut report = Report {
+        status: format!("{verdict} (compare)"),
+        verdict,
+        stderr: messages.join("\n"),
+        json,
+        ..Default::default()
+    };
+    if let Some(execution) = execution {
+        report.stdout = execution.selected.stdout.clone();
+        pair.attach(execution)?;
+        report.comparison = Some(Box::new(pair));
+    } else if report.stderr.is_empty() {
+        report.stderr =
+            "The two runs did not both complete. Check the compiler and sample input.".into();
+    }
+    Ok(report)
+}
+
+// The same isolated snapshot and optimizer flags feed all requests.
 // A cancelled or failed command never publishes a half-finished comparison.
-fn compare_strategies(j: &Job, scratch: &Scratch, cancel: &AtomicBool) -> io::Result<Report> {
+fn compare_strategies(
+    j: &Job,
+    action: Action,
+    scratch: &Scratch,
+    cancel: &AtomicBool,
+) -> io::Result<Report> {
     use crate::strategy::{Comparison, Explanation, Listing, Version};
     let mut pair = Vec::with_capacity(2);
     for reference in [true, false] {
@@ -450,7 +520,7 @@ fn compare_strategies(j: &Job, scratch: &Scratch, cancel: &AtomicBool) -> io::Re
         for source in [false, true] {
             let cmd = strategy_command(j, source, reference)?;
             let Some(output) = process::run(cmd, &scratch.0, cancel)? else {
-                return Ok(cancelled(Action::Explain, false));
+                return Ok(cancelled(action, false));
             };
             if !output.status.success() {
                 let verdict = if output.status.code() == Some(1) {
@@ -458,7 +528,7 @@ fn compare_strategies(j: &Job, scratch: &Scratch, cancel: &AtomicBool) -> io::Re
                 } else {
                     "TOOL_ERROR"
                 };
-                let stage = if source { "emit" } else { "explain" };
+                let stage = if source { "emit" } else { "plan" };
                 return Ok(Report {
                     status: format!("{verdict} ({stage})"),
                     verdict: verdict.into(),
@@ -474,10 +544,18 @@ fn compare_strategies(j: &Job, scratch: &Scratch, cancel: &AtomicBool) -> io::Re
     }
     let selected = pair.pop().unwrap();
     let reference = pair.pop().unwrap();
+    let pair = Comparison::new(reference, selected, j.opt);
+    if action == Action::Compare {
+        let cmd = compare_command(j, scratch)?;
+        let Some(output) = process::run(cmd, &scratch.0, cancel)? else {
+            return Ok(cancelled(action, false));
+        };
+        return comparison_report(output, pair);
+    }
     Ok(Report {
         status: "OK (strategy comparison)".into(),
         verdict: "OK".into(),
-        comparison: Some(Box::new(Comparison::new(reference, selected, j.opt))),
+        comparison: Some(Box::new(pair)),
         ..Default::default()
     })
 }
@@ -753,6 +831,7 @@ pub fn execute(j: Job, action: Action, cancel: Arc<AtomicBool>) -> io::Result<Re
         | Action::Profile
         | Action::StaticProfile
         | Action::Explain
+        | Action::Compare
         | Action::Interact
         | Action::ReplayInteraction => false,
         _ => j.debug,
@@ -761,8 +840,8 @@ pub fn execute(j: Job, action: Action, cancel: Arc<AtomicBool>) -> io::Result<Re
         return Ok(cancelled(action, debug));
     }
     let scratch = Scratch::create(&j.root)?;
-    if action == Action::Explain {
-        return compare_strategies(&j, &scratch, &cancel);
+    if matches!(action, Action::Explain | Action::Compare) {
+        return compare_strategies(&j, action, &scratch, &cancel);
     }
     let Request {
         cmd,
@@ -919,7 +998,7 @@ mod tests {
                     .map(|s| s.to_str().unwrap())
                     .collect::<Vec<_>>();
                 let mut expected = vec![
-                    if source { "emit" } else { "explain" },
+                    if source { "emit" } else { "plan" },
                     "main.ez",
                     if source { "--release" } else { "--json" },
                 ];
@@ -952,6 +1031,87 @@ mod tests {
         let failed = execute(job, Action::Explain, Arc::default()).unwrap();
         assert_eq!(failed.verdict, "CE");
         assert!(failed.comparison.is_none() && failed.stderr.contains("ez:1:"));
+    }
+
+    #[test]
+    fn compare_forwards_limits_and_sample_only() {
+        let (_outer, mut job) = fixture();
+        let scratch = Scratch::create(&job.root).unwrap();
+        job.input = "3 한글\n".into();
+        job.cxx = "compiler with spaces".into();
+        job.opt = true;
+        job.time_ms = Some(1234);
+        job.memory_mib = Some(96);
+        job.oracle = Some("ignored.cpp".into());
+        let cmd = compare_command(&job, &scratch).unwrap();
+        let args = cmd
+            .get_args()
+            .map(|arg| arg.to_str().unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(&args[..4], ["compare", "main.ez", "--json", "--input"]);
+        assert_eq!(
+            fs::read_to_string(job.root.join(args[4])).unwrap(),
+            job.input
+        );
+        assert_eq!(
+            &args[5..],
+            [
+                "--output-bytes",
+                "1048576",
+                "--time-ms",
+                "1234",
+                "--memory-mib",
+                "96",
+                "--opt",
+                "--cxx",
+                "compiler with spaces"
+            ]
+        );
+        job.source = "answer.cpp".into();
+        assert!(compare_command(&job, &scratch).is_err());
+        let cancelled = execute(job, Action::Compare, Arc::new(AtomicBool::new(true))).unwrap();
+        assert_eq!(cancelled.verdict, "CANCELLED");
+        assert!(cancelled.comparison.is_none());
+    }
+
+    #[test]
+    #[ignore = "set EZ_M5_EZC to a compiler with plan and compare"]
+    fn native_range_plan_and_sample() {
+        let (_outer, mut job) = fixture();
+        job.compiler = std::env::var("EZ_M5_EZC").unwrap();
+        job.cxx = std::env::var("CXX").unwrap_or_default();
+        fs::write(job.root.join("main.ez"), crate::strategy::RANGE_EXAMPLE).unwrap();
+        let planned = execute(job.clone(), Action::Explain, Arc::default()).unwrap();
+        assert_eq!(planned.verdict, "OK", "{planned:?}");
+        let pair = planned.comparison.unwrap();
+        assert!(pair.execution.is_none() && pair.first_change.is_some());
+        assert_eq!(pair.reference.analysis.algorithms[0].selected, "Direct");
+        let selected = &pair.selected.analysis;
+        let a = &selected.algorithms[0];
+        assert_eq!(a.name, "RangeSum");
+        assert_eq!(a.instance, "data");
+        assert_eq!(a.selected, "TwoFenwick");
+        assert!(a
+            .candidates
+            .iter()
+            .any(|c| !c.eligible && c.name == "PrefixSum"));
+        assert_eq!(selected.costs.len(), 3);
+        assert!(selected
+            .costs
+            .iter()
+            .all(|c| c.status == "PROVEN_WITHIN_BOUND"));
+        job.opt = true;
+        job.time_ms = Some(5000);
+        job.memory_mib = Some(256);
+        job.input = crate::strategy::RANGE_INPUT.into();
+        job.expected = Some("Intentionally wrong expected answer".into());
+        let report = execute(job, Action::Compare, Arc::default()).unwrap();
+        assert_eq!(report.verdict, "AC", "{report:?}");
+        let pair = report.comparison.unwrap();
+        assert!(pair.opt);
+        let result = pair.execution.unwrap();
+        assert_eq!(result.reference.stdout.trim(), "20");
+        assert_eq!(result.selected.stdout, result.reference.stdout);
     }
 
     #[test]

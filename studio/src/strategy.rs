@@ -4,6 +4,11 @@ use crate::analysis::Decision;
 use crate::{egui, RichText, ALERT, BLUE, INK, MINT, SOFT};
 use serde::Deserialize;
 use std::io;
+mod plan;
+pub use plan::Execution;
+
+pub const RANGE_EXAMPLE: &str = include_str!("../../examples/algorithm/range.ez");
+pub const RANGE_INPUT: &str = "3 1 1\n1 2 3\n1 1 2 7\n2 1 3\n";
 
 // Keep the prefix demand in an unconditional binding. A nested print expression
 // alone does not qualify for this transformation.
@@ -31,6 +36,12 @@ pub struct Explanation {
     pub scope: String,
     pub aggregates: Vec<Aggregate>,
     pub dp: Vec<Decision>,
+    pub algorithms: Vec<plan::Algorithm>,
+    pub costs: Vec<plan::Cost>,
+    #[serde(default)]
+    pub input_widths: Vec<plan::Width>,
+    #[serde(default)]
+    pub diagnostics: Vec<plan::Diagnostic>,
 }
 
 impl Explanation {
@@ -40,6 +51,16 @@ impl Explanation {
             || result.time.is_empty()
             || result.extra_space.is_empty()
             || result.default_int.is_empty()
+            || result.algorithms.iter().any(|a| !a.valid())
+            || result.costs.iter().any(|c| !c.valid())
+            || result
+                .diagnostics
+                .iter()
+                .any(|d| d.line == 0 || d.reason.trim().is_empty())
+            || result
+                .input_widths
+                .iter()
+                .any(|w| w.field.is_empty() || w.storage.is_empty() || w.arithmetic.is_empty())
             || result.aggregates.iter().any(|a| {
                 a.operation.is_empty()
                     || a.line == 0
@@ -59,6 +80,19 @@ impl Explanation {
             ));
         }
         Ok(result)
+    }
+    fn strategy_label(&self, fallback: &str) -> String {
+        let mut choices = self
+            .algorithms
+            .iter()
+            .map(|d| d.selected.as_str())
+            .chain(self.dp.iter().map(|d| d.selected.as_str()))
+            .chain(self.aggregates.iter().map(|d| d.selected.as_str()))
+            .collect::<Vec<_>>();
+        if choices.is_empty() {
+            choices.push(fallback);
+        }
+        choices.join(", ")
     }
 }
 
@@ -107,6 +141,7 @@ pub struct Comparison {
     pub selected: Version,
     pub first_change: Option<usize>,
     pub opt: bool,
+    pub execution: Option<Execution>,
 }
 impl Comparison {
     pub fn new(reference: Version, selected: Version, opt: bool) -> Self {
@@ -117,7 +152,21 @@ impl Comparison {
             selected,
             first_change,
             opt,
+            execution: None,
         }
+    }
+
+    pub fn attach(&mut self, execution: Execution) -> io::Result<()> {
+        if execution.reference.strategy != self.reference.analysis.strategy_label("reference")
+            || execution.selected.strategy != self.selected.analysis.strategy_label("source")
+        {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "Compared strategies differ from the displayed plan",
+            ));
+        }
+        self.execution = Some(execution);
+        Ok(())
     }
 }
 
@@ -156,7 +205,27 @@ fn overview(ui: &mut egui::Ui, title: &str, v: &Version, jump: &mut Option<usize
                 ui.separator();
                 ui.small(format!("int = {}", a.default_int));
             });
-            if a.aggregates.is_empty() && a.dp.is_empty() {
+            for algorithm in &a.algorithms {
+                ui.horizontal_wrapped(|ui| {
+                    if ui
+                        .small_button(format!("L{}", algorithm.line))
+                        .on_hover_text("Go to source line")
+                        .clicked()
+                    {
+                        *jump = Some(algorithm.line as usize);
+                    }
+                    ui.monospace(&algorithm.instance);
+                    ui.colored_label(MINT, &algorithm.selected);
+                });
+                ui.label(&algorithm.reason);
+            }
+            for w in &a.input_widths {
+                ui.monospace(format!(
+                    "{}  ·  storage {}  ·  arithmetic {}",
+                    w.field, w.storage, w.arithmetic
+                ));
+            }
+            if a.aggregates.is_empty() && a.dp.is_empty() && a.algorithms.is_empty() {
                 ui.label("No strategy decisions reported.");
             }
             for (line, at, what, requested, selected, reason, cost) in a
@@ -222,16 +291,41 @@ pub fn show(ui: &mut egui::Ui, comparison: &Comparison) -> Option<usize> {
         } else {
             "Release"
         });
-        ui.small("Static analysis · no execution");
+        if comparison.execution.is_none() {
+            ui.small("Static analysis · no execution");
+        }
     });
+    if let Some(execution) = &comparison.execution {
+        execution.show(ui);
+    }
+    let selected = &versions[1].analysis;
+    plan::algorithms(ui, &selected.algorithms, &mut jump);
+    plan::costs(ui, "Source cost declarations", &selected.costs, &mut jump);
+    plan::diagnostics(ui, &selected.diagnostics, &mut jump);
+    let reference = &versions[0].analysis;
+    if !reference.costs.is_empty() || !reference.algorithms.is_empty() {
+        ui.collapsing("Reference candidates and cost checks", |ui| {
+            plan::algorithms(ui, &reference.algorithms, &mut jump);
+            plan::costs(
+                ui,
+                "Reference cost declarations",
+                &reference.costs,
+                &mut jump,
+            );
+            plan::diagnostics(ui, &reference.diagnostics, &mut jump);
+        });
+        ui.separator();
+    }
     ui.columns(2, |cols| {
         overview(&mut cols[0], "Reference", versions[0], &mut jump);
         overview(&mut cols[1], "Source strategy", versions[1], &mut jump);
     });
-    if versions[0].analysis.scope == versions[1].analysis.scope {
+    if versions[0].analysis.scope == versions[1].analysis.scope
+        && versions.iter().any(|v| !v.analysis.time.eq_ignore_ascii_case("unknown"))
+    {
         ui.small(&versions[1].analysis.scope);
     }
-    ui.small("Reference disables prefix replacement and fusion. UNKNOWN means no whole-program bound was proved.");
+    ui.small("Reference uses Direct for range operations and disables prefix replacement and fusion. UNKNOWN means no whole-program bound was proved.");
     ui.add_space(6.);
     let mut seek = None;
     ui.horizontal_wrapped(|ui| {
@@ -298,13 +392,16 @@ pub fn show(ui: &mut egui::Ui, comparison: &Comparison) -> Option<usize> {
 }
 
 #[cfg(test)]
-mod tests {
+mod tests;
+
+#[cfg(test)]
+mod listing_tests {
     use super::*;
     use serde_json::json;
     #[test]
     fn rejects_inconsistent_metadata_and_preserves_unknown_costs() {
         let mut raw = json!({"version":1,"time":"UNKNOWN","extra_space":"UNKNOWN","default_int":"i64",
-            "fused_loops":0,"scope":"bytes","dp":[],"aggregates":[{"operation":"count","line":2,
+            "fused_loops":0,"scope":"bytes","dp":[],"algorithms":[],"costs":[],"aggregates":[{"operation":"count","line":2,
             "column":3,"requested":"auto","selected":"reference","reason":"mutation",
             "time":"O(N^2)","extra_space":"O(1)"}]});
         let decoded = Explanation::decode(raw.to_string().as_bytes()).unwrap();

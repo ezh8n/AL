@@ -223,8 +223,8 @@ impl Editor {
             if let Some((line, caret)) = self.library.show(ui.ctx(), text) {
                 self.nonce += 1;
                 self.jump(line);
-                self.completion_caret = Some(caret);
-                return true;
+                self.completion_caret = caret;
+                return changed || caret.is_some();
             }
         }
         changed

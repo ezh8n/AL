@@ -19,6 +19,7 @@ struct Item {
     module: Option<&'static str>,
     symbol: String,
     notes: String,
+    definition: Option<usize>,
 }
 #[path = "completion.rs"]
 mod completion;
@@ -37,6 +38,7 @@ fn items() -> &'static [Item] {
                 module,
                 symbol: String::new(),
                 notes: String::new(),
+                definition: None,
             });
             if module.is_none() {
                 continue;
@@ -77,6 +79,7 @@ fn items() -> &'static [Item] {
                     module,
                     symbol: symbol.to_owned(),
                     notes,
+                    definition: None,
                 });
             }
         }
@@ -160,7 +163,12 @@ impl Browser {
             self.selected = 0;
         }
     }
-    pub fn show(&mut self, ctx: &egui::Context, text: &mut String) -> Option<(usize, usize)> {
+    // Navigation returns no edit caret and must not invalidate a saved plan.
+    pub fn show(
+        &mut self,
+        ctx: &egui::Context,
+        text: &mut String,
+    ) -> Option<(usize, Option<usize>)> {
         if !self.open {
             return None;
         }
@@ -247,7 +255,7 @@ impl Browser {
                 );
                 let item = matches[self.selected];
                 ui.separator();
-                ui.horizontal(|ui| {
+                ui.horizontal_wrapped(|ui| {
                     if item.module.is_some() || !item.symbol.is_empty() {
                         let label = if item.module.is_none() {
                             "Complete symbol"
@@ -257,7 +265,8 @@ impl Browser {
                             "Complete & import"
                         };
                         if ui.button(label).clicked() || confirm {
-                            edit = Some(insert(text, self.cursor, item));
+                            let (line, caret) = insert(text, self.cursor, item);
+                            edit = Some((line, Some(caret)));
                         }
                     } else if ui
                         .add_enabled(text.is_empty(), egui::Button::new("Load in empty editor"))
@@ -265,7 +274,16 @@ impl Browser {
                         .clicked()
                     {
                         text.push_str(&item.source);
-                        edit = Some((1, 0));
+                        edit = Some((1, Some(0)));
+                    }
+                    if let Some(line) = item.definition {
+                        if ui
+                            .button(format!("Go to L{line}"))
+                            .on_hover_text("First indexed declaration in this file")
+                            .clicked()
+                        {
+                            edit = Some((line, None));
+                        }
                     }
                     if ui.button("Copy source").clicked() {
                         ui.ctx().copy_text(item.source.to_owned());

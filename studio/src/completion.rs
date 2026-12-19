@@ -10,6 +10,7 @@ fn symbol(label: String, token: &str, source: &str, notes: &str) -> Item {
         source: source.to_owned(),
         module: None,
         notes: notes.to_owned(),
+        definition: None,
     }
 }
 
@@ -50,6 +51,8 @@ pub(super) fn language() -> Vec<Item> {
         ("max","max(term for x in range)","print max(i*i for i in 2..=5)"),
         ("slice","slice(array, start, end)","a: int[5] = 2\nprint sum(x for x in slice(a,1,4))"),
         ("strategy","strategy auto · prefix · reference",crate::strategy::EXAMPLE),
+        ("algorithm","algorithm RangeSum · state · cost · verify",crate::strategy::RANGE_EXAMPLE),
+        ("collection","collection data = RangeSum(a) using auto",crate::strategy::RANGE_EXAMPLE),
         ("with","with location = value","visited: int[3] = 0\nwith visited[2] = 1:\n    print visited[2]\nprint visited[2]"),
         ("rollback","with rollback(dsu)","d: dsu[3]\nwith rollback(d):\n    unite(d,0,1)\n    print same(d,0,1)\nprint same(d,0,1)"),
     ] {
@@ -84,6 +87,10 @@ pub(super) fn language() -> Vec<Item> {
         (
             "State restoration & rollback",
             include_str!("../../examples/m11/search.ez"),
+        ),
+        (
+            "RangeSum · Direct and TwoFenwick",
+            crate::strategy::RANGE_EXAMPLE,
         ),
     ] {
         items.push(symbol(
@@ -125,12 +132,14 @@ pub(super) fn local(text: &str) -> Vec<Item> {
                     } else {
                         token
                     };
-                    result.push(symbol(
+                    let mut item = symbol(
                         format!("Local    {heading}  ·  L{}", i + 1),
                         token,
                         line,
                         "Active file · source declaration, scope checked on compile",
-                    ));
+                    );
+                    item.definition = Some(i + 1);
+                    result.push(item);
                 }
             }
         };
@@ -146,6 +155,14 @@ pub(super) fn local(text: &str) -> Vec<Item> {
             }
         } else if let Some(rest) = line.strip_prefix("struct ") {
             add(rest, "struct");
+        } else if let Some(rest) = line.strip_prefix("algorithm ") {
+            add(rest, "algorithm");
+        } else if let Some(rest) = line.strip_prefix("collection ") {
+            add(rest, "collection");
+        } else if let Some(rest) = line.strip_prefix("strategy ") {
+            if rest.contains(" for ") {
+                add(rest, "strategy");
+            }
         } else if let Some(rest) = line.strip_prefix("read ") {
             for name in rest.split(':').next().unwrap_or_default().split(',') {
                 add(name, "read");
@@ -185,12 +202,30 @@ mod tests {
     fn builtin_completion_does_not_add_imports() {
         let entries = language();
         for token in [
-            "Vector", "Map", "i128", "count", "with", "rollback", "strategy",
+            "Vector",
+            "Map",
+            "i128",
+            "count",
+            "with",
+            "rollback",
+            "strategy",
+            "algorithm",
+            "collection",
         ] {
             let item = entries.iter().find(|v| v.symbol == token).unwrap();
             let mut text = token[..2].to_owned();
             super::super::insert(&mut text, 2, item);
             assert_eq!(text, token);
+        }
+    }
+
+    #[test]
+    fn range_example_exposes_algorithm_instance_and_named_strategy() {
+        let index = local(crate::strategy::RANGE_EXAMPLE);
+        for (name, line) in [("RangeSum", 1), ("data", 15), ("Fast", 10)] {
+            assert!(index
+                .iter()
+                .any(|item| item.symbol == name && item.definition == Some(line)));
         }
     }
 

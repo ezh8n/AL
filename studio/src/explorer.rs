@@ -386,8 +386,16 @@ impl Studio {
                 if ui.add_enabled(ready, egui::Button::new("Static only")).on_hover_text("Analyze without running the program").clicked() {
                     action = Some(Action::StaticProfile);
                 }
-                if ui.add_enabled(ready, egui::Button::new("Explain & compare")).on_hover_text("Ctrl+Shift+A · Compare strategies and generated C++ without execution").clicked() {
+                if ui.add_enabled(ready, egui::Button::new("Plan")).on_hover_text("Ctrl+Shift+A · Explain and compare strategies and generated C++ without execution").clicked() {
                     action = Some(Action::Explain);
+                }
+                if ui.add_enabled(ready, egui::Button::new("Run both")).on_hover_text("Ctrl+Shift+K · Run the reference and selected strategy on this sample").clicked() {
+                    action = Some(Action::Compare);
+                }
+                if ui.add_enabled(self.task.is_none(), egui::Button::new("New RangeSum demo")).on_hover_text("Open an unsaved example and add its sample. Existing files and samples are kept.").clicked() {
+                    if let Err(e)=self.range_example() {
+                        self.note=e.to_string();
+                    }
                 }
                 let sample = &self.cfg.samples[self.cfg.selected].input;
                 ui.small(format!("Input   {}", sample.lines().next().unwrap_or("").chars().take(56).collect::<String>()));
@@ -396,6 +404,9 @@ impl Studio {
             if let Some(action) = action { self.start(ui.ctx(), action, false); }
             ui.separator();
             if let Some(pair) = &self.result.comparison {
+                if !self.result.stderr.is_empty() {
+                    ui.collapsing("Run diagnostics", |ui| {ui.monospace(&self.result.stderr);});
+                }
                 if let Some(line)=strategy::show(ui,pair){
                     self.view=View::Editor;
                     self.edit.jump(line);
@@ -408,7 +419,8 @@ impl Studio {
                 ui.colored_label(ALERT,&self.result.status);
                 ui.monospace(&self.result.stderr);
             } else {
-                ui.label("Measure one input, inspect static bounds or compare generated C++ and compiler decisions.");
+                ui.label("Plan shows the compiler's decisions and generated C++ without running the solution.");
+                ui.label("Run both compares the reference and selected outputs on the current sample.");
                 ui.small("Edit inputs under Editor → Samples. Use Verify to set time and memory limits.");
             }
         });

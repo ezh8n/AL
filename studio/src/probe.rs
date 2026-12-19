@@ -188,7 +188,7 @@ impl Probe {
     }
     // Only the synthetic workspace is captured, never the user's desktop.
     pub fn capture_frame(&self, ctx: &egui::Context) {
-        if matches!(self.phase, 31 | 39 | 42 | 62 | 69 | 71 | 73 | 76) {
+        if matches!(self.phase, 31 | 39 | 42 | 62 | 69 | 71 | 73 | 76 | 82 | 84) {
             ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(Default::default()));
         }
     }
@@ -214,7 +214,7 @@ impl Probe {
     }
     fn record(&mut self, line: &str) {
         self.events.push(format!("{} {}", self.phase, line));
-        let log = if self.phase >= 80 {
+        let log = if self.phase == 80 {
             "restart.log"
         } else {
             "steps.log"
@@ -701,13 +701,62 @@ impl Probe {
             77 => {
                 assert_eq!(app.ws.active().unwrap().text, "values: Vector");
                 self.record("Ctrl+Space · Vector completion and inline example");
+                let previous = app.cfg.samples[0].input.clone();
+                app.range_example().unwrap();
+                let demo = app.ws.active().unwrap();
+                assert!(demo.dirty() && !app.ws.root.join(&demo.path).exists());
+                assert_eq!(app.cfg.samples[0].input, previous);
+                assert_eq!(
+                    app.cfg.samples[app.cfg.selected].input,
+                    strategy::RANGE_INPUT
+                );
+                key(raw, Key::A, ctrl | Modifiers::SHIFT);
+                self.phase = 81;
+                return;
+            }
+            80 => {
+                assert!(app.case.reduced.contains("-1"));
                 self.record("PASS");
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                 self.phase = 99;
                 return;
             }
-            80 => {
-                assert!(app.case.reduced.contains("-1"));
+            81 => {
+                self.expect(app, "OK");
+                let pair = app.result.comparison.as_ref().unwrap();
+                assert!(app.view == View::Complexity && pair.execution.is_none());
+                assert_eq!(pair.reference.analysis.algorithms[0].selected, "Direct");
+                let a = &pair.selected.analysis.algorithms[0];
+                assert_eq!(a.selected, "TwoFenwick");
+                assert!(a.candidates.iter().any(|c| !c.eligible));
+                assert_eq!(pair.selected.analysis.costs.len(), 3);
+                assert!(pair.first_change.is_some());
+                self.record("RangeSum plan · Direct and TwoFenwick · costs and evidence");
+            }
+            82 => {
+                if !self.screenshot(raw, "algorithm-plan.png") {
+                    return;
+                }
+                key(raw, Key::K, ctrl | Modifiers::SHIFT);
+            }
+            83 => {
+                self.expect(app, "AC");
+                let run = app
+                    .result
+                    .comparison
+                    .as_ref()
+                    .unwrap()
+                    .execution
+                    .as_ref()
+                    .unwrap();
+                assert_eq!(run.reference.stdout.trim(), "20");
+                assert_eq!(run.selected.stdout, run.reference.stdout);
+                self.record("RangeSum compare · one sample · both outputs 20");
+            }
+            84 => {
+                if !self.screenshot(raw, "algorithm-compare.png") {
+                    return;
+                }
                 self.record("PASS");
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                 self.phase = 99;
