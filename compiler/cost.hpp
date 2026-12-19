@@ -26,7 +26,7 @@ inline Metric operation(const ir::Expr &x) {
     using O = ir::Op;
     const auto &n = x.text;
     if (x.op == O::Index) return Accesses;
-    if (x.op == O::Unary && n == "-") return Arithmetic;
+    if (x.op == O::Unary && (n == "-" || n == "+")) return Arithmetic;
     if (x.op == O::Binary && n != "&&" && n != "||")
         return x.type == Type::Bool ? Comparisons : Arithmetic;
     if (x.op != O::Builtin) return Count;
@@ -249,7 +249,9 @@ inline Totals read(const std::filesystem::path &path) {
         throw std::runtime_error("missing cost v1 record");
     for (auto &entry : result.data) {
         U value;
-        if (!(in >> value)) throw std::runtime_error("incomplete cost record");
+        in >> std::ws;
+        if (in.peek() < '0' || in.peek() > '9' || !(in >> value))
+            throw std::runtime_error("incomplete cost record");
         entry = value;
     }
     if (!(in >> end) || end != "END" || (in >> magic)) throw std::runtime_error("invalid cost record");

@@ -55,6 +55,7 @@ if x == 0 or step(x) < 0:
 else:
     print x * x * x
 """, b"0", ["1"], {"integer_ops": (3, 0), "comparisons": (4, 2)})
+    exact("print +1", b"", ["1"], {"integer_ops": (1, 1)})
     exact("print 2 + 3", b"", ["5"], {}, "--opt")
     exact("""x = 0
 while x < 2:
