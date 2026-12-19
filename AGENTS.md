@@ -1,6 +1,6 @@
 # ez 개발 규칙
 
-현재 기준은 **ez 0.6.0 · M5**다. 언어 이름은 ez, 소스 확장자는 `.ez`, 컴파일러는 `ezc`, Windows 앱은 ez Studio다. 예전 확장자의 자동 인식·변환·실행은 지원하지 않는다. 독립 C++20 소스와 헤더는 [연동 규칙](docs/CPP_INTEGRATION.md)을 따른다. 다음 단계는 [M6 계약과 상태 추적](docs/HANDOFF.md)이다.
+현재 기준은 **ez 0.7.0 · M6**다. 언어 이름은 ez, 소스 확장자는 `.ez`, 컴파일러는 `ezc`, Windows 앱은 ez Studio다. 예전 확장자의 자동 인식·변환·실행은 지원하지 않는다. 독립 C++20 소스와 헤더는 [연동 규칙](docs/CPP_INTEGRATION.md)을 따른다. 다음 단계는 [M7 비용 분석과 인터랙티브 실행](docs/HANDOFF.md)이다.
 
 M1 이후에는 [IR 계약](docs/IR_DESIGN.md), [백엔드](docs/BACKENDS.md), [최적화](docs/OPTIMIZATION.md)를 함께 확인한다. 파서는 C++을 만들지 않는다. 타입과 심벌은 HIR에서 확정하며 IR은 C++ 이름과 분리한다. 새 연산에는 음성 진단, 두 프로필, 독립 기대값 및 IR 대조 검사를 추가한다. 부호 있는 오버플로와 범위 밖 접근을 C++의 정의되지 않은 동작으로 넘기지 않는다. 오프라인 AOT 경로에 필수 VM·GC·LLVM·JIT를 넣지 않는다.
 
@@ -29,7 +29,7 @@ M4 이후 [상호운용](docs/CPP_INTEGRATION.md)과 [자료구조](docs/STDLIB.
 ## 검증과 경계
 
 - Windows 우선, Linux GCC/Clang 회귀, macOS 후속이다. 빌드 명령은 [README](README.md)를 따른다. `make test`와 `make test-cross` 또는 대응 Python 명령을 둘 다 실행한다. Rust 변경은 `cargo check --workspace --locked`와 `cargo test --workspace --locked` 후 `EZ_M5_EZC`로 실제 엔진 연동 검사도 실행한다. 의존성 캐시를 준비한 Windows에서 `.\benchmarks\m5_gui.ps1 -Ezc build/ezc.exe -Offline`으로 편집·실행·재시작과 지연을 확인한다.
-- M6의 [계약과 추적](docs/VERIFICATION.md)은 제안 단계다. 정적 증명·런타임 검사·유한 테스트의 근거를 구분한다. 추적을 추가할 때는 기록 한도와 잘림을 확인하고, Release 제출본에 추적 코드와 버퍼가 남지 않는지 검사한다.
+- [M6 계약](docs/CONTRACTS.md)과 [추적 v1](docs/TRACE.md)은 구현 기준이다. 정적 증명·런타임 검사·유한 테스트의 근거를 구분한다. 관측점 이름·키·출현 순서, 접두사 잘림·중단, 복원과 재합류를 검사한다. Release의 IR과 제출본에 이벤트·버퍼가 없어야 한다. [계측 비용](benchmarks/m6_trace.py)을 바꿀 때에는 같은 입력의 독립 기대값으로 재측정한다. 형식 변경은 버전과 이전 로그 처리 정책을 함께 명시한다.
 - Debug 전용 단언과 두 프로필의 필수 검사를 구분한다. 유효한 입력과 연산에서 두 프로필 결과를 대조한다. 유한 실험은 증명이 아니다. 비용·메모리·온라인 AC·지원 OS는 관측 근거를 붙인다.
 - 심벌·도메인·순회 범위를 바꾸면 기존 접근 증거를 폐기하고 다시 분석한다. [Release 의존성 검사](tests/test_release.py)의 목록은 실제 필요한 도우미와 헤더를 확인한 뒤 변경한다. [M1 측정](docs/BENCHMARKS.md)의 입력·버전·실행 순서와 결과 검사 기록을 보존한다.
 - [검증](docs/VERIFICATION.md)과 [C++ 연동](docs/CPP_INTEGRATION.md)의 프로세스 경계를 지킨다. 로컬에서 신뢰하는 코드만 자식 프로세스로 실행한다. 직접 자식의 시간·출력 제한은 격리 보장이 없다. CLI가 GUI 없이 작동하게 한다. JIT는 선택 기능이다.

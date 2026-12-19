@@ -1,8 +1,8 @@
 # ez
 
-**ez 0.6.0**은 알고리즘 문제의 입력 조건을 정의하고, 풀이를 검증하고, C++20 제출 파일을 만드는 언어와 개발 도구다. ez 소스의 확장자는 `.ez`만 지원한다. 컴파일러 `ezc`와 Windows용 **ez Studio**에서 순수 ez, 독립 C++20, 두 언어를 혼합한 풀이를 실행할 수 있다.
+**ez 0.7.0**은 알고리즘 문제의 입력 조건을 정의하고, 풀이를 검증하고, C++20 제출 파일을 만드는 언어와 개발 도구다. ez 소스의 확장자는 `.ez`만 지원한다. 컴파일러 `ezc`와 Windows용 **ez Studio**에서 순수 ez, 독립 C++20, 두 언어를 혼합한 풀이를 실행할 수 있다.
 
-한 작업 공간에서 샘플을 검사하고, 정답기와 출력이 달라지는 입력을 찾아 줄이고, 수정한 풀이로 반례를 재생한다. 입력 검증·생성, 명목 도메인, 다차원 배열, DSU·Fenwick Tree·Segment Tree를 지원한다. [다음 단계인 M6](docs/HANDOFF.md)에서는 알고리즘 계약과 실행 상태 추적을 다룬다.
+한 작업 공간에서 샘플을 검사하고, 정답기와 출력이 달라지는 입력을 찾아 줄이고, 수정한 풀이로 반례를 재생한다. 입력 검증·생성, 명목 도메인, 다차원 배열, DSU·Fenwick Tree·Segment Tree를 지원한다. [알고리즘 계약](docs/CONTRACTS.md)을 검사하고 [두 풀이의 상태](docs/TRACE.md)를 나란히 재생할 수 있다.
 
 [현재 동작과 미완료 항목](docs/STATUS.md) · [설계 목표](docs/VISION.md) · [로드맵](docs/ROADMAP.md) · [실행 기록](docs/TEST_REPORT.md)
 
@@ -30,6 +30,23 @@ printf '5\n1 2 3 4 5\n' | build/sum
 make test
 make test-cross
 ```
+
+## 최종 답이 같은 두 풀이의 첫 차이 찾기
+
+```powershell
+.\build\ezc.exe check examples/m6/prefix.ez --contracts
+.\build\ezc.exe trace examples/m6/prefix.ez --input examples/m6/rejoin.in
+```
+
+Studio에서 `examples/m6` 폴더를 열고 `prefix.ez`를 선택한다. **Samples** 입력에 `3 -2 3 -4`를 넣는다. **Trace**에서 B로 `buggy.ez`를 선택하고 **F10**으로 두 풀이를 실행한다. **F11**은 첫 차이, **Rejoin**은 이후 처음 다시 같은 값이 나온 지점이다. 최종 답은 둘 다 3이다.
+
+|처리한 원소|정상 풀이의 최선 합|빈 구간을 허용한 풀이|
+|---|---:|---:|
+|−2|−2|0|
+|−2, 3|3|3|
+|−2, 3, −4|3|3|
+
+추적은 `track`으로 지정한 셀과 `observe`로 표시한 값에 한정된다. 기본 예산은 1만 이벤트다. [화면 사용법](docs/IDE_DESIGN.md) · [검사 근거](docs/CONTRACTS.md) · [측정 결과](docs/BENCHMARKS.md) · [다음 단계 M7](docs/HANDOFF.md)
 
 ## Windows에서 ez Studio 시작하기
 
@@ -210,7 +227,7 @@ python tools/stress.py --candidate build/buggy.exe --oracle examples/stress_demo
 cargo check --workspace --locked
 cargo test --workspace --locked
 $env:EZ_M5_EZC = (Resolve-Path .\build\ezc.exe).Path
-cargo test --locked -p ez-studio runner::tests::native_engine_sample_and_export -- --ignored
+cargo test --locked -p ez-studio -- --ignored
 .\benchmarks\m5_gui.ps1 -Ezc build/ezc.exe -Offline
 ```
 

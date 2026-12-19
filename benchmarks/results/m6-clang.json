@@ -1,0 +1,542 @@
+{
+  "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Core(TM) Ultra 5 125H",
+  "cores": 18,
+  "memory": "MemTotal:       16165660 kB",
+  "python": "3.12.3",
+  "ezc": "ezc 0.7.0",
+  "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+  "ezc_sha256": "54e83c31cdc2da23cf48b558a96db592db5afc9c618ceab74800120257949c16",
+  "script_sha256": "22cd5e90f57ab6ea2cea3f7f155be5a332a6c485938bc7db67d51416da5525d1",
+  "flags": [
+    "-std=c++20",
+    "-O2"
+  ],
+  "source_sha256": "6cc6cc35db17f4bf47173878361ccbb418f73986d9ec0aafe56092d434cad47e",
+  "n": 50000,
+  "seed": 611,
+  "stdin_sha256": "fa3d20513b7ffcb26ae66e72c2e681ec4ad11891c80e5cf0bbdf5dcbf0905d9e",
+  "stdout_sha256": "4d7ca8c50a07d47a01130b3882d1fb54325e6b7e93b83d845bac5d3887e499ea",
+  "answer": 112367,
+  "warmups": 2,
+  "trials": 11,
+  "events": 100000,
+  "logs": {
+    "trace": {
+      "bytes": 2401245,
+      "sha256": "f44818b8bb5ad383863bce12367f69bd9eda3f814986d9cd28dd01d265a2d690"
+    },
+    "budget0": {
+      "bytes": 277,
+      "sha256": "0d59ae4cb5a121b891ba0ae390fd5b79839e30138e645db499b26422bb15b67d"
+    }
+  },
+  "builds": {
+    "release": {
+      "source_bytes": 3001,
+      "source_sha256": "3c5acb5b5156c1f7fa262d6d55264ffd6f9acdf7e020371dd3c92b856253e365",
+      "binary_bytes": 17784,
+      "binary_sha256": "781b3e6cdcd8ebe646638593c110c002a3c4c0be703e6f685f159567ce4e7f42"
+    },
+    "contracts": {
+      "source_bytes": 5257,
+      "source_sha256": "b966c4d22f227a198b8514204009d20ad18f4ca64566b4258f316e01c1c385fc",
+      "binary_bytes": 18720,
+      "binary_sha256": "fc066d1d135123391c3af9a87671d33e755a3205a395100fb89a2f2e4b9b09da"
+    },
+    "trace": {
+      "source_bytes": 7727,
+      "source_sha256": "c14441644c9148c0b5ce16af56c9e408155a25d190c612a15c7a21bc110f959f",
+      "binary_bytes": 28224,
+      "binary_sha256": "20303f1c639dc72703229461e43c84563ef595dd4870a9ebc543326813f8b577"
+    }
+  },
+  "samples": [
+    {
+      "trial": -2,
+      "position": 0,
+      "mode": "trace",
+      "wall_ns": 121401954,
+      "user_us": 46456,
+      "system_us": 65038,
+      "peak_bytes": 3784704
+    },
+    {
+      "trial": -2,
+      "position": 1,
+      "mode": "contracts",
+      "wall_ns": 2895242,
+      "user_us": 0,
+      "system_us": 0,
+      "peak_bytes": 3809280
+    },
+    {
+      "trial": -2,
+      "position": 2,
+      "mode": "release",
+      "wall_ns": 2725047,
+      "user_us": 2299,
+      "system_us": 0,
+      "peak_bytes": 3772416
+    },
+    {
+      "trial": -2,
+      "position": 3,
+      "mode": "budget0",
+      "wall_ns": 3268654,
+      "user_us": 0,
+      "system_us": 0,
+      "peak_bytes": 3878912
+    },
+    {
+      "trial": -1,
+      "position": 0,
+      "mode": "trace",
+      "wall_ns": 129051200,
+      "user_us": 37474,
+      "system_us": 74948,
+      "peak_bytes": 3817472
+    },
+    {
+      "trial": -1,
+      "position": 1,
+      "mode": "release",
+      "wall_ns": 2975774,
+      "user_us": 2597,
+      "system_us": 0,
+      "peak_bytes": 3842048
+    },
+    {
+      "trial": -1,
+      "position": 2,
+      "mode": "contracts",
+      "wall_ns": 2896247,
+      "user_us": 2506,
+      "system_us": 0,
+      "peak_bytes": 3710976
+    },
+    {
+      "trial": -1,
+      "position": 3,
+      "mode": "budget0",
+      "wall_ns": 3643851,
+      "user_us": 3235,
+      "system_us": 0,
+      "peak_bytes": 3874816
+    },
+    {
+      "trial": 0,
+      "position": 0,
+      "mode": "budget0",
+      "wall_ns": 3001623,
+      "user_us": 1963,
+      "system_us": 0,
+      "peak_bytes": 3964928
+    },
+    {
+      "trial": 0,
+      "position": 1,
+      "mode": "trace",
+      "wall_ns": 126570207,
+      "user_us": 38901,
+      "system_us": 77802,
+      "peak_bytes": 3956736
+    },
+    {
+      "trial": 0,
+      "position": 2,
+      "mode": "contracts",
+      "wall_ns": 2935319,
+      "user_us": 0,
+      "system_us": 0,
+      "peak_bytes": 3780608
+    },
+    {
+      "trial": 0,
+      "position": 3,
+      "mode": "release",
+      "wall_ns": 2293770,
+      "user_us": 0,
+      "system_us": 0,
+      "peak_bytes": 3661824
+    },
+    {
+      "trial": 1,
+      "position": 0,
+      "mode": "budget0",
+      "wall_ns": 3245210,
+      "user_us": 0,
+      "system_us": 430,
+      "peak_bytes": 3923968
+    },
+    {
+      "trial": 1,
+      "position": 1,
+      "mode": "contracts",
+      "wall_ns": 2687869,
+      "user_us": 0,
+      "system_us": 0,
+      "peak_bytes": 3850240
+    },
+    {
+      "trial": 1,
+      "position": 2,
+      "mode": "release",
+      "wall_ns": 2570144,
+      "user_us": 1858,
+      "system_us": 0,
+      "peak_bytes": 3846144
+    },
+    {
+      "trial": 1,
+      "position": 3,
+      "mode": "trace",
+      "wall_ns": 120059550,
+      "user_us": 36345,
+      "system_us": 72690,
+      "peak_bytes": 3878912
+    },
+    {
+      "trial": 2,
+      "position": 0,
+      "mode": "contracts",
+      "wall_ns": 3312663,
+      "user_us": 0,
+      "system_us": 2895,
+      "peak_bytes": 3846144
+    },
+    {
+      "trial": 2,
+      "position": 1,
+      "mode": "release",
+      "wall_ns": 2415097,
+      "user_us": 0,
+      "system_us": 0,
+      "peak_bytes": 3846144
+    },
+    {
+      "trial": 2,
+      "position": 2,
+      "mode": "trace",
+      "wall_ns": 124406535,
+      "user_us": 28663,
+      "system_us": 85989,
+      "peak_bytes": 3788800
+    },
+    {
+      "trial": 2,
+      "position": 3,
+      "mode": "budget0",
+      "wall_ns": 3251372,
+      "user_us": 0,
+      "system_us": 0,
+      "peak_bytes": 3964928
+    },
+    {
+      "trial": 3,
+      "position": 0,
+      "mode": "release",
+      "wall_ns": 2704451,
+      "user_us": 0,
+      "system_us": 0,
+      "peak_bytes": 3784704
+    },
+    {
+      "trial": 3,
+      "position": 1,
+      "mode": "budget0",
+      "wall_ns": 2854698,
+      "user_us": 2517,
+      "system_us": 0,
+      "peak_bytes": 3743744
+    },
+    {
+      "trial": 3,
+      "position": 2,
+      "mode": "contracts",
+      "wall_ns": 2542414,
+      "user_us": 0,
+      "system_us": 0,
+      "peak_bytes": 3874816
+    },
+    {
+      "trial": 3,
+      "position": 3,
+      "mode": "trace",
+      "wall_ns": 121696713,
+      "user_us": 25864,
+      "system_us": 86216,
+      "peak_bytes": 3989504
+    },
+    {
+      "trial": 4,
+      "position": 0,
+      "mode": "budget0",
+      "wall_ns": 3024677,
+      "user_us": 0,
+      "system_us": 0,
+      "peak_bytes": 3928064
+    },
+    {
+      "trial": 4,
+      "position": 1,
+      "mode": "release",
+      "wall_ns": 2669304,
+      "user_us": 2102,
+      "system_us": 0,
+      "peak_bytes": 3883008
+    },
+    {
+      "trial": 4,
+      "position": 2,
+      "mode": "trace",
+      "wall_ns": 119281789,
+      "user_us": 9164,
+      "system_us": 100806,
+      "peak_bytes": 3895296
+    },
+    {
+      "trial": 4,
+      "position": 3,
+      "mode": "contracts",
+      "wall_ns": 2455285,
+      "user_us": 2159,
+      "system_us": 0,
+      "peak_bytes": 3649536
+    },
+    {
+      "trial": 5,
+      "position": 0,
+      "mode": "trace",
+      "wall_ns": 123575635,
+      "user_us": 25977,
+      "system_us": 86591,
+      "peak_bytes": 3956736
+    },
+    {
+      "trial": 5,
+      "position": 1,
+      "mode": "contracts",
+      "wall_ns": 2577046,
+      "user_us": 0,
+      "system_us": 0,
+      "peak_bytes": 3883008
+    },
+    {
+      "trial": 5,
+      "position": 2,
+      "mode": "budget0",
+      "wall_ns": 3671453,
+      "user_us": 0,
+      "system_us": 0,
+      "peak_bytes": 3883008
+    },
+    {
+      "trial": 5,
+      "position": 3,
+      "mode": "release",
+      "wall_ns": 2541267,
+      "user_us": 2196,
+      "system_us": 0,
+      "peak_bytes": 3821568
+    },
+    {
+      "trial": 6,
+      "position": 0,
+      "mode": "trace",
+      "wall_ns": 113267824,
+      "user_us": 28294,
+      "system_us": 75453,
+      "peak_bytes": 3932160
+    },
+    {
+      "trial": 6,
+      "position": 1,
+      "mode": "budget0",
+      "wall_ns": 2659619,
+      "user_us": 0,
+      "system_us": 0,
+      "peak_bytes": 3874816
+    },
+    {
+      "trial": 6,
+      "position": 2,
+      "mode": "release",
+      "wall_ns": 2327579,
+      "user_us": 0,
+      "system_us": 0,
+      "peak_bytes": 3715072
+    },
+    {
+      "trial": 6,
+      "position": 3,
+      "mode": "contracts",
+      "wall_ns": 2599375,
+      "user_us": 1883,
+      "system_us": 0,
+      "peak_bytes": 3780608
+    },
+    {
+      "trial": 7,
+      "position": 0,
+      "mode": "release",
+      "wall_ns": 2370848,
+      "user_us": 0,
+      "system_us": 0,
+      "peak_bytes": 3710976
+    },
+    {
+      "trial": 7,
+      "position": 1,
+      "mode": "budget0",
+      "wall_ns": 2685393,
+      "user_us": 0,
+      "system_us": 0,
+      "peak_bytes": 3956736
+    },
+    {
+      "trial": 7,
+      "position": 2,
+      "mode": "trace",
+      "wall_ns": 107322668,
+      "user_us": 29236,
+      "system_us": 77964,
+      "peak_bytes": 3964928
+    },
+    {
+      "trial": 7,
+      "position": 3,
+      "mode": "contracts",
+      "wall_ns": 2548729,
+      "user_us": 0,
+      "system_us": 0,
+      "peak_bytes": 3825664
+    },
+    {
+      "trial": 8,
+      "position": 0,
+      "mode": "budget0",
+      "wall_ns": 2717388,
+      "user_us": 0,
+      "system_us": 0,
+      "peak_bytes": 3821568
+    },
+    {
+      "trial": 8,
+      "position": 1,
+      "mode": "trace",
+      "wall_ns": 103136969,
+      "user_us": 55328,
+      "system_us": 46106,
+      "peak_bytes": 3956736
+    },
+    {
+      "trial": 8,
+      "position": 2,
+      "mode": "contracts",
+      "wall_ns": 2419385,
+      "user_us": 0,
+      "system_us": 0,
+      "peak_bytes": 3731456
+    },
+    {
+      "trial": 8,
+      "position": 3,
+      "mode": "release",
+      "wall_ns": 2129448,
+      "user_us": 0,
+      "system_us": 0,
+      "peak_bytes": 3776512
+    },
+    {
+      "trial": 9,
+      "position": 0,
+      "mode": "trace",
+      "wall_ns": 108993133,
+      "user_us": 29023,
+      "system_us": 77396,
+      "peak_bytes": 3956736
+    },
+    {
+      "trial": 9,
+      "position": 1,
+      "mode": "budget0",
+      "wall_ns": 2669917,
+      "user_us": 0,
+      "system_us": 847,
+      "peak_bytes": 3948544
+    },
+    {
+      "trial": 9,
+      "position": 2,
+      "mode": "release",
+      "wall_ns": 2381010,
+      "user_us": 0,
+      "system_us": 0,
+      "peak_bytes": 3850240
+    },
+    {
+      "trial": 9,
+      "position": 3,
+      "mode": "contracts",
+      "wall_ns": 2371259,
+      "user_us": 0,
+      "system_us": 0,
+      "peak_bytes": 3846144
+    },
+    {
+      "trial": 10,
+      "position": 0,
+      "mode": "trace",
+      "wall_ns": 102536531,
+      "user_us": 18191,
+      "system_us": 81860,
+      "peak_bytes": 3878912
+    },
+    {
+      "trial": 10,
+      "position": 1,
+      "mode": "release",
+      "wall_ns": 2142530,
+      "user_us": 2023,
+      "system_us": 0,
+      "peak_bytes": 3842048
+    },
+    {
+      "trial": 10,
+      "position": 2,
+      "mode": "budget0",
+      "wall_ns": 2635075,
+      "user_us": 0,
+      "system_us": 1433,
+      "peak_bytes": 3952640
+    },
+    {
+      "trial": 10,
+      "position": 3,
+      "mode": "contracts",
+      "wall_ns": 2262739,
+      "user_us": 0,
+      "system_us": 0,
+      "peak_bytes": 3715072
+    }
+  ],
+  "median": {
+    "release": {
+      "wall_ns": 2381010,
+      "peak_bytes": 3821568
+    },
+    "contracts": {
+      "wall_ns": 2548729,
+      "peak_bytes": 3825664
+    },
+    "budget0": {
+      "wall_ns": 2854698,
+      "peak_bytes": 3928064
+    },
+    "trace": {
+      "wall_ns": 119281789,
+      "peak_bytes": 3956736
+    }
+  }
+}
