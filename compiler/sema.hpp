@@ -1,0 +1,258 @@
+#pragma once
+#include "parser.hpp"
+#include <map>
+#include <optional>
+
+#include "ir.hpp"
+
+namespace hir {
+using std::string;
+using std::vector;
+
+enum class Op { Int, Bool, Var, Index, Unary, Binary, Builtin };
+struct Expr {
+    Op op;
+    Type type;
+    Span span;
+    string text;
+    int id = -1;
+    bool place = false;
+    vector<Expr> args{};
+};
+enum class Kind { Read, Let, Print, Assert, If, While, For, Repeat, Break, Continue, Store };
+struct Stmt {
+    Kind kind;
+    Span span;
+    int id = -1;
+    string op{};
+    ast::Shape shape = ast::Shape::None;
+    vector<Expr> args{};
+    vector<Stmt> body{}, other{};
+};
+using Block = vector<Stmt>;
+struct Program {
+    Block main;
+};
+
+inline string tn(Type t) {
+    return t == Type::Int ? "int" : t == Type::Bool ? "bool" : "int array";
+}
+inline void expect(const Expr &e, Type t) {
+    if (e.type != t)
+        fail(e.span, "expected " + tn(t) + ", got " + tn(e.type));
+}
+inline Type scalar(const string &name) {
+    return name == "int" ? Type::Int : Type::Bool;
+}
+
+class Analyzer {
+    struct Symbol {
+        Type type;
+        int id;
+        bool mut;
+    };
+    vector<std::map<string, Symbol>> scopes{{}};
+    int uid = 0;
+    int loops = 0;
+
+    std::optional<Symbol> lookup(const string &x) const {
+        for (auto it = scopes.rbegin(); it != scopes.rend(); ++it) {
+            auto f = it->find(x);
+            if (f != it->end())
+                return f->second;
+        }
+        return {};
+    }
+    int declare(const Token &name, Type type, bool mut = true) {
+        if (scopes.back().contains(name.text))
+            fail(name.span, "duplicate declaration '" + name.text + "'");
+        int id = ++uid;
+        scopes.back().emplace(name.text, Symbol{type, id, mut});
+        return id;
+    }
+    Expr apply(const Token &name, vector<Expr> args) {
+        const string &n = name.text;
+        auto arity = [&](std::size_t k) {
+            if (args.size() != k)
+                fail(name.span, n + " expects " + std::to_string(k) + " arguments");
+        };
+        const bool extremum = n == "min" || n == "max";
+        if (n == "sum" || n == "len" || n == "lo" || n == "end" || (extremum && args.size() == 1)) {
+            arity(1);
+            expect(args[0], Type::Array);
+        } else if (n == "abs" || n == "gcd" || extremum) {
+            arity(n == "abs" ? 1 : 2);
+            for (auto &arg : args)
+                expect(arg, Type::Int);
+        } else
+            fail(name.span, "unknown function '" + n + "'");
+        return {Op::Builtin, Type::Int, name.span, n, -1, false, std::move(args)};
+    }
+    Expr expr(const ast::Expr &x) {
+        using ast::Form;
+        const auto &token = x.token;
+        const auto &s = token.text;
+        Span at = token.span;
+        if (x.form == Form::Group)
+            return expr(x.args.front());
+        if (x.form == Form::Name) {
+            auto sym = lookup(s);
+            if (!sym)
+                fail(at, "unknown variable '" + s + "'");
+            return {Op::Var, sym->type, at, s, sym->id, sym->mut};
+        }
+        if (x.form == Form::Number) {
+            try {
+                return {Op::Int, Type::Int, at, std::to_string(std::stoll(s))};
+            } catch (const std::out_of_range &) {
+                fail(at, "integer literal outside int64 range");
+            }
+        }
+        if (x.form == Form::Boolean)
+            return {Op::Bool, Type::Bool, at, s};
+        if (x.form == Form::Unary && s == "-" && x.args[0].form == Form::Number) {
+            const auto &raw = x.args[0].token.text;
+            auto first = raw.find_first_not_of('0');
+            if (first != string::npos && raw.compare(first, string::npos, "9223372036854775808") == 0)
+                return {Op::Int, Type::Int, at, "-9223372036854775808"};
+        }
+        vector<Expr> a;
+        for (const auto &arg : x.args)
+            a.push_back(expr(arg));
+        if (x.form == Form::Apply)
+            return apply(token, std::move(a));
+        if (x.form == Form::Index) {
+            expect(a[0], Type::Array);
+            expect(a[1], Type::Int);
+            return {Op::Index, Type::Int, at, "[]", -1, a[0].place, std::move(a)};
+        }
+        if (x.form == Form::Unary) {
+            Type ty = (s == "!" || s == "not") ? Type::Bool : Type::Int;
+            expect(a[0], ty);
+            return {Op::Unary, ty, at, s, -1, false, std::move(a)};
+        }
+        int p = ast::prec(s);
+        if (p == 3) {
+            if (a[0].type != a[1].type || a[0].type == Type::Array)
+                fail(at, "equality requires matching scalar types");
+        } else {
+            Type required = p <= 2 ? Type::Bool : Type::Int;
+            expect(a[0], required);
+            expect(a[1], required);
+        }
+        return {Op::Binary, p >= 5 ? Type::Int : Type::Bool, at, s, -1, false, std::move(a)};
+    }
+
+    Block block(const ast::Block &input) {
+        Block out;
+        for (const auto &x : input) {
+            using A = ast::Kind;
+            const auto at = x.head.span;
+            const auto &op = x.head.text;
+            Stmt s{Kind::Let, at};
+            s.shape = x.shape;
+            if (x.kind == A::Read && x.shape == ast::Shape::None) {
+                for (const auto &n : x.names)
+                    out.push_back({Kind::Read, n.span, declare(n, Type::Int)});
+                continue;
+            }
+            // Only a bare identifier on the left of '=' can introduce a binding.
+            if (x.kind == A::Store && op == "=" && x.args[0].form == ast::Form::Name) {
+                const auto &name = x.args[0].token;
+                if (!lookup(name.text)) {
+                    if (ast::reserved(name.text))
+                        fail(name.span, "expected a variable name, got '" + name.text + "'");
+                    auto init = expr(x.args[1]);
+                    if (init.type == Type::Array)
+                        fail(init.span, "array copy not supported");
+                    s.id = declare(name, init.type);
+                    s.args.push_back(std::move(init));
+                    out.push_back(std::move(s));
+                    continue;
+                }
+            }
+            for (const auto &arg : x.args)
+                s.args.push_back(expr(arg));
+            auto &a = s.args;
+            switch (x.kind) {
+            case A::Decl:
+            case A::Read: {
+                Type ty = Type::Array;
+                if (x.shape == ast::Shape::None) {
+                    ty = scalar(x.type);
+                    expect(a.front(), ty);
+                } else
+                    for (auto &v : a)
+                        expect(v, Type::Int);
+                s.kind = x.kind == A::Read ? Kind::Read : Kind::Let;
+                s.id = declare(x.names.front(), ty);
+                break;
+            }
+            case A::Print:
+                s.kind = Kind::Print;
+                for (auto &v : a)
+                    if (v.type == Type::Array)
+                        fail(v.span, "print array elements using a loop");
+                break;
+            case A::Assert:
+                s.kind = Kind::Assert;
+                expect(a[0], Type::Bool);
+                break;
+            case A::If:
+            case A::While:
+            case A::For:
+            case A::Repeat: {
+                bool loop = x.kind != A::If;
+                if (x.kind == A::If || x.kind == A::While) {
+                    s.kind = loop ? Kind::While : Kind::If;
+                    expect(a[0], Type::Bool);
+                } else {
+                    s.kind = x.kind == A::For ? Kind::For : Kind::Repeat;
+                    for (auto &arg : a)
+                        expect(arg, x.shape == ast::Shape::Indices ? Type::Array : Type::Int);
+                }
+                scopes.emplace_back();
+                if (s.kind == Kind::For)
+                    s.id = declare(x.names[0], Type::Int, false);
+                if (s.kind == Kind::Repeat)
+                    s.id = ++uid;
+                if (loop)
+                    ++loops;
+                s.body = block(x.body);
+                if (loop)
+                    --loops;
+                scopes.pop_back();
+                if (!x.other.empty()) {
+                    scopes.emplace_back();
+                    s.other = block(x.other);
+                    scopes.pop_back();
+                }
+                break;
+            }
+            case A::Break:
+            case A::Continue:
+                if (!loops)
+                    fail(at, op + " outside a loop");
+                s.kind = x.kind == A::Break ? Kind::Break : Kind::Continue;
+                break;
+            case A::Store:
+                if (!a[0].place || a[0].type == Type::Array)
+                    fail(a[0].span, "expected mutable scalar target");
+                if (op != "=")
+                    expect(a[0], Type::Int);
+                expect(a[1], a[0].type);
+                s.kind = Kind::Store;
+                s.op = op;
+                break;
+            }
+            out.push_back(std::move(s));
+        }
+        return out;
+    }
+
+  public:
+    Program analyze(const ast::Program &p) {
+        return {block(p.main)};
+    }
+};
+} // namespace hir
