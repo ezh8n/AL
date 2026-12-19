@@ -1,0 +1,53 @@
+# For each prime power q, tabulate prefix products skipping multiples of p.
+fn prepare(f: mut int[], inv: mut int[], p: int, q: int) -> int:
+    start = 40*q
+    f[start] = 1
+    inv[start] = 1
+    for i in 1..<q:
+        j = start+i
+        f[j] = f[j-1]
+        if i%p != 0:
+            f[j] = f[j]*i%q
+        x = 1
+        while x*f[j]%q != 1:
+            x += 1
+        inv[j] = x
+    return 0
+
+fn choose(f: int[], inv: int[], n: int, k: int, p: int, q: int) -> int:
+    start = 40*q
+    a = n
+    b = k
+    c = n-k
+    unit = 1
+    power = 1
+    while a > 0:
+        unit = unit*f[start+a%q]*inv[start+b%q]*inv[start+c%q]%q
+        # Each complete block of units modulo this odd prime power gives -1.
+        if a/q > b/q+c/q:
+            unit = q-unit
+        a /= p
+        b /= p
+        c /= p
+        # The carry at this digit adds one factor p to the binomial.
+        if a > b+c:
+            power *= p
+            if power == q:
+                return 0
+    return unit*power%q
+
+f: int[40*38] = 0
+inv: int[40*38] = 0
+ignored = prepare(f,inv,3,27)
+ignored = prepare(f,inv,11,11)
+ignored = prepare(f,inv,13,13)
+ignored = prepare(f,inv,37,37)
+read tests: int
+repeat tests:
+    read n, k: int
+    # Each coefficient is 1 modulo its own q and 0 modulo the other three.
+    result = 137566*choose(f,inv,n,k,3,27)
+    result += 103896*choose(f,inv,n,k,11,11)
+    result += 109890*choose(f,inv,n,k,13,13)
+    result += 77220*choose(f,inv,n,k,37,37)
+    print result%142857

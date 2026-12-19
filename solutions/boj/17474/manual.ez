@@ -1,0 +1,76 @@
+# Segment tree beats. At offset v store [maximum, second distinct, multiplicity, sum].
+# The root is at 4, its children at 2*v and 2*v+4. -1 means no second value.
+fn pull(t: mut int[], v: int) -> int:
+    a = 2*v
+    b = a+4
+    t[v+3] = t[a+3]+t[b+3]
+    t[v] = max(t[a],t[b])
+    if t[a] == t[b]:
+        t[v+1] = max(t[a+1],t[b+1])
+        t[v+2] = t[a+2]+t[b+2]
+    else:
+        if t[a] > t[b]:
+            t[v+1] = max(t[a+1],t[b])
+            t[v+2] = t[a+2]
+        else:
+            t[v+1] = max(t[b+1],t[a])
+            t[v+2] = t[b+2]
+    return 0
+
+fn build(t: mut int[], a: int[], v: int, l: int, r: int) -> int:
+    if l == r:
+        t[v] = a[l]
+        t[v+1] = -1
+        t[v+2] = 1
+        t[v+3] = a[l]
+        return 0
+    mid = (l+r)/2
+    ignored = build(t,a,2*v,l,mid)
+    ignored = build(t,a,2*v+4,mid+1,r)
+    return pull(t,v)
+
+# Only the elements equal to the current maximum may be affected here.
+fn clamp(t: mut int[], v: int, x: int) -> int:
+    if t[v] > x:
+        t[v+3] -= (t[v]-x)*t[v+2]
+        t[v] = x
+    return 0
+
+fn visit(t: mut int[], v: int, l: int, r: int, ql: int, qr: int, op: int, x: int) -> int:
+    if op == 1 and t[v] <= x:
+        return 0
+    if ql <= l and r <= qr:
+        if op == 2:
+            return t[v]
+        if op == 3:
+            return t[v+3]
+        if x > t[v+1]:
+            return clamp(t,v,x)
+    cap = t[v]
+    ignored = clamp(t,2*v,cap)
+    ignored = clamp(t,2*v+4,cap)
+    mid = (l+r)/2
+    a = 0
+    b = 0
+    if ql <= mid:
+        a = visit(t,2*v,l,mid,ql,qr,op,x)
+    if mid < qr:
+        b = visit(t,2*v+4,mid+1,r,ql,qr,op,x)
+    if op == 1:
+        return pull(t,v)
+    if op == 2:
+        return max(a,b)
+    return a+b
+
+read n: int
+read a: int[1..=n]
+tree: int[16*n+4] = 0
+ignored = build(tree,a,4,1,n)
+read m: int
+repeat m:
+    read op, l, r: int
+    if op == 1:
+        read x: int
+        ignored = visit(tree,4,1,n,l,r,op,x)
+    else:
+        print visit(tree,4,1,n,l,r,op,0)

@@ -1,0 +1,92 @@
+# Segment tree nodes are [minimum, maximum, sum, pending increment].
+# min == max doubles as the assignment tag, taking precedence over increments.
+fn root(x: int) -> int:
+    low = 0
+    high = min(100002,x+1)
+    while high-low > 1:
+        mid = (low+high)/2
+        if mid*mid <= x:
+            low = mid
+        else:
+            high = mid
+    return low
+
+fn assign(t: mut int[], v: int, size: int, x: int) -> int:
+    t[v] = x
+    t[v+1] = x
+    t[v+2] = size*x
+    t[v+3] = 0
+    return 0
+
+fn shift(t: mut int[], v: int, size: int, x: int) -> int:
+    t[v] += x
+    t[v+1] += x
+    t[v+2] += size*x
+    t[v+3] += x
+    return 0
+
+fn pull(t: mut int[], v: int) -> int:
+    a = 2*v
+    b = 2*v+4
+    t[v] = min(t[a],t[b])
+    t[v+1] = max(t[a+1],t[b+1])
+    t[v+2] = t[a+2]+t[b+2]
+    return 0
+
+fn build(t: mut int[], a: int[], v: int, l: int, r: int) -> int:
+    if l == r:
+        return assign(t,v,1,a[l])
+    mid = (l+r)/2
+    ignored = build(t,a,2*v,l,mid)
+    ignored = build(t,a,2*v+4,mid+1,r)
+    return pull(t,v)
+
+fn visit(t: mut int[], v: int, l: int, r: int, ql: int, qr: int, op: int, x: int) -> int:
+    low = t[v]
+    high = t[v+1]
+    if ql <= l and r <= qr:
+        if op == 3:
+            return t[v+2]
+        if op == 1:
+            return shift(t,v,r-l+1,x)
+        # floor(sqrt(x)) is nondecreasing and floor(sqrt(x))-x is nonincreasing.
+        a = root(low)
+        b = root(high)
+        if a == b:
+            return assign(t,v,r-l+1,a)
+        if a-low == b-high:
+            return shift(t,v,r-l+1,a-low)
+
+    mid = (l+r)/2
+    delta = t[v+3]
+    if low == high:
+        ignored = assign(t,2*v,mid-l+1,low)
+        ignored = assign(t,2*v+4,r-mid,low)
+    else:
+        if delta != 0:
+            ignored = shift(t,2*v,mid-l+1,delta)
+            ignored = shift(t,2*v+4,r-mid,delta)
+    t[v+3] = 0
+    total = 0
+    if ql <= mid:
+        total += visit(t,2*v,l,mid,ql,qr,op,x)
+    if mid < qr:
+        total += visit(t,2*v+4,mid+1,r,ql,qr,op,x)
+    if op != 3:
+        ignored = pull(t,v)
+    return total
+
+read n: int
+read a: int[1..=n]
+tree: int[16*n+4] = 0
+ignored = build(tree,a,4,1,n)
+read m: int
+repeat m:
+    read op, l, r: int
+    x = 0
+    if op == 1:
+        read increment: int
+        x = increment
+    result = visit(tree,4,1,n,l,r,op,x)
+    if op == 3:
+        print result

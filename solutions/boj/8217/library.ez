@@ -1,0 +1,63 @@
+# Parallel binary search. Every round shares one sweep over all showers.
+read n, m: int
+read owner: int[1..=m]
+read need: int[1..=n]
+head: int[1..=n] = 0
+link: int[1..=m] = 0
+for i in 1..=m:
+    c = owner[i]
+    link[i] = head[c]
+    head[c] = i
+
+read q: int
+left: int[1..=q] = 0
+right: int[1..=q] = 0
+amount: int[1..=q] = 0
+for day in 1..=q:
+    read l, r, a: int
+    left[day] = l
+    right[day] = r
+    amount[day] = a
+
+low: int[1..=n] = 1
+high: int[1..=n] = q+1
+next_country: int[1..=n] = 0
+while true:
+    bucket: int[1..=q] = 0
+    last = 0
+    for c in 1..=n:
+        if low[c] < high[c]:
+            mid = (low[c]+high[c])/2
+            next_country[c] = bucket[mid]
+            bucket[mid] = c
+            maximize last, mid
+    if last == 0:
+        break
+    delta: fenwick[1..=m]
+    for day in 1..=last:
+        l = left[day]
+        r = right[day]
+        a = amount[day]
+        add(delta,l,a)
+        if l > r:
+            add(delta,1,a)
+        if r < m:
+            add(delta,r+1,-a)
+        c = bucket[day]
+        while c != 0:
+            p = head[c]
+            total = 0
+            # Stop before summing all sectors of a very large country.
+            while p != 0 and total < need[c]:
+                total += prefix(delta,p+1)
+                p = link[p]
+            if total >= need[c]:
+                high[c] = day
+            else:
+                low[c] = day+1
+            c = next_country[c]
+for c in 1..=n:
+    if low[c] > q:
+        print "NIE"
+    else:
+        print low[c]

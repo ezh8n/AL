@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "ezc_sha256": "d16502c2205f93e4bf4eaee4d10a7333fabe4f0dcf3e9d13bddffe033cf8dd00",
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "seed": 32010999,
+  "problems": [
+    {
+      "id": 4149,
+      "seed": 32015148,
+      "variants": [
+        {
+          "file": "manual.ez",
+          "source_sha256": "21031e585c8ae28189235f86cf21fd68e1bbe8e5ca9a6b8047f8eca4a619f3a4",
+          "cpp_sha256": "e9c603439148b99fe01a3e601372e56cfa9eef938873153e09ab4a6c4c46b9b0",
+          "cpp_bytes": 4628,
+          "binary_bytes": 17600
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 2,
+        "random": 15,
+        "limit": 1
+      },
+      "corpus_sha256": "6b5a0612f8d15917e145b069ebfa29af168b8c377a159fcacefd25a61550af9f"
+    },
+    {
+      "id": 13926,
+      "seed": 32024925,
+      "variants": [
+        {
+          "file": "manual.ez",
+          "source_sha256": "f8c591969e2843675e41c746fc03e3231c2af56c202c9601bc01d325e8fb3385",
+          "cpp_sha256": "a0810fe7b9acf6a221826392d80ffcb37de4d5d770685dc7ae57118f2ed3bc52",
+          "cpp_bytes": 4862,
+          "binary_bytes": 17688
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 4,
+        "boundary": 2,
+        "random": 15,
+        "limit": 1
+      },
+      "corpus_sha256": "7fc6b02cf33bac8693a2f4d2b64bcfd131df6aa5d0049bc423caee1711dd0e7a"
+    }
+  ]
+}

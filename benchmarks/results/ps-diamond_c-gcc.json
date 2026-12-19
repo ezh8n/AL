@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "ezc_sha256": "1e7b25b2ef8a317e15dcecdf4b3660c5c9260dcc9b89c9b1b113a9ecd4f86be4",
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "seed": 32010999,
+  "problems": [
+    {
+      "id": 8217,
+      "seed": 32019216,
+      "variants": [
+        {
+          "file": "library.ez",
+          "source_sha256": "26afe7fb6e6f144045533f641634cf7026e3b11ac51627d49696f7d49a774c92",
+          "cpp_sha256": "f734b913bdab3dcd75820fb1de94c69b56c1b2ff43428fb3ffe68b905800ab58",
+          "cpp_bytes": 8840,
+          "binary_bytes": 22080
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "corpus_sha256": "90e594fc3241a1e0fed58d06adb197546f41931d4a43154fcbcb94a6f96d03c0"
+    },
+    {
+      "id": 8464,
+      "seed": 32019463,
+      "variants": [
+        {
+          "file": "manual.ez",
+          "source_sha256": "25a4ddc685bb9b9548607a5c284c8d570bb954a6395bf866bdf36807eee7ef4e",
+          "cpp_sha256": "4b9b347f94c63d53db246d0be69ef3145b1df35f7b8652717225ca1ca909e01d",
+          "cpp_bytes": 4154,
+          "binary_bytes": 17648
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "corpus_sha256": "ddb363c37f45b1c78aaddebdc6fdc5d81ba1520dabae843852c0d2653f45783a"
+    },
+    {
+      "id": 14854,
+      "seed": 32025853,
+      "variants": [
+        {
+          "file": "manual.ez",
+          "source_sha256": "3bd7b380eca37e05545499562fe879a51e9657afd901df81033dd7fa9a855cd6",
+          "cpp_sha256": "9f6a45cbe97a9412f5d95376dff6b2c4ba30073b358c07a3d127c255d695ca14",
+          "cpp_bytes": 5749,
+          "binary_bytes": 21776
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "corpus_sha256": "569cd764d9ca7fe1b94c5f1966904c74ae958c6483345354dbb5780f6e07e081"
+    },
+    {
+      "id": 17474,
+      "seed": 32028473,
+      "variants": [
+        {
+          "file": "manual.ez",
+          "source_sha256": "483280eb270b39002c031db118208113a3297b65f67540a7a2107beb13a798d5",
+          "cpp_sha256": "142070b069f43891110818e077050dabe8934aed36642826fd6e5c2ac235d7df",
+          "cpp_bytes": 7992,
+          "binary_bytes": 21880
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "corpus_sha256": "38bba92a65b924309fbc4f745da4e2bc662413d2b8ebaf064eff6d613c06325f"
+    },
+    {
+      "id": 17476,
+      "seed": 32028475,
+      "variants": [
+        {
+          "file": "manual.ez",
+          "source_sha256": "b6a7a44c512e9a72d5e240beeeeec8a2207a230b48a5fb1e5c15150116d53981",
+          "cpp_sha256": "d6d46284e620107c11fa0276d29306606b95695451e8edc3ba7c6ff0133f77c1",
+          "cpp_bytes": 8732,
+          "binary_bytes": 21976
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "corpus_sha256": "b72e297b2a69a38b76d6345dc3d39d9830d14d03f1e90cfb0791196a0fd8ed86"
+    }
+  ]
+}

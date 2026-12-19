@@ -1,0 +1,44 @@
+# Enumerate positive divisors in increasing order, skipping multiples of
+# the small primes already exhausted. Inputs are a single bounded BOJ integer.
+read n: int
+rest = n
+f: int[64] = 0
+count = 0
+d = 2
+while d <= 17:
+    while rest%d == 0:
+        f[count] = d
+        count += 1
+        rest /= d
+    d += 1
+
+if rest >= 19*19:
+    cycle = 2*3*5*7*11*13*17
+    gaps: int[100000] = 0
+    used = 0
+    last = 19
+    for i in 20..=cycle+19:
+        if i%2 != 0 and i%3 != 0 and i%5 != 0 and i%7 != 0 and i%11 != 0 and i%13 != 0 and i%17 != 0:
+            gaps[used] = i-last
+            last = i
+            used += 1
+    j = 0
+    d = 19
+    while d*d <= rest:
+        while rest%d == 0:
+            f[count] = d
+            count += 1
+            rest /= d
+        d += gaps[j]
+        j += 1
+        if j == used:
+            j = 0
+if rest > 1:
+    f[count] = rest
+    count += 1
+
+answer = n
+for i in 0..<count:
+    if i == 0 or f[i-1] != f[i]:
+        answer -= answer/f[i]
+print answer

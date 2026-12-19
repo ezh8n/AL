@@ -1,0 +1,35 @@
+# The first 4*n integers contain n multiples of four.
+read n: int
+limit = 1
+while (limit+1)*(limit+1) <= 4*n:
+    limit += 1
+
+# For each d > 1 multiply the sign by -1 per prime, or zero it for squares.
+mu: int[1..=limit] = 1
+seen: int[1..=limit] = 0
+for p in 2..=limit:
+    if seen[p] == 0:
+        x = p
+        while x <= limit:
+            seen[x] = 1
+            mu[x] = -mu[x]
+            x += p
+        x = p*p
+        while x <= limit:
+            mu[x] = 0
+            x += p*p
+
+low = 1
+high = 4*n
+while low < high:
+    mid = (low+high)/2
+    count = 0
+    d = 2
+    while d*d <= mid:
+        count -= mu[d]*(mid/(d*d))
+        d += 1
+    if count < n:
+        low = mid+1
+    else:
+        high = mid
+print low
