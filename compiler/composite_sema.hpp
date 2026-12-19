@@ -29,7 +29,7 @@ static int owner(const Expr &x) {
     if (x.op==Op::Var) return x.id;
     if (x.op==Op::Index || (x.op==Op::Builtin && (x.text=="field" ||
         x.text=="c:field" || x.text=="c:slice" || x.text=="c:unbox" || x.text=="c:unwrap" ||
-        x.text=="c:unwrap_err"))) return owner(x.args[0]);
+        x.text=="c:unwrap_err" || x.text=="c:front" || x.text=="c:back" || x.text=="c:top"))) return owner(x.args[0]);
     return -1;
 }
 void own(const Expr &x) const {

@@ -62,7 +62,12 @@ static void verify(const Requirement &item, const Env &env, const string &actual
         fail(at,"callback '"+item.parameter.text+"' expects "+
              display(expected)+", got "+display(actual));
 }
+static void checkCallbackScope(const Token &name,const Env &env) {
+    if (env.contains("$outer$"+name.text))
+        fail(name.span,"implicit capture of callback '"+name.text+"' requires an outer environment");
+}
 static string resolved(const Expr &e,const Env &env) {
+    checkCallbackScope(e.token,env);
     if (auto it=env.find("$fn$"+e.token.text);it!=env.end()) return it->second;
     if (auto it=env.find(e.token.text);it!=env.end()) return it->second;
     return e.special.empty()?e.token.text:e.special.front().text;
@@ -98,7 +103,11 @@ string lambda(const Expr &e,const Env &env) {
         slots[name].push_back({field,ty});
     }
     // The lifted body has a fresh scope. Only explicit slots cross it.
-    block(fn.body,env,&fn.params);
+    Env local=env;
+    for (const auto &[key,id]:env)
+        if (key.starts_with("$fn$") && slots.contains(id))
+            local["$outer$"+key.substr(4)]=id;
+    block(fn.body,local,&fn.params);
     pending.push_back(std::move(fn));
     return name;
 }

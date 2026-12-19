@@ -39,6 +39,14 @@ if fail_now == 1:
 if fail_now == 2:
     z: fn() -> int = lambda[a: int = 3/0]() -> int: a
 """
+SNAPSHOTS = """
+boxes = Vector[Box[int]]()
+push_back(boxes,Box(7))
+saved: fn() -> int = lambda[p: Box<int> = clone(front(boxes))]() -> int: unbox(p)
+snapshot: fn() -> int = lambda[x: int = saved()]() -> int: x
+unbox(boxes[0]) = 19
+print saved(), snapshot(), unbox(boxes[0])
+"""
 BAD = [
     ("x = 1\nf: fn() -> int = lambda[x: int,x: int]() -> int: x", "duplicate capture"),
     ("x = 1\nf: fn(int) -> int = lambda[x: int](x: int) -> int: x", "duplicate"),
@@ -46,6 +54,10 @@ BAD = [
     ("x = 1\nf: fn() -> int = lambda[x: bool]() -> int: 0", "expected bool"),
     ("x = 1\nprint twice(lambda[x: bool](v: int) -> int: v,1)", "expected bool"),
     ("x = 1\nf: fn() -> int = lambda() -> int: x", "unknown variable"),
+    ("n = 3\nup: fn(int) -> int = lambda[n: int](x: int) -> int: x+n\n"
+     "g: fn() -> int = lambda() -> int: up(5)", "implicit capture of callback"),
+    ("a = Vector[Box[int]]()\npush_back(a,Box(7))\n"
+     "f: fn() -> int = lambda[p: Box<int> = front(a)]() -> int: unbox(p)", "clone"),
     ("x = 1\nf: fn() -> int = lambda[x: int]() -> int: x\nprint f", "runtime value"),
     ("v = Vector[int]()\nf: fn() -> int = lambda[v: Vector<int>]() -> int: len(v)", "clone"),
     ("v = Vector[int]()\nprint ignore(lambda[v: Vector<int>]() -> int: 4)", "clone"),
@@ -60,9 +72,12 @@ def test(job):
         path = job.file("bad.ez", COMMON + text + "\n")
         p = subprocess.run([job.ezc,"check",path],capture_output=True,text=True,timeout=12)
         assert p.returncode == 1 and msg in p.stderr and re.search(r"ez:\d+:\d+:",p.stderr), (text,p)
+        if msg == "implicit capture of callback":
+            use_line = len((COMMON + text).splitlines())
+            assert f"ez:{use_line}:" in p.stderr and "$env" not in p.stderr, p.stderr
     scalar = job.file("scalar.ez", COMMON+BODY)
     example = (ROOT/"examples/functions/captures.ez").read_text().split("\nbias = 3",1)[1]
-    program = job.file("program.ez", COMMON+BODY+"\nbias = 3"+example)
+    program = job.file("program.ez", COMMON+BODY+"\nbias = 3"+example+SNAPSHOTS)
     rng = random.Random(90401)
     rows = [(rng.randint(-10**6,10**6),rng.randint(-4000,4000),rng.randrange(16)) for _ in range(400)]
     src = str(len(rows))+"\n"+"".join(f"{x} {k} {n}\n" for x,k,n in rows)
@@ -74,7 +89,7 @@ def test(job):
         assert not any(marker in cpp for marker in (b"std::function",b"std::bind",b"$env",b"std::shared_ptr"))
         exe = job.path/"captured.exe"
         subprocess.run([job.cxx,"-std=c++20","-O2",job.file("captured.cpp",cpp),"-o",exe],check=True,timeout=120)
-        for cmd,suffix in (([exe],"7 10 18\n9 8\n"),([ref,scalar,profile],"")):
+        for cmd,suffix in (([exe],"7 10 18\n9 8\n7 7 19\n"),([ref,scalar,profile],"")):
             actual = subprocess.check_output(cmd,input=src+"0\n",text=True,timeout=30)
             assert actual == out+suffix, (cmd,actual[:100],out[:100])
         for n in (1,2):

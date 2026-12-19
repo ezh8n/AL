@@ -11,6 +11,7 @@ test: build/ezc
 	python3 -B tests/test_m14_coverage.py
 	python3 -B tools/boj_progress.py --check >build/boj-check.json
 	python3 -B tools/boj_exports.py --ezc build/ezc
+	python3 -B tools/check_followup.py --ezc build/ezc --corpus
 	python3 -B benchmarks/m2_portability.py --ezc build/ezc
 	python3 tests/test_practice.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_static_functions.py --ezc build/ezc --cxx "$(CXX)"

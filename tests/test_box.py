@@ -39,6 +39,18 @@ print a.x, unbox(a.other).y, empty(unbox(a.other).other), unbox(s).data
 p = Box(24)
 unbox(p) += 3
 print unbox(p), unbox(Box(35))
+boxes = Vector[Box[int]]()
+push_back(boxes,Box(7))
+push_back(boxes,Box(8))
+stack = Stack[Box[int]]()
+push(stack,Box(9))
+first = clone(front(boxes))
+last = clone(back(boxes))
+head = clone(top(stack))
+unbox(first) += 10
+unbox(last) += 20
+unbox(head) += 30
+print unbox(boxes[0]), unbox(boxes[1]), unbox(top(stack)), unbox(first), unbox(last), unbox(head)
 t = Branch(Vector[Box[Branch]](),7)
 push_back(t.children, Box(Branch(Vector[Box[Branch]](),3)))
 push_back(t.children, Box(clone(t)))
@@ -78,6 +90,10 @@ def check(job):
         ("p = Box[Slice[int]]()", "borrowed"),
         ("p = Box[int](true)", "expected int"),
         ("p = Box[int]()\nq = p", "clone"),
+        ("v = Vector[Box[int]]()\npush_back(v,Box(7))\nb = v[0]", "clone"),
+        ("v = Vector[Box[int]]()\npush_back(v,Box(7))\nb = front(v)", "clone"),
+        ("v = Vector[Box[int]]()\npush_back(v,Box(7))\nb = back(v)", "clone"),
+        ("s = Stack[Box[int]]()\npush(s,Box(7))\nb = top(s)", "clone"),
         ("p = Box(Link(2,Box[Link[int]]()))\nq = unbox(p).tail", "clone"),
         ("p = Box(Link(2,Box[Link[int]]()))\nswap_boxes(p,unbox(p).tail)", "distinct writable"),
         ("p = Box(1)\nswap_boxes(p,Box(7))", "distinct writable"),
@@ -95,7 +111,7 @@ def check(job):
     rng = random.Random(904)
     rows = [[rng.randint(-500,500) for _ in range(rng.randrange(90))] for _ in range(256)]
     data = str(len(rows))+"\n"+"".join(f"{len(row)} "+" ".join(map(str,row))+"\n" for row in rows)
-    expected = "4 5 1 two\n27 35\n20\n"+"".join(f"{sum(row)} {sum(row)+(5 if row else 0)}\n" for row in rows)
+    expected = "4 5 1 two\n27 35\n7 8 9 17 28 39\n20\n"+"".join(f"{sum(row)} {sum(row)+(5 if row else 0)}\n" for row in rows)
     for profile in ("--debug","--release"):
         cpp = subprocess.check_output([job.ezc,"emit",source,profile],timeout=20)
         assert b"unique_ptr" in cpp and b"shared_ptr" not in cpp

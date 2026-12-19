@@ -33,6 +33,7 @@ class Specializer {
             if (e.special.size()>2) checkBound(e.special[2],env);
         }
         if (e.form==Form::Apply) {
+            checkCallbackScope(e.token,env);
             if (auto it=env.find("$fn$"+e.token.text);it!=env.end()) {
                 e.token.text=it->second;
                 if (auto found=slots.find(e.token.text);found!=slots.end()) {

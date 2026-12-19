@@ -36,7 +36,8 @@ string compositeType(Type t) {
 static bool stable(const ir::Expr &e) {
     if (e.op==ir::Op::Var) return true;
     if (e.op==ir::Op::Index || (e.op==ir::Op::Builtin && (e.text=="field" || e.text=="c:field" ||
-        e.text=="c:unbox" || e.text=="c:unwrap" || e.text=="c:unwrap_err")))
+        e.text=="c:unbox" || e.text=="c:unwrap" || e.text=="c:unwrap_err" ||
+        e.text=="c:front" || e.text=="c:back" || e.text=="c:top")))
         return stable(e.args.front());
     return false;
 }
@@ -175,8 +176,10 @@ string collectionExpr(const ir::Expr &e) {
         return call(body+"std::sort(c.begin(), c.end());");
     }
     body+="if (c.empty()) "+die("empty container");
-    if (name=="top" || name=="front" || name=="back")
+    if (name=="top" || name=="front" || name=="back") {
+        if (rooted && composite::is(e.type)) return call(body+"return (c."+name+"());",false,true);
         return call(body+"return c."+name+"();",composite::is(e.type));
+    }
     if (name=="pop" || name=="pop_front" || name=="pop_back")
         return call(body+"c."+name+"();");
     throw std::logic_error("unknown collection operation");
