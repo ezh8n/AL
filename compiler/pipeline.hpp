@@ -2,6 +2,7 @@
 #include "ir.hpp"
 #include "analysis.hpp"
 #include "sema.hpp"
+#include "dp.hpp"
 
 namespace lowering {
 inline ir::Expr lower(const hir::Expr &x) {
@@ -62,6 +63,8 @@ inline ir::Block lower(const hir::Block &block, bool debug, bool trace = false) 
         const bool array = s.shape != ast::Shape::None;
         r.axes = s.axes;
         switch (s.kind) {
+        case H::DP:
+            throw std::logic_error("unexpanded recurrence");
         case H::Structure:
             r.kind = K::Structure;
             r.merge = s.merge;
@@ -171,6 +174,10 @@ inline ir::Program compile_ir(std::istream &input, bool debug, bool optimize, bo
     auto typed = hir::Analyzer().analyze(ast);
     ir::Program program;
     program.trace = trace;
+    dp::Planner planner{typed.lastSymbol, program.decisions};
+    for (auto &f : typed.functions)
+        planner.run(f.body);
+    planner.run(typed.main);
     for (const auto &f : typed.functions)
         program.functions.push_back({f.id, f.name.text, f.name.span, f.result, f.types, f.params,
                                      lowering::lower(f.body, debug, trace), f.external});

@@ -1,0 +1,8 @@
+read n: int
+read a: int[n]
+dp d[i: indices(a)] = max(d[j]+1 where j in lo(a)..<i and a[j] < a[i] default 1) using reference
+best = 0
+for i in indices(a):
+    observe length, i, d[i]
+    maximize best, d[i]
+print best

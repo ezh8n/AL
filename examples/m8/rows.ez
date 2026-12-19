@@ -1,0 +1,5 @@
+problem:
+    rows: int in 1..=100000
+    cols: int in 1..=10000
+dp g[i: rows, j: cols] = j then max(g[i-1,j], g[i-1,(j+1)%cols]) + 1 using reference
+print g[rows-1,0]

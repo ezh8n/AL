@@ -71,11 +71,16 @@ struct Contract {
     Span span;
     bool proven;
 };
+struct Decision {
+    std::string name, requested, selected, reason;
+    Span span;
+};
 struct Program {
     std::vector<Function> functions;
     Block main;
     std::optional<problem::ProblemSpec> spec{};
     std::vector<Contract> contracts{};
     bool trace = false;
+    std::vector<Decision> decisions{};
 };
 } // namespace ir

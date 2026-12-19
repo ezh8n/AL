@@ -22,6 +22,7 @@ struct Expr {
     int coordinate = -1;
 };
 enum class Kind {
+    DP,
     Domain,
     Read,
     Let,
@@ -40,6 +41,10 @@ enum class Kind {
     Effect,
     Return
 };
+struct Recurrence {
+    string name, strategy;
+    int row, column, choice;
+};
 struct Stmt {
     Kind kind;
     Span span;
@@ -52,6 +57,7 @@ struct Stmt {
     int merge = -1;
     std::int64_t identity = 0;
     std::string label{};
+    std::optional<Recurrence> dp{};
 };
 using Block = vector<Stmt>;
 struct Function {
@@ -67,6 +73,7 @@ struct Program {
     vector<Function> functions;
     Block main;
     std::optional<problem::ProblemSpec> spec{};
+    int lastSymbol = 0;
 };
 
 inline string tn(Type t) {
@@ -426,6 +433,93 @@ class Analyzer {
             checkMerge(s.other, pending);
         }
     }
+    static bool same(const Expr &x, const Expr &y) {
+        if (x.op != y.op || x.text != y.text || x.id != y.id || x.args.size() != y.args.size())
+            return false;
+        for (size_t i = 0; i < x.args.size(); ++i)
+            if (!same(x.args[i], y.args[i])) return false;
+        return true;
+    }
+    // A self read must be a direct load from a strictly earlier coordinate.
+    // Reject whole-array reads (including views), which would hide dependencies.
+    static void dependencies(const Expr &e, int id, const Expr *prior) {
+        if (e.op == Op::Index && e.args[0].id == id) {
+            if (!prior || !same(e.args[1], *prior))
+                fail(e.span, "cyclic or unproven DP dependency");
+            for (size_t k = 2; k < e.args.size(); ++k)
+                dependencies(e.args[k], id, prior);
+            return;
+        }
+        if (e.op == Op::Var && e.id == id)
+            fail(e.span, "DP state must be read at an earlier coordinate");
+        for (const auto &a : e.args) dependencies(a, id, prior);
+    }
+    Stmt recurrence(const ast::Stmt &x) {
+        const auto at = x.head.span;
+        const bool rows = x.type == "rows";
+        const auto &names = x.names;
+        for (size_t i = 0; i < names.size(); ++i)
+            for (size_t j = 0; j < i; ++j)
+                if (names[i].text == names[j].text)
+                    fail(names[i].span, "duplicate DP binding");
+        Stmt s{Kind::DP, at};
+        s.op = x.type;
+        s.axes.assign(rows ? 2 : 1, -1);
+        size_t k = 0;
+        auto next = [&]() { return expr(x.args.at(k++)); };
+        if (x.shape == ast::Shape::Indices) {
+            auto a = next();
+            expect(a, Type::Array);
+            const auto &axes = arrays.at(a.id);
+            if (axes.size() != 1 || axes[0] != -1)
+                fail(a.span, "DP indices require a plain one-dimensional array");
+            s.args = {edge(a, "lo"), edge(a, "end")};
+        } else {
+            auto a = next(), b = next();
+            expect(a, Type::Int);
+            expect(b, Type::Int);
+            s.args = {a, x.shape == ast::Shape::Closed ? edge(b, "closed_end") : b};
+        }
+        s.id = declare(names[0], Type::Array, false);
+        arrays.emplace(s.id, s.axes);
+        scopes.emplace_back();
+        int i = declare(names[1], Type::Int, false);
+        int j = declare(names[2], Type::Int, false);
+        Expr row{Op::Var, Type::Int, at, names[1].text, i};
+        Expr previous{Op::Var, Type::Int, at, names[2].text, j};
+        if (rows) {
+            previous = {Op::Binary, Type::Int, at, "-", -1, false,
+                        {row, {Op::Int, Type::Int, at, "1"}}};
+            auto base = next(), step = next();
+            expect(base, Type::Int);
+            expect(step, Type::Int);
+            dependencies(base, s.id, nullptr);
+            dependencies(step, s.id, &previous);
+            s.args.insert(s.args.end(), {base, step});
+        } else {
+            auto candidate = next(), lo = next(), hi = next(), condition = next();
+            expect(candidate, Type::Int);
+            expect(condition, Type::Bool);
+            if (!same(lo, s.args[0]) || !same(hi, row))
+                fail(hi.span, "DP candidates must cover the strict prefix from the same lower bound");
+            dependencies(condition, s.id, &previous);
+            dependencies(candidate, s.id, &previous);
+            scopes.back().erase(names[2].text);
+            auto empty = next();
+            expect(empty, Type::Int);
+            dependencies(empty, s.id, nullptr);
+            s.args.insert(s.args.end(), {condition, candidate, empty});
+        }
+        scopes.pop_back();
+        int choice = -1;
+        if (names.size() == 4) {
+            choice = declare(names[3], Type::Array, false);
+            arrays.emplace(choice, s.axes);
+        }
+        s.dp = Recurrence{names[0].text, x.strategy, i, j, choice};
+        return s;
+    }
+
     Block block(const ast::Block &input, bool loopPrefix = false) {
         Block out;
         for (const auto &x : input) {
@@ -468,10 +562,16 @@ class Analyzer {
                     continue;
                 }
             }
+            if (x.kind == A::DP) {
+                out.push_back(recurrence(x));
+                continue;
+            }
             for (const auto &arg : x.args)
                 s.args.push_back(expr(arg, x.kind == A::Effect));
             auto &a = s.args;
             switch (x.kind) {
+            case A::DP:
+                throw std::logic_error("expected scoped DP bindings");
             case A::Structure: {
                 resolveAxes(x, s);
                 s.kind = Kind::Structure;
@@ -682,6 +782,7 @@ class Analyzer {
             }
         }
         result.main = block(p.main);
+        result.lastSymbol = uid;
         std::set<int> seen;
         while (!mergeChecks.empty()) {
             int id = *mergeChecks.begin();

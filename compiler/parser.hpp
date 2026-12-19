@@ -33,6 +33,7 @@ struct Problem {
     vector<Budget> budgets{};
 };
 enum class Kind {
+    DP,
     Domain,
     Read,
     Decl,
@@ -63,6 +64,7 @@ struct Stmt {
     vector<Shape> dimensions{};
     std::optional<Token> merge{};
     std::optional<Expr> identity{};
+    string strategy = "reference";
 };
 using Block = vector<Stmt>;
 struct Param {
@@ -321,6 +323,61 @@ class Parser {
         return op != ":" && op != "[" && op != "=" && op != "+=" && op != "-=" && op != "*=" &&
                op != "/=" && op != "%=";
     }
+    void recurrence(Tokens &t, Stmt &s) {
+        t.need("dp");
+        s.kind = Kind::DP;
+        s.names.push_back(t.at("[") ? s.head : name(t));
+        t.need("[");
+        s.names.push_back(name(t));
+        t.need(":");
+        if (t.eat("indices")) {
+            t.need("(");
+            s.args.push_back(expr(t));
+            t.need(")");
+            s.shape = Shape::Indices;
+        } else
+            domain(t, s, true);
+        if (s.shape == Shape::Size) {
+            t.need(",");
+            s.names.push_back(name(t));
+            t.need(":");
+            s.args.push_back(expr(t));
+            t.need("]");
+            t.need("=");
+            s.type = "rows";
+            s.args.push_back(expr(t));
+            t.need("then");
+            s.args.push_back(expr(t));
+        } else {
+            t.need("]");
+            t.need("=");
+            if (!t.at("max") && !t.at("min"))
+                fail(t.here().span, "expected max or min reduction");
+            s.type = t.take();
+            t.need("(");
+            s.args.push_back(expr(t));
+            t.need("where");
+            s.names.push_back(name(t));
+            t.need("in");
+            s.args.push_back(expr(t));
+            t.need("..<");
+            s.args.push_back(expr(t, 3));
+            t.need("and");
+            s.args.push_back(expr(t));
+            t.need("default");
+            s.args.push_back(expr(t));
+            t.need(")");
+            if (t.eat("choice"))
+                s.names.push_back(name(t));
+        }
+        if (t.eat("using")) {
+            auto method = t.next();
+            s.strategy = method.text;
+            if (s.strategy != "reference" && s.strategy != "tails" &&
+                s.strategy != "rolling" && s.strategy != "auto")
+                fail(method.span, "unknown DP strategy '" + s.strategy + "'");
+        }
+    }
     Stmt statement() {
         const auto &line = lines[pos++];
         Tokens t{line};
@@ -330,7 +387,10 @@ class Parser {
             fail(t.here().span, "problem must appear once at file start");
         if (startsFunction(t))
             fail(s.head.span, "functions must be top-level");
-        if (t.at("domain") && t.here(1).kind == TokenKind::Name) {
+        if (t.at("dp") && (t.here(1).kind == TokenKind::Name ||
+                           (t.here(1).text == "[" && t.here(3).text == ":"))) {
+            recurrence(t, s);
+        } else if (t.at("domain") && t.here(1).kind == TokenKind::Name) {
             t.next();
             s.kind = Kind::Domain;
             s.names.push_back(name(t));
