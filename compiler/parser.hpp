@@ -429,7 +429,15 @@ class Parser {
         if (!lines.empty() && lines.front().indent)
             fail(lines.front().t.front().span, "top-level statement must not be indented");
         Program result;
-        if (!lines.empty() && startsProblem(Tokens{lines[0]}))
+        // A foreign declaration consumes no input. Allow a block of them
+        // before the first ProblemSpec while preserving the M2 placement rule.
+        while (pos < lines.size() && !lines[pos].indent) {
+            Tokens t{lines[pos]};
+            if (!t.at("extern") || t.here(1).text != "cpp")
+                break;
+            result.functions.push_back(function(true));
+        }
+        if (pos < lines.size() && !lines[pos].indent && startsProblem(Tokens{lines[pos]}))
             result.problem = problemBlock();
         while (pos < lines.size()) {
             if (lines[pos].indent)

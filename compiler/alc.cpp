@@ -82,8 +82,12 @@ Options parse_options(int argc, char **argv) {
     return options;
 }
 
-void write_cpp(const Options &options, const string &code) {
+void write_cpp(const Options &options, const string &code, bool verbatim = false) {
     if (options.output.empty()) {
+#ifdef _WIN32
+        if (verbatim && !_isatty(_fileno(stdout)))
+            _setmode(_fileno(stdout), _O_BINARY);
+#endif
         cout << code << flush;
         if (!cout)
             throw Error("write failed: stdout");
@@ -94,7 +98,7 @@ void write_cpp(const Options &options, const string &code) {
     const fs::path dest(options.output);
     if (fs::exists(dest) && fs::equivalent(options.input, dest))
         throw Error("input and output paths must differ");
-    ofstream file(dest);
+    ofstream file(dest, verbatim ? ios::binary | ios::out : ios::out);
     if (!file)
         throw Error("cannot write " + options.output);
     file << code;
@@ -114,9 +118,11 @@ int main(int argc, char **argv) {
              string(argv[1]) == "stress" || string(argv[1]) == "replay"))
             return jobs::cli(argc, argv);
         const auto options = parse_options(argc, argv);
+        if (!options.output.empty() && jobs::sameFile(options.output, options.cxx))
+            throw Error("output and compiler paths must differ");
         if (options.check && jobs::isCpp(options.input)) {
             jobs::checkCpp(jobs::read(options.input), options.cxx,
-                           fs::canonical(options.input).parent_path());
+                           fs::canonical(options.input).parent_path(), false, options.debug);
             return 0;
         }
         if (jobs::isCpp(options.input)) {
@@ -125,7 +131,7 @@ int main(int argc, char **argv) {
             auto source = interop::bundle(jobs::read(options.input), fs::canonical(options.input));
             driver::protect(source, options.output);
             jobs::checkCpp(source.cpp, options.cxx, {}, true, options.debug);
-            write_cpp(options, source.cpp);
+            write_cpp(options, source.cpp, true);
             return 0;
         }
         auto raw = jobs::read(options.input);
@@ -150,7 +156,7 @@ int main(int argc, char **argv) {
             if (unit.mixed())
                 jobs::checkCpp(code, options.cxx, {}, !options.check, options.debug);
             if (!options.check)
-                write_cpp(options, code);
+                write_cpp(options, code, unit.mixed());
         }
         return 0;
     } catch (const exception &e) {

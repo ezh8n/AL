@@ -33,6 +33,11 @@ int main() {std::array a{k,0}; std::cout<<first<int>(a)<<'\\n';}
     check(bad,False)
     j.invoke("CE","run",bad,"--export-cpp",out)
     assert out.read_text()=="previous"
+    j.invoke("TOOL_ERROR","build",src,"-o",h)
+    assert h.read_text()=="constexpr int k=101;\n"
+    profile=j.file("profile.cpp","#ifdef __OPTIMIZE__\n#error optimize\n#endif\nint main(){}\n")
+    check(profile,False)
+    subprocess.run([j.alc,"check",profile,"--debug","--cxx",j.cxx],check=True)
     h.unlink()
     check(src,False)
     j.invoke("CE","run",src)

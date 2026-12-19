@@ -39,8 +39,7 @@ struct Judge {
             spec = &*external;
         } else if (candidate.spec) {
             spec = &*candidate.spec;
-            schemaText = candidate.headers.empty() ? candidate.source
-                                                   : interop::extract(candidate.source, candidate.path).al;
+            schemaText = candidate.schemaSource.empty() ? candidate.source : candidate.schemaSource;
         }
         if ((cfg.cmd == "stress" || !shape.empty()) && !spec)
             throw Error("generation and shrinking require a problem block or --schema");
@@ -48,6 +47,18 @@ struct Judge {
         report.extra =
             ",\"compiler\":" + quote(builds.compilerVersion) + ",\"seed\":" + to_string(seed) +
             ",\"generator\":\"splitmix64-v1\",\"boundary\":" + (cfg.has("--boundary") ? "true" : "false");
+    }
+
+    vector<string> sharedHeaders() const {
+        vector<string> shared;
+        if (oracle)
+            for (const auto &h : candidate.headers)
+                for (const auto &other : oracle->headers)
+                    if (fs::equivalent(h, other)) {
+                        shared.push_back(interop::detail::utf8(h));
+                        break;
+                    }
+        return shared;
     }
 
     void validate(const string &input) const {
@@ -197,7 +208,7 @@ struct Judge {
         const auto &result = before.verdict == "AC" ? after : before;
         report.verdict = result.verdict;
         report.result = result.actual;
-        report.message = "original " + before.verdict + ", reduced " + after.verdict;
+        report.message += "original " + before.verdict + ", reduced " + after.verdict;
     }
 
     bool check(const string &input) {
@@ -207,7 +218,7 @@ struct Judge {
         report.result = t.actual;
         if (t.verdict == "AC")
             return true;
-        report.message = "case " + to_string(report.cases) + " failed " + t.property;
+        report.message += "case " + to_string(report.cases) + " failed " + t.property;
         report.extra += ",\"property\":" + quote(t.property) + ",\"reason\":" + quote(t.checker.out);
         report.extra += ",\"input\":" + quote(input) + ",\"expected\":" + quote(t.reference.out);
         report.builds = builds.count;
@@ -216,6 +227,10 @@ struct Judge {
         return false;
     }
     void execute() {
+        auto shared = sharedHeaders();
+        report.extra += ",\"shared_headers\":" + list(shared);
+        if (!shared.empty())
+            report.message = "shared local header: " + shared.front() + "\n";
         if (cfg.cmd == "replay") {
             replay();
             return;

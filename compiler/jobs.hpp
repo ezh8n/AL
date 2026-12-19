@@ -246,7 +246,53 @@ struct Program {
     std::optional<problem::ProblemSpec> spec;
     bool prebuilt = false;
     vector<fs::path> headers;
+    string schemaSource, submission;
 };
+
+// GCC and Clang escape make prerequisites, including spaces, # and $.
+// Use the real preprocessor's selected files even for conditional includes.
+inline vector<fs::path> dependencies(const fs::path &dep, const fs::path &main) {
+    const auto data = read(dep);
+    const auto colon = data.find(':');
+    if (colon == string::npos)
+        throw Error("invalid C++ dependency output");
+    vector<fs::path> result;
+    string word;
+    auto flush = [&]() {
+        if (word.empty())
+            return;
+        fs::path path(word);
+        word.clear();
+        if (!path.is_absolute())
+            path = dep.parent_path() / path;
+        if (fs::is_regular_file(path) && !fs::equivalent(path, main))
+            result.push_back(fs::canonical(path));
+    };
+    for (size_t i = colon + 1; i < data.size(); ++i) {
+        char c = data[i];
+        if (c == '\\' && i + 1 < data.size()) {
+            char b = data[i + 1];
+            if (b == '\r' || b == '\n') {
+                flush();
+                ++i;
+                continue;
+            }
+            if (b == ' ' || b == '\t' || b == '#') {
+                word += b;
+                ++i;
+                continue;
+            }
+        }
+        if (c == '$' && i + 1 < data.size() && data[i + 1] == '$')
+            ++i;
+        if (c == ' ' || c == '\t' || c == '\r' || c == '\n')
+            flush();
+        else
+            word += c;
+    }
+    flush();
+    return result;
+}
 
 struct Builds {
     const Config &cfg;
@@ -293,6 +339,10 @@ struct Builds {
                 driver::protect(unit.source, cfg.get("-o"));
                 driver::protect(unit.source, cfg.get("--export-cpp"));
                 code = unit.cpp();
+                if (unit.mixed()) {
+                    p.submission = code;
+                    p.schemaSource = std::move(unit.source.al);
+                }
                 p.headers = std::move(unit.source.dependencies);
                 p.spec = std::move(unit.program.spec);
             } catch (const Error &e) {
@@ -314,14 +364,24 @@ struct Builds {
             compilerVersion = r.out.substr(0, r.out.find_first_of("\r\n"));
         }
         p.command = {cxx, "-std=c++20", debug ? "-O0" : "-O2"};
-        if (ext != ".al" && !(role == "candidate" && cfg.has("--export-cpp")))
-            p.command.insert(p.command.end(), {"-iquote", path.parent_path().string()});
+        bool native = ext != ".al" && !(role == "candidate" && cfg.has("--export-cpp"));
+        auto dep = stem.string() + ".d";
+        if (native)
+            p.command.insert(p.command.end(),
+                             {"-iquote", path.parent_path().string(), "-MMD", "-MF", dep, "-MT", "alc"});
         p.command.insert(p.command.end(), {cpp, "-o", p.exe.string()});
         ++count;
         auto r = tool(p.command);
         if (r.status != "OK" || !fs::is_regular_file(p.exe))
             throw Failure(role == "candidate" && r.status == "RE" ? "CE" : "TOOL_ERROR", role,
                           r.err + r.out);
+        if (native) {
+            p.headers = dependencies(dep, cpp);
+            if (cfg.has("-o"))
+                for (const auto &header : p.headers)
+                    if (sameFile(header, cfg.get("-o")))
+                        throw Error("cannot overwrite a C++ header");
+        }
         if (role == "candidate" && cfg.has("--export-cpp"))
             write(cfg.get("--export-cpp"), code);
         return p;

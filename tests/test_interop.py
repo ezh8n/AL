@@ -19,6 +19,10 @@ def main(j):
         for text, expected in [("5 3 8 3 -1 2 3", "3"), ("0 1", "0"), ("3 -5 2 3 -5", "1"),
                                ("3 8 -5 -1 2", "0")]:
             assert j.invoke("OK","run",exe,data=text.encode())["stdout"].strip()==expected
+    partial=j.file("one.al",
+        'import cpp "search.hpp"\nextern cpp fn contains(a: int[], key: int) -> bool\na: int[0]=0\nprint contains(a,4)')
+    j.file("search.hpp", (src.parent/"team/search.hpp").read_bytes())
+    assert j.invoke("OK","run",partial)["stdout"].strip()=="0"
     # Unused overloads, nested braces, comments and raw literals.
     block = r'''cpp {
     #include <cstdint>

@@ -93,7 +93,14 @@ inline void saveFailure(const Config &cfg, const Builds &b, Report &report, cons
         string snapshot = "program-" + to_string(++id) + path.extension().string();
         if (!p.prebuilt)
             write(dir / snapshot, p.source);
-        sources += "{\"path\":" + quote(path.string()) +
+        vector<string> headers;
+        for (const auto &h : p.headers)
+            headers.push_back(interop::detail::utf8(h));
+        auto submission = "submission-" + to_string(id) + ".cpp";
+        if (!p.submission.empty())
+            write(dir / submission, p.submission);
+        sources += "{\"path\":" + quote(path.string()) + ",\"headers\":" + list(headers) +
+                   ",\"submission\":" + (p.submission.empty() ? "null" : quote(submission)) +
                    ",\"source\":" + (p.prebuilt ? "null" : quote(snapshot)) +
                    ",\"command\":" + list(p.command) + "}";
     }

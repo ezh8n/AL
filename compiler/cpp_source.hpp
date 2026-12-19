@@ -18,16 +18,23 @@ namespace fs = std::filesystem;
 using std::string;
 using View = std::string_view;
 
-inline bool space(char c) { return std::isspace(static_cast<unsigned char>(c)); }
-inline bool word(char c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '_'; }
+inline bool space(char c) {
+    return std::isspace(static_cast<unsigned char>(c));
+}
+inline bool word(char c) {
+    return std::isalnum(static_cast<unsigned char>(c)) || c == '_';
+}
 inline View trim(View s) {
-    while (!s.empty() && space(s.front())) s.remove_prefix(1);
-    while (!s.empty() && space(s.back())) s.remove_suffix(1);
+    while (!s.empty() && space(s.front()))
+        s.remove_prefix(1);
+    while (!s.empty() && space(s.back()))
+        s.remove_suffix(1);
     return s;
 }
 inline View identifier(View s) {
     size_t n = 0;
-    while (n < s.size() && word(s[n])) ++n;
+    while (n < s.size() && word(s[n]))
+        ++n;
     return s.substr(0, n);
 }
 inline string utf8(const fs::path &p) {
@@ -72,8 +79,10 @@ inline Scan scan(View s, Location here, bool block) {
         }
     };
     auto splice = [&](size_t at) -> size_t {
-        if (s.substr(at, 2) == "\\\n") return 2;
-        if (s.substr(at, 3) == "\\\r\n") return 3;
+        if (s.substr(at, 2) == "\\\n")
+            return 2;
+        if (s.substr(at, 3) == "\\\r\n")
+            return 3;
         return 0;
     };
     while (p < s.size()) {
@@ -90,13 +99,16 @@ inline Scan scan(View s, Location here, bool block) {
             }
             if (s.substr(p, 2) == "/*") {
                 auto end = s.find("*/", p + 2);
-                if (end == View::npos) here.error("unterminated C++ block comment");
+                if (end == View::npos)
+                    here.error("unterminated C++ block comment");
                 advance(end + 2);
-                if (directive) text += ' ';
+                if (directive)
+                    text += ' ';
                 continue;
             }
             if (space(c)) {
-                if (directive) text += c;
+                if (directive)
+                    text += c;
                 advance(p + 1);
                 continue;
             }
@@ -118,8 +130,9 @@ inline Scan scan(View s, Location here, bool block) {
             auto begin = p;
             if (std::isdigit(static_cast<unsigned char>(c))) {
                 // Apostrophes in preprocessing numbers are digit separators.
-                do { advance(p + 1); }
-                while (p < s.size() && (word(s[p]) || s[p] == '.' || s[p] == '\''));
+                do {
+                    advance(p + 1);
+                } while (p < s.size() && (word(s[p]) || s[p] == '.' || s[p] == '\''));
             } else if (word(c)) {
                 auto id = identifier(s.substr(p));
                 advance(p + id.size());
@@ -131,40 +144,51 @@ inline Scan scan(View s, Location here, bool block) {
                         here.error("invalid C++ raw string delimiter");
                     auto finish = ")" + string(s.substr(p + 1, paren - p - 1)) + "\"";
                     auto end = s.find(finish, paren + 1);
-                    if (end == View::npos) here.error("unterminated C++ raw string");
+                    if (end == View::npos)
+                        here.error("unterminated C++ raw string");
                     advance(end + finish.size());
                 }
             } else if (c == '"' || c == '\'') {
                 auto start = here;
                 advance(p + 1);
                 while (p < s.size() && s[p] != c && s[p] != '\n') {
-                    if (s[p] != '\\') advance(p + 1);
-                    else if (auto n = splice(p)) advance(p + n);
-                    else advance(std::min(s.size(), p + 2));
+                    if (s[p] != '\\')
+                        advance(p + 1);
+                    else if (auto n = splice(p))
+                        advance(p + n);
+                    else
+                        advance(std::min(s.size(), p + 2));
                 }
-                if (p == s.size() || s[p] != c) start.error("unterminated C++ literal");
+                if (p == s.size() || s[p] != c)
+                    start.error("unterminated C++ literal");
                 advance(p + 1);
             } else {
                 if (block && !directive) {
-                    if (c == '{') ++depth;
+                    if (c == '{')
+                        ++depth;
                     if (c == '}' && depth == 0) {
                         result.size = p;
                         return result;
                     }
-                    if (c == '}') --depth;
+                    if (c == '}')
+                        --depth;
                 }
                 advance(p + 1);
             }
-            if (directive) text += s.substr(begin, p - begin);
+            if (directive)
+                text += s.substr(begin, p - begin);
         }
-        if (p < s.size()) advance(p + 1);
-        if (first == View::npos) continue;
+        if (p < s.size())
+            advance(p + 1);
+        if (first == View::npos)
+            continue;
         auto body = trim(text);
         auto key = identifier(body);
-        result.rows.push_back({loc, first, p, directive ? string(key) : ".",
-                               string(trim(body.substr(key.size())))});
+        result.rows.push_back(
+            {loc, first, p, directive ? string(key) : ".", string(trim(body.substr(key.size())))});
     }
-    if (block) opening.error("unterminated cpp block");
+    if (block)
+        opening.error("unterminated cpp block");
     return result;
 }
 
@@ -175,31 +199,40 @@ inline bool condition(const string &key) {
 // Only a whole-file guard may enclose local includes. Other conditions
 // would require knowing which branch the native preprocessor will select.
 inline string guardName(const std::vector<Row> &rows, size_t first) {
-    if (rows.size() < first + 3 || rows[first + 1].directive != "define" || rows.back().directive != "endif")
+    if (rows.size() < first + 3 || rows[first + 1].directive != "define" ||
+        rows.back().directive != "endif")
         return {};
     View name = rows[first].arg;
     if (rows[first].directive == "if" && name.starts_with('!')) {
         name = trim(name.substr(1));
-        if (identifier(name) != "defined") return {};
+        if (identifier(name) != "defined")
+            return {};
         name = trim(name.substr(7));
-        if (name.starts_with('(') && name.ends_with(')')) name = trim(name.substr(1, name.size() - 2));
-    } else if (rows[first].directive != "ifndef") return {};
-    if (name.empty() || identifier(name) != name || identifier(rows[first + 1].arg) != name) return {};
+        if (name.starts_with('(') && name.ends_with(')'))
+            name = trim(name.substr(1, name.size() - 2));
+    } else if (rows[first].directive != "ifndef")
+        return {};
+    if (name.empty() || identifier(name) != name || identifier(rows[first + 1].arg) != name)
+        return {};
     int depth = 0;
     for (size_t i = first + 1; i + 1 < rows.size(); ++i) {
         auto &key = rows[i].directive;
-        if (condition(key)) ++depth;
-        if (key == "endif") --depth;
-        if (depth < 0 || (depth == 0 && (key == "else" || key.starts_with("elif")))) return {};
+        if (condition(key))
+            ++depth;
+        if (key == "endif")
+            --depth;
+        if (depth < 0 || (depth == 0 && (key == "else" || key.starts_with("elif"))))
+            return {};
     }
     return depth == 0 ? string(name) : string{};
 }
 
 inline bool systemHeader(View path) {
-    if (!path.starts_with('<') || path.size() < 3 || path.find('>') != path.size() - 1) return false;
+    if (!path.starts_with('<') || path.size() < 3 || path.find('>') != path.size() - 1)
+        return false;
     auto name = path.substr(1, path.size() - 2);
-    return !name.starts_with('/') && name.find_first_of("<\\:\"") == View::npos &&
-           name != ".." && !name.starts_with("../") && !name.ends_with("/..") && name.find("/../") == View::npos;
+    return !name.starts_with('/') && name.find_first_of("<\\:\"") == View::npos && name != ".." &&
+           !name.starts_with("../") && !name.ends_with("/..") && name.find("/../") == View::npos;
 }
 
 struct Bundler {
@@ -211,8 +244,10 @@ struct Bundler {
     explicit Bundler(const fs::path &origin) {
         std::error_code ec;
         root = origin.empty() ? fs::current_path(ec) : fs::absolute(origin, ec);
-        if (!ec && !origin.empty()) root = fs::weakly_canonical(root, ec).parent_path();
-        if (ec || root.empty()) throw Error("cannot resolve source directory");
+        if (!ec && !origin.empty())
+            root = fs::weakly_canonical(root, ec).parent_path();
+        if (ec || root.empty())
+            throw Error("cannot resolve source directory");
     }
     void include(View name, const fs::path &dir, const Location &loc) {
         if (name.empty() || name.front() == '/' || name.find_first_of("\\:\"\r\n") != View::npos ||
@@ -229,10 +264,20 @@ struct Bundler {
             auto rel = p.lexically_relative(root);
             return rel.empty() || *rel.begin() == "..";
         };
-        if (outside(requested.lexically_normal())) loc.error("local header escapes the source directory");
+        if (outside(requested.lexically_normal()))
+            loc.error("local header escapes the source directory");
+        // Quoted includes search the spelling's own directory first, then
+        // the origin directory (-iquote in the standalone C++ build).
+        if (dir != root && !fs::exists(requested, ec) && !ec) {
+            auto fallback = root / requested.lexically_relative(dir);
+            if (!outside(fallback.lexically_normal()))
+                requested = fallback;
+        }
         auto path = fs::canonical(requested, ec);
-        if (ec || !fs::is_regular_file(path, ec)) loc.error("cannot read local header '" + string(name) + "'");
-        if (outside(path)) loc.error("local header escapes the source directory");
+        if (ec || !fs::is_regular_file(path, ec))
+            loc.error("cannot read local header '" + string(name) + "'");
+        if (outside(path))
+            loc.error("local header escapes the source directory");
         // canonical() alone need not unify case aliases or hard links.
         if (!seen.contains(path))
             for (const auto &prior : seen)
@@ -240,42 +285,59 @@ struct Bundler {
                     path = prior;
                     break;
                 }
-        if (once.contains(path)) return;
-        if (!active.insert(path).second) loc.error("unguarded include cycle at '" + string(name) + "'");
-        if (seen.insert(path).second) output.dependencies.push_back(path);
+        if (once.contains(path))
+            return;
+        if (!active.insert(path).second)
+            loc.error("unguarded include cycle at '" + string(name) + "'");
+        if (seen.insert(path).second)
+            output.dependencies.push_back(path);
         std::ifstream file(path, std::ios::binary);
-        if (!file) loc.error("cannot open local header '" + string(name) + "'");
+        if (!file)
+            loc.error("cannot open local header '" + string(name) + "'");
         string bytes{std::istreambuf_iterator<char>(file), {}};
-        if (file.bad()) loc.error("failed reading local header '" + string(name) + "'");
+        if (file.bad())
+            loc.error("failed reading local header '" + string(name) + "'");
         View src(bytes);
-        if (src.starts_with("\xef\xbb\xbf")) src.remove_prefix(3);
-        expand(src, path, {utf8(path.lexically_relative(root)), 1, 1}, true, false);
+        if (src.starts_with("\xef\xbb\xbf"))
+            src.remove_prefix(3);
+        expand(src, requested, {utf8(requested.lexically_relative(root)), 1, 1}, true, false, path);
         // A final backslash in a line comment must not absorb the parent line.
-        if (trim(src).ends_with('\\')) output.cpp += '\n';
+        if (trim(src).ends_with('\\'))
+            output.cpp += '\n';
         active.erase(path);
     }
 
-    size_t expand(View s, const fs::path &file, Location loc, bool header, bool block) {
+    size_t expand(View s, const fs::path &file, Location loc, bool header, bool block,
+                  const fs::path &identity = {}) {
         auto info = scan(s, loc, block);
         s = s.substr(0, info.size);
         auto &rows = info.rows;
         bool pragma = header && !rows.empty() && rows[0].directive == "pragma" && rows[0].arg == "once";
         auto guard = header ? guardName(rows, pragma) : string{};
-        if (pragma || !guard.empty()) once.insert(file);
+        if (pragma || !guard.empty())
+            once.insert(identity);
         if (!guard.empty() && (writes.contains(guard) || !guards.insert(guard).second))
             rows[pragma].loc.error("ambiguous C++ header guard '" + guard + "'");
+        // A guard already provided by a system header could silently suppress
+        // nested includes that were recorded as unconditional dependencies.
+        if (!guard.empty())
+            output.cpp += "\n#ifdef " + guard + "\n#error AL local header guard already defined\n#endif\n";
         int depth = 0;
         size_t start = 0;
         for (size_t i = 0; i < rows.size(); ++i) {
             auto &[where, begin, end, key, arg] = rows[i];
-            if (condition(key)) ++depth;
-            if (key == "endif") --depth;
+            if (condition(key))
+                ++depth;
+            if (key == "endif")
+                --depth;
             if (depth < 0 || ((key == "else" || key.starts_with("elif")) && depth == 0))
                 where.error("unmatched C++ preprocessor directive");
             if (key == "define" || key == "undef") {
                 string macro(identifier(arg));
-                if (!guard.empty() && i == size_t(pragma) + 1) continue;
-                if (guards.contains(macro)) where.error("cannot change C++ header guard '" + macro + "'");
+                if (!guard.empty() && i == size_t(pragma) + 1)
+                    continue;
+                if (guards.contains(macro))
+                    where.error("cannot change C++ header guard '" + macro + "'");
                 writes.insert(macro);
             }
             if (key == "import" || key == "include_next")
@@ -285,27 +347,35 @@ struct Bundler {
                 constexpr View probe = "__has_include";
                 while (expr.find(probe) != View::npos) {
                     expr = trim(expr.substr(expr.find(probe) + probe.size()));
-                    if (!expr.starts_with('(') && key != "define") continue;
+                    if (!expr.starts_with('(') && key != "define")
+                        continue;
                     auto finish = expr.find(')');
-                    if (!expr.starts_with('(') || finish == View::npos || !systemHeader(trim(expr.substr(1, finish - 1))))
+                    if (!expr.starts_with('(') || finish == View::npos ||
+                        !systemHeader(trim(expr.substr(1, finish - 1))))
                         where.error("unsupported local or macro __has_include");
                     expr.remove_prefix(finish + 1);
                 }
             }
             if (key == "pragma" && identifier(arg) == "once") {
-                if (i != 0 || !pragma) where.error("expected #pragma once at start of local header");
+                if (i != 0 || !pragma)
+                    where.error("expected #pragma once at start of local header");
             } else if (key == "include") {
-                if (systemHeader(arg)) continue;
+                if (systemHeader(arg))
+                    continue;
                 if (!arg.starts_with('"') || arg.size() < 2 || arg.find('"', 1) != arg.size() - 1)
                     where.error("expected literal C++ include path, macro includes are unsupported");
-                if (depth > int(!guard.empty())) where.error("conditional local include is unsupported");
-            } else continue;
+                if (depth > int(!guard.empty()))
+                    where.error("conditional local include is unsupported");
+            } else
+                continue;
             output.cpp += s.substr(start, begin - start);
-            if (key == "include") include(View(arg).substr(1, arg.size() - 2), file.parent_path(), where);
+            if (key == "include")
+                include(View(arg).substr(1, arg.size() - 2), file.parent_path(), where);
             output.cpp += '\n';
             start = end;
         }
-        if (depth) rows.back().loc.error("unterminated C++ preprocessor condition");
+        if (depth)
+            rows.back().loc.error("unterminated C++ preprocessor condition");
         output.cpp += s.substr(start);
         return info.size;
     }
@@ -316,7 +386,8 @@ inline Source bundle(const std::string &raw, const std::filesystem::path &origin
     using namespace detail;
     Bundler b(origin);
     View text(raw);
-    if (text.starts_with("\xef\xbb\xbf")) text.remove_prefix(3);
+    if (text.starts_with("\xef\xbb\xbf"))
+        text.remove_prefix(3);
     b.expand(text, b.root / origin.filename(), {utf8(origin.filename()), 1, 1}, false, false);
     return std::move(b.output);
 }
@@ -332,12 +403,14 @@ inline Source extract(const std::string &raw, const std::filesystem::path &origi
         View row = s.substr(pos, end - pos);
         auto text = trim(row);
         bool import = identifier(text) == "import";
-        if (import) text = trim(text.substr(6));
+        if (import)
+            text = trim(text.substr(6));
         if (identifier(text) != "cpp" || (!import && !trim(text.substr(3)).starts_with('{'))) {
             pos = end + 1;
             continue;
         }
-        if (space(row.front())) fail({line, 1}, "C++ imports and blocks must be at top level");
+        if (space(row.front()))
+            fail({line, 1}, "C++ imports and blocks must be at top level");
         text = trim(text.substr(3));
         int column = int(text.data() - row.data()) + 1;
         if (import) {
@@ -362,7 +435,8 @@ inline Source extract(const std::string &raw, const std::filesystem::path &origi
         b.output.cpp += '\n';
         // Preserve CRLF and byte offsets as well as physical line numbers.
         for (size_t i = pos; i < end; ++i)
-            if (raw[i] != '\n' && raw[i] != '\r') b.output.al[i] = ' ';
+            if (raw[i] != '\n' && raw[i] != '\r')
+                b.output.al[i] = ' ';
         pos = end + 1;
     }
     return std::move(b.output);

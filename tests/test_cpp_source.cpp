@@ -8,10 +8,12 @@ namespace fs = std::filesystem;
 using std::string;
 
 struct Fixture {
-    fs::path dir = fs::temp_directory_path() /
-                   ("alc source " + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    fs::path dir =
+        fs::temp_directory_path() /
+        ("alc source " + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
     Fixture() {
-        if (!fs::create_directory(dir)) throw Error("cannot create test directory");
+        if (!fs::create_directory(dir))
+            throw Error("cannot create test directory");
     }
     ~Fixture() {
         std::error_code ec;
@@ -32,10 +34,13 @@ int main() {
     fs::create_directories(root / "team note");
     auto bad = [&](const string &input, const string &message, bool direct = false) {
         try {
-            if (direct) interop::bundle(input, cpp);
-            else interop::extract(input, al);
+            if (direct)
+                interop::bundle(input, cpp);
+            else
+                interop::extract(input, al);
         } catch (const Error &e) {
-            if (string(e.what()).find(message) != string::npos) return;
+            if (string(e.what()).find(message) != string::npos)
+                return;
             throw;
         }
         throw Error("missing error: " + message);
@@ -62,7 +67,8 @@ print f()
 )src";
     a = interop::extract(code, al);
     assert(a.al.size() == code.size());
-    for (size_t i = 0; i < code.size(); ++i) assert((a.al[i] == '\n') == (code[i] == '\n'));
+    for (size_t i = 0; i < code.size(); ++i)
+        assert((a.al[i] == '\n') == (code[i] == '\n'));
     assert(a.cpp.find("ignore.h") != string::npos && a.cpp.find("int g()") != string::npos);
     assert(a.cpp.find("extern cpp") == string::npos && a.cpp.find("print") == string::npos);
     std::istringstream stream(a.al);
@@ -82,12 +88,15 @@ print f()
     assert(a.dependencies == std::vector<fs::path>({fs::canonical(first), fs::canonical(second)}));
     assert(a.cpp.find("license") != string::npos && a.cpp.find("<vector>") != string::npos);
     assert(a.cpp.find("#pragma once") == string::npos && a.cpp.find(".hpp") == string::npos);
-    assert(a.cpp.find("before") < a.cpp.find("int second") && a.cpp.find("int second") < a.cpp.find("int first"));
+    assert(a.cpp.find("before") < a.cpp.find("int second") &&
+           a.cpp.find("int second") < a.cpp.find("int first"));
     assert(a.cpp.find("int first") < a.cpp.find("after") && a.cpp.find("after") != string::npos);
-    assert(a.cpp.find("int first") == a.cpp.rfind("int first") && a.cpp.find("int second") == a.cpp.rfind("int second"));
+    assert(a.cpp.find("int first") == a.cpp.rfind("int first") &&
+           a.cpp.find("int second") == a.cpp.rfind("int second"));
     assert(a.al.find("print") == includes.find("print") && std::count(a.al.begin(), a.al.end(), '\r') == 7);
 
-    auto b = interop::bundle("#include \"second.hpp\"\n#include \"team note/first.hpp\"\nint main() {}", cpp);
+    auto b =
+        interop::bundle("#include \"second.hpp\"\n#include \"team note/first.hpp\"\nint main() {}", cpp);
     assert(b.al.empty() && b.dependencies.size() == 2 && b.cpp.find(".hpp") == string::npos);
     assert(b.cpp.find("int first") < b.cpp.find("int second") && b.cpp.find("#ifdef TEST") != string::npos);
     string unmodified = "#if __has_include(<iostream>)\n#include <iostream>\n#endif\n"
@@ -96,7 +105,8 @@ print f()
     writeFile(root / "twice.inc", "VALUE(1)");
     b = interop::bundle("#include \"twice.inc\"\n#include \"twice.inc\"\n", cpp);
     assert(b.cpp == "VALUE(1)\nVALUE(1)\n" && b.dependencies.size() == 1);
-    writeFile(root / "guard.h", "#if ! defined ( GUARD_H )\n#define GUARD_H\n#include \"twice.inc\"\n#endif");
+    writeFile(root / "guard.h",
+              "#if ! defined ( GUARD_H )\n#define GUARD_H\n#include \"twice.inc\"\n#endif");
     b = interop::bundle("#include \"guard.h\"\n#include \"guard.h\"", cpp);
     assert(b.cpp.find("VALUE") != string::npos && b.cpp.find("VALUE") == b.cpp.rfind("VALUE"));
     const fs::path unicode = u8"노트.hpp";
@@ -133,6 +143,7 @@ print f()
     writeFile(temp.dir / "outside.hpp", "#pragma once\n");
     std::error_code ec;
     fs::create_symlink(temp.dir / "outside.hpp", root / "link.hpp", ec);
-    if (!ec) bad("import cpp \"link.hpp\"", "escapes");
+    if (!ec)
+        bad("import cpp \"link.hpp\"", "escapes");
     std::cout << "PASS: C++ blocks, local headers, guards and diagnostics\n";
 }

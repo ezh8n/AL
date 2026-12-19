@@ -285,6 +285,11 @@ class CppEmitter {
   public:
     string generate(const ir::Program &p, bool debug, const string &foreign = {}) {
         checked = debug;
+        // An imported header may define more wrappers than the AL client declares.
+        if (foreign.find("IntView") != string::npos) {
+            runtime.use("IntView");
+            runtime.use("MutIntView");
+        }
         for (const auto &f : p.functions) {
             string name = "al_fn" + to_string(f.id);
             if (!f.name.starts_with("_") && f.name.find("__") == string::npos)

@@ -18,6 +18,7 @@ test: build/alc
 	python3 tests/test_verify.py --alc build/alc --cxx "$(CXX)"
 	$(CXX) $(CXXFLAGS) tests/test_cpp_source.cpp -o build/test_cpp_source
 	build/test_cpp_source
+	python3 tests/test_mixed.py --alc build/alc --cxx "$(CXX)"
 	python3 tests/test_interop.py --alc build/alc --cxx "$(CXX)"
 	python3 tests/test_native.py --alc build/alc --cxx "$(CXX)"
 	python3 tests/test_jobs.py --alc build/alc --cxx "$(CXX)"
