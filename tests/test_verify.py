@@ -23,7 +23,7 @@ int main() {
     bad=job.file("incorrect.al","print 123\n")
     for edge in ([],["--boundary"]):
         cmd = [job.alc, "generate", src, "--count", "2", "--seed", "32", *edge]
-        first = subprocess.check_output(cmd).decode().splitlines()[0] + "\n"
+        first = subprocess.check_output(cmd).decode().splitlines(keepends=True)[0]
         r=invoke("WA","stress",bad,"--schema",src,"--against",src,"--seed","32",*edge)
         assert r["cases"]==1 and r["input"]==first and r["expected"].strip()!="123"
     ref = job.file("out", "1")

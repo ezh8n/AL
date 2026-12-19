@@ -2,6 +2,10 @@
 #include "pipeline.hpp"
 #include "al2cpp.hpp"
 #include "runner.hpp"
+#ifdef _WIN32
+#include <io.h>
+#include <fcntl.h>
+#endif
 #include <charconv>
 #include <chrono>
 #include <filesystem>
@@ -152,9 +156,14 @@ struct Config {
             flags.insert("--exact");
             values.insert({"--time-ms", "--memory-mib", "--output-bytes", "--input", "--expected"});
         }
-        if (cmd == "verify" || cmd == "stress") {
+        if (cmd == "verify" || cmd == "stress" || cmd == "replay") {
             values.insert({"--against", "--schema", "--checker"});
             values.erase("--export-cpp");
+            if (cmd == "replay") {
+                values.erase("--input");
+                values.insert("--case");
+            } else
+                values.insert({"--out", "--shrink", "--budget"});
             if (cmd == "stress") {
                 values.erase("--input");
                 values.erase("--expected");
@@ -175,13 +184,30 @@ struct Config {
         }
         if (has("--debug") && has("--release"))
             throw Error("conflicting profiles");
-        if ((cmd == "verify" || cmd == "stress") &&
-            (has("--against") == has("--expected") && (!has("--checker") || has("--against"))))
-            throw Error("choose one of --against and --expected");
+        if ((cmd == "verify" || cmd == "stress" || cmd == "replay") &&
+            ((has("--against") && has("--expected")) ||
+             (!has("--against") && !has("--expected") && !has("--checker"))))
+            throw Error("use --against or --expected, or a standalone --checker");
         if (has("--checker") && has("--exact"))
             throw Error("--checker conflicts with --exact");
         if (has("--exact") && !has("--expected") && !has("--against"))
-            throw Error("--exact requires --expected");
+            throw Error("--exact requires --expected or --against");
+        if (cmd == "replay") {
+            if (!has("--case"))
+                throw Error("replay requires --case");
+            auto schema = fs::path(get("--case")) / "schema.al";
+            if (!has("--schema") && fs::exists(schema))
+                opt["--schema"] = schema.string();
+        }
+        if (has("--out") && fs::exists(get("--out")))
+            throw Error("--out must be a new directory");
+        if (has("--budget") && !has("--shrink"))
+            throw Error("--budget requires --shrink");
+        if (has("--shrink") && has("--expected"))
+            throw Error("cannot shrink fixed answers");
+        number("--budget", 0, 0, SIZE_MAX);
+        number("--trials", 100, 1, SIZE_MAX - 1);
+        number("--seed", 1, 0, UINT64_MAX);
         limits(nullptr);
         if (cmd == "build" && !has("-o")) {
             auto path = fs::path(source);

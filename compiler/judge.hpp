@@ -1,13 +1,9 @@
 #pragma once
-#include "jobs.hpp"
+#include "cases.hpp"
+#include "shrink.hpp"
 #include "generate.hpp"
 
 namespace jobs {
-struct Trial {
-    runner::Result actual{}, reference{}, checker{};
-    string verdict, property;
-};
-
 // One invocation owns its build cache and its generation stream. Tool failures
 // never enter the set of candidate counterexamples.
 struct Judge {
@@ -20,10 +16,13 @@ struct Judge {
     const problem::ProblemSpec *spec = nullptr;
     string schemaText, expected;
     uint64_t seed;
-    size_t trials;
+    size_t trials, budget;
+    string shape;
     Judge(const Config &c, Builds &b, Report &r)
         : cfg(c), builds(b), report(r), candidate(b.build(c.source, "candidate")),
           seed(c.number("--seed", 1, 0, UINT64_MAX)), trials(c.number("--trials", 100, 1, SIZE_MAX - 1)) {
+        budget = cfg.number("--budget", 200, 0, SIZE_MAX);
+        shape = cfg.get("--shrink");
         if (cfg.has("--against"))
             oracle = &builds.build(cfg.get("--against"), "oracle");
         if (cfg.has("--checker"))
@@ -41,8 +40,8 @@ struct Judge {
             spec = &*candidate.spec;
             schemaText = candidate.source;
         }
-        if (cfg.cmd == "stress" && !spec)
-            throw Error("stress requires a problem block or --schema");
+        if ((cfg.cmd == "stress" || !shape.empty()) && !spec)
+            throw Error("generation and shrinking require a problem block or --schema");
         report.limits = cfg.limits(candidate.spec ? &*candidate.spec : spec);
         report.extra =
             ",\"compiler\":" + quote(builds.compilerVersion) + ",\"seed\":" + to_string(seed) +
@@ -59,7 +58,13 @@ struct Judge {
                 throw Failure("TOOL_ERROR", role, e.what());
             }
         };
-        if (spec)
+        if (!shape.empty()) {
+            try {
+                shrink::validate(*spec, shape, input);
+            } catch (const Error &e) {
+                throw Failure("TOOL_ERROR", "structure", e.what());
+            }
+        } else if (spec)
             check(*spec, "schema");
         if (external && candidate.spec)
             check(*candidate.spec, "candidate schema");
@@ -129,6 +134,70 @@ struct Judge {
         return t;
     }
 
+    Reduction reduce(const string &input, const Trial &t) {
+        Reduction red(input, t);
+        if (shape.empty())
+            return red;
+        if (t.verdict != "WA") {
+            red.reason = "only deterministic WA is reduced";
+            return red;
+        }
+        if (!budget) {
+            red.reason = "budget";
+            return red;
+        }
+        auto reproduce = [&](const string &bytes) {
+            ++red.calls;
+            auto result = judge(bytes);
+            red.checks.push_back(result.verdict + " " + result.property.substr(0, 160));
+            return result;
+        };
+        if (!t.same(reproduce(input))) {
+            red.reason = "unstable original";
+            return red;
+        }
+        // Reserve at most two trial evaluations per proposal. Never accept a
+        // change until both runs agree with the original failure signature.
+        auto limit = (budget - red.calls) / 2;
+        auto reduced = shrink::reduce(*spec, shape, input, limit, [&](const string &bytes) {
+            if (runner::cancelled())
+                throw Failure("CANCELLED", "shrink", "cancelled");
+            try {
+                validate(bytes);
+            } catch (const Failure &e) {
+                red.checks.push_back("rejected by " + e.role);
+                return false;
+            }
+            auto first = reproduce(bytes);
+            if (!t.same(first))
+                return false;
+            auto second = reproduce(bytes);
+            if (!t.same(second))
+                return false;
+            red.final = std::move(second);
+            return true;
+        });
+        red.input = std::move(reduced.input);
+        red.history = std::move(reduced.history);
+        red.reason = reduced.calls == limit ? "budget" : "no more accepted changes";
+        return red;
+    }
+
+    void replay() {
+        Record record(cfg);
+        shape = record.shape;
+        if (!shape.empty() && !spec)
+            throw Error("missing schema for saved structure");
+        auto before = judge(record.original);
+        auto after = judge(record.reduced);
+        report.cases = 2;
+        report.extra += ",\"original\":" + trialJson(before) + ",\"reduced_result\":" + trialJson(after);
+        const auto &result = before.verdict == "AC" ? after : before;
+        report.verdict = result.verdict;
+        report.result = result.actual;
+        report.message = "original " + before.verdict + ", reduced " + after.verdict;
+    }
+
     bool check(const string &input) {
         auto t = judge(input);
         ++report.cases;
@@ -139,16 +208,29 @@ struct Judge {
         report.message = "case " + to_string(report.cases) + " failed " + t.property;
         report.extra += ",\"property\":" + quote(t.property) + ",\"reason\":" + quote(t.checker.out);
         report.extra += ",\"input\":" + quote(input) + ",\"expected\":" + quote(t.reference.out);
+        report.builds = builds.count;
+        auto red = reduce(input, t);
+        saveFailure(cfg, builds, report, schemaText, input, t, red, budget);
         return false;
     }
     void execute() {
+        if (cfg.cmd == "replay") {
+            replay();
+            return;
+        }
         if (cfg.cmd == "verify") {
             check(caseInput(cfg));
             return;
         }
         try {
-            problem::generateCases(*spec, seed, trials, cfg.has("--boundary"),
-                                   [&](const string &input) { return check(input); });
+            problem::generateCases(*spec, seed, trials, cfg.has("--boundary"), [&](const string &input) {
+#ifdef _WIN32
+                // Match alc generate's native text-mode CRLF on Windows.
+                return check(input.substr(0, input.size() - 1) + "\r\n");
+#else
+                return check(input);
+#endif
+            });
         } catch (const Failure &) {
             throw;
         } catch (const Error &e) {
@@ -157,6 +239,16 @@ struct Judge {
     }
 };
 inline int cli(int argc, char **argv) {
+#ifdef _WIN32
+    // The child already emitted the platform line endings. Preserve them,
+    // including bytes after Ctrl+Z, on redirected streams.
+    if (!_isatty(_fileno(stdin)))
+        _setmode(_fileno(stdin), _O_BINARY);
+    if (!_isatty(_fileno(stdout)))
+        _setmode(_fileno(stdout), _O_BINARY);
+    if (!_isatty(_fileno(stderr)))
+        _setmode(_fileno(stderr), _O_BINARY);
+#endif
     runner::installCancellation();
     Config cfg;
     Report report;
@@ -167,7 +259,7 @@ inline int cli(int argc, char **argv) {
         cfg.parse(argc, argv);
         Builds builds(cfg);
         try {
-            if (cfg.cmd == "verify" || cfg.cmd == "stress")
+            if (cfg.cmd == "verify" || cfg.cmd == "stress" || cfg.cmd == "replay")
                 Judge(cfg, builds, report).execute();
             else
                 execute(cfg, builds, report);
