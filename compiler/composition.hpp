@@ -137,7 +137,7 @@ string binding(const Expr &input,const string &type,const Env &env,Block &before
             auto &ty=bindings.at(p.text);
             if (!arg.special.empty()) ty=type_syntax::substitute(arg.special[i].text,env,arg.token.span);
             if (ty.empty() || decimal(ty)) fail(arg.token.span,"factory needs a concrete type argument");
-            type_syntax::constraint(p,fn.constraints[i],ty,arg.token.span);
+            satisfy(p,fn.constraints[i],ty,arg.token.span,bindings);
         }
         literal=&ungroup(fn.body.front().args.front());
         factory=true;

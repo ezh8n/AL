@@ -87,7 +87,7 @@ class Loader {
         }
         Names scope, published;
         auto unit = parse(lines, scope);
-        if (unit.problem || !unit.records.empty() || !unit.main.empty())
+        if (unit.problem || !unit.records.empty() || !unit.main.empty() || !unit.traits.empty() || !unit.impls.empty())
             fail(at.span, "a module contains functions and imports only: " + key);
         for (auto &f : unit.functions) {
             if (f.external) fail(f.name.span, "external declaration in ez module " + key);
@@ -162,6 +162,8 @@ class Loader {
                 resolve(f.name, scope);
                 qualify(f, scope);
             }
+            for (auto &implementation:main.impls)
+                for (auto &[method,target]:implementation.methods) resolve(target,scope);
             qualify(main.main, scope);
             for (auto &f : functions) main.functions.push_back(std::move(f));
         }

@@ -87,13 +87,18 @@ struct Record {
     Token name;
     vector<Token> fields{};
     vector<Token> types{}, generic{};
+    bool choice=false;
     vector<string> constraints{};
 };
+struct Trait { Token name,param; vector<Function> methods; };
+struct Implementation { Token name,type; std::map<string,Token> methods; };
 struct Program {
     vector<Function> functions;
     Block main;
     std::optional<Problem> problem{};
     vector<Record> records{};
+    vector<Trait> traits{};
+    vector<Implementation> impls{};
 };
 
 inline bool reserved(const string &name) {
@@ -196,7 +201,7 @@ class Parser {
             } else if (t.eat(":")) {
                 auto rule = t.next();
                 bound = rule.text;
-                if (bound!="Integer" && bound!="Scalar" && bound!="Ordered")
+                if (rule.kind!=TokenKind::Name || (!values && bound!="Integer" && bound!="Scalar" && bound!="Ordered"))
                     fail(rule.span,"unknown generic constraint '"+bound+"'");
             }
             bounds.push_back(bound);
@@ -248,6 +253,11 @@ class Parser {
         else if (tok.kind == TokenKind::Decimal)
             e.form = Form::Number;
         else if (tok.kind == TokenKind::Name) {
+            if (t.at(":") && t.here(1).text==":") {
+                t.next(); t.next();
+                e.token.text+="::"+name(t).text;
+                if (!t.at("(")) fail(tok.span,"trait member must be called");
+            }
             if (t.eat("(")) {
                 e.form = Form::Apply;
                 if ((x == "count" || x == "any" || x == "all") &&
@@ -456,6 +466,66 @@ class Parser {
             fail(lines[pos].t.front().span, "unexpected indentation");
         return result;
     }
+#include "choice_parser.hpp"
+    Trait trait() {
+        Tokens head{lines[pos++]};
+        head.need("trait");
+        auto key=name(head);
+        head.need("<");
+        auto param=name(head);
+        head.need(">");
+        head.need(":");
+        head.end();
+        Trait result{key,param,{}};
+        if (pos==lines.size() || !lines[pos].indent) fail(key.span,"expected trait methods");
+        auto indent=lines[pos].indent;
+        std::set<string> seen;
+        while (pos<lines.size() && lines[pos].indent==indent) {
+            Tokens t{lines[pos++]};
+            t.need("fn");
+            Function fn;
+            fn.name=name(t);
+            if (!seen.insert(fn.name.text).second) fail(fn.name.span,"duplicate trait method");
+            std::set<string> used;
+            t.need("(");
+            if (!t.eat(")")) {
+                do {
+                    auto n=name(t);
+                    if (!used.insert(n.text).second) fail(n.span,"duplicate trait parameter");
+                    t.need(":");
+                    fn.params.push_back({n,type_syntax::parameter(t,false)});
+                } while (t.eat(","));
+                t.need(")");
+            }
+            t.need("->");
+            fn.result=type_syntax::parse(t);
+            t.end();
+            result.methods.push_back(std::move(fn));
+        }
+        return result;
+    }
+    Implementation implementation() {
+        Tokens head{lines[pos++]};
+        head.need("impl");
+        auto key=name(head);
+        head.need("<");
+        auto type=type_syntax::parse(head);
+        head.need(">");
+        head.need(":");
+        head.end();
+        Implementation result{key,type,{}};
+        if (pos==lines.size() || !lines[pos].indent) fail(key.span,"expected trait bindings");
+        auto indent=lines[pos].indent;
+        while (pos<lines.size() && lines[pos].indent==indent) {
+            Tokens t{lines[pos++]};
+            auto method=name(t);
+            t.need("=");
+            auto target=name(t);
+            t.end();
+            if (!result.methods.emplace(method.text,target).second) fail(method.span,"duplicate method binding");
+        }
+        return result;
+    }
     Record record() {
         Tokens t{lines[pos++]};
         t.need("struct");
@@ -649,6 +719,8 @@ class Parser {
             fail(t.here().span, "problem must appear once at file start");
         if (startsFunction(t))
             fail(s.head.span, "functions must be top-level");
+        if (t.at("match") && t.here(1).kind==TokenKind::Name && line.t.back().text==":")
+            return match(t);
         if (t.at("with") && t.here(1).kind == TokenKind::Name) {
             s.kind = Kind::Scope;
             t.next();
@@ -864,6 +936,12 @@ class Parser {
             Tokens t{lines[pos]};
             if (t.at("extern") && t.here(1).text == "cpp")
                 result.functions.push_back(function(true));
+            else if (t.at("enum") && t.here(1).kind==TokenKind::Name)
+                result.records.push_back(enumeration());
+            else if (t.at("trait") && t.here(1).kind==TokenKind::Name)
+                result.traits.push_back(trait());
+            else if (t.at("impl") && t.here(1).kind==TokenKind::Name)
+                result.impls.push_back(implementation());
             else if (t.at("struct") && t.here(1).kind == TokenKind::Name)
                 result.records.push_back(record());
             else if (startsFunction(t))

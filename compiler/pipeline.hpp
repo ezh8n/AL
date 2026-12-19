@@ -1,5 +1,6 @@
 #pragma once
 #include "specialize.hpp"
+#include "choices.hpp"
 #include "modules.hpp"
 #include "ir.hpp"
 #include "analysis.hpp"
@@ -184,6 +185,7 @@ inline ir::Program compile_ir(std::istream &input, bool debug, bool optimize, bo
     auto lines = lex(input);
     auto plans = algorithm::parse(lines);
     auto ast = modules::Loader(origin, dependencies).read(lines);
+    ast::Choices().run(ast);
     ast::Specializer templates;
     templates.run(ast);
     auto typed = hir::Analyzer().analyze(ast,&templates,&plans);

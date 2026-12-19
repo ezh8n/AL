@@ -14,6 +14,7 @@ class Specializer {
     vector<Function> pending;
 
 #include "static_functions.hpp"
+#include "traits.hpp"
 #include "composition.hpp"
 
     static void replace(Token &tok, const Env &env) {
@@ -35,6 +36,11 @@ class Specializer {
             if (e.special.size()>2) checkBound(e.special[2],env);
         }
         if (e.form==Form::Apply) {
+            if (e.token.text.find("::")!=string::npos) {
+                auto found=env.find("$method$"+e.token.text);
+                if (found==env.end()) fail(e.token.span,"unbound trait method '"+e.token.text+"'");
+                e.token.text=found->second;
+            }
             checkCallbackScope(e.token,env);
             if (auto it=env.find("$fn$"+e.token.text);it!=env.end()) {
                 e.token.text=it->second;
@@ -75,7 +81,8 @@ class Specializer {
                 arg.text=constant(arg.text,arg.span);
             else {
                 if (decimal(arg.text)) fail(arg.span,"constant argument requires a const int parameter");
-                type_syntax::constraint(source.generic[i],source.constraints[i],arg.text,arg.span);
+                if (!traits.contains(source.constraints[i]))
+                    type_syntax::constraint(source.generic[i],source.constraints[i],arg.text,arg.span);
             }
             key.push_back(arg.text);
         }
@@ -89,6 +96,7 @@ class Specializer {
         Env bindings;
         for (size_t i=0;i<fn.generic.size();++i) {
             bindings.emplace(fn.generic[i].text,key[i+1]);
+            if (traits.contains(fn.constraints[i])) satisfy(fn.generic[i],fn.constraints[i],key[i+1],e.token.span,bindings);
             if (fn.constraints[i]=="const int") bindings["$const$"+fn.generic[i].text]=key[i+1];
         }
         attach(source,bindings,e.token.span);
@@ -185,6 +193,7 @@ class Specializer {
         return call.token.text;
     }
     void run(Program &p) {
+        traitHeaders(p);
         vector<Function> regular;
         std::set<string> unique;
         for (auto &fn:p.functions) {
@@ -208,6 +217,7 @@ class Specializer {
             }
             else definitions.emplace(fn.name.text,std::move(fn));
         }
+        implementations(p);
         p.functions=std::move(regular);
         for (auto &f:p.functions) block(f.body,{},&f.params);
         block(p.main,{});

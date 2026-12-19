@@ -86,6 +86,7 @@ Expr constructor(const Token &tok, vector<Expr> a) {
         }
         return {Op::Builtin,t,at,"c:record",-1,false,std::move(a)};
     }
+    if (info.kind=="choice") fail(at,"use an enum case constructor");
     if (info.kind=="Slice") fail(at,"use slice(vector, start, end) to borrow a slice");
     if ((info.kind=="Array" || info.kind=="Vector" || info.kind=="Deque") && a.size()==2) {
         expect(a[0],Type::Int);

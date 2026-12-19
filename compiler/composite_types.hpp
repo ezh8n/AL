@@ -12,6 +12,7 @@ using std::vector;
 class Catalog {
     std::map<string,const ast::Record*> declarations;
     std::map<string,Type> named;
+    std::map<string,std::pair<const ast::Record*,int>> cases;
     std::set<string> building;
     std::map<Type,string> simple;
     std::map<Type,std::size_t> expanded;
@@ -46,11 +47,12 @@ class Catalog {
                 if (slice(resolve(args[i],at))) fail(at,"a borrowed slice cannot be stored");
                 env[param.text]=args[i];
             }
-            info.kind="record";
+            info.kind=record.choice ? "choice" : "record";
             for (std::size_t i=0; i<record.fields.size(); ++i) {
                 auto &f=record.types[i];
-                info.fields.push_back(record.fields[i].text);
+                if (!record.choice) info.fields.push_back(record.fields[i].text);
                 resolvePart(type_syntax::substitute(f.text,env,f.span),f.span);
+                if (record.choice && owns(info.parts.back())) fail(f.span,"enum payload must be a copyable value");
             }
         } else {
             if (k=="Fixed") {
@@ -89,7 +91,7 @@ class Catalog {
         }
         if (!info.fields.empty())
             info.ordered=std::all_of(info.parts.begin(),info.parts.end(),[&](Type t){return ordered(t);});
-        if (!info.fields.empty() || outcome(info.kind))
+        if (!info.fields.empty() || outcome(info.kind) || info.kind=="choice")
             info.owns=std::any_of(info.parts.begin(),info.parts.end(),[&](Type t){return owns(t);});
         return info;
     }
@@ -101,7 +103,8 @@ class Catalog {
     void add(const ast::Record &r, Type tag) {
         const string &k=r.name.text;
         if (declarations.contains(k) || named.contains(k)) fail(r.name.span,"duplicate struct name");
-        if (r.generic.empty() && std::all_of(r.types.begin(),r.types.end(),[](auto &f){return f.text=="int";})) {
+        if (r.choice) for (std::size_t i=0;i<r.fields.size();++i) cases.emplace(r.fields[i].text,std::make_pair(&r,int(i)));
+        if (!r.choice && r.generic.empty() && std::all_of(r.types.begin(),r.types.end(),[](auto &f){return f.text=="int";})) {
             named[k]=tag;
             simple[tag]=k;
         } else {
@@ -180,6 +183,30 @@ class Catalog {
         delayed.clear();
         indirection=0;
         return id;
+    }
+    bool variant(const string &s) const { return cases.contains(type_syntax::base(s)); }
+    std::pair<Type,int> constructCase(const string &s,const vector<string> &fields,Span at) {
+        auto [record,index]=cases.at(type_syntax::base(s));
+        const auto &pattern=record->types.at(index);
+        auto types=type_syntax::parts(pattern.text);
+        if (types.size()!=fields.size()) fail(at,"wrong enum constructor arity");
+        auto args=type_syntax::parts(s);
+        if (args.empty() && !record->generic.empty()) {
+            type_syntax::Bindings env;
+            for (const auto &p:record->generic) env[p.text]="";
+            for (std::size_t i=0;i<fields.size();++i) type_syntax::infer(types[i],fields[i],env,at);
+            for (const auto &p:record->generic) {
+                if (env[p.text].empty()) fail(at,"cannot infer enum parameter "+p.text);
+                args.push_back(env[p.text]);
+            }
+        }
+        return {resolve(type_syntax::join(record->name.text,args),at),index};
+    }
+    int caseIndex(Type type,const string &name,Span at) const {
+        if (!is(type) || types.at(type).kind!="choice" || !cases.contains(name) ||
+            type_syntax::base(types.at(type).name)!=cases.at(name).first->name.text)
+            fail(at,"mismatched enum projection");
+        return cases.at(name).second;
     }
     bool builtinBox() const { return !record("Box") && !named.contains("Box"); }
     Type construct(const string &s, const vector<string> &fields, Span at) {

@@ -1,0 +1,22 @@
+enum Command<T>:
+    Put(int,T)
+    Add(T)
+    Reset
+
+fn step(c: Command<int>, state: int) -> int:
+    match c:
+        Put(key, x):
+            return key+x
+        Add(x):
+            return state+x
+        Reset:
+            return 0
+
+ops: Vector<Command<int>>
+ops.push_back(Put(2,8))
+ops.push_back(Add(3))
+ops.push_back(Reset[int]())
+result = 0
+for i in 0..<len(ops):
+    result = step(ops[i],result)
+    print result

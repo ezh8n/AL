@@ -17,7 +17,7 @@ string compositeType(Type t) {
     string library;
     if (!info.fields.empty()) library="tuple";
     else if (k=="Optional") library="optional";
-    else if (k=="Result") library="variant";
+    else if (k=="Result" || k=="choice") library="variant";
     else if (k=="Slice") library="span";
     else if (k=="Map") library="map";
     else if (k=="Set") library="set";
@@ -57,6 +57,8 @@ string collectionExpr(const ir::Expr &e) {
     const auto &args=e.args;
     const string name=e.text.substr(2);
     const string line=to_string(e.span.line);
+    if (name=="case") return "("+expr(args[0])+".index() == "+to_string(e.id)+")";
+    if (name=="payload") return "std::get<"+to_string(e.id)+">("+expr(args[0])+")";
     if (name=="none") return type(e.type)+"{}";
     if (name=="tag") {
         headers.insert("utility");

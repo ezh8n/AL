@@ -556,6 +556,26 @@ class Analyzer {
             return {Op::Builtin,ty,at,"when",-1,false,std::move(a),coordinate};
         }
         if (x.form == Form::Apply) {
+            if (s.starts_with("$case$") || s.starts_with("$payload$")) {
+                const bool tag=s.starts_with("$case$");
+                auto i=catalog.caseIndex(a[0].type,s.substr(tag ? 6 : 9),at);
+                const auto ty=tag ? Type::Bool : catalog.types.at(a[0].type).parts.at(i);
+                return {Op::Builtin,ty,at,tag?"c:case":"c:payload",i,false,std::move(a)};
+            }
+            if (catalog.variant(s)) {
+                vector<string> fields;
+                for (const auto &arg:a) fields.push_back(catalog.name(arg.type,arg.span));
+                auto [ty,index]=catalog.constructCase(s,fields,at);
+                auto tuple=catalog.types.at(ty).parts.at(index);
+                Expr value{Op::Bool,Type::Bool,at,"false"};
+                if (!a.empty()) {
+                    const auto &parts=catalog.types.at(tuple).parts;
+                    if (parts.size()!=a.size()) fail(at,"invalid enum payload");
+                    for (std::size_t i=0;i<parts.size();++i) matching(a[i],parts[i]);
+                    value={Op::Builtin,tuple,at,"c:record",-1,false,std::move(a)};
+                }
+                return {Op::Builtin,ty,at,"c:tag",index,false,{std::move(value)}};
+            }
             if (auto it=records.find(s); it != records.end()) {
                 if (int(a.size()) != width(it->second)) fail(at,"wrong field count for " + s);
                 for (auto &field : a) expect(field,Type::Int);
@@ -1141,7 +1161,12 @@ class Analyzer {
             case A::Read: {
                 Type ty = Type::Array;
                 if (x.shape == ast::Shape::None) {
-                    ty = declaredType(x.type,at);
+                    if (x.type=="$pattern" || x.type.starts_with("$subject$")) {
+                        ty=a.front().type;
+                        if (x.type!="$pattern" && (!composite::is(ty) ||
+                            type_syntax::base(catalog.name(ty,at))!=x.type.substr(9)))
+                            fail(at,"match subject does not have type "+x.type.substr(9));
+                    } else ty = declaredType(x.type,at);
                     matching(a.front(), ty);
                     own(a.front());
                 } else if ((catalog.accepts(x.type) || numeric_type::find(x.type)) && !records.contains(x.type)) {
@@ -1173,7 +1198,7 @@ class Analyzer {
                     resolveAxes(x, s);
                 }
                 s.kind = x.kind == A::Read ? Kind::Read : Kind::Let;
-                s.id = declare(x.names.front(), ty);
+                s.id = declare(x.names.front(), ty, x.type!="$pattern");
                 if (ty == Type::Array)
                     arrays.emplace(s.id, s.axes);
                 break;
@@ -1359,6 +1384,7 @@ class Analyzer {
         for (const auto &r:p.records)
             if (catalog.record(r.name.text) && !catalog.generic(r.name.text))
                 catalog.resolve(r.name.text,r.name.span);
+        for (const auto &impl:p.impls) declaredType(impl.type.text,impl.type.span);
         // Declare every signature before traversing any body, including main.
         for (const auto &f:p.functions) signature(f);
         auto analyzeFunction = [&](const ast::Function &f) {

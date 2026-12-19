@@ -1,0 +1,24 @@
+trait Combine<T>:
+    fn identity() -> T
+    fn combine(a: T, b: T) -> T
+
+fn zero() -> int:
+    return 0
+
+fn plus(a: int, b: int) -> int:
+    return a+b
+
+impl Combine<int>:
+    identity = zero
+    combine = plus
+
+fn reduce_values<T: Combine>(values: Vector<T>) -> T:
+    answer = T::identity()
+    for i in 0..<len(values):
+        answer = T::combine(answer,values[i])
+    return answer
+
+items: Vector<int>
+items.push_back(5)
+items.push_back(8)
+print items.reduce_values()
