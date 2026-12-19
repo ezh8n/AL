@@ -193,11 +193,11 @@ Expr collection(const Token &tok, vector<Expr> a, bool effect) {
         expect(a[1],Type::Int);
         return result(Type::Void,2);
     }
-    if (n=="clear" && k!="Array" && k!="Slice" && k!="Bitset")
+    if (n=="clear" && k!="Fixed" && k!="Array" && k!="Slice" && k!="Bitset")
         return result(Type::Void,1);
     if (n=="count" && k=="Bitset") return result(Type::Int,1);
     if (n=="flip" && k=="Bitset") return result(Type::Void,1);
-    if (n=="sort" && (k=="Array" || k=="Vector") && catalog.sortable(item))
+    if (n=="sort" && (k=="Array" || k=="Vector" || k=="Fixed") && catalog.sortable(item))
         return result(Type::Void,1);
     bool adaptor=k=="Stack" || k=="Queue" || k=="PriorityQueue";
     if ((n=="push" && adaptor) || (n=="push_front" && k=="Deque") ||

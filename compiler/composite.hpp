@@ -19,13 +19,14 @@ struct Info {
     std::vector<std::string> fields{};
     bool ordered = false;
     bool owns = true;
+    unsigned extent = 0, cells = 0;
 };
 using Table = std::map<Type,Info>;
 inline bool map(const std::string &k) { return k=="Map" || k=="HashMap"; }
 inline bool set(const std::string &k) { return k=="Set" || k=="HashSet" || k=="Multiset"; }
 inline bool outcome(const std::string &k) { return k=="Optional" || k=="Result"; }
 inline bool sequence(const std::string &k) {
-    return k=="Array" || k=="Vector" || k=="Deque" || k=="Slice" || k=="Bitset";
+    return k=="Array" || k=="Fixed" || k=="Vector" || k=="Deque" || k=="Slice" || k=="Bitset";
 }
 inline bool builtin(const std::string &k) {
     return sequence(k) || map(k) || set(k) || outcome(k) || k=="Stack" || k=="Queue" ||

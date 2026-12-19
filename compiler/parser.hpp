@@ -270,8 +270,18 @@ class Parser {
             fail(tok.span, "expected expression, got '" + x + "'");
         while (t.at("[") || t.at(".")) {
             if (t.eat(".")) {
-                Expr field{Form::Field, name(t)};
+                auto method=t.here();
+                // Calls use the receiver as their first ordinary argument.
+                bool invoke=method.kind==TokenKind::Name && t.here(1).text=="(";
+                Expr field{invoke ? Form::Apply : Form::Field, invoke ? t.next() : name(t)};
                 field.args.push_back(std::move(e));
+                if (invoke) {
+                    t.need("(");
+                    if (!t.eat(")")) {
+                        do { field.args.push_back(expr(t)); } while (t.eat(","));
+                        t.need(")");
+                    }
+                }
                 e = std::move(field);
                 continue;
             }
@@ -282,9 +292,11 @@ class Parser {
             } while (t.eat(","));
             t.need("]");
             if (t.eat("(")) {
-                if (index.args[0].form != Form::Name)
+                const auto form=index.args[0].form;
+                if (form!=Form::Name && form!=Form::Field)
                     fail(index.token.span,"expected a generic function name");
                 e = Expr{Form::Apply,index.args[0].token};
+                if (form==Form::Field) e.args.push_back(std::move(index.args[0].args.front()));
                 for (size_t i=1; i<index.args.size(); ++i)
                     e.special.push_back(argumentType(index.args[i]));
                 if (!t.eat(")")) {
@@ -427,7 +439,7 @@ class Parser {
         Tokens t{lines[pos++]};
         t.need("struct");
         Record result{name(t)};
-        parameters(t,result.generic,result.constraints);
+        parameters(t,result.generic,result.constraints,true);
         t.need(":");
         t.end();
         if (pos == lines.size() || !lines[pos].indent)

@@ -2,6 +2,8 @@
 #include "source.hpp"
 #include "types.hpp"
 #include <map>
+#include <charconv>
+#include <cstdint>
 #include <set>
 
 namespace type_syntax {
@@ -33,8 +35,21 @@ inline vector<string> parts(const string &name) {
     return result;
 }
 
+inline std::int64_t natural(const string &s,Span at) {
+    std::int64_t value{};
+    auto last=s.data()+s.size();
+    const auto parsed=std::from_chars(s.data(),last,value);
+    if (parsed.ec!=std::errc{} || parsed.ptr!=last || value<0 || std::to_string(value)!=s)
+        fail(at,"expected a nonnegative const int argument");
+    return value;
+}
+
 inline Token parse(Tokens &t, int depth=0) {
     auto head = t.next();
+    if (depth && head.kind==TokenKind::Decimal) {
+        natural(head.text,head.span);
+        return head;
+    }
     if (head.kind != TokenKind::Name) fail(head.span,"expected a type name");
     if (depth > 48) fail(head.span,"type nesting limit exceeded");
     if (t.eat("<")) {

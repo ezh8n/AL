@@ -1,0 +1,15 @@
+struct Matrix<T, const R: int, const C: int>:
+    data: Fixed<Fixed<T,C>,R>
+
+fn store<T, const R: int, const C: int>(a: mut Matrix<T,R,C>, row: int, col: int, x: T) -> void:
+    a.data[row][col] = x
+
+fn cells<T, const R: int, const C: int>(a: Matrix<T,R,C>) -> int:
+    return R*C
+
+fn lookup<T, const R: int, const C: int>(a: Matrix<T,R,C>, row: int, col: int) -> T:
+    return a.data[row][col]
+
+grid = Matrix(Fixed[Fixed[i32,3],2]())
+grid.store(1,2,i32(41))
+print grid.cells(), grid.lookup(1,2), grid.data[0].len(), grid.data[0][0]

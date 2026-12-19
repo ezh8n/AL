@@ -1,0 +1,18 @@
+struct Edge<W>:
+    to: i32
+    weight: W
+
+edges: Vector<Edge<i64>>
+push_back(edges, Edge(i32(4), i64(12)))
+push_back(edges, Edge(i32(7), i64(30)))
+print sum(e.weight for e in edges)
+
+first = u128("18446744073709551617")
+second = u128(1)
+ids: HashMap<Pair<u128,i8>,Vector<u16>>
+put(ids, Pair(first, i8(-1)), Vector[u16](2, u16(25)))
+put(ids, Pair(second, i8(-1)), Vector[u16](1, u16(7)))
+order = keys(ids)
+for i in indices(order):
+    values = clone(ids[order[i]])
+    print order[i].first, sum(u128(x) for x in values)

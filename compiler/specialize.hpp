@@ -51,7 +51,7 @@ class Specializer {
                 vector<string> names;
                 for (auto &arg : e.special) {
                     replace(arg,env);
-                    if (decimal(arg.text)) fail(arg.span,"constant argument requires a const int parameter");
+                    // Record constructors validate constant arguments against their layout.
                     names.push_back(arg.text);
                 }
                 e.token.text=type_syntax::join(e.token.text,names);

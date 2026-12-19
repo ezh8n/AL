@@ -424,14 +424,20 @@ class Analyzer {
         auto first = expr(slice ? range.args[0] : range);
         int coord = -1;
         Expr lo = first, hi = first;
+        Type element=Type::Int;
         if (source == "indices" || elements) {
             if (first.type == Type::String) {
                 lo = {Op::Int,Type::Int,at,"0"};
                 hi = edge(first,"bytes");
             } else if (composite::is(first.type)) {
                 const auto &info = catalog.types.at(first.type);
-                if (!composite::sequence(info.kind) || (elements && info.parts.front() != Type::Int))
-                    fail(first.span, "expected an indexed sequence of int");
+                if (!composite::sequence(info.kind))
+                    fail(first.span, "expected an indexed sequence");
+                if (elements) {
+                    element=info.parts.front();
+                    if (!catalog.sortable(element))
+                        fail(first.span,"aggregate requires scalar or ordered value elements");
+                }
                 lo = {Op::Int,Type::Int,at,"0"};
                 hi = edge(first,"c:len");
             } else {
@@ -460,18 +466,21 @@ class Analyzer {
         }
         scopes.emplace_back();
         int index = indexed ? declare(x.special[2], Type::Int, false, coord) : -1;
-        int id = declare(binder, Type::Int, false, elements ? -1 : coord);
+        int id = declare(binder, element, false, elements ? -1 : coord);
         auto predicate = expr(x.args[x.args.size()-2]);
         auto value = expr(x.args.back());
         scopes.pop_back();
         expect(predicate, Type::Bool);
-        expect(value, Type::Int);
-        Type output = quantifier ? Type::Bool : Type::Int;
-        if (op == "collect" || op == "distinct") {
+        const bool materialize=op=="collect" || op=="distinct";
+        const bool copyValue=materialize && value.type!=Type::Bool && catalog.sortable(value.type);
+        const bool number=numeric_type::integer(value.type) || numeric_type::fp(value.type);
+        if (!copyValue && !number) expect(value, Type::Int);
+        Type output = quantifier ? Type::Bool : value.type;
+        if (materialize) {
             const string kind = op == "collect" ? "Vector" : "Set";
             if (catalog.record(kind) || records.contains(kind))
                 fail(at, "a user struct shadows the required " + kind + " container");
-            output = catalog.resolve(kind + "<int>", at);
+            output = catalog.resolve(kind+"<"+catalog.name(value.type,at)+">",at);
         }
         Expr result{Op::Builtin,output,at,"fold:"+op,id,false,
                     {std::move(lo),std::move(hi),std::move(predicate),std::move(value)}};

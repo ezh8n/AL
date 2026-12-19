@@ -137,7 +137,7 @@ class CppEmitter {
         const auto integer = runtime.use("I");
         string code = "([&]() -> " + type(e.type) + " { ";
         if (materialize) code += type(e.type) + " " + acc + "; ";
-        else if (!quant) code += integer + " " + acc + (op == "product" ? " = 1; " : " = 0; ");
+        else if (!quant) code += type(e.type) + " " + acc + (op == "product" ? " = 1; " : " = 0; ");
         if (extrema) code += "bool " + seen + " = false; ";
         code += integer + " " + i + " = " + expr(e.args[0]) + "; ";
         code += "const " + integer + " " + stop + " = " + expr(e.args[1]) + "; ";
@@ -156,7 +156,10 @@ class CppEmitter {
         if (elements) {
             auto v = variable(e.args[4].id);
             if (profile) code += hit(cost::Accesses) + "; ";
-            code += "const " + integer + " " + variable(e.id) + " = ";
+            const Type element=composite::is(e.args[4].type) ?
+                layouts->at(e.args[4].type).parts.front() : Type::Int;
+            const bool borrow=composite::is(element) || isRecord(element) || element==Type::String;
+            code += "const " + type(element) + (borrow?"& ":" ") + variable(e.id) + " = ";
             if (e.args[4].type == Type::String)
                 code += runtime.use("byte") + "(" + v + ", " + i + ", " + line + "); ";
             else if (composite::is(e.args[4].type))
@@ -179,7 +182,7 @@ class CppEmitter {
             // Filter before projection. Do not reserve the input length on sparse results.
             headers.insert("exception");
             const auto tmp = fresh();
-            code += "const " + integer + " " + tmp + " = " + val + "; try { " + acc +
+            code += "const " + type(e.args[3].type) + " " + tmp + " = " + val + "; try { " + acc +
                     (op == "collect" ? ".push_back(" : ".insert(") + tmp +
                     "); } catch (const std::exception&) { " + runtime.use("die") +
                     "(" + line + ", \"container allocation failed\"); } ";
@@ -190,7 +193,10 @@ class CppEmitter {
                     "; " + seen + " = true; ";
         } else {
             if (profile) code += hit(cost::Arithmetic) + "; ";
-            code += acc + " = " + arith(op == "product" ? "*" : "+", acc, val, e.span.line) + "; ";
+            const string symbol=op=="product" ? "*" : "+";
+            const string step=numeric_type::is(e.type) ? calculation(symbol,acc,val,line) :
+                arith(symbol,acc,val,e.span.line);
+            code += acc + " = " + step + "; ";
         }
         code += "} } ";
         if (extrema) code += "if (!" + seen + ") " + runtime.use("die") +

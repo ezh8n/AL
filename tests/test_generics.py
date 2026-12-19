@@ -186,7 +186,7 @@ def negatives(job):
         ("struct A<T: Integer>:\n    value: T\nx = A(true)", "does not satisfy"),
         ("x: Vector<int>\npush_back(x,true)", "expected int"),
         ("x: Set<Vector<int>>", "static ordering"),
-        ("x: HashMap<Pair<int,int>,int>", "hash key"),
+        ("x: HashMap<Pair<int,Vector<int>>,int>", "hash key"),
         ("x: Map<int,int>\nprint x[true]", "expected int"),
         ("x: Map<int,Vector<int>>\nput(x,2,Vector[bool]())", "expected Vector<int>"),
         ("x: Vector<Vector<int>>\ny = x", "explicit container copy"),

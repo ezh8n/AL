@@ -37,6 +37,11 @@ class Catalog {
             type_syntax::Bindings env;
             for (std::size_t i=0; i<args.size(); ++i) {
                 auto &param=record.generic[i];
+                if (record.constraints[i]=="const int") {
+                    type_syntax::natural(args[i],at);
+                    env[param.text]=args[i];
+                    continue;
+                }
                 type_syntax::constraint(param,record.constraints[i],args[i],at);
                 if (slice(resolve(args[i],at))) fail(at,"a borrowed slice cannot be stored");
                 env[param.text]=args[i];
@@ -48,17 +53,32 @@ class Catalog {
                 resolvePart(type_syntax::substitute(f.text,env,f.span),f.span);
             }
         } else {
+            if (k=="Fixed") {
+                if (args.size()!=2) fail(at,"Fixed requires an element type and a constant length");
+                const auto n=type_syntax::natural(args[1],at);
+                resolvePart(args[0],at);
+                const auto element=info.parts.front();
+                unsigned stride=1;
+                if (is(element) && types.at(element).kind=="Fixed") stride=types.at(element).cells;
+                else if (!isScalar(element) && !numeric_type::is(element) && element!=Type::Real)
+                    fail(at,"Fixed elements must be numeric, bool or Fixed");
+                if (n<1 || n>4096/stride) fail(at,"Fixed storage requires 1..4096 scalar cells");
+                info.extent=unsigned(n);
+                info.cells=unsigned(n)*stride;
+                return info;
+            }
             if (!builtin(k)) fail(at,"unknown type '"+k+"'");
             std::size_t arity = map(k) || k=="Pair" || k=="Result" ? 2 : k=="Bitset" ? 0 : 1;
             if (k=="Tuple" ? args.empty() : arity!=args.size())
                 fail(at,"wrong generic argument count for "+k);
             for (auto &arg:args) resolvePart(arg,at);
             if (k=="Bitset") info.parts.push_back(Type::Bool);
+            // keys() has a deterministic ordering even on hash containers.
+            // Structural keys are immutable products of ordered leaves.
+            if ((k=="HashMap" || k=="HashSet") && !ordered(info.parts[0]))
+                fail(at,"hash key must be a scalar or a statically ordered value record");
             if ((map(k) || set(k) || k=="PriorityQueue") && !ordered(info.parts[0]))
                 fail(at,"key must have a static ordering");
-            if ((k=="HashMap" || k=="HashSet") &&
-                !isScalar(info.parts[0]) && (!numeric_type::is(info.parts[0]) || info.parts[0]==Type::U128 || info.parts[0]==Type::I128) && info.parts[0]!=Type::String)
-                fail(at,"hash key must be int, bool or string");
             if (k=="Slice" && info.parts[0]==Type::Bool)
                 fail(at,"packed bool storage cannot be sliced");
             if (k=="Pair") info.fields={"first","second"};

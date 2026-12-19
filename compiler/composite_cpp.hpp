@@ -2,9 +2,14 @@
 // from a closed set; ez identifiers and user type spellings are not emitted.
 const composite::Table *layouts=nullptr;
 std::set<string> headers;
+bool structuralKeys=false;
 string compositeType(Type t) {
     const auto &info=layouts->at(composite::value(t));
     const auto &k=info.kind;
+    if (k=="Fixed") {
+        headers.insert("array");
+        return "std::array<"+type(info.parts.front())+", "+to_string(info.extent)+">";
+    }
     if (k=="Box") {
         boxTypes.insert(composite::value(t));
         return "ez_box<"+boxNode(t)+">";
@@ -30,6 +35,13 @@ string compositeType(Type t) {
     for (std::size_t i=0;i<info.parts.size();++i) {
         if (i) result+=", ";
         result+=type(info.parts[i]);
+    }
+    if (k=="HashMap" || k=="HashSet") {
+        const Type key=info.parts.front();
+        if (key==Type::I128 || key==Type::U128 || isRecord(key) || composite::is(key)) {
+            structuralKeys=true;
+            result+=", ez_key_hash";
+        }
     }
     return result+">";
 }
@@ -187,5 +199,30 @@ string collectionExpr(const ir::Expr &e) {
 string compositeIncludes() const {
     string s;
     for (const auto &h:headers) s+="#include <"+h+">\n";
+    // Standard hash specializations for extended integers and tuples are
+    // not portable. Never specialize std, or hash padding/object addresses.
+    if (structuralKeys) s+=R"ez(#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <tuple>
+#include <type_traits>
+struct ez_key_hash {
+    static void append(std::size_t& seed, std::size_t value) {
+        seed ^= value + 0x9e3779b9U + (seed << 6) + (seed >> 2);
+    }
+    template<class T> std::size_t operator()(const T& key) const {
+        if constexpr (std::is_same_v<T,__int128> || std::is_same_v<T,unsigned __int128>) {
+            const auto bits = static_cast<unsigned __int128>(key);
+            std::size_t seed = std::hash<std::uint64_t>{}(std::uint64_t(bits));
+            append(seed, std::hash<std::uint64_t>{}(std::uint64_t(bits >> 64)));
+            return seed;
+        } else if constexpr (requires { std::tuple_size<T>::value; }) {
+            std::size_t seed = 0;
+            std::apply([&](const auto&... fields) { (append(seed, (*this)(fields)), ...); }, key);
+            return seed;
+        } else return std::hash<T>{}(key);
+    }
+};
+)ez";
     return s;
 }
