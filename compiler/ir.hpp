@@ -3,10 +3,10 @@
 #include <string>
 #include <vector>
 
-enum class Type { Int, Bool, Array };
+#include "types.hpp"
 
 namespace ir {
-enum class Op { Int, Bool, Var, Index, Unary, Binary, Builtin };
+enum class Op { Int, Bool, Var, Index, Unary, Binary, Builtin, Call };
 struct Expr {
     Op op;
     Type type;
@@ -15,7 +15,21 @@ struct Expr {
     int id = -1;
     std::vector<Expr> args{};
 };
-enum class Kind { Read, Let, Array, ReadArray, Print, Assert, If, While, For, Break, Continue, Store };
+enum class Kind {
+    Read,
+    Let,
+    Array,
+    ReadArray,
+    Print,
+    Assert,
+    If,
+    While,
+    For,
+    Break,
+    Continue,
+    Store,
+    Return
+};
 struct Stmt {
     Kind kind;
     Span span;
@@ -25,7 +39,17 @@ struct Stmt {
     std::vector<Stmt> body{}, other{};
 };
 using Block = std::vector<Stmt>;
+struct Function {
+    int id;
+    std::string name;
+    Span span;
+    Type result;
+    std::vector<Type> types;
+    std::vector<int> params;
+    Block body;
+};
 struct Program {
+    std::vector<Function> functions;
     Block main;
 };
 } // namespace ir

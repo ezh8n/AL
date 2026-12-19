@@ -24,6 +24,9 @@ inline ir::Expr lower(const hir::Expr &x) {
     case hir::Op::Binary:
         op = ir::Op::Binary;
         break;
+    case hir::Op::Call:
+        op = ir::Op::Call;
+        break;
     case hir::Op::Builtin:
         op = ir::Op::Builtin;
         break;
@@ -84,6 +87,9 @@ inline ir::Block lower(const hir::Block &block, bool debug) {
         case H::Continue:
             r.kind = K::Continue;
             break;
+        case H::Return:
+            r.kind = K::Return;
+            break;
         case H::Store:
             r.kind = K::Store;
             break;
@@ -112,5 +118,10 @@ inline ir::Program compile_ir(std::istream &input, bool debug, bool) {
     auto lines = lex(input);
     auto ast = ast::Parser(lines).parse();
     auto typed = hir::Analyzer().analyze(ast);
-    return {lowering::lower(typed.main, debug)};
+    ir::Program program;
+    for (const auto &f : typed.functions)
+        program.functions.push_back(
+            {f.id, f.name.text, f.name.span, f.result, f.types, f.params, lowering::lower(f.body, debug)});
+    program.main = lowering::lower(typed.main, debug);
+    return program;
 }

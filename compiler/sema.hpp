@@ -3,13 +3,13 @@
 #include <map>
 #include <optional>
 
-#include "ir.hpp"
+#include "types.hpp"
 
 namespace hir {
 using std::string;
 using std::vector;
 
-enum class Op { Int, Bool, Var, Index, Unary, Binary, Builtin };
+enum class Op { Int, Bool, Var, Index, Unary, Binary, Builtin, Call };
 struct Expr {
     Op op;
     Type type;
@@ -19,7 +19,7 @@ struct Expr {
     bool place = false;
     vector<Expr> args{};
 };
-enum class Kind { Read, Let, Print, Assert, If, While, For, Repeat, Break, Continue, Store };
+enum class Kind { Read, Let, Print, Assert, If, While, For, Repeat, Break, Continue, Store, Return };
 struct Stmt {
     Kind kind;
     Span span;
@@ -30,7 +30,16 @@ struct Stmt {
     vector<Stmt> body{}, other{};
 };
 using Block = vector<Stmt>;
+struct Function {
+    int id;
+    Token name;
+    Type result;
+    vector<Type> types;
+    vector<int> params;
+    Block body;
+};
 struct Program {
+    vector<Function> functions;
     Block main;
 };
 
@@ -54,6 +63,13 @@ class Analyzer {
     vector<std::map<string, Symbol>> scopes{{}};
     int uid = 0;
     int loops = 0;
+    struct Signature {
+        int id;
+        Type result;
+        vector<Type> types;
+    };
+    std::map<string, Signature> signatures;
+    std::optional<Type> returnType;
 
     std::optional<Symbol> lookup(const string &x) const {
         for (auto it = scopes.rbegin(); it != scopes.rend(); ++it) {
@@ -76,6 +92,13 @@ class Analyzer {
             if (args.size() != k)
                 fail(name.span, n + " expects " + std::to_string(k) + " arguments");
         };
+        if (auto it = signatures.find(n); it != signatures.end()) {
+            const auto &sig = it->second;
+            arity(sig.types.size());
+            for (std::size_t i = 0; i < args.size(); ++i)
+                expect(args[i], sig.types[i]);
+            return {Op::Call, sig.result, name.span, n, sig.id, false, std::move(args)};
+        }
         const bool extremum = n == "min" || n == "max";
         if (n == "sum" || n == "len" || n == "lo" || n == "end" || (extremum && args.size() == 1)) {
             arity(1);
@@ -151,6 +174,10 @@ class Analyzer {
             const auto &op = x.head.text;
             Stmt s{Kind::Let, at};
             s.shape = x.shape;
+            if (returnType && (x.kind == A::Read || x.kind == A::Print))
+                fail(at, "I/O is not allowed in a function");
+            if (!returnType && x.kind == A::Return)
+                fail(at, "return outside a function");
             if (x.kind == A::Read && x.shape == ast::Shape::None) {
                 for (const auto &n : x.names)
                     out.push_back({Kind::Read, n.span, declare(n, Type::Int)});
@@ -235,6 +262,10 @@ class Analyzer {
                     fail(at, op + " outside a loop");
                 s.kind = x.kind == A::Break ? Kind::Break : Kind::Continue;
                 break;
+            case A::Return:
+                s.kind = Kind::Return;
+                expect(a[0], *returnType);
+                break;
             case A::Store:
                 if (!a[0].place || a[0].type == Type::Array)
                     fail(a[0].span, "expected mutable scalar target");
@@ -250,9 +281,43 @@ class Analyzer {
         return out;
     }
 
+    static bool returns(const Block &b) {
+        for (const auto &s : b) {
+            if (s.kind == Kind::Return)
+                return true;
+            if (s.kind == Kind::If && returns(s.body) && returns(s.other))
+                return true;
+        }
+        return false;
+    }
+
   public:
     Program analyze(const ast::Program &p) {
-        return {block(p.main)};
+        Program result;
+        // Declare every signature before traversing any body, including main.
+        for (const auto &f : p.functions) {
+            Signature sig{int(signatures.size()), scalar(f.result.text), {}};
+            for (const auto &param : f.params)
+                sig.types.push_back(scalar(param.type.text));
+            if (!signatures.emplace(f.name.text, sig).second)
+                fail(f.name.span, "duplicate function '" + f.name.text + "'");
+        }
+        for (const auto &f : p.functions) {
+            const auto &sig = signatures.at(f.name.text);
+            Function fn{sig.id, f.name, sig.result, sig.types, {}, {}};
+            scopes.emplace_back();
+            returnType = fn.result;
+            for (std::size_t i = 0; i < f.params.size(); ++i)
+                fn.params.push_back(declare(f.params[i].name, sig.types[i], false));
+            fn.body = block(f.body);
+            if (!returns(fn.body))
+                fail(f.name.span, "not all paths return a value in '" + f.name.text + "'");
+            scopes.pop_back();
+            returnType.reset();
+            result.functions.push_back(std::move(fn));
+        }
+        result.main = block(p.main);
+        return result;
     }
 };
 } // namespace hir

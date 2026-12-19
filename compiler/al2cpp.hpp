@@ -14,6 +14,16 @@ struct Backend {
 // A fresh emitter owns every compilation's dependency set and temporary IDs.
 class CppEmitter {
     Runtime runtime;
+    std::vector<string> functions;
+    string signature(const ir::Function &f) {
+        string text = type(f.result) + " " + functions.at(f.id) + "(";
+        for (std::size_t i = 0; i < f.params.size(); ++i) {
+            if (i)
+                text += ", ";
+            text += type(f.types[i]) + " " + variable(f.params[i]);
+        }
+        return text + ")";
+    }
     std::ostringstream out;
     int depth = 1, uid = 0;
     static string variable(int id) {
@@ -85,7 +95,15 @@ class CppEmitter {
             a.push_back(value);
         }
         string code;
-        if (e.op == O::Binary) {
+        if (e.op == O::Call) {
+            code = functions.at(e.id) + "(";
+            for (std::size_t i = 0; i < a.size(); ++i) {
+                if (i)
+                    code += ", ";
+                code += a[i];
+            }
+            code += ")";
+        } else if (e.op == O::Binary) {
             if (op == "+" || op == "-" || op == "*" || op == "/" || op == "%")
                 code = arith(op, a[0], a[1], e.span.line);
             else
@@ -176,6 +194,9 @@ class CppEmitter {
             case K::Continue:
                 emit("continue;", l);
                 break;
+            case K::Return:
+                emit("return " + arg(0) + ";", l);
+                break;
             case K::Store: {
                 auto dest = arg(0), rhs = arg(1);
                 const bool needsRef = s.args[0].op == ir::Op::Index && (s.op != "=" || mayFail(s.args[1]));
@@ -199,6 +220,15 @@ class CppEmitter {
 
   public:
     string generate(const ir::Program &p, bool debug) {
+        for (const auto &f : p.functions)
+            functions.push_back("al_fn" + to_string(f.id) + "_" + f.name);
+        for (const auto &f : p.functions)
+            out << signature(f) << ";\n";
+        for (const auto &f : p.functions) {
+            out << "\n" << signature(f) << " { // AL:" << f.span.line << "\n";
+            block(f.body);
+            out << "}\n";
+        }
         out << "\nint main(){\n    std::ios::sync_with_stdio(false); std::cin.tie(nullptr);\n";
         block(p.main);
         out << "    return 0;\n}\n";

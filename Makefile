@@ -11,6 +11,7 @@ test: build/alc
 	python3 tests/test_compiler.py --alc build/alc --cxx "$(CXX)"
 	python3 tests/test_cli.py --alc build/alc
 	python3 tests/test_spans.py --alc build/alc
+	python3 tests/test_functions.py --alc build/alc --cxx "$(CXX)"
 	python3 tests/test_numbers.py --alc build/alc --cxx "$(CXX)"
 	python3 tests/test_export.py --alc build/alc --cxx "$(CXX)"
 clean:

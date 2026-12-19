@@ -13,7 +13,7 @@ struct Expr {
     Token token;
     vector<Expr> args{};
 };
-enum class Kind { Read, Decl, Print, Assert, If, While, For, Repeat, Break, Continue, Store };
+enum class Kind { Read, Decl, Print, Assert, If, While, For, Repeat, Break, Continue, Store, Return };
 enum class Shape { None, Size, Closed, HalfOpen, Indices };
 struct Stmt {
     Kind kind;
@@ -25,7 +25,17 @@ struct Stmt {
     vector<Stmt> body{}, other{};
 };
 using Block = vector<Stmt>;
+struct Param {
+    Token name, type;
+};
+struct Function {
+    Token name;
+    vector<Param> params;
+    Token result;
+    Block body;
+};
 struct Program {
+    vector<Function> functions;
     Block main;
 };
 
@@ -141,12 +151,53 @@ class Parser {
             fail(lines[pos].t.front().span, "unexpected indentation");
         return result;
     }
+    static Token scalarType(Tokens &t) {
+        auto ty = t.next();
+        if (ty.text != "int" && ty.text != "bool")
+            fail(ty.span, "expected int or bool");
+        return ty;
+    }
+    Function function() {
+        Tokens t{lines[pos++]};
+        t.need("fn");
+        Function f;
+        f.name = name(t);
+        t.need("(");
+        if (!t.eat(")")) {
+            do {
+                auto param = name(t);
+                t.need(":");
+                f.params.push_back({param, scalarType(t)});
+            } while (t.eat(","));
+            t.need(")");
+        }
+        t.need("->");
+        f.result = scalarType(t);
+        f.body = child(t);
+        return f;
+    }
+    static bool startsFunction(const Tokens &t) {
+        return t.at("fn") && t.here(1).kind == TokenKind::Name;
+    }
+    static bool startsReturn(const Tokens &t) {
+        if (!t.at("return"))
+            return false;
+        const auto &op = t.here(1).text;
+        return op != ":" && op != "[" && op != "=" && op != "+=" && op != "-=" && op != "*=" &&
+               op != "/=" && op != "%=";
+    }
     Stmt statement() {
         const auto &line = lines[pos++];
         Tokens t{line};
         Stmt s{Kind::Store, t.here()};
         const auto op = t.peek();
-        if (t.eat("read")) {
+        if (startsFunction(t))
+            fail(s.head.span, "functions must be top-level");
+        if (startsReturn(t)) {
+            t.need("return");
+            s.kind = Kind::Return;
+            s.args.push_back(expr(t));
+        } else if (t.eat("read")) {
             s.kind = Kind::Read;
             do {
                 s.names.push_back(name(t));
@@ -232,7 +283,16 @@ class Parser {
     Program parse() {
         if (!lines.empty() && lines.front().indent)
             fail(lines.front().t.front().span, "top-level statement must not be indented");
-        return {block(0)};
+        Program result;
+        while (pos < lines.size()) {
+            if (lines[pos].indent)
+                fail(lines[pos].t.front().span, "unexpected indentation");
+            if (startsFunction(Tokens{lines[pos]}))
+                result.functions.push_back(function());
+            else
+                result.main.push_back(statement());
+        }
+        return result;
     }
 };
 } // namespace ast
