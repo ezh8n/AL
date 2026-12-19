@@ -1,0 +1,133 @@
+{
+  "runtime": {
+    "gcd-baseline": {
+      "wall_median_ns": 112225484,
+      "wall_p95_ns": 130848969,
+      "cpu_median_us": 103021,
+      "peak_rss_median_bytes": 3756032,
+      "build_wall_ns": 1760918453
+    },
+    "gcd-current": {
+      "wall_median_ns": 80280873,
+      "wall_p95_ns": 99041129,
+      "cpu_median_us": 77524,
+      "peak_rss_median_bytes": 3760128,
+      "build_wall_ns": 1402623543
+    },
+    "kadane-baseline": {
+      "wall_median_ns": 74112437,
+      "wall_p95_ns": 87339235,
+      "cpu_median_us": 72123,
+      "peak_rss_median_bytes": 11046912,
+      "build_wall_ns": 1629620554
+    },
+    "kadane-current": {
+      "wall_median_ns": 29842355,
+      "wall_p95_ns": 37354240,
+      "cpu_median_us": 25550,
+      "peak_rss_median_bytes": 11091968,
+      "build_wall_ns": 1568869098
+    },
+    "kadane-cpp": {
+      "wall_median_ns": 72455096,
+      "wall_p95_ns": 82990650,
+      "cpu_median_us": 69412,
+      "peak_rss_median_bytes": 11071488,
+      "build_wall_ns": 1139457641
+    },
+    "kadane-rust": {
+      "wall_median_ns": 26125076,
+      "wall_p95_ns": 31367382,
+      "cpu_median_us": 22854,
+      "peak_rss_median_bytes": 14536704,
+      "build_wall_ns": 1315222076
+    },
+    "kadane-nim": {
+      "wall_median_ns": 51809719,
+      "wall_p95_ns": 63106390,
+      "cpu_median_us": 51232,
+      "peak_rss_median_bytes": 21729280,
+      "build_wall_ns": 3656672905
+    },
+    "multi_case-baseline": {
+      "wall_median_ns": 72441642,
+      "wall_p95_ns": 99669032,
+      "cpu_median_us": 71982,
+      "peak_rss_median_bytes": 3788800,
+      "build_wall_ns": 1060336502
+    },
+    "multi_case-current": {
+      "wall_median_ns": 28251690,
+      "wall_p95_ns": 34371944,
+      "cpu_median_us": 24796,
+      "peak_rss_median_bytes": 3805184,
+      "build_wall_ns": 980124174
+    },
+    "negative_domain-baseline": {
+      "wall_median_ns": 14990661,
+      "wall_p95_ns": 25905790,
+      "cpu_median_us": 13502,
+      "peak_rss_median_bytes": 35160064,
+      "build_wall_ns": 1222260714
+    },
+    "negative_domain-current": {
+      "wall_median_ns": 16998478,
+      "wall_p95_ns": 29195140,
+      "cpu_median_us": 14601,
+      "peak_rss_median_bytes": 35217408,
+      "build_wall_ns": 888904691
+    },
+    "prefix-baseline": {
+      "wall_median_ns": 75035231,
+      "wall_p95_ns": 99892462,
+      "cpu_median_us": 69769,
+      "peak_rss_median_bytes": 9568256,
+      "build_wall_ns": 756662381
+    },
+    "prefix-current": {
+      "wall_median_ns": 42669336,
+      "wall_p95_ns": 59003322,
+      "cpu_median_us": 38038,
+      "peak_rss_median_bytes": 9646080,
+      "build_wall_ns": 905829443
+    },
+    "sum-baseline": {
+      "wall_median_ns": 72475530,
+      "wall_p95_ns": 87935387,
+      "cpu_median_us": 68227,
+      "peak_rss_median_bytes": 11104256,
+      "build_wall_ns": 788830946
+    },
+    "sum-current": {
+      "wall_median_ns": 28224454,
+      "wall_p95_ns": 34213339,
+      "cpu_median_us": 25444,
+      "peak_rss_median_bytes": 11112448,
+      "build_wall_ns": 673852107
+    }
+  },
+  "wa_medians": {
+    "detection_ns": 32464271,
+    "shrink_ns": 16609981,
+    "replay_ns": 5455577,
+    "attempts": 3
+  },
+  "release_bytes": {
+    "baseline": 18610,
+    "current": 13919
+  },
+  "wall_ratios": {
+    "gcd": 0.7153533238493318,
+    "kadane": 0.4026632534023945,
+    "multi_case": 0.3899924024361568,
+    "negative_domain": 1.1339378563760465,
+    "prefix": 0.5686573551029649,
+    "sum": 0.38943425456840397
+  },
+  "median_ratio": 0.4856603042526797,
+  "over_1_10": [
+    "negative_domain"
+  ],
+  "time_pass": true,
+  "size_pass": true
+}
