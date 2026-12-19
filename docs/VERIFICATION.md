@@ -121,6 +121,8 @@ build/ezc trace examples/m6/buggy.ez --input examples/m6/rejoin.in --json
 
 ## M7 대화형 문제 실험
 
+[실행 절차](INTERACTIVE.md) · [실측](BENCHMARKS.md) · [전수 기록·재생](../benchmarks/m7_interact.py)
+
 풀이와 로컬 인터랙터를 별도 프로세스로 실행한다. 양방향 파이프에서 원시 바이트와 메시지 경계, 경과 시간, 질의 수, 숨은 상태와 전략을 기록한다. 상태 기계로 문법·범위·순서·한도·종료 뒤 출력을 검사한다. 전체 시간과 응답 대기 시간을 나누고, 출력 버퍼 비우기 호출을 계측한 증거와 파이프 도착 시각을 구별한다. 대기 초과만으로 flush 누락을 확정할 수 없다.
 
 |실제 규칙을 적용할 문제|정상·적대적 전략과 실패 주입|
@@ -128,4 +130,4 @@ build/ezc trace examples/m6/buggy.ez --input examples/m6/rejoin.in --json
 |[Codeforces 1167B Lost Numbers](https://codeforces.com/problemset/problem/1167/B)|시작 전에 순열을 고정하고 720개를 각각 실행한다. 두 위치가 같아도 허용한다. 최대 네 번의 질의와 최종 답을 검사한다. 다섯 번째 또는 범위 밖 질의에 0을 보낸 뒤 즉시 종료하는지 본다.|
 |[ICPC World Finals 2023 A Riddle of the Sphinx](https://icpc.global/worldfinals/problems/2023-ICPC-World-Finals/icpc2023.pdf#page=1)|정확히 다섯 질문의 계수 0~10과 최종 세 값을 검사한다. 숨은 값 각각 0~3에서 정직한 전략과 단 한 차례 허용 범위의 다른 답을 선택하는 전략을 시험한다. 거짓 답의 위치·값과 탐색 범위를 남긴다. 조기 종료와 여분 출력을 따로 검사한다.|
 
-두 문제에 정상 응답, 지연 응답, 프로토콜 위반과 재생 사례를 둔다. 재실행 중 질의가 기록과 다르면 그 회차에서 멈추고 양쪽 메시지를 나란히 표시한다. 위 실험은 [벤치마크 목록](BENCHMARKS.md)에 등록한 계획이며 대회 서버 제출이나 로컬 검증 완료를 뜻하지 않는다.
+두 문제에 정상 응답, 지연 응답, 프로토콜 위반과 재생 사례를 둔다. 재실행 중 질의가 기록과 다르면 그 회차에서 멈추고 양쪽 메시지를 나란히 표시한다. 두 프로토콜은 로컬에서 검증했다. 대회 서버에는 제출하지 않았다. Sphinx의 숨은 값 0~3과 거짓값 100000은 전수 실험에 한정한다.

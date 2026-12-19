@@ -330,6 +330,9 @@ inline void execute(Duplex &log, const std::vector<string> &solutionCmd,
     Child solution(limits), judge(limits);
     start(solution, solutionCmd);
     start(judge, judgeCmd);
+    // Spawning a peer consumes wall time, but the pipe pair cannot yet
+    // exchange messages. Start the independent idle deadline here.
+    session.lastLine = Clock::now();
 #ifndef _WIN32
     IgnorePipe ignore;
 #endif

@@ -75,6 +75,88 @@ struct Plan {
     }
 };
 
+// Counted binary payloads preserve CRLF, non-UTF8 and partial output.
+// The display JSON is never used as replay input.
+struct Recording {
+    Plan plan;
+    Duplex wire;
+    runner::Limits limits;
+    uint64_t idle = 0;
+    string verdict;
+    static constexpr size_t maxBytes = 4 * 1024 * 1024;
+
+    string encode() const {
+        std::ostringstream out;
+        out << plan.header() << "SESSION " << verdict << ' ' << wire.status << ' ' << wire.truncated
+            << ' ' << idle << ' ' << limits.timeMs << ' ' << limits.memoryBytes << ' ' << limits.outputBytes;
+        for (auto *r : {&wire.solution, &wire.judge})
+            out << ' ' << r->status << ' ' << r->exitCode << ' ' << r->wallUs << ' ' << r->peakBytes;
+        out << ' ' << wire.messages.size() << '\n';
+        int turn = 0;
+        for (const auto &m : wire.messages) {
+            if (!m.fromJudge) ++turn;
+            out << (m.fromJudge ? 'J' : 'S') << ' ' << turn << ' ' << m.atUs << ' ' << m.deliveryUs
+                << ' ' << m.delivered << ' ' << m.bytes.size() << '\n' << m.bytes << '\n';
+        }
+        return out.str() + "END\n";
+    }
+    void decode(const fs::path &file) {
+        if (!fs::is_regular_file(file) || fs::file_size(file) > maxBytes)
+            throw Error("expected a local dialogue record up to 4 MiB");
+        auto raw = read(file);
+        std::istringstream in(raw);
+        plan.parse(in);
+        if (!raw.ends_with("\nEND\n"))
+            throw Failure("INCOMPLETE", "replay", "missing end of dialogue record");
+        string tag;
+        if (!(in >> tag >> verdict >> wire.status >> wire.truncated >> idle >>
+              limits.timeMs >> limits.memoryBytes >> limits.outputBytes) || tag != "SESSION")
+            throw Error("invalid session metadata");
+        for (auto *r : {&wire.solution, &wire.judge})
+            if (!(in >> r->status >> r->exitCode >> r->wallUs >> r->peakBytes))
+                throw Error("invalid child metadata");
+        size_t count;
+        if (!(in >> count) || count > 4096) throw Error("invalid message count");
+        uint64_t last = 0;
+        for (size_t i = 0; i < count; ++i) {
+            Message m{};
+            size_t turn, n;
+            if (!(in >> tag >> turn >> m.atUs >> m.deliveryUs >> m.delivered >> n) ||
+                n == 0 || n > raw.size() || in.get() != '\n' || m.atUs < last)
+                throw Error("invalid dialogue frame");
+            m.fromJudge = tag == "J";
+            last = m.atUs;
+            m.bytes.resize(n);
+            if (!in.read(m.bytes.data(), n) || in.get() != '\n' ||
+                m.bytes.find('\n') < n - 1)
+                throw Error("invalid dialogue payload");
+            wire.messages.push_back(std::move(m));
+        }
+        if (encode() != raw) throw Error("noncanonical dialogue record");
+        if (wire.truncated || wire.status != "OK" || verdict == "INCOMPLETE")
+            throw Failure("INCOMPLETE", "replay", "the recorded run did not finish");
+        // Validate all replies before starting any program. A supplied file
+        // cannot feed arbitrary bytes to a solution.
+        protocol::Machine state(plan.config);
+        string reply;
+        for (const auto &m : wire.messages) {
+            if (m.fromJudge) {
+                if (reply.empty() || reply != m.bytes)
+                    throw Error("recorded reply is inconsistent with strategy");
+                reply.clear();
+            } else {
+                if (!reply.empty())
+                    throw Failure("INCOMPLETE", "replay", "overlapping requests cannot be replayed");
+                reply = state.accept(m.bytes);
+            }
+        }
+        state.finish();
+        if (!reply.empty()) throw Failure("INCOMPLETE", "replay", "missing recorded reply");
+        if (verdict != (wire.solution.exitCode && state.verdict != "JUDGE_ERROR" ? "RE" : state.verdict))
+            throw Error("inconsistent recorded verdict");
+    }
+};
+
 // The protocol process owns neither user paths nor an executable command.
 inline int child(const string &file) {
 #ifdef _WIN32
@@ -86,15 +168,27 @@ inline int child(const string &file) {
     Plan plan;
     std::ifstream in(file, std::ios::binary);
     plan.parse(in);
+    in >> std::ws;
+    Recording saved;
+    const bool replay = !in.eof();
+    if (replay) saved.decode(file);
+    size_t next = 0;
     protocol::Machine state(plan.config);
     string line;
-    while (!state.done && std::getline(std::cin, line)) {
+    while ((replay || !state.done) && std::getline(std::cin, line)) {
         if (!std::cin.eof()) line += '\n';
-        string reply = state.accept(line);
+        string reply;
+        if (replay) {
+            auto &messages = saved.wire.messages;
+            if (next == messages.size() || messages[next++].bytes != line) break;
+            if (next < messages.size() && messages[next].fromJudge) reply = messages[next++].bytes;
+        } else
+            reply = state.accept(line);
         if (!reply.empty()) {
             if (plan.delay) std::this_thread::sleep_for(std::chrono::milliseconds(plan.delay));
             if (!(std::cout << reply << std::flush)) return 3;
         }
+        if (replay && next == saved.wire.messages.size()) break;
     }
     return 0;
 }
@@ -107,6 +201,34 @@ struct Outcome {
     int turn = 0;
     string expected, actual;
 
+    void compare(const Recording &saved, const Duplex &current) {
+        size_t n = 0;
+        int round = 0;
+        auto &original = saved.wire.messages;
+        for (const auto &m : current.messages) {
+            if (m.fromJudge) continue;
+            ++round;
+            while (n < original.size() && original[n].fromJudge) ++n;
+            if (n == original.size() || m.bytes != original[n].bytes) {
+                // A forced stop mid-line is not evidence of a different complete message.
+                if (current.status != "OK" && !m.bytes.ends_with('\n')) return;
+                turn = round;
+                if (n < original.size()) expected = original[n].bytes;
+                actual = m.bytes;
+                break;
+            }
+            ++n;
+        }
+        while (n < original.size() && original[n].fromJudge) ++n;
+        if (!turn && n < original.size() && current.status == "OK" && !current.truncated) {
+            turn = round + 1;
+            expected = original[n].bytes;
+        }
+        if (turn && current.status != "CANCELLED") {
+            verdict = "MISMATCH";
+            reason = "first different solution line at turn " + to_string(turn);
+        }
+    }
     void inspect(const Config &config, const Duplex &d) {
         protocol::Machine machine(config);
         string pending;
@@ -184,7 +306,17 @@ inline string json(const Plan &p, const Duplex &d, const Outcome &o) {
 
 inline void run(const jobs::Config &args, Builds &builds, Report &report, const string &exe) {
     const auto idle = args.number("--idle-ms", 1000, 1, 60000);
-    Plan p{strategy(args), args.number("--delay-ms", 0, 0, 60000)};
+    Recording saved;
+    const bool replay = args.has("--replay");
+    if (replay) {
+        for (auto k : {"--protocol", "--seed", "--hidden", "--delay-ms", "--lie-at", "--lie-value",
+                       "--record", "--sweep"})
+            if (args.has(k)) throw Error(string("--replay conflicts with ") + k);
+        saved.decode(args.get("--replay"));
+    }
+    if (args.has("--record") && (args.has("--sweep") || fs::exists(args.get("--record"))))
+        throw Error("--record requires a new path and a single run");
+    Plan p = replay ? saved.plan : Plan{strategy(args), args.number("--delay-ms", 0, 0, 60000)};
     const bool sweep = args.has("--sweep");
     if (sweep && (args.has("--hidden") || args.has("--lie-at")))
         throw Error("--sweep defines its own hidden states and lies");
@@ -192,11 +324,19 @@ inline void run(const jobs::Config &args, Builds &builds, Report &report, const 
     report.limits = args.limits(bot.spec ? &*bot.spec : nullptr);
     auto file = builds.work.dir / "judge.plan";
     auto trial = [&]() {
-        write(file, p.header());
+        write(file, replay ? saved.encode() : p.header());
         auto d = runner::duplex({bot.exe.string()}, {exe, "--ez-interactor", file.string()},
                                 report.limits, idle);
         Outcome outcome;
         outcome.inspect(p.config, d);
+        if (replay) outcome.compare(saved, d);
+        if (args.has("--record")) {
+            auto data = Recording{p, d, report.limits, idle, outcome.verdict}.encode();
+            if (data.size() > Recording::maxBytes) throw Error("dialogue record exceeds 4 MiB");
+            auto tmp = builds.work.dir / "finished.record";
+            write(tmp, data);
+            fs::copy_file(tmp, args.get("--record"));
+        }
         ++report.cases;
         report.verdict = outcome.verdict;
         report.message = outcome.reason;

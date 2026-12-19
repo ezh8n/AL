@@ -35,7 +35,7 @@ Options parse_options(int argc, char **argv) {
                     "export FILE --target cpp | ezc validate FILE [--count N] [--stats] | ezc generate "
                     "FILE [--count N] [--seed S] [--boundary] | ezc build FILE [-o PROGRAM] | ezc run FILE "
                     "| ezc verify FILE | ezc stress FILE | ezc replay FILE | ezc trace FILE [--trace-limit N] | ezc profile FILE [--static|--input FILE]"
-                    " | ezc interact FILE --protocol cf1167b|sphinx [--sweep]");
+                    " | ezc interact FILE (--protocol cf1167b|sphinx [--sweep|--record FILE] | --replay FILE)");
     const string cmd = argv[1];
     if (cmd != "check" && cmd != "emit" && cmd != "export" && cmd != "validate" && cmd != "generate")
         throw Error("unknown command: " + cmd);

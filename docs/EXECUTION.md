@@ -20,6 +20,12 @@ ezc trace examples/m6/prefix.ez --input examples/m6/rejoin.in --trace-limit 6
 - `.ez`는 ez2cpp, `.cpp`·`.cc`·`.cxx`는 C++20으로 빌드한다. ez는 `.ez`만 받으며 이전 확장자는 소스·실행 파일·명세 모두에서 거부한다. 그 밖의 경로는 이미 준비한 실행 파일로 취급한다. 경로와 인자를 셸에서 조합하지 않는다. `--cxx PATH` 기본값은 `g++`다. `--release`는 기본값으로 `-O2`, `--debug`는 `-O0`과 ez 디버그 검사를 쓴다. `--opt`는 ez의 선택적 IR 최적화를 켠다. `build`·`run`의 `--export-cpp PATH`는 선택한 프로필의 C++을 남긴다.
 - 동일 명령 안에서 정규화한 소스 경로가 같으면 한 번만 빌드한다. 별도 작업 폴더에 소스 스냅샷과 프로그램을 두고 반환 시 정리한다. 로컬 헤더는 C++ 원본 폴더에서 찾는다. 작업 폴더는 한 명령 안에서 공유하므로 프로그램은 파일에 사례 간 상태를 남기지 않아야 한다. 환경·선빌드 바이너리와 일반 C++ 빌드의 개별 헤더 원문은 자동으로 보관하지 않는다.
 
+## 비용과 대화 실행
+
+`ezc profile examples/m7/cost.ez --input examples/m7/cost.in`은 [정적 상계와 실제 횟수](COST.md)를 함께 준다. `--input` 대신 `--static`을 쓰면 C++ 컴파일러 설치 없이도 IR을 분석한다. `ezc interact examples/m7/lost.ez --protocol cf1167b --seed 42 --record trial.record`로 [대화 파일](INTERACTIVE.md)을 만들고 `ezc interact examples/m7/lost.ez --replay trial.record`로 현재 코드와 대조한다.
+
+두 명령 모두 기본 출력은 JSON 한 객체다. `--cxx`, `--opt`, `--time-ms`, `--memory-mib`, `--output-bytes`를 지원한다. 프로필은 Release IR을 사용한다. 대화 실행에서 `--debug` 또는 `--release`로 풀이 빌드를 선택한다. 이미 빌드한 실행 파일은 다시 컴파일하지 않는다. `OK`·`AC`는 종료 0, `TOOL_ERROR`는 2, `CANCELLED`는 130, 나머지 판정은 1이다.
+
 ## Studio에서 같은 작업 실행하기
 
 [Studio 요청](../studio/src/runner.rs)은 실행 직전의 풀이·열린 탭·팀 파일을 임시 작업 공간에 준비한다. 소스와 판정 설정의 경로는 작업 공간 기준으로 지정한다. GUI는 후보, 정답기와 판정기로 `.ez`, `.cpp`, `.cc`, `.cxx` 소스를 받으며 외부 명세는 `.ez`만 받는다. 이미 빌드한 실행 파일을 지정할 때는 CLI를 사용한다.
@@ -31,6 +37,8 @@ ezc trace examples/m6/prefix.ez --input examples/m6/rejoin.in --trace-limit 6
 |F6|선택한 샘플로 `verify`를 호출한다. **Oracle**이 있으면 `--against`, 없으면 비교가 켜진 샘플의 `--expected`를 사용한다. **Checker**는 단독으로도 지정할 수 있다.|
 |F7|`stress`에 **Seed**, **Trials**, 선택한 경계 스케줄을 전달한다. 초기 설정은 시드 32, 100건이다. 고정 기대값을 사용하지 않는다.|
 |F9|**Cases**에서 선택한 폴더를 `replay --case`에 전달한다. 원본과 축소본을 현재 풀이 및 현재 판정 설정으로 확인한다.|
+|Ctrl+Shift+P|**Complexity**에서 선택한 입력으로 상계와 카운터를 비교한다.|
+|Ctrl+Shift+I / L|**Interactive**에서 새로 실행하거나 같은 기록에 현재 풀이를 대조한다.|
 |F10|**Trace**에서 선택 샘플로 현재 `.ez` 풀이를 추적한다. B에 다른 풀이를 고르면 같은 입력으로 두 번째 `trace`를 호출한다. **Pin A**로 고정한 기록은 같은 입력에서 다시 쓴다.|
 |F11|**Trace**의 두 기록에서 첫 관측 차이로 이동한다. 화면에 있는 기록으로 위치를 찾으므로 재빌드나 재실행이 없다.|
 |Ctrl+Shift+E|항상 `export --release --target cpp`를 요청한다. 실행 판정 없이 생성한 파일과 종료 상태를 읽는다.|

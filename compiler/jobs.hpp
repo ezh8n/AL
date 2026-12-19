@@ -21,7 +21,7 @@ using std::string;
 using std::to_string;
 using std::vector;
 
-inline constexpr char version[] = "0.7.0";
+inline constexpr char version[] = "0.8.0";
 
 // JSON is a display channel. The case files always contain the original bytes.
 inline string quote(const string &s) {
@@ -177,7 +177,7 @@ struct Config {
         if (cmd == "interact") {
             flags.insert("--sweep");
             values.erase("--export-cpp");
-            values.insert({"--protocol", "--seed", "--hidden", "--lie-at", "--lie-value",
+            values.insert({"--record", "--replay", "--protocol", "--seed", "--hidden", "--lie-at", "--lie-value",
                            "--time-ms", "--memory-mib", "--output-bytes", "--delay-ms", "--idle-ms"});
         } else if (cmd == "profile") {
             flags = {"--static", "--opt", "--json"};
