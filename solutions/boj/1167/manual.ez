@@ -1,0 +1,42 @@
+read n: int
+first: int[n+1] = -1
+to: int[2*n] = 0
+weight: int[2*n] = 0
+link: int[2*n] = 0
+size = 0
+repeat n:
+    read u: int
+    while true:
+        read v: int
+        if v == -1:
+            break
+        read w: int
+        to[size] = v
+        weight[size] = w
+        link[size] = first[u]
+        first[u] = size
+        size += 1
+
+# Each sweep follows the unique path from its start vertex.
+start = 1
+diameter = 0
+repeat 2:
+    queue: int[n] = 0
+    dist: int[n+1] = -1
+    dist[start] = 0
+    queue[0] = start
+    tail = 1
+    for head in 0..<n:
+        u = queue[head]
+        if dist[u] > dist[start]:
+            start = u
+        e = first[u]
+        while e >= 0:
+            v = to[e]
+            if dist[v] < 0:
+                dist[v] = dist[u]+weight[e]
+                queue[tail] = v
+                tail += 1
+            e = link[e]
+    diameter = dist[start]
+print diameter

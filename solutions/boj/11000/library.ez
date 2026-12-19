@@ -1,0 +1,18 @@
+import ez.algorithm
+
+read n: int
+start: int[n] = 0
+finish: int[n] = 0
+for i in 0..<n:
+    read s, t: int
+    start[i] = s
+    finish[i] = t
+sort(start)
+sort(finish)
+rooms = 0
+done = 0
+for i in 0..<n:
+    while finish[done] <= start[i]:
+        done += 1
+    maximize rooms, i+1-done
+print rooms

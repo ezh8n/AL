@@ -1,0 +1,41 @@
+read t: int
+repeat t:
+    read n, m: int
+    first: int[n+1] = -1
+    next_edge: int[2*m] = 0
+    to: int[2*m] = 0
+    for i in 0..<m:
+        read a, b: int
+        to[2*i] = b
+        next_edge[2*i] = first[a]
+        first[a] = 2*i
+        to[2*i+1] = a
+        next_edge[2*i+1] = first[b]
+        first[b] = 2*i+1
+    color: int[n+1] = 0
+    queue: int[n] = 0
+    valid = true
+    for start in 1..=n:
+        if color[start] != 0:
+            continue
+        color[start] = 1
+        queue[0] = start
+        head = 0
+        tail = 1
+        while head < tail:
+            u = queue[head]
+            head += 1
+            e = first[u]
+            while e >= 0:
+                v = to[e]
+                if color[v] == 0:
+                    color[v] = -color[u]
+                    queue[tail] = v
+                    tail += 1
+                if color[v] == color[u]:
+                    valid = false
+                e = next_edge[e]
+    if valid:
+        print "YES"
+    else:
+        print "NO"

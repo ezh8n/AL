@@ -1,0 +1,24 @@
+read length, count: int
+read letters: string[count]
+sort(letters)
+pick: int[length] = 0
+for i in indices(pick):
+    pick[i] = i
+while true:
+    vowels = 0
+    for i in indices(pick):
+        c = letters[pick[i]]
+        if c == "a" or c == "e" or c == "i" or c == "o" or c == "u":
+            vowels += 1
+    if vowels > 0 and length-vowels >= 2:
+        for i in indices(pick):
+            write letters[pick[i]]
+        print ""
+    k = length-1
+    while k >= 0 and pick[k] == count-length+k:
+        k -= 1
+    if k < 0:
+        break
+    pick[k] += 1
+    for i in k+1..<length:
+        pick[i] = pick[i-1]+1

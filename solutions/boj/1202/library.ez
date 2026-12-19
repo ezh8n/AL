@@ -1,0 +1,46 @@
+import ez.algorithm
+
+# Min-heap. Index zero stores the size.
+fn push(h: mut int[], x: int) -> void:
+    h[0] += 1
+    i = h[0]
+    while i > 1 and h[i/2] > x:
+        h[i] = h[i/2]
+        i /= 2
+    h[i] = x
+
+fn pop(h: mut int[]) -> int:
+    first = h[1]
+    last = h[h[0]]
+    h[0] -= 1
+    i = 1
+    while 2*i <= h[0]:
+        j = 2*i
+        if j < h[0] and h[j+1] < h[j]:
+            j += 1
+        if h[j] >= last:
+            break
+        h[i] = h[j]
+        i = j
+    h[i] = last
+    return first
+
+read n, k: int
+base = 1000001
+jewel: int[n] = 0
+for i in indices(jewel):
+    read weight, value: int
+    jewel[i] = weight*base+value
+read bag: int[k]
+sort(jewel)
+sort(bag)
+heap: int[n+1] = 0
+pos = 0
+total = 0
+for i in indices(bag):
+    while pos < n and jewel[pos]/base <= bag[i]:
+        push(heap,-(jewel[pos]%base))
+        pos += 1
+    if heap[0] > 0:
+        total -= pop(heap)
+print total

@@ -1,0 +1,22 @@
+# Scan the binary prefix k while maintaining F(k), F(k+1).
+read n: int
+bits: int[64] = 0
+size = 0
+while n > 0:
+    bits[size] = n%2
+    size += 1
+    n /= 2
+a = 0
+b = 1
+mod = 1000000007
+while size > 0:
+    size -= 1
+    even = a*((2*b-a+mod)%mod)%mod
+    odd = (a*a+b*b)%mod
+    if bits[size] == 0:
+        a = even
+        b = odd
+    else:
+        a = odd
+        b = (even+odd)%mod
+print a

@@ -1,0 +1,19 @@
+fn power(x: int, exponent: int) -> int:
+    result = 1
+    base = x
+    e = exponent
+    while e > 0:
+        if e%2 == 1:
+            result = result*base%1000000007
+        base = base*base%1000000007
+        e /= 2
+    return result
+
+read n, k: int
+take = min(k,n-k)
+top = 1
+bottom = 1
+for i in 1..=take:
+    top = top*(n-i+1)%1000000007
+    bottom = bottom*i%1000000007
+print top*power(bottom,1000000005)%1000000007

@@ -1,0 +1,30 @@
+read t: int
+repeat t:
+    read n: int
+    # The first digit is significant even if it is zero.
+    next: int[10*n+2,10] = 0
+    terminal: int[10*n+2] = 0
+    nodes = 1
+    ok = true
+    repeat n:
+        read number: string
+        if not ok:
+            continue
+        node = 1
+        before = nodes
+        for i in 0..<len(number):
+            if terminal[node] == 1:
+                ok = false
+            digit = byte(number,i)-48
+            if next[node,digit] == 0:
+                nodes += 1
+                next[node,digit] = nodes
+            node = next[node,digit]
+        # No new node means the entire number already existed as a prefix.
+        if nodes == before:
+            ok = false
+        terminal[node] = 1
+    if ok:
+        print "YES"
+    else:
+        print "NO"

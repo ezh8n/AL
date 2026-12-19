@@ -1,0 +1,30 @@
+read n, q: int
+tree: int[2*n] = 0
+for i in n..<2*n:
+    read x: int
+    tree[i] = x
+v = n-1
+while v > 0:
+    tree[v] = tree[2*v]+tree[2*v+1]
+    v -= 1
+repeat q:
+    read x, y, pos, value: int
+    l = n+min(x,y)-1
+    r = n+max(x,y)
+    total = 0
+    while l < r:
+        if l%2 == 1:
+            total += tree[l]
+            l += 1
+        if r%2 == 1:
+            r -= 1
+            total += tree[r]
+        l /= 2
+        r /= 2
+    print total
+    v = n+pos-1
+    tree[v] = value
+    v /= 2
+    while v > 0:
+        tree[v] = tree[2*v]+tree[2*v+1]
+        v /= 2

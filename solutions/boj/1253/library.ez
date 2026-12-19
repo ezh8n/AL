@@ -1,0 +1,25 @@
+import ez.algorithm
+
+read n: int
+read a: int[n]
+sort(a)
+good = 0
+for k in indices(a):
+    i = 0
+    j = n-1
+    while i < j:
+        if i == k:
+            i += 1
+            continue
+        if j == k:
+            j -= 1
+            continue
+        pair = a[i]+a[j]
+        if pair == a[k]:
+            good += 1
+            break
+        if pair < a[k]:
+            i += 1
+        else:
+            j -= 1
+print good

@@ -1,0 +1,18 @@
+# Frequencies over the fixed value range support a rank query per prefix.
+read n: int
+base = 32768
+tree: int[2*base] = 0
+for size in 1..=n:
+    read x: int
+    v = base+x+10000
+    while v > 0:
+        tree[v] += 1
+        v /= 2
+    kth = (size+1)/2
+    v = 1
+    while v < base:
+        v *= 2
+        if kth > tree[v]:
+            kth -= tree[v]
+            v += 1
+    print v-base-10000

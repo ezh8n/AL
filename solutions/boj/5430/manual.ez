@@ -1,0 +1,38 @@
+read t: int
+repeat t:
+    read commands: string
+    read n: int
+    read text: string
+    a: int[n] = 0
+    idx = 0
+    for i in 1..<len(text)-1:
+        ch = byte(text,i)
+        if ch == 44:
+            idx += 1
+        else:
+            a[idx] = a[idx]*10+ch-48
+
+    # Only the two ends and orientation change.
+    left = 0
+    right = n
+    backwards = false
+    for i in 0..<len(commands):
+        if byte(commands,i) == 82:
+            backwards = not backwards
+        else:
+            if backwards:
+                right -= 1
+            else:
+                left += 1
+    if left > right:
+        print "error"
+        continue
+    write "["
+    for i in 0..<right-left:
+        if i > 0:
+            write ","
+        if backwards:
+            write a[right-1-i]
+        else:
+            write a[left+i]
+    print "]"

@@ -1,0 +1,47 @@
+import ez.algorithm
+
+# Each node stores its occupied multiplicity. Descend towards an extreme.
+fn extreme(tree: int[], base: int, maximum: bool) -> int:
+    v = 1
+    while v < base:
+        v *= 2
+        if tree[v] == 0 or (maximum and tree[v+1] != 0):
+            v += 1
+    return v
+
+read t: int
+repeat t:
+    read k: int
+    action: int[k] = 0
+    value: int[k] = 0
+    keys: int[k] = 0
+    for i in 0..<k:
+        read op: string
+        read x: int
+        if op == "I":
+            value[i] = x
+            keys[i] = x
+        else:
+            action[i] = x
+    sort(keys)
+    base = 1
+    while base < k:
+        base *= 2
+    tree: int[2*base] = 0
+    for i in 0..<k:
+        node = 0
+        change = 1
+        if action[i] == 0:
+            node = base+lower_bound(keys,value[i])
+        else:
+            if tree[1] == 0:
+                continue
+            node = extreme(tree,base,action[i] == 1)
+            change = -1
+        while node > 0:
+            tree[node] += change
+            node /= 2
+    if tree[1] == 0:
+        print "EMPTY"
+    else:
+        print keys[extreme(tree,base,true)-base], keys[extreme(tree,base,false)-base]

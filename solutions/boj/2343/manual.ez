@@ -1,0 +1,18 @@
+read n, m: int
+read lesson: int[n]
+left = max(lesson)
+right = sum(lesson)
+while left < right:
+    cap = (left+right)/2
+    used = 1
+    current = 0
+    for i in indices(lesson):
+        if current+lesson[i] > cap:
+            used += 1
+            current = 0
+        current += lesson[i]
+    if used <= m:
+        right = cap
+    else:
+        left = cap+1
+print left

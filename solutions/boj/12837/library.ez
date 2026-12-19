@@ -1,0 +1,8 @@
+read n, q: int
+book: fenwick[1..=n]
+repeat q:
+    read op, l, x: int
+    if op == 1:
+        add(book,l,x)
+    else:
+        print query(book,l,x+1)

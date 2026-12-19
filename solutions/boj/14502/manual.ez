@@ -1,0 +1,53 @@
+# A one-cell border prevents horizontal wrap and removes boundary branches.
+read n, m: int
+step = m+2
+board: int[(n+2)*step] = 1
+free: int[n*m] = 0
+queue: int[n*m] = 0
+seen: int[len(board)] = 0
+dirs: int[4] = 0
+dirs[0] = -1
+dirs[1] = 1
+dirs[2] = -step
+dirs[3] = step
+room = 0
+sources = 0
+for i in 1..=n:
+    for j in 1..=m:
+        read x: int
+        cell = i*step+j
+        board[cell] = x
+        if x == 0:
+            free[room] = cell
+            room += 1
+        if x == 2:
+            queue[sources] = cell
+            sources += 1
+
+best = 0
+stamp = 0
+for a in 0..<room-2:
+    board[free[a]] = 1
+    for b in a+1..<room-1:
+        board[free[b]] = 1
+        for c in b+1..<room:
+            board[free[c]] = 1
+            stamp += 1
+            left = 0
+            right = sources
+            safe = room-3
+            while left < right and safe > best:
+                v = queue[left]
+                left += 1
+                for k in 0..<4:
+                    u = v+dirs[k]
+                    if board[u] == 0 and seen[u] != stamp:
+                        seen[u] = stamp
+                        queue[right] = u
+                        right += 1
+                        safe -= 1
+            maximize best, safe
+            board[free[c]] = 0
+        board[free[b]] = 0
+    board[free[a]] = 0
+print best

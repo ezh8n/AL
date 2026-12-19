@@ -1,0 +1,17 @@
+read n: int
+dim: int[n+1] = 0
+for i in 0..<n:
+    read r, c: int
+    dim[i] = r
+    dim[i+1] = c
+
+# d[l,r] is the minimum cost for the half-open chain [l,r).
+d: int[n+1,n+1] = 0
+for width in 2..=n:
+    for l in 0..=n-width:
+        r = l+width
+        best = d[l+1,r]+dim[l]*dim[l+1]*dim[r]
+        for k in l+2..<r:
+            minimize best, d[l,k]+d[k,r]+dim[l]*dim[k]*dim[r]
+        d[l,r] = best
+print d[0,n]

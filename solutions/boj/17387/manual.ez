@@ -1,0 +1,12 @@
+# Normalize determinants before multiplying signs.
+fn side(ax: int, ay: int, bx: int, by: int, x: int, y: int) -> int:
+    area = (bx-ax)*(y-ay)-(by-ay)*(x-ax)
+    return min(1,max(-1,area))
+
+read a, b, c, d: int
+read e, f, g, h: int
+s = side(a,b,c,d,e,f)*side(a,b,c,d,g,h)
+t = side(e,f,g,h,a,b)*side(e,f,g,h,c,d)
+overlap_x = max(min(a,c),min(e,g)) <= min(max(a,c),max(e,g))
+overlap_y = max(min(b,d),min(f,h)) <= min(max(b,d),max(f,h))
+print s <= 0 and t <= 0 and overlap_x and overlap_y

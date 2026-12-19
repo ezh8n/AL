@@ -1,0 +1,33 @@
+read rows, cols: int
+stride = cols+2
+size = (rows+2)*stride
+height: int[size] = 0
+next_cell: int[size] = -1
+bucket: int[10001] = -1
+for r in 1..=rows:
+    for c in 1..=cols:
+        read h: int
+        v = r*stride+c
+        height[v] = h
+        next_cell[v] = bucket[h]
+        bucket[h] = v
+
+# Only the final answer is bounded. Cap counts on irrelevant branches.
+ways: int[size] = 0
+ways[stride+1] = 1
+step: int[4] = 0
+step[0] = 1
+step[1] = -1
+step[2] = stride
+step[3] = -stride
+h = 10000
+while h > 0:
+    u = bucket[h]
+    while u >= 0:
+        for d in indices(step):
+            v = u+step[d]
+            if height[v] > 0 and height[v] < h:
+                ways[v] = min(1000000000,ways[v]+ways[u])
+        u = next_cell[u]
+    h -= 1
+print ways[rows*stride+cols]

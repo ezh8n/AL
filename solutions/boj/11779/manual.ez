@@ -1,0 +1,48 @@
+read n, m: int
+head: int[1..=n] = -1
+to: int[m] = 0
+link: int[m] = 0
+fare: int[m] = 0
+for e in indices(to):
+    read u, v, cost: int
+    to[e] = v
+    fare[e] = cost
+    link[e] = head[u]
+    head[u] = e
+read start, goal: int
+inf = 1000000000
+dist: int[1..=n] = inf
+parent: int[1..=n] = 0
+used: int[1..=n] = 0
+dist[start] = 0
+repeat n:
+    v = 0
+    best = inf
+    for i in 1..=n:
+        if used[i] == 0 and dist[i] < best:
+            v = i
+            best = dist[i]
+    if v == 0 or v == goal:
+        break
+    used[v] = 1
+    e = head[v]
+    while e != -1:
+        u = to[e]
+        if dist[u] > best+fare[e]:
+            dist[u] = best+fare[e]
+            parent[u] = v
+        e = link[e]
+route: int[n] = 0
+count = 0
+v = goal
+while v != 0:
+    route[count] = v
+    count += 1
+    v = parent[v]
+print dist[goal]
+print count
+for i in 0..<count:
+    if i > 0:
+        write " "
+    write route[count-1-i]
+print ""

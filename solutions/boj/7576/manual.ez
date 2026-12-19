@@ -1,0 +1,38 @@
+read m, n: int
+stride = m+2
+cells: int[stride*(n+2)] = -1
+queue: int[m*n] = 0
+tail = 0
+remaining = 0
+for y in 1..=n:
+    for x in 1..=m:
+        read state: int
+        p = y*stride+x
+        cells[p] = state
+        if state == 1:
+            queue[tail] = p
+            tail += 1
+        if state == 0:
+            remaining += 1
+step: int[4] = 0
+step[0] = -stride
+step[1] = stride
+step[2] = -1
+step[3] = 1
+head = 0
+days = 0
+while head < tail:
+    u = queue[head]
+    head += 1
+    for d in indices(step):
+        v = u+step[d]
+        if cells[v] == 0:
+            cells[v] = cells[u]+1
+            remaining -= 1
+            days = cells[v]-1
+            queue[tail] = v
+            tail += 1
+if remaining != 0:
+    print -1
+else:
+    print days

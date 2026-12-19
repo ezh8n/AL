@@ -1,0 +1,36 @@
+# State 2*cell + broken records whether the one wall removal has been spent.
+read n, m: int
+stride = m+2
+wall: int[(n+2)*stride] = 2
+for r in 1..=n:
+    read row: string
+    for j in 0..<m:
+        wall[r*stride+j+1] = byte(row,j)-48
+step: int[4] = 0
+step[0] = -stride
+step[1] = stride
+step[2] = -1
+step[3] = 1
+dist: int[2*len(wall)] = 0
+queue: int[2*n*m] = 0
+queue[0] = 2*(stride+1)
+dist[queue[0]] = 1
+head = 0
+tail = 1
+answer = -1
+while head < tail:
+    state = queue[head]
+    head += 1
+    if state/2 == n*stride+m:
+        answer = dist[state]
+        break
+    for k in indices(step):
+        cell = state/2+step[k]
+        used = state%2+wall[cell]
+        if used <= 1:
+            next = 2*cell+used
+            if dist[next] == 0:
+                dist[next] = dist[state]+1
+                queue[tail] = next
+                tail += 1
+print answer

@@ -1,0 +1,22 @@
+# Each weight can be placed on either pan or left out.
+read n: int
+read weights: int[n]
+total = sum(weights)
+possible: int[n+1,total+1] = 0
+possible[0,0] = 1
+for i in indices(weights):
+    for d in 0..=total:
+        if possible[i,d] != 0:
+            possible[i+1,d] = 1
+            possible[i+1,d+weights[i]] = 1
+            possible[i+1,abs(d-weights[i])] = 1
+read m: int
+for i in 0..<m:
+    read x: int
+    if i > 0:
+        write " "
+    if x <= total and possible[n,x] != 0:
+        write "Y"
+    else:
+        write "N"
+print ""

@@ -1,0 +1,25 @@
+read n, m: int
+read edge: int[1..=n,1..=n]
+read plan: int[m]
+seen: int[n+1] = 0
+queue: int[n] = 0
+queue[0] = plan[0]
+seen[plan[0]] = 1
+tail = 1
+head = 0
+while head < tail:
+    u = queue[head]
+    head += 1
+    for v in 1..=n:
+        if edge[u,v] == 1 and seen[v] == 0:
+            seen[v] = 1
+            queue[tail] = v
+            tail += 1
+valid = true
+for i in indices(plan):
+    if seen[plan[i]] == 0:
+        valid = false
+if valid:
+    print "YES"
+else:
+    print "NO"

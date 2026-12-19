@@ -1,0 +1,12 @@
+read n, k: int
+cost: int[k+1] = k+1
+cost[0] = 0
+repeat n:
+    read coin: int
+    if coin <= k:
+        for value in coin..=k:
+            minimize cost[value], cost[value-coin]+1
+if cost[k] > k:
+    print -1
+else:
+    print cost[k]

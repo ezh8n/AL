@@ -1,0 +1,19 @@
+read text, pattern: string
+stack: int[len(text)] = 0
+size = 0
+m = len(pattern)
+for i in 0..<len(text):
+    stack[size] = byte(text,i)
+    size += 1
+    if size >= m:
+        k = m
+        while k > 0 and stack[size-m+k-1] == byte(pattern,k-1):
+            k -= 1
+        if k == 0:
+            size -= m
+if size == 0:
+    print "FRULA"
+else:
+    for i in 0..<size:
+        write chr(stack[i])
+    print ""

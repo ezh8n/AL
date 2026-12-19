@@ -1,0 +1,32 @@
+# The destination must be separate from the two read-only operands.
+fn multiply(a: int[], b: int[], out: mut int[], n: int) -> void:
+    for i in 0..<n:
+        for j in 0..<n:
+            value = 0
+            for k in 0..<n:
+                value += a[i*n+k]*b[k*n+j]
+            out[i*n+j] = value%1000
+
+read n, exponent: int
+read base: int[n*n]
+result: int[n*n] = 0
+temp: int[n*n] = 0
+for i in 0..<n:
+    result[i*n+i] = 1
+power = exponent
+while power > 0:
+    if power%2 == 1:
+        multiply(result,base,temp,n)
+        for i in indices(temp):
+            result[i] = temp[i]
+    power /= 2
+    if power > 0:
+        multiply(base,base,temp,n)
+        for i in indices(temp):
+            base[i] = temp[i]
+for i in 0..<n:
+    for j in 0..<n:
+        if j > 0:
+            write " "
+        write result[i*n+j]
+    print ""

@@ -1,0 +1,24 @@
+read n: int
+composite: int[n+1] = 0
+p = 2
+while p*p <= n:
+    if composite[p] == 0:
+        x = p*p
+        while x <= n:
+            composite[x] = 1
+            x += p
+    p += 1
+left = 2
+ways = 0
+total = 0
+for right in 2..=n:
+    if composite[right] == 1:
+        continue
+    total += right
+    while total > n:
+        if composite[left] == 0:
+            total -= left
+        left += 1
+    if total == n:
+        ways += 1
+print ways

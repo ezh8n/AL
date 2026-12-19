@@ -1,0 +1,11 @@
+# Reverse the final teleport. For an odd target try both adjacent even positions.
+read start, target: int
+cost: int[target+1] = 0
+for x in 0..=target:
+    cost[x] = abs(x-start)
+    if x > start and x >= 2:
+        if x%2 == 0:
+            minimize cost[x], cost[x/2]
+        else:
+            minimize cost[x], 1+min(cost[x/2],cost[x/2+1])
+print cost[target]

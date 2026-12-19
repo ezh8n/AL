@@ -1,0 +1,20 @@
+import ez.algorithm
+
+read n, c: int
+read x: int[n]
+sort(x)
+low = 0
+high = x[n-1]-x[0]+1
+while high-low > 1:
+    gap = (low+high)/2
+    used = 1
+    last = x[0]
+    for i in 1..<n:
+        if x[i]-last >= gap:
+            last = x[i]
+            used += 1
+    if used >= c:
+        low = gap
+    else:
+        high = gap
+print low

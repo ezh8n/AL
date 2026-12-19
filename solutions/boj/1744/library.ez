@@ -1,0 +1,18 @@
+import ez.algorithm
+
+read n: int
+read a: int[n]
+sort(a)
+i = 0
+j = n-1
+total = 0
+while i < j and a[i+1] <= 0:
+    total += a[i]*a[i+1]
+    i += 2
+while i < j and a[j-1] > 1:
+    total += a[j]*a[j-1]
+    j -= 2
+while i <= j:
+    total += a[i]
+    i += 1
+print total

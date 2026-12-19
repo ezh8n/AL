@@ -1,0 +1,21 @@
+read n, m: int
+inf = 1000000000
+dist: int[1..=n,1..=n] = inf
+for i in 1..=n:
+    dist[i,i] = 0
+repeat m:
+    read a, b, price: int
+    minimize dist[a,b], price
+for k in 1..=n:
+    for i in 1..=n:
+        for j in 1..=n:
+            minimize dist[i,j], dist[i,k]+dist[k,j]
+for i in 1..=n:
+    for j in 1..=n:
+        if j > 1:
+            write " "
+        if dist[i,j] == inf:
+            write 0
+        else:
+            write dist[i,j]
+    print ""

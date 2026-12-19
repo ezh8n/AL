@@ -1,0 +1,44 @@
+read n: int
+stride = n+2
+size = stride*stride
+food: int[size] = 0
+step: int[4] = 0
+step[0] = 1
+step[1] = -1
+step[2] = stride
+step[3] = -stride
+for r in 1..=n:
+    for c in 1..=n:
+        read bamboo: int
+        food[r*stride+c] = bamboo
+
+# Peel all local minima in one wave. The number of waves is the longest path.
+degree: int[size] = 0
+queue: int[n*n] = 0
+tail = 0
+for u in indices(food):
+    if food[u] == 0:
+        continue
+    for d in indices(step):
+        v = u+step[d]
+        if food[v] > 0 and food[v] < food[u]:
+            degree[u] += 1
+    if degree[u] == 0:
+        queue[tail] = u
+        tail += 1
+head = 0
+waves = 0
+while head < tail:
+    waves += 1
+    stop = tail
+    while head < stop:
+        u = queue[head]
+        head += 1
+        for d in indices(step):
+            v = u+step[d]
+            if food[v] > food[u]:
+                degree[v] -= 1
+                if degree[v] == 0:
+                    queue[tail] = v
+                    tail += 1
+print waves

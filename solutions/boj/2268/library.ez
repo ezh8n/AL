@@ -1,0 +1,8 @@
+read n, m: int
+tree: segtree[1..=n]
+repeat m:
+    read op, a, b: int
+    if op == 1:
+        set(tree,a,b)
+    else:
+        print query(tree,min(a,b),max(a,b)+1)

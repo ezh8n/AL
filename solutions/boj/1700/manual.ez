@@ -1,0 +1,26 @@
+read n, k: int
+read request: int[k]
+next_use: int[k] = k
+last: int[k+1] = k
+i = k
+while i > 0:
+    i -= 1
+    x = request[i]
+    next_use[i] = last[x]
+    last[x] = i
+slot: int[n] = 0
+when: int[n] = k+1
+removed = 0
+for t in indices(request):
+    victim = 0
+    for j in indices(slot):
+        if slot[j] == request[t]:
+            victim = j
+            break
+        if when[j] > when[victim]:
+            victim = j
+    if slot[victim] != 0 and slot[victim] != request[t]:
+        removed += 1
+    slot[victim] = request[t]
+    when[victim] = next_use[t]
+print removed

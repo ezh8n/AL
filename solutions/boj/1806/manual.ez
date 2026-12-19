@@ -1,0 +1,15 @@
+read n, target: int
+read a: int[n]
+left = 0
+total = 0
+best = n+1
+for right in indices(a):
+    total += a[right]
+    while total >= target:
+        minimize best, right-left+1
+        total -= a[left]
+        left += 1
+if best == n+1:
+    print 0
+else:
+    print best

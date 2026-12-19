@@ -1,0 +1,32 @@
+fn root(p: mut int[], x: int) -> int:
+    u = x
+    while p[u] >= 0:
+        if p[p[u]] >= 0:
+            p[u] = p[p[u]]
+        u = p[u]
+    return u
+
+fn join(p: mut int[], a: int, b: int) -> bool:
+    x = root(p,a)
+    y = root(p,b)
+    if x == y:
+        return false
+    if p[x] > p[y]:
+        p[y] += p[x]
+        p[x] = y
+    else:
+        p[x] += p[y]
+        p[y] = x
+    return true
+
+read n, m: int
+p: int[n+1] = -1
+repeat m:
+    read op, a, b: int
+    if op == 0:
+        merged = join(p,a,b)
+    else:
+        if root(p,a) == root(p,b):
+            print "YES"
+        else:
+            print "NO"

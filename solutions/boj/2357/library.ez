@@ -1,0 +1,12 @@
+fn smaller(a: int, b: int) -> int:
+    return min(a,b)
+fn larger(a: int, b: int) -> int:
+    return max(a,b)
+
+read n, m: int
+read a: int[1..=n]
+low: segtree[1..=n] using smaller, 1000000001 = a
+high: segtree[1..=n] using larger, 0 = a
+repeat m:
+    read l, r: int
+    print query(low,l,r+1), query(high,l,r+1)

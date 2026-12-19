@@ -1,0 +1,31 @@
+fn rank(c: int) -> int:
+    if c == 42 or c == 47:
+        return 2
+    if c == 43 or c == 45:
+        return 1
+    return 0
+
+read expr: string
+stack: int[len(expr)] = 0
+top = 0
+for i in 0..<len(expr):
+    c = byte(expr,i)
+    if 65 <= c and c <= 90:
+        write chr(c)
+        continue
+    if c == 41:
+        while stack[top-1] != 40:
+            top -= 1
+            write chr(stack[top])
+        top -= 1
+        continue
+    if c != 40:
+        while top > 0 and rank(stack[top-1]) >= rank(c):
+            top -= 1
+            write chr(stack[top])
+    stack[top] = c
+    top += 1
+while top > 0:
+    top -= 1
+    write chr(stack[top])
+print ""

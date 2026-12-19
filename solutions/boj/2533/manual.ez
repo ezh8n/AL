@@ -1,0 +1,38 @@
+read n: int
+# Forward-star adjacency and an iterative parent-before-child traversal.
+first: int[n+1] = -1
+to: int[2*(n-1)] = 0
+link: int[len(to)] = -1
+for e in 0..<n-1:
+    read u, v: int
+    to[2*e] = v
+    link[2*e] = first[u]
+    first[u] = 2*e
+    to[2*e+1] = u
+    link[2*e+1] = first[v]
+    first[v] = 2*e+1
+
+parent: int[n+1] = 0
+order: int[n] = 0
+order[0] = 1
+tail = 1
+for i in indices(order):
+    u = order[i]
+    edge = first[u]
+    while edge != -1:
+        v = to[edge]
+        if v != parent[u]:
+            parent[v] = u
+            order[tail] = v
+            tail += 1
+        edge = link[edge]
+
+# An unselected parent forces each of its children to be selected.
+take: int[n+1] = 1
+skip: int[n+1] = 0
+for i in 1..<n:
+    v = order[n-i]
+    u = parent[v]
+    take[u] += min(take[v],skip[v])
+    skip[u] += take[v]
+print min(take[1],skip[1])

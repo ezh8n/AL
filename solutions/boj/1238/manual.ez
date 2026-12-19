@@ -1,0 +1,28 @@
+fn shortest(a: int[], n: int, start: int, d: mut int[]) -> void:
+    done: int[n] = 0
+    d[start] = 0
+    repeat n:
+        u = -1
+        for v in 0..<n:
+            if done[v] == 0 and (u == -1 or d[v] < d[u]):
+                u = v
+        done[u] = 1
+        for v in 0..<n:
+            minimize d[v], d[u]+a[u*n+v]
+
+read n, m, x: int
+inf = 1000000000
+forward: int[n*n] = inf
+reverse_edges: int[n*n] = inf
+repeat m:
+    read a, b, t: int
+    minimize forward[(a-1)*n+b-1], t
+    minimize reverse_edges[(b-1)*n+a-1], t
+outgoing: int[n] = inf
+incoming: int[n] = inf
+shortest(forward,n,x-1,outgoing)
+shortest(reverse_edges,n,x-1,incoming)
+longest = 0
+for i in 0..<n:
+    maximize longest, outgoing[i]+incoming[i]
+print longest

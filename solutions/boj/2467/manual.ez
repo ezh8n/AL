@@ -1,0 +1,20 @@
+read n: int
+read a: int[n]
+left = 0
+right = n-1
+best = abs(a[left]+a[right])
+x = a[left]
+y = a[right]
+while left < right:
+    total = a[left]+a[right]
+    if abs(total) < best:
+        best = abs(total)
+        x = a[left]
+        y = a[right]
+    if total == 0:
+        break
+    if total < 0:
+        left += 1
+    else:
+        right -= 1
+print x, y

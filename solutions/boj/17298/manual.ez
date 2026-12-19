@@ -1,0 +1,19 @@
+read n: int
+read a: int[n]
+stack: int[n] = 0
+size = 0
+for j in 1..=n:
+    i = n-j
+    x = a[i]
+    while size > 0 and stack[size-1] <= x:
+        size -= 1
+    a[i] = -1
+    if size > 0:
+        a[i] = stack[size-1]
+    stack[size] = x
+    size += 1
+for i in indices(a):
+    if i > 0:
+        write " "
+    write a[i]
+print ""

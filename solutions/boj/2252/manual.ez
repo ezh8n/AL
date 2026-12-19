@@ -1,0 +1,36 @@
+read n, m: int
+first: int[n+1] = -1
+to: int[m] = 0
+link: int[m] = -1
+indegree: int[n+1] = 0
+for e in 0..<m:
+    read u, v: int
+    to[e] = v
+    link[e] = first[u]
+    first[u] = e
+    indegree[v] += 1
+
+# Kahn's queue is also the output order.
+queue: int[n] = 0
+tail = 0
+for u in 1..=n:
+    if indegree[u] == 0:
+        queue[tail] = u
+        tail += 1
+head = 0
+while head < tail:
+    u = queue[head]
+    head += 1
+    e = first[u]
+    while e != -1:
+        v = to[e]
+        indegree[v] -= 1
+        if indegree[v] == 0:
+            queue[tail] = v
+            tail += 1
+        e = link[e]
+for i in indices(queue):
+    if i > 0:
+        write " "
+    write queue[i]
+print ""

@@ -1,0 +1,43 @@
+read n, m: int
+house: int[2*n] = 0
+store: int[13] = 0
+h = 0
+s = 0
+for i in 0..<n:
+    for j in 0..<n:
+        read x: int
+        if x == 1:
+            house[h] = i*n+j
+            h += 1
+        if x == 2:
+            store[s] = i*n+j
+            s += 1
+dist: int[h,s] = 0
+for i in 0..<h:
+    for j in 0..<s:
+        dist[i,j] = abs(house[i]/n-store[j]/n)+abs(house[i]%n-store[j]%n)
+
+# Opening an extra store cannot increase any distance. Enumerate exactly m.
+pick: int[m] = 0
+for i in indices(pick):
+    pick[i] = i
+best = 1000000000
+while true:
+    total = 0
+    for i in 0..<h:
+        near = 2*n
+        for j in indices(pick):
+            minimize near, dist[i,pick[j]]
+        total += near
+        if total >= best:
+            break
+    minimize best, total
+    k = m-1
+    while k >= 0 and pick[k] == s-m+k:
+        k -= 1
+    if k < 0:
+        break
+    pick[k] += 1
+    for i in k+1..<m:
+        pick[i] = pick[i-1]+1
+print best

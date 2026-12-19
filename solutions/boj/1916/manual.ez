@@ -1,0 +1,23 @@
+read n, m: int
+inf = 1000000000
+fare: int[n+1,n+1] = inf
+repeat m:
+    read u, v, cost: int
+    minimize fare[u,v], cost
+read start, goal: int
+dist: int[n+1] = inf
+done: int[n+1] = 0
+dist[start] = 0
+repeat n:
+    best = inf
+    u = 0
+    for v in 1..=n:
+        if done[v] == 0 and dist[v] < best:
+            u = v
+            best = dist[v]
+    if u == goal or u == 0:
+        break
+    done[u] = 1
+    for v in 1..=n:
+        minimize dist[v], best+fare[u,v]
+print dist[goal]

@@ -1,0 +1,18 @@
+# Every repeated substring is a repeated prefix of some suffix.
+read s: string
+n = len(s)
+failure: int[n] = 0
+best = 0
+for start in 0..<n:
+    if n-start-1 <= best:
+        break
+    matched = 0
+    for i in 1..<n-start:
+        c = byte(s,start+i)
+        while matched > 0 and byte(s,start+matched) != c:
+            matched = failure[matched-1]
+        if byte(s,start+matched) == c:
+            matched += 1
+        failure[i] = matched
+        maximize best, matched
+print best

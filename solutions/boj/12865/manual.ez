@@ -1,0 +1,9 @@
+read n, capacity: int
+best: int[capacity+1] = 0
+repeat n:
+    read weight, value: int
+    room = capacity
+    while room >= weight:
+        maximize best[room], best[room-weight]+value
+        room -= 1
+print best[capacity]

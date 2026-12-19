@@ -1,0 +1,16 @@
+read n: int
+read height: int[1..=n]
+stack: int[n] = 0
+top = 0
+for i in 1..=n:
+    while top > 0 and height[stack[top-1]] < height[i]:
+        top -= 1
+    if i > 1:
+        write " "
+    if top > 0:
+        write stack[top-1]
+    else:
+        write 0
+    stack[top] = i
+    top += 1
+print ""

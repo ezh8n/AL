@@ -1,0 +1,12 @@
+fn product(x: int, y: int) -> int:
+    return x*y%1000000007
+
+read n, m, k: int
+read a: int[1..=n]
+tree: segtree[1..=n] using product, 1 = a
+repeat m+k:
+    read op, i, x: int
+    if op == 1:
+        set(tree,i,x)
+    else:
+        print query(tree,i,x+1)

@@ -1,0 +1,22 @@
+fn count(full: int, cols: int, l: int, r: int) -> int:
+    if cols == full:
+        return 1
+    available = bit_and(full,bit_not(bit_or(cols,bit_or(l,r))))
+    total = 0
+    while available != 0:
+        bit = lowbit(available)
+        available -= bit
+        total += count(full,bit_or(cols,bit),shl(bit_or(l,bit),1),shr(bit_or(r,bit),1))
+    return total
+
+# Mirror first-row positions, leaving the center unpaired for odd boards.
+read n: int
+mask = shl(1,n)-1
+total = 0
+for col in 0..<n/2:
+    bit = shl(1,col)
+    total += 2*count(mask,bit,shl(bit,1),shr(bit,1))
+if n%2 == 1:
+    bit = shl(1,n/2)
+    total += count(mask,bit,shl(bit,1),shr(bit,1))
+print total

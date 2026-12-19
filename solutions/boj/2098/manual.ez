@@ -1,0 +1,23 @@
+read n: int
+read cost: int[n,n]
+# Fix vertex zero and encode subsets of the other n-1 vertices.
+states = 1
+bit: int[n] = 0
+for i in 1..<n:
+    bit[i] = states
+    states *= 2
+inf = 1000000000
+best: int[states,n] = inf
+best[0,0] = 0
+for mask in 0..<states-1:
+    for u in 0..<n:
+        if best[mask,u] == inf:
+            continue
+        for v in 1..<n:
+            if cost[u,v] > 0 and mask/bit[v]%2 == 0:
+                minimize best[mask+bit[v],v], best[mask,u]+cost[u,v]
+tour = inf
+for u in 1..<n:
+    if cost[u,0] > 0:
+        minimize tour, best[states-1,u]+cost[u,0]
+print tour

@@ -1,0 +1,29 @@
+# '!' precedes the alphabet. Sorting encoded paths visits siblings alphabetically.
+read n: int
+paths: string[n] = ""
+for i in 0..<n:
+    read k: int
+    path = ""
+    repeat k:
+        read word: string
+        path = path+word+"!"
+    paths[i] = path
+sort(paths)
+
+previous = ""
+for i in 0..<n:
+    path = paths[i]
+    shared = 0
+    while shared < min(len(path),len(previous)) and byte(path,shared) == byte(previous,shared):
+        shared += 1
+    start = 0
+    depth = 0
+    for p in 0..<len(path):
+        if byte(path,p) == 33:
+            if p >= shared:
+                repeat depth:
+                    write "--"
+                print slice(path,start,p)
+            depth += 1
+            start = p+1
+    previous = path

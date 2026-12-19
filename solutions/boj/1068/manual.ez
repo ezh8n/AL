@@ -1,0 +1,20 @@
+read n: int
+read parent: int[n]
+read removed: int
+
+# Walk each ancestor chain before counting the surviving children.
+children: int[n] = 0
+surviving = 0
+for u in indices(parent):
+    v = u
+    while v != -1 and v != removed:
+        v = parent[v]
+    if v == -1:
+        surviving += 1
+        if parent[u] != -1:
+            children[parent[u]] += 1
+leaves = surviving
+for count in indices(children):
+    if children[count] > 0:
+        leaves -= 1
+print leaves

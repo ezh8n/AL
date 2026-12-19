@@ -1,0 +1,29 @@
+fn shortest(a: int[], n: int, start: int, d: mut int[]) -> void:
+    done: int[n] = 0
+    d[start] = 0
+    repeat n:
+        u = -1
+        for v in 0..<n:
+            if done[v] == 0 and (u == -1 or d[v] < d[u]):
+                u = v
+        done[u] = 1
+        for v in 0..<n:
+            minimize d[v], d[u]+a[u*n+v]
+
+read n, m: int
+inf = 1000000000
+a: int[n*n] = inf
+repeat m:
+    read u, v, w: int
+    minimize a[(u-1)*n+v-1], w
+    minimize a[(v-1)*n+u-1], w
+read x, y: int
+dx: int[n] = inf
+dy: int[n] = inf
+shortest(a,n,x-1,dx)
+shortest(a,n,y-1,dy)
+route = dx[y-1]+min(dx[0]+dy[n-1],dy[0]+dx[n-1])
+if route >= inf:
+    print -1
+else:
+    print route

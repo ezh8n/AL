@@ -1,0 +1,37 @@
+read n: int
+read chosen: int[1..=n]
+first: int[n+1] = -1
+link: int[2*n] = 0
+to: int[2*n] = 0
+for i in 0..<n-1:
+    read a, b: int
+    to[2*i] = b
+    link[2*i] = first[a]
+    first[a] = 2*i
+    to[2*i+1] = a
+    link[2*i+1] = first[b]
+    first[b] = 2*i+1
+
+# Positive population makes every optimum a maximal independent set.
+order: int[n] = 0
+parent: int[n+1] = 0
+order[0] = 1
+size = 1
+for i in 0..<n:
+    u = order[i]
+    e = first[u]
+    while e >= 0:
+        v = to[e]
+        if v != parent[u]:
+            parent[v] = u
+            order[size] = v
+            size += 1
+        e = link[e]
+skipped: int[n+1] = 0
+while size > 1:
+    size -= 1
+    u = order[size]
+    p = parent[u]
+    chosen[p] += skipped[u]
+    skipped[p] += max(chosen[u],skipped[u])
+print max(chosen[1],skipped[1])

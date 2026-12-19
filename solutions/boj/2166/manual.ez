@@ -1,0 +1,13 @@
+read n: int
+read x0, y0: int
+x = x0
+y = y0
+twice = 0
+repeat n-1:
+    read u, v: int
+    twice += x*v-y*u
+    x = u
+    y = v
+twice = abs(twice+x*y0-y*x0)
+write twice/2, "."
+print (twice%2)*5

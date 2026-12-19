@@ -1,0 +1,14 @@
+read n, m: int
+read parent: int[1..=n]
+praise: int[1..=n] = 0
+repeat m:
+    read i, w: int
+    praise[i] += w
+# Every parent has a smaller index.
+for i in 2..=n:
+    praise[i] += praise[parent[i]]
+for i in 1..=n:
+    if i > 1:
+        write " "
+    write praise[i]
+print ""

@@ -1,0 +1,49 @@
+fn subset_sums(a: int[], l: int, r: int, values: mut int[]) -> void:
+    # Merge each sorted prefix with a shifted copy in linear total work.
+    tmp: int[len(values)] = 0
+    size = 1
+    for k in l..<r:
+        i = 0
+        j = 0
+        for p in 0..<size*2:
+            if j == size or (i < size and values[i] <= values[j]+a[k]):
+                tmp[p] = values[i]
+                i += 1
+            else:
+                tmp[p] = values[j]+a[k]
+                j += 1
+        size *= 2
+        for p in 0..<size:
+            values[p] = tmp[p]
+
+read n, target: int
+read a: int[n]
+m = n/2
+size = 1
+repeat m:
+    size *= 2
+left: int[size] = 0
+right: int[size*(1+n%2)] = 0
+subset_sums(a,0,m,left)
+subset_sums(a,m,n,right)
+i = 0
+j = len(right)-1
+ways = 0
+while i < len(left) and j >= 0:
+    value = left[i]+right[j]
+    if value < target:
+        i += 1
+        continue
+    if value > target:
+        j -= 1
+        continue
+    l = i
+    r = j
+    while i < len(left) and left[i] == left[l]:
+        i += 1
+    while j >= 0 and right[j] == right[r]:
+        j -= 1
+    ways += (i-l)*(r-j)
+if target == 0:
+    ways -= 1
+print ways

@@ -1,0 +1,37 @@
+read t: int
+repeat t:
+    read n, m, w: int
+    size = 2*m+w
+    from_node: int[size] = 0
+    to: int[size] = 0
+    cost: int[size] = 0
+    for i in 0..<m:
+        read u, v, c: int
+        from_node[i] = u
+        to[i] = v
+        cost[i] = c
+        from_node[i+m] = v
+        to[i+m] = u
+        cost[i+m] = c
+    for i in 2*m..<size:
+        read u, v, c: int
+        from_node[i] = u
+        to[i] = v
+        cost[i] = -c
+
+    # Zero initial distances model a super-source for all components.
+    dist: int[n+1] = 0
+    changed = false
+    repeat n:
+        changed = false
+        for i in 0..<size:
+            candidate = dist[from_node[i]]+cost[i]
+            if candidate < dist[to[i]]:
+                dist[to[i]] = candidate
+                changed = true
+        if not changed:
+            break
+    if changed:
+        print "YES"
+    else:
+        print "NO"

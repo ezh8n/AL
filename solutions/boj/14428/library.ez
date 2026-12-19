@@ -1,0 +1,19 @@
+fn smaller(a: int, b: int) -> int:
+    return min(a,b)
+
+read n: int
+read a: int[1..=n]
+# Pack (value,index) so ties prefer the leftmost index.
+base = n+1
+for i in indices(a):
+    a[i] = a[i]*base+i
+t: segtree[1..=n] using smaller, 9223372036854775807 = a
+read m: int
+repeat m:
+    read op: int
+    if op == 1:
+        read i, x: int
+        set(t,i,x*base+i)
+    else:
+        read l, r: int
+        print query(t,l,r+1)%base

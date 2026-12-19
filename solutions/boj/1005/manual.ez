@@ -1,0 +1,39 @@
+read t: int
+repeat t:
+    read n, k: int
+    read cost: int[1..=n]
+    first: int[n+1] = -1
+    next_edge: int[k] = 0
+    target: int[k] = 0
+    indegree: int[n+1] = 0
+    for i in 0..<k:
+        read a, b: int
+        next_edge[i] = first[a]
+        target[i] = b
+        first[a] = i
+        indegree[b] += 1
+    read goal: int
+    queue: int[n] = 0
+    finish: int[n+1] = 0
+    size = 0
+    for i in 1..=n:
+        if indegree[i] == 0:
+            queue[size] = i
+            size += 1
+    head = 0
+    while head < size:
+        u = queue[head]
+        head += 1
+        finish[u] += cost[u]
+        if u == goal:
+            break
+        e = first[u]
+        while e >= 0:
+            v = target[e]
+            maximize finish[v], finish[u]
+            indegree[v] -= 1
+            if indegree[v] == 0:
+                queue[size] = v
+                size += 1
+            e = next_edge[e]
+    print finish[goal]

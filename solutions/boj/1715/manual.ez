@@ -1,0 +1,37 @@
+# Min-heap. Index zero stores the size.
+fn push(h: mut int[], x: int) -> void:
+    h[0] += 1
+    i = h[0]
+    while i > 1 and h[i/2] > x:
+        h[i] = h[i/2]
+        i /= 2
+    h[i] = x
+
+fn pop(h: mut int[]) -> int:
+    first = h[1]
+    last = h[h[0]]
+    h[0] -= 1
+    i = 1
+    while 2*i <= h[0]:
+        j = 2*i
+        if j < h[0] and h[j+1] < h[j]:
+            j += 1
+        if h[j] >= last:
+            break
+        h[i] = h[j]
+        i = j
+    h[i] = last
+    return first
+
+read n: int
+heap: int[n+1] = 0
+repeat n:
+    read size: int
+    push(heap,size)
+cost = 0
+while heap[0] > 1:
+    a = pop(heap)
+    b = pop(heap)
+    cost += a+b
+    push(heap,a+b)
+print cost

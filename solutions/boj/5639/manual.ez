@@ -1,0 +1,40 @@
+# A decreasing ancestor stack locates the parent of each preorder key.
+key: int[10000] = 0
+left: int[10000] = -1
+right: int[10000] = -1
+stack: int[10000] = 0
+top = 0
+n = 0
+while not eof():
+    read x: int
+    key[n] = x
+    parent = -1
+    while top > 0 and key[stack[top-1]] < x:
+        top -= 1
+        parent = stack[top]
+    if parent != -1:
+        right[parent] = n
+    else:
+        if top > 0:
+            left[stack[top-1]] = n
+    stack[top] = n
+    top += 1
+    n += 1
+
+# Reverse root-right-left to get postorder even for a skew tree.
+if n > 0:
+    stack[0] = 0
+    top = 1
+    order: int[n] = 0
+    for i in 0..<n:
+        top -= 1
+        u = stack[top]
+        order[n-1-i] = key[u]
+        if left[u] != -1:
+            stack[top] = left[u]
+            top += 1
+        if right[u] != -1:
+            stack[top] = right[u]
+            top += 1
+    for i in indices(order):
+        print order[i]

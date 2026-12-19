@@ -1,0 +1,19 @@
+# The surviving candidates have strictly increasing values and positions.
+read n, width: int
+values: int[n] = 0
+positions: int[n] = 0
+head = 0
+tail = 0
+for i in 0..<n:
+    read x: int
+    if head < tail and positions[head] <= i-width:
+        head += 1
+    while tail > head and values[tail-1] >= x:
+        tail -= 1
+    values[tail] = x
+    positions[tail] = i
+    tail += 1
+    if i > 0:
+        write " "
+    write values[head]
+print ""

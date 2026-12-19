@@ -1,0 +1,4 @@
+read n: int
+read a: int[n]
+dp d[i: indices(a)] = max(d[j]+1 where j in lo(a)..<i and a[j] < a[i] default 1) using tails
+print max(d)

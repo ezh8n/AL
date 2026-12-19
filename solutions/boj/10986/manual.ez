@@ -1,0 +1,11 @@
+read n, m: int
+frequency: int[m] = 0
+frequency[0] = 1
+prefix = 0
+pairs = 0
+repeat n:
+    read x: int
+    prefix = (prefix+x)%m
+    pairs += frequency[prefix]
+    frequency[prefix] += 1
+print pairs

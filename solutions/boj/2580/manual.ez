@@ -1,0 +1,54 @@
+# Pick a blank with the fewest available digits. The three banks of masks
+# describe rows, columns and 3-by-3 boxes, in that order.
+fn box(i: int) -> int:
+    return 18+3*(i/27)+(i%9)/3
+
+fn solve(a: mut int[], used: mut int[]) -> bool:
+    at = -1
+    choices = 0
+    best = 10
+    for i in 0..<81:
+        if a[i] == 0:
+            taken = bit_or(used[i/9],bit_or(used[9+i%9],used[box(i)]))
+            left = bit_xor(taken,511)
+            count = popcount(left)
+            if count == 0:
+                return false
+            if count < best:
+                at = i
+                best = count
+                choices = left
+    if at == -1:
+        return true
+    r = at/9
+    c = 9+at%9
+    b = box(at)
+    while choices != 0:
+        bit = lowbit(choices)
+        choices -= bit
+        a[at] = bit_width(bit)
+        used[r] += bit
+        used[c] += bit
+        used[b] += bit
+        if solve(a,used):
+            return true
+        used[r] -= bit
+        used[c] -= bit
+        used[b] -= bit
+        a[at] = 0
+    return false
+
+read board: int[81]
+masks: int[27] = 0
+for i in indices(board):
+    if board[i] != 0:
+        bit = shl(1,board[i]-1)
+        masks[i/9] += bit
+        masks[9+i%9] += bit
+        masks[box(i)] += bit
+if solve(board,masks):
+    for i in indices(board):
+        if i%9 == 8:
+            print board[i]
+        else:
+            write board[i]," "

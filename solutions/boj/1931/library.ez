@@ -1,0 +1,16 @@
+import ez.algorithm
+
+read n: int
+base = 2147483648
+key: int[n] = 0
+for i in indices(key):
+    read start, finish: int
+    key[i] = finish*base+start
+sort(key)
+until = 0
+count = 0
+for i in indices(key):
+    if key[i]%base >= until:
+        until = key[i]/base
+        count += 1
+print count

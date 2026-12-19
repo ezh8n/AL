@@ -1,0 +1,22 @@
+# Positive file sizes give monotone optimal split points (Knuth optimization).
+read tests: int
+repeat tests:
+    read n: int
+    read file: int[n]
+    prefix: int[n+1] = 0
+    cost: int[n,n] = 0
+    cut: int[n,n] = 0
+    for i in indices(file):
+        prefix[i+1] = prefix[i]+file[i]
+        cut[i,i] = i
+    for gap in 1..<n:
+        for i in 0..<n-gap:
+            j = i+gap
+            best = 1000000000000
+            for k in cut[i,j-1]..=min(j-1,cut[i+1,j]):
+                candidate = cost[i,k]+cost[k+1,j]
+                if candidate < best:
+                    best = candidate
+                    cut[i,j] = k
+            cost[i,j] = best+prefix[j+1]-prefix[i]
+    print cost[0,n-1]

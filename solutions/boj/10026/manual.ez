@@ -1,0 +1,38 @@
+read n: int
+stride = n+2
+cells: int[stride*stride] = 0
+for r in 1..=n:
+    read row: string
+    for c in 1..=n:
+        cells[r*stride+c] = byte(row,c-1)
+
+step: int[4] = 0
+step[0] = -stride
+step[1] = stride
+step[2] = -1
+step[3] = 1
+groups: int[2] = 0
+stack: int[n*n] = 0
+for mode in 0..<2:
+    if mode == 1:
+        for i in indices(cells):
+            if cells[i] == 71:
+                cells[i] = 82
+    seen: int[len(cells)] = 0
+    for start in indices(cells):
+        if cells[start] == 0 or seen[start] == 1:
+            continue
+        groups[mode] += 1
+        seen[start] = 1
+        stack[0] = start
+        top = 1
+        while top > 0:
+            top -= 1
+            u = stack[top]
+            for d in indices(step):
+                v = u+step[d]
+                if seen[v] == 0 and cells[v] == cells[u]:
+                    seen[v] = 1
+                    stack[top] = v
+                    top += 1
+print groups[0], groups[1]

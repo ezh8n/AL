@@ -1,0 +1,41 @@
+import ez.algorithm
+
+fn root(p: mut int[], x: int) -> int:
+    u = x
+    while p[u] >= 0:
+        if p[p[u]] >= 0:
+            p[u] = p[p[u]]
+        u = p[u]
+    return u
+
+fn join(p: mut int[], a: int, b: int) -> bool:
+    x = root(p,a)
+    y = root(p,b)
+    if x == y:
+        return false
+    if p[x] > p[y]:
+        p[y] += p[x]
+        p[x] = y
+    else:
+        p[x] += p[y]
+        p[y] = x
+    return true
+
+read n, m: int
+# A nonnegative key preserves weight order and retains the input index.
+key: int[m] = 0
+left: int[m] = 0
+right: int[m] = 0
+for e in 0..<m:
+    read u, v, w: int
+    left[e] = u
+    right[e] = v
+    key[e] = (w+1000000)*m+e
+sort(key)
+parent: int[n+1] = -1
+total = 0
+for i in indices(key):
+    e = key[i]%m
+    if join(parent,left[e],right[e]):
+        total += key[i]/m-1000000
+print total

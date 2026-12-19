@@ -1,0 +1,31 @@
+# Border cells use the permanently blocked sentinel 26.
+fn visit(board: int[], seen: mut int[], step: int, p: int, depth: int) -> int:
+    if depth == 26:
+        return depth
+    seen[board[p]] = 1
+    best = depth
+    for k in 0..<4:
+        q = p-1
+        if k == 1:
+            q = p+1
+        if k == 2:
+            q = p-step
+        if k == 3:
+            q = p+step
+        if seen[board[q]] == 0:
+            maximize best, visit(board,seen,step,q,depth+1)
+            if best == 26:
+                break
+    seen[board[p]] = 0
+    return best
+
+read rows, cols: int
+step = cols+2
+board: int[(rows+2)*step] = 26
+seen: int[27] = 0
+seen[26] = 1
+for i in 1..=rows:
+    read row: string
+    for j in 1..=cols:
+        board[i*step+j] = byte(row,j-1)-65
+print visit(board,seen,step,step+1,1)

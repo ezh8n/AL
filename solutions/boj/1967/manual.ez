@@ -1,0 +1,32 @@
+read n: int
+parent: int[n+1] = 0
+weight: int[n+1] = 0
+children: int[n+1] = 0
+repeat n-1:
+    read p, u, w: int
+    parent[u] = p
+    weight[u] = w
+    children[p] += 1
+queue: int[n] = 0
+tail = 0
+for i in 1..=n:
+    if children[i] == 0:
+        queue[tail] = i
+        tail += 1
+depth: int[n+1] = 0
+diameter = 0
+head = 0
+while head < tail:
+    u = queue[head]
+    head += 1
+    p = parent[u]
+    if p == 0:
+        break
+    branch = depth[u]+weight[u]
+    maximize diameter, depth[p]+branch
+    maximize depth[p], branch
+    children[p] -= 1
+    if children[p] == 0:
+        queue[tail] = p
+        tail += 1
+print diameter

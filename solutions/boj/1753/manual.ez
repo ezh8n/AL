@@ -1,0 +1,62 @@
+# Min-heap. Index zero stores the size.
+fn push(h: mut int[], x: int) -> void:
+    h[0] += 1
+    i = h[0]
+    while i > 1 and h[i/2] > x:
+        h[i] = h[i/2]
+        i /= 2
+    h[i] = x
+
+fn pop(h: mut int[]) -> int:
+    first = h[1]
+    last = h[h[0]]
+    h[0] -= 1
+    i = 1
+    while 2*i <= h[0]:
+        j = 2*i
+        if j < h[0] and h[j+1] < h[j]:
+            j += 1
+        if h[j] >= last:
+            break
+        h[i] = h[j]
+        i = j
+    h[i] = last
+    return first
+
+read n, m, start: int
+first: int[n+1] = -1
+to: int[m] = 0
+weight: int[m] = 0
+link: int[m] = 0
+for i in 0..<m:
+    read u, v, w: int
+    to[i] = v
+    weight[i] = w
+    link[i] = first[u]
+    first[u] = i
+
+# Keys are lexicographic pairs (distance, vertex), encoded in base n+1.
+base = n+1
+heap: int[m+2] = 0
+inf = 1000000000
+dist: int[n+1] = inf
+dist[start] = 0
+push(heap,start)
+while heap[0] > 0:
+    key = pop(heap)
+    u = key%base
+    if dist[u] != key/base:
+        continue
+    e = first[u]
+    while e >= 0:
+        v = to[e]
+        candidate = dist[u]+weight[e]
+        if candidate < dist[v]:
+            dist[v] = candidate
+            push(heap,candidate*base+v)
+        e = link[e]
+for v in 1..=n:
+    if dist[v] == inf:
+        print "INF"
+    else:
+        print dist[v]

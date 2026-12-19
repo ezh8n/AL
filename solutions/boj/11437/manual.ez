@@ -1,0 +1,53 @@
+read n: int
+root = 1
+head: int[1..=n] = -1
+to: int[2*n] = 0
+link: int[2*n] = -1
+for i in 0..<n-1:
+    read a, b: int
+    to[2*i] = b
+    link[2*i] = head[a]
+    head[a] = 2*i
+    to[2*i+1] = a
+    link[2*i+1] = head[b]
+    head[b] = 2*i+1
+order: int[n] = 0
+order[0] = root
+count = 1
+depth: int[1..=n] = 0
+# 2^16 exceeds the maximum tree height.
+jump: int[16,1..=n] = root
+for i in 0..<n:
+    v = order[i]
+    e = head[v]
+    while e != -1:
+        u = to[e]
+        if u != jump[0,v]:
+            order[count] = u
+            count += 1
+            jump[0,u] = v
+            depth[u] = depth[v]+1
+            for p in 1..<16:
+                jump[p,u] = jump[p-1,jump[p-1,u]]
+        e = link[e]
+
+read m: int
+repeat m:
+    read u, v: int
+    if depth[u] < depth[v]:
+        tmp = u
+        u = v
+        v = tmp
+    diff = depth[u]-depth[v]
+    for p in 0..<16:
+        if diff%2 == 1:
+            u = jump[p,u]
+        diff /= 2
+    if u != v:
+        for k in 0..<16:
+            p = 15-k
+            if jump[p,u] != jump[p,v]:
+                u = jump[p,u]
+                v = jump[p,v]
+        u = jump[0,u]
+    print u

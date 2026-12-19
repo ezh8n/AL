@@ -1,0 +1,17 @@
+read n: int
+read parity: int[1..=n]
+for i in indices(parity):
+    parity[i] %= 2
+odd: fenwick[1..=n] = parity
+read m: int
+repeat m:
+    read op, x, y: int
+    if op == 1:
+        add(odd,x,y%2-parity[x])
+        parity[x] = y%2
+    else:
+        count = query(odd,x,y+1)
+        if op == 2:
+            print y-x+1-count
+        else:
+            print count

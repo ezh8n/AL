@@ -1,0 +1,10 @@
+read n, k: int
+ways: int[k+1] = 0
+ways[0] = 1
+repeat n:
+    read coin: int
+    # The final count fits. Other totals can be much larger, so keep low bits.
+    if coin <= k:
+        for value in coin..=k:
+            ways[value] = wrapping_add(ways[value],ways[value-coin])
+print ways[k]

@@ -1,0 +1,32 @@
+read n, m: int
+src: int[m] = 0
+dst: int[m] = 0
+cost: int[m] = 0
+for e in indices(src):
+    read u, v, w: int
+    src[e] = u
+    dst[e] = v
+    cost[e] = w
+
+inf = 1000000000000
+dist: int[1..=n] = inf
+dist[1] = 0
+changed = false
+repeat n:
+    changed = false
+    for e in indices(src):
+        u = src[e]
+        v = dst[e]
+        if dist[u] != inf and dist[u]+cost[e] < dist[v]:
+            dist[v] = dist[u]+cost[e]
+            changed = true
+    if not changed:
+        break
+if changed:
+    print -1
+else:
+    for v in 2..=n:
+        if dist[v] == inf:
+            print -1
+        else:
+            print dist[v]

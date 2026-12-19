@@ -1,0 +1,57 @@
+# Nonnegative 31-bit keys sort in two stable radix passes.
+fn pass16(a: int[], out: mut int[], shift: int) -> void:
+    offset: int[65536] = 0
+    for i in indices(a):
+        digit = bit_and(shr(a[i],shift),65535)
+        offset[digit] += 1
+    start = 0
+    for d in indices(offset):
+        count = offset[d]
+        offset[d] = start
+        start += count
+    for i in indices(a):
+        digit = bit_and(shr(a[i],shift),65535)
+        out[offset[digit]] = a[i]
+        offset[digit] += 1
+
+read n: int
+a: int[n] = 0
+b: int[n] = 0
+c: int[n] = 0
+d: int[n] = 0
+for i in 0..<n:
+    read x, y, z, w: int
+    a[i] = x
+    b[i] = y
+    c[i] = z
+    d[i] = w
+size = n*n
+left: int[size] = 0
+right: int[size] = 0
+temp: int[size] = 0
+for i in 0..<n:
+    for j in 0..<n:
+        left[i*n+j] = 536870912+a[i]+b[j]
+        right[i*n+j] = 536870912-c[i]-d[j]
+pass16(left,temp,0)
+pass16(temp,left,16)
+pass16(right,temp,0)
+pass16(temp,right,16)
+i = 0
+j = 0
+count = 0
+while i < size and j < size:
+    if left[i] < right[j]:
+        i += 1
+        continue
+    if left[i] > right[j]:
+        j += 1
+        continue
+    u = i
+    v = j
+    while i < size and left[i] == left[u]:
+        i += 1
+    while j < size and right[j] == right[v]:
+        j += 1
+    count += (i-u)*(j-v)
+print count

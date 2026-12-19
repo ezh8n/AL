@@ -1,0 +1,42 @@
+# An undirected pipe contributes residual capacity in both directions.
+read n: int
+cap: int[128,128] = 0
+repeat n:
+    read a, b: string
+    read amount: int
+    u = byte(a,0)
+    v = byte(b,0)
+    cap[u,v] += amount
+    cap[v,u] += amount
+source = 65
+sink = 90
+flow = 0
+queue: int[128] = 0
+while true:
+    pred: int[128] = -1
+    pred[source] = source
+    queue[0] = source
+    head = 0
+    tail = 1
+    while head < tail and pred[sink] == -1:
+        u = queue[head]
+        head += 1
+        for v in 65..=122:
+            if pred[v] == -1 and cap[u,v] > 0:
+                pred[v] = u
+                queue[tail] = v
+                tail += 1
+    if pred[sink] == -1:
+        break
+    push = cap[pred[sink],sink]
+    at = sink
+    while at != source:
+        minimize push, cap[pred[at],at]
+        at = pred[at]
+    at = sink
+    while at != source:
+        cap[pred[at],at] -= push
+        cap[at,pred[at]] += push
+        at = pred[at]
+    flow += push
+print flow

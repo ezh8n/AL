@@ -1,0 +1,15 @@
+fn smaller(a: int, b: int) -> int:
+    return min(a,b)
+
+read n: int
+read a: int[1..=n]
+t: segtree[1..=n] using smaller, 9223372036854775807 = a
+read m: int
+repeat m:
+    read op: int
+    if op == 1:
+        read i, x: int
+        set(t,i,x)
+    else:
+        read l, r: int
+        print query(t,l,r+1)

@@ -1,0 +1,35 @@
+read n: int
+read inorder: int[n]
+read post: int[n]
+position: int[n+1] = 0
+for i in indices(inorder):
+    position[inorder[i]] = i
+
+# A frame holds the inorder start, postorder start and shared length.
+ins: int[n] = 0
+posts: int[n] = 0
+size: int[n] = 0
+size[0] = n
+top = 1
+while top > 0:
+    top -= 1
+    l = ins[top]
+    p = posts[top]
+    count = size[top]
+    u = post[p+count-1]
+    if count != n:
+        write " "
+    write u
+    left = position[u]-l
+    right = count-1-left
+    if right > 0:
+        ins[top] = position[u]+1
+        posts[top] = p+left
+        size[top] = right
+        top += 1
+    if left > 0:
+        ins[top] = l
+        posts[top] = p
+        size[top] = left
+        top += 1
+print ""
