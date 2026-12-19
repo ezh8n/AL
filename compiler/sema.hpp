@@ -129,6 +129,7 @@ class Analyzer {
     int uid = 0;
     std::map<int, Token> domains;
     std::map<int, vector<int>> arrays;
+    std::set<int> vectors;
     string describe(int id) const {
         if (id < 0)
             return "plain int";
@@ -243,6 +244,13 @@ class Analyzer {
                     a.type = type;
             }
             return {Op::Call, sig.result, name.span, n, sig.id, false, std::move(args)};
+        }
+        if (n == "push_back" || n == "pop_back" || n == "reserve" || n == "clear") {
+            arity(n == "push_back" || n == "reserve" ? 2 : 1);
+            if (args[0].op != Op::Var || !vectors.contains(args[0].id))
+                fail(name.span,"resizing requires an owned vector");
+            if (args.size()==2) expect(args[1],Type::Int);
+            return {Op::Builtin,Type::Void,name.span,n,-1,false,std::move(args)};
         }
         if (n == "chr" || n == "slice") {
             arity(n == "chr" ? 1 : 3);
@@ -382,7 +390,8 @@ class Analyzer {
                 fail(at, "expected " + std::to_string(axes.size()) + " indices");
             for (std::size_t k = 0; k < axes.size(); ++k)
                 requireCoordinate(a[k + 1], axes[k]);
-            return {Op::Index, Type::Int, at, "[]", -1, a[0].place, std::move(a)};
+            return {Op::Index, Type::Int, at, vectors.contains(a[0].id) ? "vector_index" : "[]",
+                    -1, a[0].place, std::move(a)};
         }
         if (x.form == Form::Unary) {
             Type ty = (s == "!" || s == "not") ? Type::Bool : Type::Int;
@@ -650,6 +659,20 @@ class Analyzer {
                 if (!lookup(name.text)) {
                     if (ast::reserved(name.text))
                         fail(name.span, "expected a variable name, got '" + name.text + "'");
+                    const auto &rhs=x.args[1];
+                    if (rhs.form==ast::Form::Apply && rhs.token.text=="vector" &&
+                        !signatures.contains("vector") && !records.contains("vector")) {
+                        if (!rhs.args.empty()) fail(rhs.token.span,"vector expects no arguments");
+                        s.id = declare(name,Type::Array);
+                        s.shape = ast::Shape::Size;
+                        s.axes = {-1};
+                        s.op = "vector";
+                        s.args = {{Op::Int,Type::Int,at,"0"},{Op::Int,Type::Int,at,"0"}};
+                        arrays.emplace(s.id,s.axes);
+                        vectors.insert(s.id);
+                        out.push_back(std::move(s));
+                        continue;
+                    }
                     auto init = expr(x.args[1]);
                     if (isStructure(init.type))
                         fail(init.span, "cannot copy a data structure");
@@ -879,7 +902,8 @@ class Analyzer {
             Signature sig{int(signatures.size()), f.result.text=="void" ? Type::Void :
                           declaredType(f.result.text,f.result.span,true), {}, f.external};
             for (const auto &param : f.params) {
-                auto type = declaredType(param.type.text,param.type.span,true);
+                auto type = !f.external && param.type.text=="string" ? Type::String :
+                            declaredType(param.type.text,param.type.span,true);
                 if (f.external && type == Type::MutView && sig.result != Type::Void)
                     fail(param.type.span, "mutable C++ views require a void function");
                 sig.types.push_back(type);

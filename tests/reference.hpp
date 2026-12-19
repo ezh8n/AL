@@ -142,6 +142,7 @@ class Interpreter {
         for (std::size_t i=0; i<fn.params.size(); ++i) {
             int id=fn.params[i];
             if (isView(fn.types[i])) local.views[id]=&f.array(e.args[i].id);
+            else if (fn.types[i]==Type::String) local.strings[id]=text(e.args[i],f);
             else if (isRecord(fn.types[i])) local.records[id]=record(e.args[i],f);
             else local.scalar[id]=eval(e.args[i],f);
         }
@@ -364,6 +365,21 @@ class Interpreter {
         case Op::Builtin:
             if (op=="field") return record(e.args[0],f).at(e.id);
             if (op=="len" && isRows(e.args.at(0).type)) return f.rows.at(e.args[0].id).size();
+            if (op=="push_back" || op=="reserve" || op=="pop_back" || op=="clear") {
+                auto &a=f.array(e.args[0].id);
+                I &n=a.end[0];
+                if (op=="clear") { a.cells.clear(); n=0; }
+                if (op=="pop_back") {
+                    if (!n) throw Failure{e.span.line,"empty vector"};
+                    a.cells.erase(std::vector<I>{--n});
+                }
+                if (op=="push_back") {
+                    auto x=eval(e.args[1],f);
+                    a.cells[{n++}]=x;
+                }
+                if (op=="reserve" && eval(e.args[1],f)<0) throw Failure{e.span.line,"invalid capacity"};
+                return 0;
+            }
             if (op == "mul_le") {
                 std::vector<I> terms;
                 for (auto &arg : e.args) terms.push_back(eval(arg,f));

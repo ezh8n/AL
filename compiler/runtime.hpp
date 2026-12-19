@@ -320,6 +320,23 @@ class Runtime {
             }
             out << "};\n";
         }
+        if (has("push_back"))
+            out << R"ez(inline void push_back(Arr& a,I x,int l) {
+    if(a.hi==std::numeric_limits<I>::max())die(l,"vector too large");
+    try { a.v.push_back(x); } catch(const std::exception&){die(l,"vector allocation failed");}
+    ++a.hi;
+}
+)ez";
+        if (has("reserve"))
+            out << R"ez(inline void reserve(Arr& a,I n,int l) {
+    if(n<0 || std::uint64_t(n)>a.v.max_size())die(l,"invalid capacity");
+    try { a.v.reserve(n); } catch(const std::exception&){die(l,"vector allocation failed");}
+}
+)ez";
+        if (has("clear"))
+            out << "inline void clear(Arr& a,int){a.v.clear();a.hi=0;}\n";
+        if (has("pop_back"))
+            out << "inline void pop_back(Arr& a,int l){if(a.v.empty())die(l,\"empty vector\");a.v.pop_back();--a.hi;}\n";
         if (has("len"))
             out << "inline I len(const auto& a){return static_cast<I>(a.v.size());}\n";
         if (has("sum"))

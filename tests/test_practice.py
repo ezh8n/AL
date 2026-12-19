@@ -112,6 +112,27 @@ print length, round(length), trunc(real(-5)/real(2)), sqrt(length-real(5)) < rea
         bad = job.file("bad-type.ez",code)
         r = subprocess.run([job.ezc,"check",bad],capture_output=True)
         assert r.returncode and error in r.stderr.decode(), (code,r.stderr)
+    vector = job.file("grow.ez", """import ez.algorithm
+fn head(s: string) -> int:
+    return byte(s,0)
+a = vector()
+reserve(a,1)
+push_back(a,4)
+push_back(a,head("B"))
+push_back(a,a[0]-2)
+sort(a)
+print len(a),sum(a),a[0],end(a)
+pop_back(a)
+print sum(a)
+clear(a)
+print len(a)
+""")
+    for mode in ("--release","--debug"):
+        expect = "3 72 2 3 6 0".split()
+        assert job.invoke("OK","run",vector,mode)["stdout"].split()==expect
+        assert subprocess.check_output([ref,vector,mode]).decode().split()==expect
+    for err in ("pop_back(v)", "reserve(v,-1)", "push_back(v,1)\nfor i in indices(v):\n    clear(v)\n    print v[i]"):
+        job.invoke("RE","run",job.file("bad-vector.ez","v = vector()\n"+err),"--release","--opt")
     print("PASS pure modules, recursive loans, IR, bits, wrapping, negative cases")
 
 

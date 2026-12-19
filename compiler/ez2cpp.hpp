@@ -29,7 +29,9 @@ class CppEmitter {
             if (i)
                 text += ", ";
             const auto t = f.types[i];
-            if (isView(t)) {
+            if (t==Type::String) {
+                text += "const "+type(t)+"& ";
+            } else if (isView(t)) {
                 if (t == Type::View) {
                     runtime.use("readonly");
                     text += "const ";
