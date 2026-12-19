@@ -10,19 +10,26 @@ namespace fs = std::filesystem;
 struct Options {
     string input, output;
     bool check = false;
+    bool optimize = false;
     bool debug = false;
 };
 
 Options parse_options(int argc, char **argv) {
     if (argc < 3)
-        throw Error("usage: alc check FILE | alc emit FILE [-o FILE] [--debug|--release]");
+        throw Error("usage: alc check FILE | alc emit FILE [-o FILE] [--debug|--release] [--opt] | alc "
+                    "export FILE --target cpp");
     const string cmd = argv[1];
-    if (cmd != "check" && cmd != "emit")
+    if (cmd != "check" && cmd != "emit" && cmd != "export")
         throw Error("unknown command: " + cmd);
     Options options{argv[2], "", cmd == "check", false};
     for (int i = 3; i < argc; ++i) {
         const string arg = argv[i];
-        if (arg == "--debug")
+        if (arg == "--opt")
+            options.optimize = true;
+        else if (arg == "--target" && cmd == "export" && i + 1 < argc) {
+            if (string(argv[++i]) != "cpp")
+                throw Error("unsupported target: " + string(argv[i]));
+        } else if (arg == "--debug")
             options.debug = true;
         else if (arg == "--release")
             options.debug = false;
@@ -69,7 +76,7 @@ int main(int argc, char **argv) {
         ifstream input(options.input, ios::binary);
         if (!input)
             throw Error("cannot open " + options.input);
-        auto program = compile_ir(input, options.debug, false);
+        auto program = compile_ir(input, options.debug, options.optimize);
         if (!options.check)
             write_cpp(options, backend::AL2CPP{}.generate(program, options.debug));
         return 0;

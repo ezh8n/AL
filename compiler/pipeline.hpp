@@ -1,5 +1,6 @@
 #pragma once
 #include "ir.hpp"
+#include "analysis.hpp"
 #include "sema.hpp"
 
 namespace lowering {
@@ -114,7 +115,7 @@ inline ir::Block lower(const hir::Block &block, bool debug) {
 }
 } // namespace lowering
 
-inline ir::Program compile_ir(std::istream &input, bool debug, bool) {
+inline ir::Program compile_ir(std::istream &input, bool debug, bool optimize) {
     auto lines = lex(input);
     auto ast = ast::Parser(lines).parse();
     auto typed = hir::Analyzer().analyze(ast);
@@ -123,5 +124,6 @@ inline ir::Program compile_ir(std::istream &input, bool debug, bool) {
         program.functions.push_back(
             {f.id, f.name.text, f.name.span, f.result, f.types, f.params, lowering::lower(f.body, debug)});
     program.main = lowering::lower(typed.main, debug);
+    analysis::run(program, optimize);
     return program;
 }

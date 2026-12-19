@@ -1,6 +1,7 @@
 #pragma once
 #include "ir.hpp"
 #include "runtime.hpp"
+#include <map>
 
 namespace backend {
 using std::string;
@@ -14,7 +15,7 @@ struct Backend {
 // A fresh emitter owns every compilation's dependency set and temporary IDs.
 class CppEmitter {
     Runtime runtime;
-    std::vector<string> functions;
+    std::map<int, string> functions;
     string signature(const ir::Function &f) {
         string text = type(f.result) + " " + functions.at(f.id) + "(";
         for (std::size_t i = 0; i < f.params.size(); ++i) {
@@ -220,8 +221,12 @@ class CppEmitter {
 
   public:
     string generate(const ir::Program &p, bool debug) {
-        for (const auto &f : p.functions)
-            functions.push_back("al_fn" + to_string(f.id) + "_" + f.name);
+        for (const auto &f : p.functions) {
+            string name = "al_fn" + to_string(f.id);
+            if (!f.name.starts_with("_") && f.name.find("__") == string::npos)
+                name += "_" + f.name;
+            functions.emplace(f.id, std::move(name));
+        }
         for (const auto &f : p.functions)
             out << signature(f) << ";\n";
         for (const auto &f : p.functions) {
