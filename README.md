@@ -1,6 +1,6 @@
 # AL · Algorithm Language
 
-알고리즘 문제의 입력 조건, 풀이, 검증, 분석과 제출을 한 작업 흐름으로 연결하는 언어다. 현재는 **Core 0.3.0 개발판**으로, 문제 입력의 검증·생성, 명목 도메인과 다차원 배열을 지원하고 독립 실행할 수 있는 C++20 파일을 생성한다. Rust 기반 AL Studio와 Python 차등 검사 도구가 함께 있다.
+알고리즘 문제의 입력 조건, 풀이, 검증, 분석과 제출을 한 작업 흐름으로 연결하는 언어다. 현재는 **Core 0.4.0 개발판**으로, 문제 입력의 검증·생성, 명목 도메인과 다차원 배열을 지원하고 독립 실행할 수 있는 C++20 파일을 생성한다. CLI에서 빌드·실행과 정답기 비교, 사용자 판정, 구조별 반례 축소·재생을 지원한다. Rust 기반 AL Studio는 같은 실행기로 샘플을 검사한다.
 
 [현재 동작과 미완료 항목](docs/STATUS.md) · [설계 목표](docs/VISION.md) · [로드맵](docs/ROADMAP.md) · [실행 기록](docs/TEST_REPORT.md)
 
@@ -29,6 +29,18 @@ make test
 make test-cross
 ```
 
+## 오답을 줄여서 다시 검사하기
+
+Windows에서 다음 세 명령을 차례로 실행한다. Linux에서는 `.\build\alc.exe`를 `build/alc`로 바꾼다. 첫 명령은 최대 부분배열 합을 독립적인 전수 풀이와 대조한다. 두 번째는 의도적으로 빈 배열을 허용한 풀이의 WA를 저장하고 `[-7,-11,-1]`을 `[-1]`로 줄인다. 마지막 명령은 올바른 풀이로 두 입력을 다시 검사한다.
+
+```powershell
+.\build\alc.exe stress examples/kadane.al --against examples/stress_demo/oracle.cpp --schema examples/stress_demo/arrays.al --seed 32 --trials 10
+.\build\alc.exe verify examples/stress_demo/buggy.al --against examples/stress_demo/oracle.cpp --schema examples/stress_demo/arrays.al --input examples/stress_demo/negative.in --shrink array --out counterexample/demo
+.\build\alc.exe replay examples/kadane.al --against examples/stress_demo/oracle.cpp --case counterexample/demo
+```
+
+두 번째 명령은 의도한 오답으로 종료 코드 1을 반환한다. `--out`은 새 폴더여야 한다. 한도·저장 파일·사용자 판정기는 [실행 명세](docs/EXECUTION.md), 지원하는 구조는 [축소 규칙](docs/SHRINKING.md)에 정리했다. 신뢰하는 로컬 프로그램만 실행한다.
+
 ## 구현된 문법으로 구간 합 구하기
 
 ```text
@@ -43,7 +55,7 @@ repeat q:
     print p[r]-p[l-1]
 ```
 
-[예제](examples/prefix.al)는 1번부터 시작하는 배열을 읽고 0번 칸을 포함하는 누적합을 별도로 만든다. `int[-k..=k]`도 같은 규칙을 따른다. `problem`과 `domain`은 M2부터 지원한다. `verify`는 M3 계획이다. [명세](docs/SPEC.md)와 [문법](docs/GRAMMAR.md)에서 사용 가능한 범위를 확인한다.
+[예제](examples/prefix.al)는 1번부터 시작하는 배열을 읽고 0번 칸을 포함하는 누적합을 별도로 만든다. `int[-k..=k]`도 같은 규칙을 따른다. `problem`과 `domain`은 M2부터 지원한다. 검증에는 [M3 명령](docs/EXECUTION.md)을 사용한다. [명세](docs/SPEC.md)와 [문법](docs/GRAMMAR.md)에서 사용 가능한 범위를 확인한다.
 
 ## 한 명세로 입력 검사와 생성
 
@@ -110,6 +122,15 @@ python tests/test_generate.py --alc build/alc.exe
 python tests/test_domains.py --alc build/alc.exe
 python tests/test_dimensions.py --alc build/alc.exe
 python -B benchmarks/m2_portability.py --alc build/alc.exe
+g++ -std=c++20 -O2 -pthread tests/test_runner.cpp -o build/test_runner.exe
+.\build\test_runner.exe
+g++ -std=c++20 -O2 tests/test_shrink.cpp -o build/test_shrink.exe
+.\build\test_shrink.exe
+python tests/test_jobs.py --alc build/alc.exe
+python tests/test_verify.py --alc build/alc.exe
+python tests/test_checker.py --alc build/alc.exe
+python tests/test_witnesses.py --alc build/alc.exe
+python tests/test_cases.py --alc build/alc.exe
 g++ -std=c++20 -O2 tests/test_pipeline.cpp -o build/test_pipeline.exe
 .\build\test_pipeline.exe
 ```
@@ -134,7 +155,7 @@ cargo test --workspace --locked
 cargo run --locked -p al-studio
 ```
 
-의존성 캐시가 준비되면 `--offline`을 추가할 수 있다. Studio의 버전은 0.1.0으로 컴파일러와 독립적이다. 기본값으로 프로젝트의 `build/alc.exe` 또는 `build/alc`와 `g++`를 사용한다. **신뢰하는 로컬 코드만 실행한다.** 현재 실행기는 직접 자식 프로세스에 제한을 적용하며 메모리나 전체 프로세스 트리를 격리하지 않는다. 편집 후에는 Release 코드를 다시 생성해 원본과 일치하는지 확인한다.
+의존성 캐시가 준비되면 `--offline`을 추가할 수 있다. Studio의 버전은 0.1.0으로 컴파일러와 독립적이다. 기본값으로 프로젝트의 `build/alc.exe` 또는 `build/alc`와 `g++`를 사용한다. **신뢰하는 로컬 코드만 실행한다.** Studio는 `alc run --json`으로 샘플을 실행한다. Windows Job과 Linux 프로세스 그룹의 차이는 [실행 규칙](docs/EXECUTION.md)에 설명했다. 편집하면 과거 결과를 무효화한다. 반례 관리와 사용자 판정기는 CLI에서 사용할 수 있다.
 
 ## 설계와 협업
 

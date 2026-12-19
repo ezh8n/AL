@@ -34,10 +34,10 @@ Release에는 강제 GC, 필수 VM, 가상 호출 기반 숫자 객체, 배열 �
 |`alc check main.al`|현재. 소스 진단과 타입 검사, 파일 출력 없음|
 |`alc emit main.al`, `alc export main.al --target cpp`|현재. 동일한 AL2CPP와 출력 보호 규칙|
 |`alc build main.al --release`, `alc run main.al`|M3 공통 실행기. 네이티브 빌드와 실행 상태 분리|
-|`alc verify main.al`, `alc stress main.al`|M3 판정·축소·재생. 현재는 별도 Python 도구|
+|`alc verify main.al --expected out`, `alc stress main.al --against ref.cpp`|M3 [판정·축소·재생](EXECUTION.md). `alc replay`는 저장한 입력 두 건을 검사한다|
 |`alc trace main.al`, `alc profile main.al`|각각 M6·M7. 이벤트와 측정 오버헤드는 제출본에서 제외|
 |`alc repl --lang cpp`|M9. 독립 C++ 세션에서 엔진 오류를 처리|
 
-이 명령의 빌드·실행 작업과 진단 형식은 Rust Studio와 공유할 계획이다. 현재 Studio는 기존 `emit` 명령을 호출한다.
+Rust Studio는 샘플 검사를 위해 `run --json`을 사용하고 별도 Release 생성에는 `emit`을 호출한다. 채점과 반례 관리 기능은 CLI가 제공한다.
 
 백엔드 경계는 IR을 읽는 컴파일러 내부 인터페이스다. 생성물의 언어·지원 프로필·도구 요구 사항을 구분한다. 타깃이 지원하지 않는 기능은 명시적으로 실패한다. AL2CPP 이외의 타깃을 구현한 것처럼 C++을 대신 출력하지 않는다. C++ 대화형 실행기는 AL IR을 받지 않는 별도 [JIT 작업자](CPP_INTEGRATION.md)다. 미래 백엔드에는 동일한 유효 출력, 단락·오류 순서, 런타임 종료 분류, 같은 테스트 입력과 허용된 자원 조건을 적용한다.

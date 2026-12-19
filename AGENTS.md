@@ -6,6 +6,8 @@ AL은 문제 제약을 풀이·검증·분석·제출에 일관되게 적용하�
 
 M2 이후 입력과 배열을 바꿀 때는 [ProblemSpec](docs/PROBLEM_SPEC.md)과 [ADR 0006](docs/adr/0006-problem-domains.md)을 기준으로 한다. 필드·규칙·심벌 ID를 구분한다. 검증기·생성기·IR 평가기·AOT에서 구간 의미를 대조하고, 좌표가 같은 수치 범위여도 선언이 다른 음성 사례를 유지한다. 생성 시드와 표본을 변경하면 재현 근거를 함께 기록한다.
 
+M3 이후 채점 변경은 [실행 명세](docs/EXECUTION.md), [구조 규칙](docs/SHRINKING.md), [ADR 0007](docs/adr/0007-runner.md)을 따른다. 정답기·판정기 오류를 후보 오답으로 계산하지 않는다. 프로필별 빌드 횟수, 원본·축소본의 실패와 수정 후 재생, 예산 0과 작은 예산, 시드 입력의 바이트 비교, 프로세스 정리와 측정 범위를 확인한다. 저장된 경로·명령을 자동 실행하지 않는다. 재현용 소스와 로컬 경로가 든 사례 폴더는 커밋하지 않는다.
+
 ## 변경을 시작할 때
 
 1. [현황](docs/STATUS.md), [목표](docs/VISION.md), [우선순위와 게이트](docs/ROADMAP.md)를 읽고 관련 코드와 테스트를 확인한다. 일정은 ROADMAP, 지원 문법은 [명세](docs/SPEC.md)·[문법](docs/GRAMMAR.md)·[타입](docs/TYPE_SYSTEM.md), 실행 증거는 [검사 기록](docs/TEST_REPORT.md)이 기준이다.

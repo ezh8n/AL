@@ -2,9 +2,9 @@
 
 ## 현재와 목표
 
-원본의 `compiler/alc.cpp`는 줄 단위 토큰화, 재귀 하강과 연산자 우선순위 분석, 블록 심벌 조회, 즉시 타입 검사와 C++ 문자열 생성을 결합한다. 지속되는 AST·HIR은 없다. 이전의 직접 방출 경로는 `4a0bd1d`에서 재현할 수 있다. 실제 파일 구성은 [상태](STATUS.md)를 참조한다. `tools/stress.py`와 `studio/src/main.rs`는 현재 별개 실행기다.
+원본의 `compiler/alc.cpp`는 줄 단위 토큰화, 재귀 하강과 연산자 우선순위 분석, 블록 심벌 조회, 즉시 타입 검사와 C++ 문자열 생성을 결합한다. 지속되는 AST·HIR은 없다. 이전의 직접 방출 경로는 `4a0bd1d`에서 재현할 수 있다. 실제 파일 구성은 [상태](STATUS.md)를 참조한다. `tools/stress.py`는 기존 호환 경로로 유지하며 Studio의 실행 요청은 CLI에 위임한다.
 
-0.3.0의 실제 컴파일 경로는 다음과 같다. `problem:`이 없으면 기존 프런트엔드와 AOT 경로만 사용한다.
+0.4.0의 실제 컴파일 경로는 다음과 같다. `problem:`이 없으면 기존 프런트엔드와 AOT 경로만 사용한다.
 
 ```text
 alc.cpp → source.hpp → parser.hpp → sema.hpp → pipeline.hpp
@@ -33,6 +33,10 @@ ast::Problem → schema::Resolver → ProblemSpec v1
 [입력 모델](PROBLEM_SPEC.md)은 필드 순서와 제약식, 각 축과 값 구간의 규칙 ID·원본 위치를 보존한다. [검증기](../compiler/problem_io.hpp)는 앞선 스칼라에 따라 필요한 토큰 수를 계산하며 배열을 저장하지 않는다. [생성기](../compiler/generate.hpp)는 같은 계산을 재사용한다. AL2CPP는 해당 제약을 독립적으로 실행할 수 있는 검사 코드만 출력한다. 생성기와 테스트 평가기는 제출본에 포함되지 않는다.
 
 [명목 좌표](TYPE_SYSTEM.md)는 선언마다 심벌 ID가 다르다. HIR에서 축 수와 좌표를 확인하고 IR에는 도메인 선언과 각 축의 하한·배타 끝을 기록한다. 실제 실행에서는 축별 경계를 보관하고 i64 원소 벡터를 연속으로 배치한다. 단일 축은 기존 `Arr`, 여러 축은 `Grid<N>`로 생성한다.
+
+## M3 로컬 채점 경로
+
+[CLI](../compiler/alc.cpp)는 기존 명령과 [실행 요청](../compiler/jobs.hpp)을 나눈다. [공통 실행기](../compiler/runner.hpp)는 자식의 인자·입력·작업 경로·한도와 원시 실행 결과를 다루며 정답 판정은 하지 않는다. [판정 코드](../compiler/judge.hpp)는 후보와 정답기를 한 번 빌드하고 같은 입력을 실행한다. [사례 저장](../compiler/cases.hpp)은 원문과 채택본, 각 판정과 이력을 따로 쓴다. [Studio 어댑터](../studio/src/runner.rs)는 `alc run --json` 결과를 읽는다. 실행기와 채점기는 AL2CPP 제출 파일에 포함되지 않는다.
 
 ## 다음 단계와 연결
 
@@ -119,4 +123,4 @@ M1에서는 AL2CPP 안정화와 프런트엔드 분리에 집중한다. 공통 �
 |AL2LLVM|직접 네이티브 코드 생성의 장기 연구 경로다. 유지 비용과 실제 이득을 입증하기 전에는 LLVM을 기본 설치에 넣지 않는다.|
 |AL2WASM|이식 가능한 실험 경로다. 대상별 정수 연산, 메모리 상한, 표준 입출력과 실행 환경을 먼저 정한다.|
 
-M3 공통 실행기는 AOT 산출물을 채점한다. M4에서는 독립 C++과 명시적 혼합 프로젝트를 지원하고 M5에는 같은 흐름을 Rust 기반 AL Studio에 연결할 계획이다. M9의 [선택형 C++ JIT](CPP_INTEGRATION.md)는 사용자가 입력한 **C++ 조각**을 별도 세션에서 실행하는 도구다. AL-Interpreter나 AL2LLVM의 선행 조건이 아니며 제출물을 처리하지 않는다.
+M3에서는 AL과 독립 C++20 파일을 빌드하고 공통 실행기로 채점한다. M4에서는 명시적인 연동과 혼합 프로젝트, M5에서는 Rust 기반 AL Studio에 전체 작업 흐름을 연결할 계획이다. M9의 [선택형 C++ JIT](CPP_INTEGRATION.md)는 사용자가 입력한 **C++ 조각**을 별도 세션에서 실행하는 도구다. AL-Interpreter나 AL2LLVM의 선행 조건이 아니며 제출물을 처리하지 않는다.
