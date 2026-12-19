@@ -1,4 +1,6 @@
 #include "pipeline.hpp"
+#include "problem_io.hpp"
+#include <charconv>
 #include "al2cpp.hpp"
 #include <filesystem>
 #include <fstream>
@@ -12,18 +14,40 @@ struct Options {
     bool check = false;
     bool optimize = false;
     bool debug = false;
+    bool validate = false, stats = false;
+    size_t count = 1;
 };
 
+uint64_t number(string_view arg, const string &flag) {
+    uint64_t n = 0;
+    auto r = from_chars(arg.data(), arg.data() + arg.size(), n);
+    if (r.ec != errc{} || r.ptr != arg.data() + arg.size())
+        throw Error("invalid number for " + flag);
+    return n;
+}
 Options parse_options(int argc, char **argv) {
     if (argc < 3)
         throw Error("usage: alc check FILE | alc emit FILE [-o FILE] [--debug|--release] [--opt] | alc "
-                    "export FILE --target cpp");
+                    "export FILE --target cpp | alc validate FILE [--count N] [--stats]");
     const string cmd = argv[1];
-    if (cmd != "check" && cmd != "emit" && cmd != "export")
+    if (cmd != "check" && cmd != "emit" && cmd != "export" && cmd != "validate")
         throw Error("unknown command: " + cmd);
     Options options{argv[2], "", cmd == "check", false};
+    options.validate = cmd == "validate";
     for (int i = 3; i < argc; ++i) {
         const string arg = argv[i];
+        if (options.validate) {
+            if (arg == "--stats")
+                options.stats = true;
+            else if (arg == "--count" && i + 1 < argc) {
+                auto n = number(argv[++i], arg);
+                if (!n || n >= numeric_limits<size_t>::max())
+                    throw Error("invalid case count");
+                options.count = static_cast<size_t>(n);
+            } else
+                throw Error("unknown option: " + arg);
+            continue;
+        }
         if (arg == "--opt")
             options.optimize = true;
         else if (arg == "--target" && cmd == "export" && i + 1 < argc) {
@@ -77,6 +101,16 @@ int main(int argc, char **argv) {
         if (!input)
             throw Error("cannot open " + options.input);
         auto program = compile_ir(input, options.debug, options.optimize);
+        if (options.validate) {
+            if (!program.spec)
+                throw Error("command requires a problem block");
+            ios::sync_with_stdio(false);
+            cin.tie(nullptr);
+            problem::validate(*program.spec, cin, cout, options.count, options.stats);
+            if (!cout.flush())
+                throw Error("write failed: stdout");
+            return 0;
+        }
         if (!options.check)
             write_cpp(options, backend::AL2CPP{}.generate(program, options.debug));
         return 0;

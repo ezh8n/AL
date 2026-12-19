@@ -5,7 +5,7 @@
 #include <string>
 
 namespace backend {
-inline constexpr char version[] = "0.2.0";
+inline constexpr char version[] = "0.3.0";
 
 // Calls are registered while lowering typed expressions. The dependency
 // closure is computed before writing headers, in a fixed declaration order.
@@ -115,6 +115,28 @@ class Runtime {
     } while(c>='0'&&c<='9');
     if(c!=std::char_traits<char>::eof()&&!space(c)) die(l,"expected integer input");
     return static_cast<I>(negative?0-n:n);
+}
+)AL";
+        if (has("Interval"))
+            out << R"AL(struct Interval {
+    I lo, hi;
+    Interval(I a,I b,bool closed,int l):lo(a),hi(b){
+        if(a>b || (a==b&&!closed)) die(l,"empty value range");
+        if(!closed) --hi;
+    }
+    I next(int l) const {
+        I x=read(l);
+        if(x<lo || x>hi) die(l,"input constraint violated");
+        return x;
+    }
+};
+)AL";
+        if (has("finish_input"))
+            out << R"AL(inline void finish_input(int l){
+    auto* input=std::cin.rdbuf();
+    int c;
+    do { c=input->sbumpc(); } while(c==' '||(c>='\t'&&c<='\r'));
+    if(c!=std::char_traits<char>::eof()) die(l,"unexpected extra input");
 }
 )AL";
         if (array) {

@@ -179,8 +179,23 @@ class Interpreter {
         for (const auto &s : body) {
             const int line = s.span.line;
             auto arg = [&](std::size_t i) { return eval(s.args.at(i), f); };
+            I lower=0, upper=0;
+            auto prepare=[&](){
+                if(s.valueRule<0) return;
+                lower=arg(s.args.size()-2); upper=arg(s.args.size()-1);
+                if(lower>upper || (!s.closed && lower==upper)) throw Failure{line,"empty value range"};
+            };
+            auto checked=[&](){
+                I v=read(line);
+                if(s.valueRule>=0 && (v<lower || v>upper || (!s.closed && v==upper))) throw Failure{line,"constraint violation"};
+                return v;
+            };
             switch (s.kind) {
-            case Kind::Read: f.scalar[s.id] = read(line); break;
+            case Kind::FinishInput:
+                input >> std::ws;
+                if(!input.eof()) throw Failure{line,"extra input"};
+                break;
+            case Kind::Read: prepare(); f.scalar[s.id] = checked(); break;
             case Kind::Let: f.scalar[s.id] = arg(0); break;
             case Kind::Array:
             case Kind::ReadArray: {
@@ -190,10 +205,11 @@ class Interpreter {
                 if (end < lo) throw Failure{line, "reversed array domain"};
                 I size = binary("-", end, lo, line);
                 if (size > 1000000) throw std::logic_error("fixture exceeds reference array budget");
+                prepare();
                 auto &a = f.arrays[s.id];
                 a = Array{lo, end, {}};
                 for (I i = lo; i < end; ++i)
-                    a.cells.emplace(i, s.kind == Kind::Array ? init : read(line));
+                    a.cells.emplace(i, s.kind == Kind::Array ? init : checked());
                 break;
             }
             case Kind::Print:

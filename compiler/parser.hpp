@@ -2,6 +2,7 @@
 #include "source.hpp"
 #include <algorithm>
 #include <set>
+#include <optional>
 
 namespace ast {
 using std::string;
@@ -12,6 +13,24 @@ struct Expr {
     Form form;
     Token token;
     vector<Expr> args{};
+};
+struct Axis {
+    Expr lo, hi;
+    bool closed;
+    Span span;
+};
+struct Input {
+    Token name;
+    vector<Axis> axes{};
+    std::optional<Axis> values{};
+};
+struct Problem {
+    Token start;
+    vector<Input> fields{};
+    struct Budget {
+        Token name, value, unit;
+    };
+    vector<Budget> budgets{};
 };
 enum class Kind { Read, Decl, Print, Assert, If, While, For, Repeat, Break, Continue, Store, Return };
 enum class Shape { None, Size, Closed, HalfOpen, Indices };
@@ -37,6 +56,7 @@ struct Function {
 struct Program {
     vector<Function> functions;
     Block main;
+    std::optional<Problem> problem{};
 };
 
 inline bool reserved(const string &name) {
@@ -136,6 +156,71 @@ class Parser {
         else
             fail(t.here().span, "expected range '..<' or '..='");
     }
+    Axis axis(Tokens &t, bool size) {
+        auto first = expr(t);
+        if (t.at("..=") || t.at("..<")) {
+            auto op = t.next();
+            return {std::move(first), expr(t), op.text == "..=", op.span};
+        }
+        if (!size)
+            fail(t.here().span, "expected constraint range");
+        auto at = first.token.span;
+        return {{Form::Number, {"0", at, TokenKind::Decimal}}, std::move(first), false, at};
+    }
+    Problem problemBlock() {
+        Tokens header{lines[pos++]};
+        Problem result{header.next()};
+        header.need(":");
+        header.end();
+        if (pos == lines.size() || !lines[pos].indent)
+            fail(header.l.eol.span, "expected problem fields");
+        int indent = lines[pos].indent;
+        while (pos < lines.size() && lines[pos].indent) {
+            Tokens t{lines[pos++]};
+            if (t.l.indent != indent)
+                fail(t.here().span, "unexpected indentation in problem");
+            if (t.at("each") && t.here(1).text == "(") {
+                t.next();
+                t.need("(");
+                auto n = name(t);
+                t.need(")");
+                t.need("in");
+                auto f = std::find_if(result.fields.begin(), result.fields.end(),
+                                      [&](auto &v) { return n.text == v.name.text; });
+                if (f == result.fields.end() || f->axes.empty())
+                    fail(n.span, "each requires a preceding array field");
+                if (f->values)
+                    fail(n.span, "duplicate element constraint");
+                f->values = axis(t, false);
+            } else if ((t.at("time") || t.at("memory")) && t.here(1).text == "=") {
+                auto key = t.next();
+                t.need("=");
+                auto value = t.next();
+                if (value.kind != TokenKind::Decimal)
+                    fail(value.span, "expected positive budget");
+                result.budgets.push_back({key, value, t.next()});
+            } else {
+                Input field{name(t)};
+                t.need(":");
+                t.need("int");
+                if (t.eat("[")) {
+                    field.axes.push_back(axis(t, true));
+                    t.need("]");
+                } else {
+                    t.need("in");
+                    field.values = axis(t, false);
+                }
+                result.fields.push_back(std::move(field));
+            }
+            t.end();
+        }
+        if (result.fields.empty())
+            fail(result.start.span, "problem needs at least one input field");
+        return result;
+    }
+    static bool startsProblem(const Tokens &t) {
+        return t.at("problem") && t.here(1).text == ":" && t.here(2).kind == TokenKind::Eol;
+    }
     Block child(Tokens &t) {
         t.need(":");
         t.end();
@@ -191,6 +276,8 @@ class Parser {
         Tokens t{line};
         Stmt s{Kind::Store, t.here()};
         const auto op = t.peek();
+        if (startsProblem(t))
+            fail(t.here().span, "problem must appear once at file start");
         if (startsFunction(t))
             fail(s.head.span, "functions must be top-level");
         if (startsReturn(t)) {
@@ -284,6 +371,8 @@ class Parser {
         if (!lines.empty() && lines.front().indent)
             fail(lines.front().t.front().span, "top-level statement must not be indented");
         Program result;
+        if (!lines.empty() && startsProblem(Tokens{lines[0]}))
+            result.problem = problemBlock();
         while (pos < lines.size()) {
             if (lines[pos].indent)
                 fail(lines[pos].t.front().span, "unexpected indentation");

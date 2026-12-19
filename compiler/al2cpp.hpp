@@ -146,9 +146,23 @@ class CppEmitter {
             int l = s.span.line;
             auto line = to_string(l);
             auto arg = [&](std::size_t i) { return expr(s.args.at(i)); };
+            auto readValue = [&]() {
+                auto read = runtime.use("read");
+                if (s.valueRule < 0)
+                    return read + "(" + line + ")";
+                auto rule = fresh();
+                auto lo = arg(s.args.size() - 2), hi = arg(s.args.size() - 1);
+                emit(runtime.use("Interval") + " " + rule + "{" + lo + ", " + hi + ", " +
+                         (s.closed ? "true" : "false") + ", " + line + "};",
+                     l);
+                return rule + ".next(" + line + ")";
+            };
             switch (s.kind) {
+            case K::FinishInput:
+                emit(runtime.use("finish_input") + "(" + line + ");", l);
+                break;
             case K::Read:
-                emit("al::I " + v + " = " + runtime.use("read") + "(" + line + ");", l);
+                emit("al::I " + v + " = " + readValue() + ";", l);
                 break;
             case K::Let:
                 emit(type(s.args[0].type) + " " + v + " = " + arg(0) + ";", l);
@@ -160,8 +174,7 @@ class CppEmitter {
                 emit(runtime.use("Arr") + " " + v + "{" + lo + ", " + hi + ", " + init + ", " + line + "};",
                      l);
                 if (s.kind == K::ReadArray)
-                    emit("for (auto& item : " + v + ".v) item = " + runtime.use("read") + "(" + line + ");",
-                         l);
+                    emit("for (auto& item : " + v + ".v) item = " + readValue() + ";", l);
                 break;
             }
             case K::Print: {

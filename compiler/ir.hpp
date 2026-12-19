@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "types.hpp"
+#include "problem.hpp"
 
 namespace ir {
 enum class Op { Int, Bool, Var, Index, Unary, Binary, Builtin, Call };
@@ -19,6 +20,7 @@ struct Expr {
 };
 enum class Kind {
     Read,
+    FinishInput,
     Let,
     Array,
     ReadArray,
@@ -39,6 +41,9 @@ struct Stmt {
     std::string op{};
     std::vector<Expr> args{};
     std::vector<Stmt> body{}, other{};
+    int field = -1;
+    int valueRule = -1;
+    bool closed = false;
 };
 using Block = std::vector<Stmt>;
 struct Function {
@@ -53,5 +58,6 @@ struct Function {
 struct Program {
     std::vector<Function> functions;
     Block main;
+    std::optional<problem::ProblemSpec> spec{};
 };
 } // namespace ir

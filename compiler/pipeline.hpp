@@ -113,6 +113,36 @@ inline ir::Block lower(const hir::Block &block, bool debug) {
     }
     return result;
 }
+inline ir::Expr boundary(const problem::Expr &e, const problem::ProblemSpec &p) {
+    if (e.op == "int")
+        return {ir::Op::Int, Type::Int, e.span, std::to_string(e.value)};
+    if (e.op == "field") {
+        const auto &ref = p.fields.at(e.field);
+        return {ir::Op::Var, Type::Int, e.span, ref.name.text, ref.symbol};
+    }
+    return {ir::Op::Binary, Type::Int, e.span, e.op, -1, {boundary(e.args[0], p), boundary(e.args[1], p)}};
+}
+inline ir::Block inputs(const problem::ProblemSpec &p) {
+    ir::Block block;
+    for (const auto &f : p.fields) {
+        ir::Stmt s{f.axes.empty() ? ir::Kind::Read : ir::Kind::ReadArray, f.name.span, f.symbol};
+        s.field = f.id;
+        for (const auto &axis : f.axes) {
+            s.args.push_back(boundary(axis.lo, p));
+            auto end = boundary(axis.hi, p);
+            s.args.push_back(axis.closed ? bound("closed_end", end) : end);
+        }
+        if (f.values) {
+            s.valueRule = f.values->rule;
+            s.closed = f.values->closed;
+            s.args.push_back(boundary(f.values->lo, p));
+            s.args.push_back(boundary(f.values->hi, p));
+        }
+        block.push_back(std::move(s));
+    }
+    block.push_back({ir::Kind::FinishInput, p.fields.back().name.span});
+    return block;
+}
 } // namespace lowering
 
 inline ir::Program compile_ir(std::istream &input, bool debug, bool optimize) {
@@ -124,6 +154,12 @@ inline ir::Program compile_ir(std::istream &input, bool debug, bool optimize) {
         program.functions.push_back(
             {f.id, f.name.text, f.name.span, f.result, f.types, f.params, lowering::lower(f.body, debug)});
     program.main = lowering::lower(typed.main, debug);
+    if (typed.spec) {
+        program.spec = std::move(typed.spec);
+        auto inputs = lowering::inputs(*program.spec);
+        program.main.insert(program.main.begin(), std::make_move_iterator(inputs.begin()),
+                            std::make_move_iterator(inputs.end()));
+    }
     analysis::run(program, optimize);
     return program;
 }

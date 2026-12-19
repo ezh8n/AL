@@ -4,6 +4,7 @@
 #include <optional>
 
 #include "types.hpp"
+#include "schema.hpp"
 
 namespace hir {
 using std::string;
@@ -41,6 +42,7 @@ struct Function {
 struct Program {
     vector<Function> functions;
     Block main;
+    std::optional<problem::ProblemSpec> spec{};
 };
 
 inline string tn(Type t) {
@@ -63,6 +65,7 @@ class Analyzer {
     vector<std::map<string, Symbol>> scopes{{}};
     int uid = 0;
     int loops = 0;
+    bool hasSpec = false;
     struct Signature {
         int id;
         Type result;
@@ -174,6 +177,8 @@ class Analyzer {
             const auto &op = x.head.text;
             Stmt s{Kind::Let, at};
             s.shape = x.shape;
+            if (hasSpec && x.kind == A::Read)
+                fail(at, "cannot mix problem and read");
             if (returnType && (x.kind == A::Read || x.kind == A::Print))
                 fail(at, "I/O is not allowed in a function");
             if (!returnType && x.kind == A::Return)
@@ -315,6 +320,12 @@ class Analyzer {
             scopes.pop_back();
             returnType.reset();
             result.functions.push_back(std::move(fn));
+        }
+        if (p.problem) {
+            hasSpec = true;
+            result.spec = schema::resolve(*p.problem);
+            for (auto &f : result.spec->fields)
+                f.symbol = declare(f.name, f.axes.empty() ? Type::Int : Type::Array);
         }
         result.main = block(p.main);
         return result;

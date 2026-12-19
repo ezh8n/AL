@@ -17,6 +17,7 @@ test: build/alc
 	python3 tests/test_optimization.py --alc build/alc --cxx "$(CXX)"
 	python3 tests/test_release.py --alc build/alc --cxx "$(CXX)"
 	python3 tests/test_differential.py --alc build/alc --cxx "$(CXX)"
+	python3 tests/test_problem.py --alc build/alc --cxx "$(CXX)"
 clean:
 	rm -rf build
 
