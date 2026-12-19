@@ -412,7 +412,7 @@ class Parser {
                 s.type = t.take();
             else
                 t.need("int");
-            if (s.type.empty() && t.eat("[")) {
+            if (s.type != "line" && t.eat("[")) {
                 if (s.names.size() != 1)
                     fail(s.names[1].span, "read one array at a time");
                 dimensions(t, s);
@@ -504,10 +504,10 @@ class Parser {
                 t.end();
                 return s;
             }
-            if (s.type != "int" && s.type != "bool")
+            if (s.type != "int" && s.type != "bool" && s.type != "string")
                 fail(ty.span, "expected int or bool");
             if (t.eat("[")) {
-                if (s.type != "int")
+                if (s.type == "bool")
                     fail(ty.span, "only int arrays supported");
                 dimensions(t, s);
                 t.need("]");

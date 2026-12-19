@@ -96,6 +96,7 @@ struct Structure {
 struct Frame {
     std::map<int, I> scalar;
     std::map<int, std::string> strings;
+    std::map<int, std::vector<std::string>> words;
     std::map<int, long double> fractions;
     std::map<int, Array> arrays;
     std::map<int, Array *> views;
@@ -246,7 +247,32 @@ class Interpreter {
         return binary(name, a, b, line);
     }
 
+    std::string &word(const Expr &e, Frame &f) {
+        if (e.op == Op::Var) return f.strings.at(e.id);
+        auto &a = f.words.at(e.args.at(0).id);
+        auto i = eval(e.args.at(1), f);
+        if (i < 0 || std::uint64_t(i) >= a.size()) throw Failure{e.span.line,"invalid string index"};
+        return a[i];
+    }
+
     std::string text(const Expr &e, Frame &f) {
+        if (e.op == Op::Index) return word(e, f);
+        if (e.text == "chr") {
+            auto i = eval(e.args[0], f);
+            if (i < 0 || i > 255) throw Failure{e.span.line,"invalid byte"};
+            return std::string(1, char(i));
+        }
+        if (e.text == "+") {
+            auto left = text(e.args[0], f);
+            return left + text(e.args[1], f);
+        }
+        if (e.text == "slice") {
+            auto value = text(e.args[0], f);
+            auto lo = eval(e.args[1], f);
+            auto hi = eval(e.args[2], f);
+            if (lo < 0 || hi < lo || std::uint64_t(hi) > value.size()) throw Failure{e.span.line,"invalid slice"};
+            return std::string(value.begin()+lo,value.begin()+hi);
+        }
         if (e.op == Op::Var) return f.strings.at(e.id);
         if (e.text.starts_with("text:")) return e.text.substr(5);
         throw std::logic_error("invalid text");
@@ -273,8 +299,10 @@ class Interpreter {
             throw std::logic_error("unexpected unary operator " + op);
         }
         case Op::Binary: {
-            if (e.args[0].type == Type::String)
-                return (op == "==") == (text(e.args[0], f) == text(e.args[1], f));
+            if (e.args[0].type == Type::String) {
+                auto left = text(e.args[0], f);
+                return binary(op, left.compare(text(e.args[1], f)), 0, e.span.line);
+            }
             I a = eval(e.args.at(0), f);
             if (op == "&&") return a && eval(e.args.at(1), f);
             if (op == "||") return a || eval(e.args.at(1), f);
@@ -283,6 +311,18 @@ class Interpreter {
         }
         case Op::Builtin:
             if (op == "eof") { input >> std::ws; return input.eof(); }
+            if (!e.args.empty() && e.args[0].type == Type::Strings) {
+                auto &a = f.words.at(e.args[0].id);
+                if (op == "len") return a.size();
+                if (op == "sort_text") {
+                    std::stable_sort(a.begin(), a.end());
+                    return 0;
+                }
+                auto target = text(e.args[1], f);
+                return std::count_if(a.begin(),a.end(),[&](const auto &s){
+                    return s < target || (op == "upper_bound_text" && s == target);
+                });
+            }
             if (op == "byte" || op == "bytes") {
                 auto s = text(e.args.at(0), f);
                 if (op == "bytes") return s.size();
@@ -370,6 +410,15 @@ class Interpreter {
                 break;
             case Kind::Array:
             case Kind::ReadArray: {
+                if (s.op == "strings") {
+                    I n = arg(1);
+                    if (n < 0 || n > 1000000) throw Failure{line,"invalid string array size"};
+                    auto &a = f.words[s.id];
+                    a.assign(n,s.kind == Kind::Array ? text(s.args[2], f) : "");
+                    if (s.kind == Kind::ReadArray)
+                        for (auto &v : a) if (!(input >> v)) throw Failure{line,"expected string"};
+                    break;
+                }
                 prepare();
                 Array data;
                 for (std::size_t k=0; k<s.axes.size(); ++k) {
@@ -448,7 +497,8 @@ class Interpreter {
             case Kind::Return: return {Flow::Return, arg(0)};
             case Kind::Store: {
                 if (s.args[0].type == Type::String) {
-                    f.strings.at(s.args[0].id) = text(s.args[1],f);
+                    auto &target = word(s.args[0],f);
+                    target = text(s.args[1],f);
                     break;
                 }
                 if (s.args[0].type == Type::Real) {

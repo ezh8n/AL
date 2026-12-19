@@ -78,6 +78,7 @@ struct Program {
 
 inline string tn(Type t) {
     if (t == Type::String) return "string";
+    if (t == Type::Strings) return "string array";
     if (t == Type::Real) return "real";
     if (t == Type::DSU)
         return "dsu";
@@ -96,6 +97,7 @@ inline void expect(const Expr &e, Type t) {
         fail(e.span, "expected " + tn(t) + ", got " + tn(e.type));
 }
 inline Type scalar(const string &name) {
+    if (name == "string") return Type::String;
     if (name == "void")
         return Type::Void;
     if (name == "int[]")
@@ -231,6 +233,24 @@ class Analyzer {
             }
             return {Op::Call, sig.result, name.span, n, sig.id, false, std::move(args)};
         }
+        if (n == "chr" || n == "slice") {
+            arity(n == "chr" ? 1 : 3);
+            for (size_t i = 0; i < args.size(); ++i)
+                expect(args[i], i == 0 && n == "slice" ? Type::String : Type::Int);
+            return {Op::Builtin, Type::String, name.span, n, -1, false, std::move(args)};
+        }
+        if (!args.empty() && args[0].type == Type::Strings) {
+            if (n == "sort" || n == "len") {
+                arity(1);
+                return {Op::Builtin, n == "sort" ? Type::Void : Type::Int, name.span,
+                        n == "sort" ? "sort_text" : n, -1, false, std::move(args)};
+            }
+            if (n == "lower_bound" || n == "upper_bound") {
+                arity(2);
+                expect(args[1], Type::String);
+                return {Op::Builtin, Type::Int, name.span, n + "_text", -1, false, std::move(args)};
+            }
+        }
         if (n == "eof") {
             arity(0);
             if (returnType || hasSpec) fail(name.span, "eof requires stream input in main");
@@ -311,6 +331,11 @@ class Analyzer {
             return call;
         }
         if (x.form == Form::Index) {
+            if (a[0].type == Type::Strings) {
+                if (a.size() != 2) fail(at, "string array expects one index");
+                expect(a[1], Type::Int);
+                return {Op::Index, Type::String, at, "[]", -1, a[0].place, std::move(a)};
+            }
             expect(a[0], Type::Array);
             const auto &axes = arrays.at(a[0].id);
             if (a.size() != axes.size() + 1)
@@ -327,8 +352,8 @@ class Analyzer {
         int p = ast::prec(s);
         if (a[0].coordinate >= 0 && a[1].coordinate >= 0)
             requireCoordinate(a[1], a[0].coordinate);
-        if (p == 3 && a[0].type == Type::String && a[1].type == Type::String)
-            return {Op::Binary, Type::Bool, at, s, -1, false, std::move(a)};
+        if (a[0].type == Type::String && a[1].type == Type::String && (p == 3 || p == 4 || s == "+"))
+            return {Op::Binary, s == "+" ? Type::String : Type::Bool, at, s, -1, false, std::move(a)};
         if (p == 3) {
             if (a[0].type != a[1].type || !isScalar(a[0].type))
                 fail(at, "equality requires matching scalar types");
@@ -588,7 +613,7 @@ class Analyzer {
                         fail(init.span, "cannot copy a data structure");
                     if (init.type == Type::Domain)
                         fail(init.span, "cannot copy a domain");
-                    if (init.type == Type::Array)
+                    if (init.type == Type::Array || init.type == Type::Strings)
                         fail(init.span, "array copy not supported");
                     s.id = declare(name, init.type, true, init.coordinate);
                     s.args.push_back(std::move(init));
@@ -657,6 +682,14 @@ class Analyzer {
                 if (x.shape == ast::Shape::None) {
                     ty = scalar(x.type);
                     expect(a.front(), ty);
+                } else if (x.type == "string") {
+                    if (x.shape != ast::Shape::Size || x.dimensions.size() != 1)
+                        fail(at, "string arrays require one zero-based size");
+                    expect(a[0], Type::Int);
+                    if (x.kind == A::Decl) expect(a.at(1), Type::String);
+                    ty = Type::Strings;
+                    s.axes = {-1};
+                    s.op = "strings";
                 } else
                     resolveAxes(x, s);
                 s.kind = x.kind == A::Read ? Kind::Read : Kind::Let;
@@ -681,7 +714,7 @@ class Analyzer {
                         fail(v.span, "cannot print a data structure");
                     else if (v.type == Type::Domain)
                         fail(v.span, "cannot print a domain");
-                    else if (v.type == Type::Array)
+                    else if (v.type == Type::Array || v.type == Type::Strings)
                         fail(v.span, "print array elements using a loop");
                 break;
             case A::Trace:
@@ -748,7 +781,7 @@ class Analyzer {
                 expect(a[0], *returnType);
                 break;
             case A::Store:
-                if (!a[0].place || a[0].type == Type::Array)
+                if (!a[0].place || a[0].type == Type::Array || a[0].type == Type::Strings)
                     fail(a[0].span, "expected mutable scalar target");
                 if (op != "=")
                     expect(a[0], Type::Int);

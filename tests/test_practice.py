@@ -75,7 +75,20 @@ print "quote=\" slash=\\ hash=#"
         assert subprocess.check_output([ref,rows,mode],input=raw) == want
         actual = job.invoke("OK","run",rows,mode,data=raw)["stdout"]
         assert actual.replace("\r\n","\n").encode() == want, actual
-    for code in ('print byte("a",1)', 'print ratio(1,0)'):
+    words = job.file("words.ez", """read a: string[4]
+b: string[2] = "!"
+b[1] = slice(a[0],0,2) + chr(90)
+sort(a)
+print len(a), a[0], a[3], b[1], b[0] < b[1]
+print lower_bound(a,"bat"), upper_bound(a,"bat"), slice(a[0],1,1) == ""
+""")
+    raw = b"cat bat bat ant\n"
+    for mode in ("--release","--debug"):
+        native = job.invoke("OK","run",words,mode,data=raw)["stdout"].splitlines()
+        oracle = subprocess.check_output([ref,words,mode],input=raw).decode().splitlines()
+        assert native == oracle == ["4 ant cat caZ 1","1 3 1"], (native, oracle)
+    for code in ('print byte("a",1)', 'print ratio(1,0)', 'print chr(-1)', 'print slice("aa",2,1)',
+                 'a: string[0] = ""\nprint a[0]'):
         job.invoke("RE","run",job.file("error.ez",code))
     print("PASS pure modules, recursive loans, IR, bits, wrapping, negative cases")
 

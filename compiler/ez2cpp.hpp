@@ -176,7 +176,7 @@ class CppEmitter {
             }
             code += ")";
         } else if (e.op == O::Binary) {
-            if (op == "+" || op == "-" || op == "*" || op == "/" || op == "%")
+            if (e.type != Type::String && (op == "+" || op == "-" || op == "*" || op == "/" || op == "%"))
                 code = arith(op, a[0], a[1], e.span.line);
             else {
                 code = a[0] + " " + op + " " + a[1];
@@ -200,7 +200,9 @@ class CppEmitter {
             code = "std::" + op + "<ez::I>(" + a[0] + ", " + a[1] + ")";
         } else {
             string fn = op == "abs" ? "ab" : (op == "min" || op == "max") ? "a" + op : op;
-            code = runtime.use(fn) + "(" + a[0] + (a.size() == 2 ? ", " + a[1] : "") + ", " + line + ")";
+            code = runtime.use(fn) + "(";
+            for (const auto &value : a) code += value + ", ";
+            code += line + ")";
         }
         if (!pre.empty())
             return "([&](){ " + pre + "return " + code + "; }())";
@@ -375,6 +377,17 @@ class CppEmitter {
                 break;
             case K::ReadArray:
             case K::Array: {
+                if (s.op == "strings") {
+                    const auto init = s.kind == K::ReadArray ? "std::string{}" : arg(2);
+                    emit(runtime.use("Strings") + " " + v + "{" + arg(1) + ", " + init + ", " + line + "};", l);
+                    if (profile) {
+                        emit(hit(cost::Arrays) + ";");
+                        emit(hit(cost::Cells, v + ".v.size()") + ";");
+                    }
+                    if (s.kind == K::ReadArray)
+                        emit("for (auto& item : " + v + ".v) item = " + runtime.use("read_word") + "(" + line + ");", l);
+                    break;
+                }
                 auto reader = s.kind == K::ReadArray ? readValue() : string{};
                 auto rank = s.axes.size();
                 string values;
