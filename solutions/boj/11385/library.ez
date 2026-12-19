@@ -1,0 +1,32 @@
+import ez.poly
+
+read n,m: int
+read a: int[n+1]
+read b: int[m+1]
+size = 1
+while size <= n+m:
+    size *= 2
+f: int[size] = 0
+g: int[size] = 0
+h: int[size] = 0
+for i in 0..=n:
+    f[i] = a[i]
+    h[i] = a[i]
+for j in 0..=m:
+    g[j] = b[j]
+p = 998244353
+q = 1004535809
+convolve_mod(f,g,p)
+for i in 0..<size:
+    g[i] = 0
+for j in 0..=m:
+    g[j] = b[j]
+convolve_mod(h,g,q)
+# Mixed-radix reconstruction. (10^6+1)*10^12 < p*q < 2^63.
+inverse = 669690699
+assert p*inverse%q == 1
+answer = 0
+for k in 0..=n+m:
+    digit = (h[k]+q-f[k])*inverse%q
+    answer = bit_xor(answer,f[k]+digit*p)
+print answer

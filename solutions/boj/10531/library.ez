@@ -1,0 +1,19 @@
+from ez.poly import square_mod
+
+read n: int
+read shots: int[n]
+size = 1
+while size <= 2*max(shots):
+    size *= 2
+hits: int[size] = 0
+hits[0] = 1
+for i in 0..<n:
+    hits[shots[i]] = 1
+square_mod(hits,998244353)
+read m: int
+total = 0
+repeat m:
+    read d: int
+    if d < size and hits[d] > 0:
+        total += 1
+print total

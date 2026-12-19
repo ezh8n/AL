@@ -1,0 +1,80 @@
+# In-place radix-2 transform. Buffers are zero-based and normalized.
+# p in {998244353,1004535809}. Both have primitive root 3.
+fn _power(x: int, n: int, p: int) -> int:
+    y = 1
+    b = x
+    k = n
+    while k > 0:
+        if k%2 == 1:
+            y = y*b%p
+        b = b*b%p
+        k /= 2
+    return y
+
+fn ntt(a: mut int[], p: int, inverse: bool) -> void:
+    n = len(a)
+    assert lo(a) == 0 and n > 0 and lowbit(n) == n
+    assert (p == 998244353 or p == 1004535809) and (p-1)%n == 0
+    j = 0
+    for i in 1..<n:
+        b = n/2
+        while j >= b:
+            j -= b
+            b /= 2
+        j += b
+        if i < j:
+            tmp = a[i]
+            a[i] = a[j]
+            a[j] = tmp
+    size = 2
+    while size <= n:
+        exponent = (p-1)/size
+        if inverse:
+            exponent = p-1-exponent
+        w = _power(3,exponent,p)
+        left = 0
+        while left < n:
+            r = 1
+            for i in left..<left+size/2:
+                u = a[i]
+                v = a[i+size/2]*r%p
+                plus = u+v
+                if plus >= p:
+                    plus -= p
+                minus = u-v
+                if minus < 0:
+                    minus += p
+                a[i] = plus
+                a[i+size/2] = minus
+                r = r*w%p
+            left += size
+        size *= 2
+    if inverse:
+        scale = _power(n,p-2,p)
+        for i in 0..<n:
+            a[i] = a[i]*scale%p
+
+fn convolve_mod(a: mut int[], b: mut int[], p: int) -> void:
+    assert len(a) == len(b)
+    ntt(a,p,false)
+    ntt(b,p,false)
+    for i in 0..<len(a):
+        a[i] = a[i]*b[i]%p
+    ntt(a,p,true)
+
+read n: int
+read x: int[n]
+read y: int[n]
+length = 1
+while length < 2*n:
+    length *= 2
+a: int[length] = 0
+b: int[length] = 0
+for i in 0..<n:
+    a[i] = x[i]
+    b[n-1-i] = y[i]
+convolve_mod(a,b,998244353)
+best = a[n-1]
+for i in 0..<n-1:
+    best = max(best,a[i]+a[i+n])
+print best

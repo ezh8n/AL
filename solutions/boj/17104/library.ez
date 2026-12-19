@@ -1,0 +1,25 @@
+from ez.poly import square_mod
+
+read t: int
+read q: int[t]
+limit = max(q)
+size = 1
+while size <= 2*limit:
+    size *= 2
+prime: int[limit+1] = 1
+prime[0] = 0
+prime[1] = 0
+i = 2
+while i*i <= limit:
+    if prime[i] == 1:
+        j = i*i
+        while j <= limit:
+            prime[j] = 0
+            j += i
+    i += 1
+pairs: int[size] = 0
+for k in 2..=limit:
+    pairs[k] = prime[k]
+square_mod(pairs,998244353)
+for k in 0..<t:
+    print (pairs[q[k]] + prime[q[k]/2])/2

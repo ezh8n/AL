@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "ezc_sha256": "9603030ab2e68a732e669c2dc8e3ad5a19622a5258d0e140559c041389d69aa6",
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "seed": 32010999,
+  "problems": [
+    {
+      "id": 1067,
+      "seed": 32012066,
+      "variants": [
+        {
+          "file": "manual.ez",
+          "source_sha256": "5d576c56a42b5d9581b2640ec2c4b7eb18a6ec1791a390b9624bc61cd14bea92",
+          "cpp_sha256": "885c3d2e54b09479da597ce7c7f3487bb236d33687906378827597767d9ee116",
+          "cpp_bytes": 6786,
+          "binary_bytes": 21888
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 8,
+        "limit": 1
+      },
+      "corpus_sha256": "feb7aeaf555ebeca72881284e42b4e6b060f6bfc48ef8c7dd8c4c8114fecf6ed"
+    },
+    {
+      "id": 10531,
+      "seed": 32021530,
+      "variants": [
+        {
+          "file": "library.ez",
+          "source_sha256": "39c75ad34ea42990c56125ba77649a66fcfc7069810afe9df1343a0ddbdcd625",
+          "cpp_sha256": "658ce66f8ff40fce0ac78d6c50f237355288f4b750ab529cee591b36efa81a76",
+          "cpp_bytes": 6562,
+          "binary_bytes": 21872
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 8,
+        "limit": 1
+      },
+      "corpus_sha256": "3fc9f6e7d1951719464c0334852a947faceb54347df95557a5c712a94f169a90"
+    },
+    {
+      "id": 11385,
+      "seed": 32022384,
+      "variants": [
+        {
+          "file": "library.ez",
+          "source_sha256": "248f84cc0ae0c950c4a1fc0c4593087aa0211df1827944164e5d0685487521b0",
+          "cpp_sha256": "233bbd91bcb0269d518b747533af93a8323ebea9f09bb6a0419376cb9a8211c2",
+          "cpp_bytes": 7825,
+          "binary_bytes": 21872
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 8,
+        "limit": 1
+      },
+      "corpus_sha256": "53a7f98e334b46d459875cd1c93d9f80ebeb363ffe2a9bac87e4e4143bc767de"
+    },
+    {
+      "id": 17104,
+      "seed": 32028103,
+      "variants": [
+        {
+          "file": "library.ez",
+          "source_sha256": "dbe7a00ece573d8caa7d1d68e79002cc1625abef9f3c73b45d315537989d7cf0",
+          "cpp_sha256": "08076ecf01f205d3d3f6e3e0187d89b4e9f7374e9b7c2bd6bee8af6bf01c1463",
+          "cpp_bytes": 7265,
+          "binary_bytes": 21824
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 8,
+        "limit": 1
+      },
+      "corpus_sha256": "5c8f7aa47fc32a50dc828744396998e86c571e883e83192af477f882aed58d17"
+    }
+  ]
+}
