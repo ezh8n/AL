@@ -14,6 +14,7 @@ test: build/ezc
 	python3 tests/test_practice.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_generics.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_scope.py --ezc build/ezc --cxx "$(CXX)"
+	python3 -B tests/test_local_checks.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_aggregates.py --ezc build/ezc --cxx "$(CXX)"
 	python3 tests/test_lazy_action.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_lazy_laws.py --ezc build/ezc --cxx "$(CXX)"

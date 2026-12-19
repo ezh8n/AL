@@ -4,6 +4,7 @@
 #include "ez2cpp.hpp"
 #include "judge.hpp"
 #include "explain.hpp"
+#include "local_checks.hpp"
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -132,6 +133,8 @@ void write_cpp(const Options &options, const string &code, bool verbatim = false
 
 int main(int argc, char **argv) {
     try {
+        if (argc>=2 && (std::string(argv[1])=="benchmark" || std::string(argv[1])=="test"))
+            return local_checks::cli(argc,argv);
         if (argc >= 2 && string(argv[1]) == "doctor")
             return jobs::doctor(argc, argv);
         if (argc == 3 && string(argv[1]) == "--ez-interactor")
