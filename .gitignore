@@ -1,0 +1,13 @@
+/build/
+/target/
+__pycache__/
+/counterexample/
+*.exe
+/.env
+/.env.*
+*.pem
+*.key
+*.pdb
+*.o
+/.idea/
+/.vscode/

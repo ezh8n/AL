@@ -1,0 +1,21 @@
+name: AL bootstrap verification
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          g++ --version
+          python3 --version
+      - name: Compile and verify AL
+        run: make test
+      - name: AL versus C++ oracle
+        run: make test-cross
