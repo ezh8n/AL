@@ -60,6 +60,23 @@ print bit_and(3,5), bit_or(3,5), bit_not(0), shl(1,63), bit_width(8), countl_zer
         assert err.returncode and msg in err.stderr.decode(), (bad, err)
     for value in (-1,64):
         job.invoke('RE','run',job.file('bad.ez',f'print shl(1,{value})'))
+    rows = job.file("strings.ez", r"""read description: line
+read command: string
+print description, len(description), byte(description,0), command == "ok"
+while not eof():
+    read a,b: int
+    write "n=", a, " "
+    print ratio(a,b)
+print "quote=\" slash=\\ hash=#"
+""")
+    raw = b"two words\nok\n3 2\n-1 4\n"
+    want = b'two words 9 116 1\nn=3 1.5\nn=-1 -0.25\nquote=" slash=\\ hash=#\n'
+    for mode in ("--release", "--debug"):
+        assert subprocess.check_output([ref,rows,mode],input=raw) == want
+        actual = job.invoke("OK","run",rows,mode,data=raw)["stdout"]
+        assert actual.replace("\r\n","\n").encode() == want, actual
+    for code in ('print byte("a",1)', 'print ratio(1,0)'):
+        job.invoke("RE","run",job.file("error.ez",code))
     print("PASS pure modules, recursive loans, IR, bits, wrapping, negative cases")
 
 

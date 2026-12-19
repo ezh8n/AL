@@ -8,7 +8,7 @@ namespace ast {
 using std::string;
 using std::vector;
 
-enum class Form { Number, Boolean, Name, Group, Unary, Binary, Index, Apply };
+enum class Form { Number, Boolean, Text, Name, Group, Unary, Binary, Index, Apply };
 struct Expr {
     Form form;
     Token token;
@@ -128,6 +128,8 @@ class Parser {
             t.need(")");
         } else if (x == "true" || x == "false")
             e.form = Form::Boolean;
+        else if (tok.kind == TokenKind::Text)
+            e.form = Form::Text;
         else if (tok.kind == TokenKind::Decimal)
             e.form = Form::Number;
         else if (tok.kind == TokenKind::Name) {
@@ -406,17 +408,22 @@ class Parser {
                 s.names.push_back(name(t));
             } while (t.eat(","));
             t.need(":");
-            t.need("int");
-            if (t.eat("[")) {
+            if (t.at("string") || t.at("line"))
+                s.type = t.take();
+            else
+                t.need("int");
+            if (s.type.empty() && t.eat("[")) {
                 if (s.names.size() != 1)
                     fail(s.names[1].span, "read one array at a time");
                 dimensions(t, s);
                 t.need("]");
             }
-        } else if (t.at("print") || ((t.at("query") || t.at("answer")) &&
+        } else if (t.at("print") || (t.at("write") && t.here(1).text != "=" &&
+                                            t.here(1).text != ":" && t.here(1).text != "(") ||
+                   ((t.at("query") || t.at("answer")) &&
                                      (t.here(1).text == "cf1167b" || t.here(1).text == "sphinx"))) {
             t.next();
-            if (op != "print")
+            if (op != "print" && op != "write")
                 s.head.text += " " + t.next().text;
             s.kind = Kind::Print;
             do {

@@ -56,6 +56,14 @@ class CppEmitter {
         out << '\n';
     }
     string type(Type t) {
+        if (t == Type::String) {
+            runtime.use("string");
+            return "std::string";
+        }
+        if (t == Type::Real) {
+            runtime.use("real");
+            return "long double";
+        }
         if (t == Type::Void)
             return "void";
         if (isView(t))
@@ -86,6 +94,21 @@ class CppEmitter {
         using O = ir::Op;
         const auto &op = e.text;
         const auto line = to_string(e.span.line);
+        if (e.op == O::Builtin && e.type == Type::String && op.starts_with("text:")) {
+            runtime.use("string");
+            string literal = "std::string(\"";
+            for (size_t i=5; i<op.size(); ++i) {
+                const unsigned char c = op[i];
+                if (c >= 32 && c <= 126 && c != '\\' && c != '"')
+                    literal += char(c);
+                else {
+                    literal += '\\';
+                    for (int b : {6,3,0}) literal += char('0' + ((c >> b) & 7));
+                }
+            }
+            return literal + "\")";
+        }
+        if (e.op == O::Builtin && op == "eof") return runtime.use("eof") + "()";
         if (e.op == O::Int) {
             if (op == "-9223372036854775808") {
                 runtime.use("limits");
@@ -342,7 +365,10 @@ class CppEmitter {
                 emit(runtime.use("finish_input") + "(" + line + ");", l);
                 break;
             case K::Read:
-                emit("ez::I " + v + " = " + readValue() + ";", l);
+                if (!s.op.empty())
+                    emit("std::string " + v + " = " + runtime.use(s.op == "line" ? "read_line" : "read_word") + "(" + line + ");", l);
+                else
+                    emit("ez::I " + v + " = " + readValue() + ";", l);
                 break;
             case K::Let:
                 emit(type(s.args[0].type) + " " + v + " = " + arg(0) + ";", l);
@@ -378,11 +404,15 @@ class CppEmitter {
                 if (s.op == "answer cf1167b")
                     code += " << \"! \"";
                 for (std::size_t i = 0; i < s.args.size(); ++i) {
-                    if (i)
+                    if (i && s.op != "write")
                         code += " << ' '";
+                    if (s.args[i].type == Type::Real) {
+                        runtime.use("real");
+                        code += " << std::setprecision(18)";
+                    }
                     code += " << (" + arg(i) + ")";
                 }
-                emit(code + (s.op.empty() ? " << '\\n';" : " << '\\n' << std::flush;"), l);
+                emit(code + (s.op == "write" ? ";" : s.op.empty() ? " << '\\n';" : " << '\\n' << std::flush;"), l);
                 break;
             }
             case K::Assert:

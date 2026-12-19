@@ -22,7 +22,7 @@ struct Span {
     throw Error("ez:" + std::to_string(s.line) + ":" + std::to_string(s.column) + ": " + msg);
 }
 
-enum class TokenKind { Name, Decimal, Punctuation, Eol };
+enum class TokenKind { Name, Decimal, Text, Punctuation, Eol };
 struct Token {
     std::string text;
     Span span;
@@ -63,7 +63,26 @@ inline std::vector<Line> lex(std::istream &in) {
             unsigned char c = s[p++];
             if (std::isspace(c))
                 continue;
-            if (std::isalpha(c) || c == '_') {
+            if (c == '"') {
+                std::string data;
+                while (p < s.size() && s[p] != '"') {
+                    char value = s[p++];
+                    if (value == '\\') {
+                        if (p == s.size()) fail(span(start, p-start), "unfinished escape");
+                        value = s[p++];
+                        if (value == 'n') value = '\n';
+                        else if (value == 't') value = '\t';
+                        else if (value == 'r') value = '\r';
+                        else if (value != '"' && value != '\\')
+                            fail(span(p-2, 2), "unknown escape");
+                    }
+                    if (value == 0) fail(span(start, p-start), "NUL in string");
+                    data += value;
+                }
+                if (p == s.size()) fail(span(start, p-start), "unclosed string literal");
+                ++p;
+                l.t.push_back({'"' + data + '"', span(start, p-start), TokenKind::Text});
+            } else if (std::isalpha(c) || c == '_') {
                 while (p < s.size() && (std::isalnum((unsigned char)s[p]) || s[p] == '_'))
                     ++p;
                 token(start, TokenKind::Name);

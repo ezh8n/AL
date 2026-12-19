@@ -1,5 +1,6 @@
 #pragma once
 #include <bit>
+#include <iomanip>
 
 // Test oracle for resolved, unoptimized ez. No C++ emitter or generated
 // runtime helpers are used here. The resolver already guaranteed types.
@@ -94,6 +95,8 @@ struct Structure {
 // names. Each recursive call has its own frame, and declarations reset slots.
 struct Frame {
     std::map<int, I> scalar;
+    std::map<int, std::string> strings;
+    std::map<int, long double> fractions;
     std::map<int, Array> arrays;
     std::map<int, Array *> views;
     Array &array(int id) {
@@ -243,6 +246,18 @@ class Interpreter {
         return binary(name, a, b, line);
     }
 
+    std::string text(const Expr &e, Frame &f) {
+        if (e.op == Op::Var) return f.strings.at(e.id);
+        if (e.text.starts_with("text:")) return e.text.substr(5);
+        throw std::logic_error("invalid text");
+    }
+    long double real(const Expr &e, Frame &f) {
+        if (e.op == Op::Var) return f.fractions.at(e.id);
+        auto a = eval(e.args.at(0), f);
+        auto b = eval(e.args.at(1), f);
+        if (!b) throw Failure{e.span.line, "division by zero"};
+        return static_cast<long double>(a)/b;
+    }
     I eval(const Expr &e, Frame &f) {
         const auto &op = e.text;
         switch (e.op) {
@@ -258,13 +273,24 @@ class Interpreter {
             throw std::logic_error("unexpected unary operator " + op);
         }
         case Op::Binary: {
+            if (e.args[0].type == Type::String)
+                return (op == "==") == (text(e.args[0], f) == text(e.args[1], f));
             I a = eval(e.args.at(0), f);
             if (op == "&&") return a && eval(e.args.at(1), f);
             if (op == "||") return a || eval(e.args.at(1), f);
             I b = eval(e.args.at(1), f);
             return binary(op, a, b, e.span.line);
         }
-        case Op::Builtin: return builtin(e, f);
+        case Op::Builtin:
+            if (op == "eof") { input >> std::ws; return input.eof(); }
+            if (op == "byte" || op == "bytes") {
+                auto s = text(e.args.at(0), f);
+                if (op == "bytes") return s.size();
+                auto i = eval(e.args.at(1), f);
+                if (i < 0 || std::uint64_t(i) >= s.size()) throw Failure{e.span.line,"invalid byte index"};
+                return static_cast<unsigned char>(s[i]);
+            }
+            return builtin(e, f);
         case Op::Call: {
             const auto &fn = *functions.at(e.id);
             Frame local;
@@ -328,8 +354,20 @@ class Interpreter {
                 input >> std::ws;
                 if(!input.eof()) throw Failure{line,"extra input"};
                 break;
-            case Kind::Read: prepare(); f.scalar[s.id] = checked(); break;
-            case Kind::Let: f.scalar[s.id] = arg(0); break;
+            case Kind::Read:
+                if (s.op == "string") {
+                    if (!(input >> f.strings[s.id])) throw Failure{line,"expected string"};
+                } else if (s.op == "line") {
+                    auto &value = f.strings[s.id];
+                    if (!std::getline(input,value)) throw Failure{line,"expected line"};
+                    if (!value.empty() && value.back() == '\r') value.pop_back();
+                } else { prepare(); f.scalar[s.id] = checked(); }
+                break;
+            case Kind::Let:
+                if (s.args[0].type == Type::String) f.strings[s.id] = text(s.args[0],f);
+                else if (s.args[0].type == Type::Real) f.fractions[s.id] = real(s.args[0],f);
+                else f.scalar[s.id] = arg(0);
+                break;
             case Kind::Array:
             case Kind::ReadArray: {
                 prepare();
@@ -369,10 +407,12 @@ class Interpreter {
                 if (s.op == "query cf1167b") output << "? ";
                 if (s.op == "answer cf1167b") output << "! ";
                 for (std::size_t i = 0; i < s.args.size(); ++i) {
-                    if (i) output << ' ';
-                    output << arg(i);
+                    if (i && s.op != "write") output << ' ';
+                    if (s.args[i].type == Type::String) output << text(s.args[i],f);
+                    else if (s.args[i].type == Type::Real) output << std::setprecision(18) << real(s.args[i],f);
+                    else output << arg(i);
                 }
-                output << '\n';
+                if (s.op != "write") output << '\n';
                 break;
             case Kind::Contract:
             case Kind::Trace:
@@ -407,6 +447,14 @@ class Interpreter {
             case Kind::Continue: return {Flow::Continue};
             case Kind::Return: return {Flow::Return, arg(0)};
             case Kind::Store: {
+                if (s.args[0].type == Type::String) {
+                    f.strings.at(s.args[0].id) = text(s.args[1],f);
+                    break;
+                }
+                if (s.args[0].type == Type::Real) {
+                    f.fractions.at(s.args[0].id) = real(s.args[1],f);
+                    break;
+                }
                 I &target = place(s.args.at(0), f);
                 I rhs = arg(1);
                 if (s.op == "=") target = rhs;

@@ -77,6 +77,8 @@ struct Program {
 };
 
 inline string tn(Type t) {
+    if (t == Type::String) return "string";
+    if (t == Type::Real) return "real";
     if (t == Type::DSU)
         return "dsu";
     if (t == Type::Fenwick)
@@ -229,6 +231,22 @@ class Analyzer {
             }
             return {Op::Call, sig.result, name.span, n, sig.id, false, std::move(args)};
         }
+        if (n == "eof") {
+            arity(0);
+            if (returnType || hasSpec) fail(name.span, "eof requires stream input in main");
+            return {Op::Builtin, Type::Bool, name.span, n};
+        }
+        if (n == "ratio") {
+            arity(2);
+            for (auto &arg : args) expect(arg, Type::Int);
+            return {Op::Builtin, Type::Real, name.span, n, -1, false, std::move(args)};
+        }
+        if (n == "byte" || (n == "len" && args.size() == 1 && args[0].type == Type::String)) {
+            arity(n == "len" ? 1 : 2);
+            expect(args[0], Type::String);
+            if (n == "byte") expect(args[1], Type::Int);
+            return {Op::Builtin, Type::Int, name.span, n == "len" ? "bytes" : n, -1, false, std::move(args)};
+        }
         const bool extremum = n == "min" || n == "max";
         if (n == "sum" || n == "len" || n == "lo" || n == "end" || (extremum && args.size() == 1)) {
             arity(1);
@@ -266,6 +284,8 @@ class Analyzer {
                 fail(at, "unknown variable '" + s + "'");
             return {Op::Var, sym->type, at, s, sym->id, sym->mut, {}, sym->coordinate};
         }
+        if (x.form == Form::Text)
+            return {Op::Builtin, Type::String, at, "text:" + s.substr(1, s.size()-2)};
         if (x.form == Form::Number) {
             try {
                 return {Op::Int, Type::Int, at, std::to_string(std::stoll(s))};
@@ -307,6 +327,8 @@ class Analyzer {
         int p = ast::prec(s);
         if (a[0].coordinate >= 0 && a[1].coordinate >= 0)
             requireCoordinate(a[1], a[0].coordinate);
+        if (p == 3 && a[0].type == Type::String && a[1].type == Type::String)
+            return {Op::Binary, Type::Bool, at, s, -1, false, std::move(a)};
         if (p == 3) {
             if (a[0].type != a[1].type || !isScalar(a[0].type))
                 fail(at, "equality requires matching scalar types");
@@ -552,7 +574,7 @@ class Analyzer {
                 fail(at, "return outside a function");
             if (x.kind == A::Read && x.shape == ast::Shape::None) {
                 for (const auto &n : x.names)
-                    out.push_back({Kind::Read, n.span, declare(n, Type::Int)});
+                    out.push_back({Kind::Read, n.span, declare(n, x.type.empty() ? Type::Int : Type::String), x.type});
                 continue;
             }
             // Only a bare identifier on the left of '=' can introduce a binding.
@@ -645,7 +667,8 @@ class Analyzer {
             }
             case A::Print:
                 s.kind = Kind::Print;
-                if (op != "print") {
+                if (op == "write") s.op = "write";
+                else if (op != "print") {
                     s.op = op;
                     const size_t count = op.ends_with("sphinx") ? 3 : op == "query cf1167b" ? 2 : 6;
                     if (a.size() != count)
