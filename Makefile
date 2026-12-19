@@ -10,6 +10,10 @@ test: build/alc
 	build/test_pipeline
 	$(CXX) $(CXXFLAGS) -pthread tests/test_runner.cpp -o build/test_runner
 	build/test_runner
+	$(CXX) $(CXXFLAGS) tests/test_shrink.cpp -o build/test_shrink
+	build/test_shrink
+	python3 tests/test_cases.py --alc build/alc --cxx "$(CXX)"
+	python3 tests/test_witnesses.py --alc build/alc --cxx "$(CXX)"
 	python3 tests/test_checker.py --alc build/alc --cxx "$(CXX)"
 	python3 tests/test_verify.py --alc build/alc --cxx "$(CXX)"
 	python3 tests/test_jobs.py --alc build/alc --cxx "$(CXX)"
