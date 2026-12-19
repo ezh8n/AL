@@ -1,5 +1,23 @@
 # ez Core 0.9.0 개발 명세
 
+## 실행 가능한 의사코드 개발판
+
+이 절과 연결된 문서가 아래의 M8 규칙을 확장한다. 입력 타입과 블록 들여쓰기는 필수다. 산술 평가와 진단의 순서를 유지한다.
+
+| 표기 | 의미 |
+|---|---|
+| `fn f<T: Integer>(x: T) -> T` | [함수·구조체 특수화](GENERICS.md)와 입력 타입 추론 |
+| `Map<int,Vector<i32>>` | [소유 컨테이너](CONTAINERS.md), [폭별 수와 변환](TYPE_SYSTEM.md) |
+| `0 <= x < n`, `when(p,x,y)` | 중간 항 1회, 선택 분기만 평가 |
+| `sum(x*x for x in a where x>0)` | [원소와 인덱스의 순회](EXECUTABLE_PSEUDOCODE.md), 중간 배열 없이 순서대로 더함 |
+| `collect(i for (i,x) in a where x>0)` | [수열](SEQUENCES.md)의 순서와 중복 유지, distinct는 순서 집합 생성 |
+| `x, y = y, x` | 우변을 모두 평가한 뒤 서로 다른 스칼라에 대입 |
+| `with a[i] = 1:`, `with rollback(d):` | [값과 자료구조 복원](STATE_MANAGEMENT.md) |
+| `contract id, predicate`, `assume id, predicate` | [실행 검사와 사용자 가정](CONTRACTS.md) 분리 |
+| `for i in 0..<len(s) strategy prefix:` | [변환의 증명 조건](OPTIMIZATION.md) 검사. 쓸 수 없는 명시 전략은 진단한다. |
+
+집계에는 `sum`, `product`, `count`, `min`, `max`, `any`, `all`을 쓸 수 있다. 범위 규약은 [도메인](DOMAINS.md)을 따른다. 출력은 스칼라와 문자열에 정의한다. 컬렉션은 길이·원소·집계로 관찰한다.
+
 ## 실전 트랙 추가 규칙
 
 이 절과 [모듈](MODULE_SYSTEM.md), [특수화](GENERICS.md), [저장 규칙](MEMORY_MODEL.md)이 아래 M8 기준선의 동일 주제를 갱신한다. 함수에서 `int[]`는 읽기 전용이고 `mut int[]`는 원소를 변경할 수 있다. 구조체는 정수 필드 값이며 일반 대입은 복사다. 대괄호에 타입과 비교·결합 함수 이름을 넘겨 명시적으로 특수화한다.

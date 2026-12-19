@@ -23,7 +23,7 @@ print first(entry), entry.item.value
 
 - 선언은 `Entry<string,int>`, 명시적 호출은 `Entry[string,int]("answer",Box(42))`로 쓴다. 호출 안에 타입을 중첩할 때도 `id[Box[int]](box)`처럼 대괄호를 쓴다. 비교 연산의 꺾쇠괄호와 구분하기 위한 규칙이다.
 - 생성자의 각 필드나 함수의 각 매개변수를 실제 인자의 정적 타입과 맞춘다. `Entry<K,V>`와 `Entry<string,int>`를 맞추면 `K=string`, `V=int`가 된다. 같은 매개변수가 서로 다른 타입으로 추론되면 컴파일 오류다. 반환 타입만으로 추론하거나, 인자의 일부만 명시하거나, 자동으로 타입을 변환하지 않는다.
-- `T: Integer`는 `int`, `T: Ordered`는 `int`와 `string`, `T: Scalar`는 `int`와 `bool`과 `string`을 허용한다. 제약을 생략해도 특수화한 본문의 연산은 모두 검사한다. 예를 들어 `x+x`를 쓰는 함수에 `bool`을 넣으면 거부한다.
+- `T: Integer`는 int와 폭이 명시된 정수 타입을 받는다. `T: Ordered`는 여기에 string, char, f32, f64를 더하고 `T: Scalar`는 bool도 받는다. 제약을 생략해도 특수화한 본문의 연산은 모두 검사한다. 예를 들어 `x+x`를 쓰는 함수에 bool을 넣으면 거부한다.
 - 기존 `choose[int,less]`처럼 함수 이름을 인자로 넘기는 방식은 명시적으로 사용한다. 기존 배열은 `int[]` 또는 `mut int[]` 매개변수로 빌린다. [새 컨테이너](CONTAINERS.md)는 `Vector<T>` 안의 `T`도 추론한다.
 
 ## 저장과 실행

@@ -2,9 +2,30 @@
 
 ez는 알고리즘 문제를 풀고 검증하며 독립 C++20 제출본을 생성하는 정적 타입 AOT 언어다.
 
+**Think in algorithms. Write executable mathematics.** 문제의 제약과 계산을 기술하면 컴파일러가 증명할 수 있는 반복과 저장, 상태 복원을 맡는다. [설계 원칙](docs/PHILOSOPHY.md) · [현재 구현과 한계](docs/STATUS.md) · [M9~M17 로드맵](docs/ROADMAP.md)
+
+```ez
+read n: int
+read a: int[n]
+print sum(x*x for x in a where x > 0)
+positive = collect(i for (i,x) in a where x > 0)
+print len(positive)
+```
+
+[접두 집계의 실제 풀이](docs/BOJ_35159.md)는 선언형·직접 구현·명시적 전략·자동 변환과 C++20 기준을 함께 제공한다.
+
+```sh
+ezc test
+ezc explain solutions/extra/35159/auto.ez --json
+ezc run examples/m11/search.ez --debug
+ezc export solutions/extra/35159/auto.ez --target cpp --release -o answer.cpp
+```
+
+[수열과 집합](docs/SEQUENCES.md) · [숫자 타입](docs/TYPE_SYSTEM.md) · [제네릭](docs/GENERICS.md) · [상태 복원](docs/STATE_MANAGEMENT.md) · [로컬 벤치마크](docs/LOCAL_CHECKS.md) · [Studio 단축키](docs/IDE_DESIGN.md)
+
 ## 실전 풀이부터 시작하기
 
-[320문제와 풀이](docs/BOJ_320.md) · [표준 모듈 16개](docs/PS_LIBRARY.md) · [직접 구현 예제 30종](docs/MANUAL_IMPLEMENTATION.md) · [남은 과제](docs/LANGUAGE_GAPS.md)
+[320문제와 풀이](docs/BOJ_320.md) · [표준 라이브러리](docs/PS_LIBRARY.md) · [직접 구현 예제 30종](docs/MANUAL_IMPLEMENTATION.md) · [남은 과제](docs/LANGUAGE_GAPS.md)
 
 ```ez
 import ez.algorithm
@@ -100,7 +121,7 @@ Studio에서 `examples/m6` 폴더를 열고 `prefix.ez`를 선택한다. **Sampl
 |−2, 3|3|3|
 |−2, 3, −4|3|3|
 
-추적은 `track`으로 지정한 셀과 `observe`로 표시한 값에 한정된다. 기본 예산은 1만 이벤트다. [화면 사용법](docs/IDE_DESIGN.md) · [검사 근거](docs/CONTRACTS.md) · [측정 결과](docs/BENCHMARKS.md) · [다음 단계 M9](docs/HANDOFF.md)
+추적은 `track`으로 지정한 셀과 `observe`로 표시한 값과 복원 블록의 자동 이벤트를 기록한다. 기본 예산은 1만 이벤트다. [화면 사용법](docs/IDE_DESIGN.md) · [검사 근거](docs/CONTRACTS.md) · [측정 결과](docs/BENCHMARKS.md) · [인계](docs/HANDOFF.md)
 
 ## Windows에서 ez Studio 직접 빌드하기
 
