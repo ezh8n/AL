@@ -1,6 +1,6 @@
 //! Paths in tabs, scans and snapshots are UTF-8, relative to a single workspace.
 //! No filesystem access in dirty(), snapshot(), session(), or apply_scan().
-//! The UI schedules scan(), Session::save() and materialize() on workers.
+//! Background workers scan projects and materialize execution snapshots.
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{
@@ -478,6 +478,11 @@ impl Workspace {
     pub fn restore() -> io::Result<Option<(Self, Value)>> {
         Session::load(&state_path()?)
     }
+
+    /// Restore this folder without changing which session opens at startup.
+    pub fn restore_for(root: &Path) -> io::Result<Option<(Self, Value)>> {
+        Session::load_for(&state_path()?, root)
+    }
 }
 
 // Stage in the same directory. A new file must never replace a file created
@@ -573,6 +578,58 @@ impl Session {
         self.save_at(&state_path()?)
     }
 
+    // A stable filename across toolchain updates. The stored absolute root is
+    // checked separately on every read and before replacing an archive.
+    fn archive(path: &Path, root: &Path) -> io::Result<PathBuf> {
+        let name = path
+            .file_name()
+            .ok_or_else(|| invalid("Missing state filename"))?;
+        let text = root
+            .to_str()
+            .ok_or_else(|| invalid("Non-UTF-8 workspace path"))?;
+        let mut id = 0xcbf29ce484222325u64;
+        for byte in text.bytes() {
+            id = (id ^ u64::from(byte)).wrapping_mul(0x100000001b3);
+        }
+        let mut name = name.to_os_string();
+        name.push(format!(".{id:016x}.json"));
+        Ok(path.with_file_name(name))
+    }
+
+    // Reading a recovery record deliberately does not touch the project. A
+    // removable drive may be offline while the user switches to another root.
+    fn record(path: &Path, expected: Option<&Path>) -> io::Result<Option<(Self, String)>> {
+        match fs::symlink_metadata(path) {
+            Err(e) if e.kind() == ErrorKind::NotFound => return Ok(None),
+            Err(e) => return Err(e),
+            Ok(meta) if linked(&meta) || !meta.is_file() => {
+                return Err(invalid("Expected a regular Studio recovery file"));
+            }
+            Ok(_) => {}
+        }
+        let data = fs::read_to_string(path)?;
+        let s: Self = serde_json::from_str(&data)?;
+        if s.version != 1 || !s.root.is_absolute() {
+            return Err(invalid("Unsupported Studio session"));
+        }
+        if expected.is_some_and(|root| root != s.root.as_path()) {
+            return Err(invalid("Recovery record belongs to another workspace"));
+        }
+        if fs::canonicalize(path)?.starts_with(&s.root) {
+            return Err(invalid("Refusing a project-local recovery file"));
+        }
+        Ok(Some((s, data)))
+    }
+
+    fn publish(path: &Path, data: &[u8], previous: Option<&str>) -> io::Result<()> {
+        replace(path, data, false, None, || {
+            if read_if_present(path)?.as_deref() != previous {
+                return Err(invalid("Studio session changed during save"));
+            }
+            Ok(())
+        })
+    }
+
     fn save_at(&self, path: &Path) -> io::Result<()> {
         let dir = path
             .parent()
@@ -581,23 +638,53 @@ impl Session {
         if fs::canonicalize(dir)?.starts_with(&self.root) {
             return Err(invalid("The recovery file must be outside the workspace"));
         }
+        let archive = Self::archive(path, &self.root)?;
+        let previous = Self::record(&archive, Some(&self.root))?;
+        // Keep the per-folder draft even if the last-session file is damaged.
         let data = serde_json::to_vec(self)?;
-        replace(path, &data, false, None, || Ok(()))
+        Self::publish(&archive, &data, previous.as_ref().map(|(_, s)| s.as_str()))?;
+        let current = Self::record(path, None)?;
+        if let Some((old, raw)) = &current {
+            if old.root != self.root {
+                // Migrate the old single-file v1 format byte for byte. Do not
+                // replace an existing archive with a potentially older copy.
+                let backup = Self::archive(path, &old.root)?;
+                if Self::record(&backup, Some(&old.root))?.is_none() {
+                    Self::publish(&backup, raw.as_bytes(), None)?;
+                }
+            }
+        }
+        Self::publish(path, &data, current.as_ref().map(|(_, s)| s.as_str()))
     }
 
     fn load(path: &Path) -> io::Result<Option<(Workspace, Value)>> {
-        let Some(data) = read_if_present(path)? else {
+        let Some((s, _)) = Self::record(path, None)? else {
             return Ok(None);
         };
-        let s: Self = serde_json::from_str(&data)?;
-        if s.version != 1 || !s.root.is_absolute() {
-            return Err(invalid("Unsupported Studio session"));
+        s.recover().map(Some)
+    }
+
+    fn load_for(path: &Path, root: &Path) -> io::Result<Option<(Workspace, Value)>> {
+        let root = fs::canonicalize(root)?;
+        let archive = Self::archive(path, &root)?;
+        if let Some((s, _)) = Self::record(&archive, Some(&root))? {
+            return s.recover().map(Some);
         }
-        let mut ws = Workspace::open(&s.root)?;
-        if fs::canonicalize(path)?.starts_with(&ws.root) {
-            return Err(invalid("Refusing a project-local recovery file"));
+        // A v1 session may predate per-workspace recovery.
+        match Self::record(path, None)? {
+            Some((s, _)) if s.root == root => s.recover().map(Some),
+            _ => Ok(None),
         }
-        for entry in s.tabs {
+    }
+
+    fn recover(self) -> io::Result<(Workspace, Value)> {
+        let mut ws = Workspace::open(&self.root)?;
+        if ws.root != self.root {
+            return Err(invalid(
+                "Workspace location changed since the session was saved",
+            ));
+        }
+        for entry in self.tabs {
             let key = relative(&entry.path)?;
             if ws.tab(&key).is_some() {
                 return Err(invalid("Duplicate tab in Studio session"));
@@ -616,8 +703,8 @@ impl Session {
             tab.conflict = disk != tab.saved;
             ws.tabs.push(tab);
         }
-        ws.selected = s.selected.min(ws.tabs.len().saturating_sub(1));
-        Ok(Some((ws, s.settings)))
+        ws.selected = self.selected.min(ws.tabs.len().saturating_sub(1));
+        Ok((ws, self.settings))
     }
 }
 
@@ -791,6 +878,87 @@ mod tests {
         assert!(recovered.tabs[2].dirty() && !recovered.tabs[2].conflict);
         assert!(recovered.save(1).is_err());
         assert!(!root.join("team").exists());
+        Ok(())
+    }
+
+    #[test]
+    fn switching_roots_restores_independent_tabs_preferences_and_drafts() -> io::Result<()> {
+        let tmp = Scratch::new();
+        let state = tmp.0.join("session.json");
+        let second = tmp.0.join("다른 문제");
+        fs::create_dir(&second)?;
+        let mut a = Workspace::open(tmp.root())?;
+        let mut b = Workspace::open(&second)?;
+        a.create("main.ez", "first".into())?;
+        a.create("team.hpp", "header".into())?;
+        a.session(serde_json::json!({"id":1})).save_at(&state)?;
+        assert!(Session::load_for(&state, &second)?.is_none());
+        b.create("main.ez", "second".into())?;
+        b.session(serde_json::json!({"id":2})).save_at(&state)?;
+        let (mut first, prefs) = Session::load_for(&state, &tmp.root())?.unwrap();
+        assert_eq!(prefs["id"], 1);
+        assert_eq!(first.selected, 1);
+        assert_eq!(first.active().unwrap().text, "header");
+        assert_eq!(first.tabs[0].text, "first");
+        assert_eq!(Session::load(&state)?.unwrap().0.root, b.root);
+        first.tabs[0].text.push('!');
+        first.session(prefs).save_at(&state)?;
+        let (restored, prefs) = Session::load_for(&state, &second)?.unwrap();
+        assert_eq!(prefs["id"], 2);
+        assert_eq!(restored.active().unwrap().text, "second");
+        assert_eq!(Session::load(&state)?.unwrap().0.tabs[0].text, "first!");
+        assert!(!tmp.root().join("main.ez").exists() && !second.join("main.ez").exists());
+        Ok(())
+    }
+
+    #[test]
+    fn migrates_single_v1_record_even_when_original_drive_is_offline() -> io::Result<()> {
+        let tmp = Scratch::new();
+        let state = tmp.0.join("last.json");
+        let mut a = Workspace::open(tmp.root())?;
+        a.create("old.ez", "unsaved".into())?;
+        let raw = serde_json::to_vec_pretty(&a.session(Value::Null))?;
+        fs::write(&state, &raw)?;
+        let backup = Session::archive(&state, &a.root)?;
+        assert!(!backup.exists());
+        assert!(Session::load_for(&state, &tmp.root())?.is_some());
+        let disconnected = tmp.0.join("offline");
+        fs::rename(tmp.root(), &disconnected)?;
+        assert!(Session::load(&state).is_err());
+        assert_eq!(fs::read(&state)?, raw);
+        let b = Workspace::open(tmp.dest())?;
+        b.session(Value::Null).save_at(&state)?;
+        assert_eq!(fs::read(&backup)?, raw);
+        assert_eq!(Session::load(&state)?.unwrap().0.root, b.root);
+        fs::rename(disconnected, tmp.root())?;
+        let (a, _) = Session::load_for(&state, &tmp.root())?.unwrap();
+        assert_eq!(a.active().unwrap().text, "unsaved");
+        Ok(())
+    }
+
+    #[test]
+    fn malformed_or_mismatched_recovery_files_are_not_overwritten() -> io::Result<()> {
+        let tmp = Scratch::new();
+        let state = tmp.0.join("last.json");
+        let mut a = Workspace::open(tmp.root())?;
+        a.create("new.ez", "draft".into())?;
+        let s = a.session(Value::Null);
+        let archive = Session::archive(&state, &a.root)?;
+        fs::write(&state, [0xff, 0xfe])?;
+        assert!(s.save_at(&state).is_err());
+        assert_eq!(fs::read(&state)?, [0xff, 0xfe]);
+        let (recovered, _) = Session::load_for(&state, &a.root)?.unwrap();
+        assert_eq!(recovered.active().unwrap().text, "draft");
+        let raw = serde_json::to_vec(&s)?;
+        fs::write(&state, &raw)?;
+        let b = Workspace::open(tmp.dest())?;
+        for bad in [b"{".to_vec(), serde_json::to_vec(&b.session(Value::Null))?] {
+            fs::write(&archive, &bad)?;
+            assert!(Session::load_for(&state, &a.root).is_err());
+            assert!(s.save_at(&state).is_err());
+            assert_eq!(fs::read(&archive)?, bad);
+            assert_eq!(fs::read(&state)?, raw);
+        }
         Ok(())
     }
 

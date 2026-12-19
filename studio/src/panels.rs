@@ -578,48 +578,87 @@ impl Studio {
     pub fn popup(&mut self, ctx: &egui::Context) {
         let Some(name) = self.dialog else { return };
         let mut close = false;
-        egui::Window::new(name).anchor(egui::Align2::CENTER_CENTER,[0.,0.]).default_width(510.).collapsible(false).show(ctx,|ui|{
-  match name{
-   "Open workspace"|"New file"=>{
-     let open=name=="Open workspace";
-     ui.label(if open{"Local folder or source file"}else{"Relative path including .ez, .cpp or .hpp"});
-     let f=ui.add(egui::TextEdit::singleline(if open{&mut self.folder}else{&mut self.new_file}).desired_width(f32::INFINITY));
-     f.request_focus();
-     if ui.button(if open{"Open"}else{"Create"}).clicked()||ui.input(|i|i.key_pressed(Key::Enter)){
-       let result=if open{
-          if self.ws.tabs.iter().any(|b|b.dirty()){Err(io::Error::other("Save or close edited tabs before switching projects"))}
-          else{open_at(Path::new(&self.folder)).map(|ws|{
-             self.ws=ws;self.folder=native_path(&self.ws.root);self.cases=client::cases(&self.ws.root);self.case=Default::default();
-             self.cfg=Settings{compiler:self.cfg.compiler.clone(),cxx:self.cfg.cxx.clone(),..Default::default()};
-             self.logs.clear();self.scan=None;
-          })}
-       }else{self.ws.create(&self.new_file,String::new())};
-       match result{Ok(())=>{self.changed();self.edit.reset();close=true;},Err(e)=>self.note=e.to_string()}
-     }
-     ui.small(&self.note);
-   }
-   "Toolchain"=>{
-      let mut ch=field(ui,"ezc",&mut self.cfg.compiler);
-      ch|=field(ui,"C++20",&mut self.cfg.cxx);
-      ch|=ui.checkbox(&mut self.cfg.opt,"Enable safe IR optimizations").changed();
-      if ch{self.changed();}
-      ui.small("Use trusted local code and compilers only.");
-      ui.label("Ctrl+P  Folder   ·   Ctrl+N  New   ·   Ctrl+Tab  Switch   ·   Ctrl+B  Sidebar");
-      ui.label("F8  Diagnostic   ·   Ctrl+PgUp / PgDn  Code pages   ·   Esc  Cancel");
-   }
-   "Run history"=>{for msg in self.logs.iter().rev().take(12){ui.monospace(msg);}}
-   "Engine report"=>{view(ui,"CLI JSON",&serde_json::to_string_pretty(&self.result.json).unwrap_or_default(),420.);}
-   "Exit without recovery?"=>{ui.label(&self.note);if ui.button("Exit anyway").clicked(){self.metrics.finish();std::process::exit(1);}}
-   _=>{
-      ui.label("Discard changes to this tab?");
-      if ui.button("Discard edits").clicked(){
-         let r=if name=="Discard tab?"{self.ws.close(self.ws.selected,true)}else{self.ws.reload(self.ws.selected)};
-         match r{Ok(())=>{self.changed();self.edit.reset();close=true;},Err(e)=>self.note=e.to_string()}
-      }
-   }
-  }
-  if ui.button("Close    Esc").clicked(){close=true;}
- });
+        egui::Modal::new(egui::Id::new(("dialog", name))).show(ctx, |ui| {
+            ui.set_width(490.);
+            ui.heading(name);
+            match name {
+                "Open workspace" | "New file" => {
+                    let open = name == "Open workspace";
+                    ui.label(if open {
+                        "Local folder or source file"
+                    } else {
+                        "Relative path including .ez, .cpp or .hpp"
+                    });
+                    let path = if open { &mut self.folder } else { &mut self.new_file };
+                    let field = ui.add(egui::TextEdit::singleline(path).desired_width(f32::INFINITY));
+                    if !field.has_focus() && !field.lost_focus() {
+                        field.request_focus();
+                    }
+                    if ui.button(if open { "Open" } else { "Create" }).clicked()
+                        || ui.input(|i| i.key_pressed(Key::Enter))
+                    {
+                        let result = if open {
+                            self.switch_project()
+                        } else {
+                            self.ws.create(&self.new_file, String::new()).map(|_| {
+                                self.changed();
+                                self.edit.reset();
+                            })
+                        };
+                        match result {
+                            Ok(()) => close = true,
+                            Err(e) => self.note = e.to_string(),
+                        }
+                    }
+                    ui.small(&self.note);
+                }
+                "Toolchain" => {
+                    let mut changed = field(ui, "ezc", &mut self.cfg.compiler);
+                    changed |= field(ui, "C++20", &mut self.cfg.cxx);
+                    changed |= ui.checkbox(&mut self.cfg.opt, "Enable safe IR optimizations").changed();
+                    if changed { self.changed(); }
+                    ui.small("Use trusted local code and compilers only.");
+                    ui.label("Ctrl+P  Folder   ·   Ctrl+N  New   ·   Ctrl+Tab  Switch   ·   Ctrl+B  Sidebar");
+                    ui.label("F8  Diagnostic   ·   Ctrl+PgUp / PgDn  Code pages   ·   Esc  Cancel");
+                }
+                "Run history" => {
+                    for msg in self.logs.iter().rev().take(12) { ui.monospace(msg); }
+                }
+                "Engine report" => {
+                    let text = serde_json::to_string_pretty(&self.result.json).unwrap_or_default();
+                    view(ui, "CLI JSON", &text, 420.);
+                }
+                "Exit without recovery?" => {
+                    ui.label(&self.note);
+                    if ui.button("Exit anyway").clicked() {
+                        self.discard_session = true;
+                        ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                        close = true;
+                    }
+                }
+                _ => {
+                    ui.label("Discard changes to this tab?");
+                    if let Some(tab) = self.ws.active() { ui.monospace(&tab.path); }
+                    if ui.button("Discard edits").clicked() {
+                        let result = if name == "Discard tab?" {
+                            self.ws.close(self.ws.selected, true)
+                        } else {
+                            self.ws.reload(self.ws.selected)
+                        };
+                        match result {
+                            Ok(()) => {
+                                self.changed();
+                                self.edit.reset();
+                                close = true;
+                            }
+                            Err(e) => self.note = e.to_string(),
+                        }
+                    }
+                    ui.small(&self.note);
+                }
+            }
+            if ui.button("Close    Esc").clicked() { close = true; }
+        });
         if close {
             self.dialog = None;
         }

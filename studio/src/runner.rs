@@ -118,6 +118,41 @@ fn tool_path(name: &str) -> io::Result<PathBuf> {
     }
 }
 
+// Discover a standard MSYS2 installation only for the default driver.
+// Keep the environment local to this job and its native children.
+fn configure_cxx(cmd: &mut Command, name: &str) -> io::Result<()> {
+    let path = tool_path(name)?;
+    #[cfg(windows)]
+    let path = {
+        let env_path = std::env::var_os("PATH").unwrap_or_default();
+        let dirs: Vec<_> = std::env::split_paths(&env_path)
+            .filter(|p| p.is_absolute())
+            .collect();
+        let tool = if name == "g++" {
+            dirs.iter()
+                .map(|dir| dir.join("g++.exe"))
+                .chain([
+                    PathBuf::from(r"C:\msys64\mingw64\bin\g++.exe"),
+                    PathBuf::from(r"C:\msys64\ucrt64\bin\g++.exe"),
+                ])
+                .find(|p| p.is_file())
+                .unwrap_or(path)
+        } else {
+            path
+        };
+        if let Some(dir) = tool.parent().filter(|p| p.is_absolute()) {
+            let new_path = std::env::join_paths(
+                std::iter::once(dir.to_path_buf()).chain(std::env::split_paths(&env_path)),
+            )
+            .map_err(io::Error::other)?;
+            cmd.env("PATH", new_path);
+        }
+        tool
+    };
+    cmd.arg("--cxx").arg(path);
+    Ok(())
+}
+
 fn source_path(root: &Path, path: &Path, schema: bool) -> io::Result<()> {
     let ext = path.extension().and_then(|s| s.to_str());
     let supported = ext == Some("ez") || !schema && matches!(ext, Some("cpp" | "cc" | "cxx"));
@@ -330,9 +365,8 @@ fn request(j: &Job, action: Action, scratch: &Scratch) -> io::Result<Request> {
             "--debug"
         } else {
             "--release"
-        })
-        .arg("--cxx")
-        .arg(tool_path(&j.cxx)?);
+        });
+    configure_cxx(&mut cmd, &j.cxx)?;
     if j.opt {
         cmd.arg("--opt");
     }

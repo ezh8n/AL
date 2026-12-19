@@ -27,6 +27,16 @@ pub fn setup() -> io::Result<Option<(Workspace, Settings, String)>> {
     );
     if restart {
         let (ws, cfg, note) = initial_from_session()?;
+        let (selected, prefs) = load_project(&project.join("main.ez"), Settings::default())?;
+        if selected.active().map(|b| b.path.as_str()) != Some("main.ez")
+            || !selected
+                .tabs
+                .iter()
+                .any(|b| b.path == "team.hpp" && b.dirty())
+            || prefs.oracle != "oracle.cpp"
+        {
+            return Err(io::Error::other("Explicit file lost restored workspace"));
+        }
         if ws.root != project.canonicalize()?
             || cfg.oracle != "oracle.cpp"
             || ws.active().map(|t| t.path.as_str()) != Some("team.hpp")
@@ -296,6 +306,40 @@ impl Probe {
             }
             24 => {
                 assert!(app.ws.active().unwrap().dirty());
+                let other = self.dir.join("second project");
+                fs::create_dir(&other).unwrap();
+                fs::write(other.join("main.ez"), "print 7\n").unwrap();
+                app.folder = native_path(&other);
+                key(raw, Key::P, ctrl);
+            }
+            25 | 28 => {
+                assert_eq!(app.dialog, Some("Open workspace"));
+                key(raw, Key::Enter, none);
+            }
+            26 => {
+                assert_eq!(app.ws.active().unwrap().text.trim(), "print 7");
+                assert!(app.cfg.case.is_empty());
+                app.cfg.samples = vec![
+                    client::Sample {
+                        compare: true,
+                        expected: "7".into(),
+                        ..Default::default()
+                    },
+                    client::Sample::default(),
+                ];
+                key(raw, Key::F5, Modifiers::SHIFT);
+            }
+            27 => {
+                self.expect(app, "OK");
+                assert_eq!(app.result.json["accepted"], 1);
+                assert_eq!(app.result.json["unchecked"], 1);
+                app.folder = native_path(&self.dir.join("한글 workspace"));
+                key(raw, Key::P, ctrl);
+            }
+            29 => {
+                assert_eq!(app.ws.active().unwrap().path, "team.hpp");
+                assert!(app.ws.active().unwrap().dirty());
+                assert!(app.case.reduced.contains("-1"));
                 self.record("PASS");
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                 self.phase = 99;

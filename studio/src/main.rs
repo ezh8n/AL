@@ -34,6 +34,7 @@ struct Studio {
     revision: u64,
     task: Option<Task>,
     pending_exit: bool,
+    discard_session: bool,
     #[cfg(feature = "gui-tests")]
     probe: Option<probe::Probe>,
     last_scan: Instant,
@@ -78,6 +79,38 @@ fn open_at(p: &Path) -> io::Result<Workspace> {
     Ok(ws)
 }
 
+fn recovered(settings: serde_json::Value) -> Settings {
+    let mut cfg: Settings = serde_json::from_value(settings).unwrap_or_default();
+    if cfg.samples.is_empty() {
+        cfg.samples.push(Default::default());
+    }
+    cfg.selected = cfg.selected.min(cfg.samples.len() - 1);
+    cfg.tab = cfg.tab.min(3);
+    cfg
+}
+
+fn load_project(path: &Path, defaults: Settings) -> io::Result<(Workspace, Settings)> {
+    let path = path.canonicalize()?;
+    let file = path.is_file();
+    let root = if file {
+        path.parent()
+            .ok_or_else(|| io::Error::other("No parent directory"))?
+    } else {
+        &path
+    };
+    if let Some((mut ws, settings)) = Workspace::restore_for(root)? {
+        if file {
+            let name = path
+                .file_name()
+                .and_then(|s| s.to_str())
+                .ok_or_else(|| io::Error::other("Invalid source name"))?;
+            ws.open_file(name)?;
+        }
+        return Ok((ws, recovered(settings)));
+    }
+    Ok((open_at(&path)?, defaults))
+}
+
 fn initial() -> io::Result<(Workspace, Settings, String)> {
     #[cfg(feature = "gui-tests")]
     if let Some(test) = probe::setup()? {
@@ -85,34 +118,30 @@ fn initial() -> io::Result<(Workspace, Settings, String)> {
     }
     let supplied = std::env::args_os().nth(1).map(PathBuf::from);
     let mut note = "Ready  ·  Local trusted projects only".to_owned();
-    let restored = Workspace::restore();
-    if let Ok(Some((ws, settings))) = restored {
-        if supplied
-            .as_ref()
-            .is_none_or(|s| s.canonicalize().is_ok_and(|p| p == ws.root))
-        {
-            let mut cfg: Settings = serde_json::from_value(settings).unwrap_or_default();
-            if cfg.samples.is_empty() {
-                cfg.samples.push(Default::default());
-            }
-            cfg.selected = cfg.selected.min(cfg.samples.len() - 1);
-            cfg.tab = cfg.tab.min(3);
-            return Ok((ws, cfg, "Restored workspace".into()));
-        }
-    } else if let Err(e) = restored {
-        note = format!("Session: {e}");
-    }
-    if let Some(p) = supplied {
-        match open_at(&p) {
-            Ok(ws) => return Ok((ws, Settings::default(), note)),
+    if let Some(p) = &supplied {
+        match load_project(p, Settings::default()) {
+            Ok((ws, cfg)) => return Ok((ws, cfg, note)),
             Err(e) => note = format!("Open failed: {e}"),
         }
+    }
+    match Workspace::restore() {
+        Ok(Some((ws, settings))) => {
+            if supplied.is_none() {
+                note = "Restored workspace".into();
+            }
+            return Ok((ws, recovered(settings), note));
+        }
+        Err(e) if supplied.is_none() => note = format!("Session: {e}"),
+        _ => {}
     }
     let path = workspace::state_path()?
         .parent()
         .ok_or_else(|| io::Error::other("No local data folder"))?
         .join("Practice");
     fs::create_dir_all(&path)?;
+    if let Ok(Some((ws, settings))) = Workspace::restore_for(&path) {
+        return Ok((ws, recovered(settings), note));
+    }
     let mut ws = open_at(&path)?;
     if ws.tabs.is_empty() {
         ws.create("main.ez", include_str!("../../examples/prefix.ez").into())?;
@@ -140,6 +169,7 @@ impl Studio {
             task: None,
             revision: 0,
             pending_exit: false,
+            discard_session: false,
             #[cfg(feature = "gui-tests")]
             probe: probe::Probe::new(),
             last_scan: Instant::now(),
@@ -158,6 +188,33 @@ impl Studio {
     }
     fn persist(&self) -> io::Result<()> {
         self.ws.session(serde_json::to_value(&self.cfg)?).save()
+    }
+    fn switch_project(&mut self) -> io::Result<()> {
+        if self.task.is_some() {
+            return Err(io::Error::other(
+                "Stop the current job before opening a workspace",
+            ));
+        }
+        self.persist()?;
+        let defaults = Settings {
+            compiler: self.cfg.compiler.clone(),
+            cxx: self.cfg.cxx.clone(),
+            ..Default::default()
+        };
+        let (ws, cfg) = load_project(Path::new(&self.folder), defaults)?;
+        self.ws = ws;
+        self.cfg = cfg;
+        self.folder = native_path(&self.ws.root);
+        self.cases = client::cases(&self.ws.root);
+        self.case = Default::default();
+        self.logs.clear();
+        self.scan = None;
+        self.changed();
+        self.edit.reset();
+        if !self.cfg.case.is_empty() {
+            self.read_case();
+        }
+        Ok(())
     }
     fn changed(&mut self) {
         self.revision += 1;
@@ -379,7 +436,9 @@ impl eframe::App for Studio {
     }
     fn update(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
         self.poll(ctx);
-        if ctx.input(|i| i.viewport().close_requested()) || self.pending_exit {
+        if !self.discard_session
+            && (ctx.input(|i| i.viewport().close_requested()) || self.pending_exit)
+        {
             if let Some(t) = &self.task {
                 t.cancel();
                 self.pending_exit = true;
@@ -418,7 +477,9 @@ impl eframe::App for Studio {
         self.popup(ctx);
     }
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
-        let _ = self.persist();
+        if !self.discard_session {
+            let _ = self.persist();
+        }
         self.metrics.finish();
     }
 }

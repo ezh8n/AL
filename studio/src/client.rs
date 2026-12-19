@@ -143,6 +143,68 @@ impl Drop for Tree {
     }
 }
 
+// Keep the CLI reports in sample order. A successful unchecked run cannot
+// establish AC for the batch, even if the last sample matched its answer.
+fn run_samples(
+    mut job: Job,
+    samples: Vec<Sample>,
+    mut run: impl FnMut(Job) -> io::Result<Report>,
+) -> io::Result<Report> {
+    if samples.is_empty() {
+        return Err(io::Error::other("Add a sample before running"));
+    }
+    let mut result = Report {
+        debug: job.debug,
+        ..Default::default()
+    };
+    let mut replies = Vec::with_capacity(samples.len());
+    let (mut accepted, mut unchecked, mut failed) = (0usize, 0usize, 0usize);
+    let mut builds = 0u64;
+    for (i, sample) in samples.into_iter().enumerate() {
+        job.input = sample.input;
+        job.expected = sample.compare.then_some(sample.expected);
+        let report = run(job.clone())?;
+        let n = i + 1;
+        match report.verdict.as_str() {
+            "CANCELLED" => return Ok(cancelled()),
+            "AC" => accepted += 1,
+            "OK" => unchecked += 1,
+            verdict => {
+                if failed == 0 {
+                    result.verdict = verdict.to_owned();
+                }
+                failed += 1;
+            }
+        }
+        result.stdout += &format!("Sample {n}  {}\n{}\n", report.verdict, report.stdout);
+        if !report.stderr.is_empty() {
+            result.stderr += &format!("Sample {n}  {}\n{}\n", report.verdict, report.stderr);
+        }
+        if i == 0 {
+            result.cpp = report.cpp;
+        } else if result.cpp != report.cpp {
+            result.cpp.clear();
+        }
+        builds += report.json["builds"].as_u64().unwrap_or_default();
+        replies.push(report.json);
+    }
+    if failed == 0 {
+        result.verdict = if unchecked == 0 { "AC" } else { "OK" }.into();
+    }
+    result.status =
+        format!("All samples  ·  {accepted} AC  ·  {unchecked} unchecked  ·  {failed} failed");
+    result.json = serde_json::json!({
+        "verdict": result.verdict,
+        "cases": replies.len(),
+        "accepted": accepted,
+        "unchecked": unchecked,
+        "failed": failed,
+        "builds": builds,
+    });
+    result.json["samples"] = serde_json::Value::Array(replies);
+    Ok(result)
+}
+
 pub struct Task {
     pub revision: u64,
     pub action: Action,
@@ -172,31 +234,12 @@ impl Task {
                 }
                 job.root = tree.0.clone();
                 let mut result = if let Some(list) = batch {
-                    let mut summary = String::new();
-                    let mut failures = 0;
-                    let mut last = Report::default();
-                    for (i, s) in list.into_iter().enumerate() {
+                    run_samples(job, list, |sample| {
                         if flag.load(Ordering::Acquire) {
-                            break;
+                            return Ok(cancelled());
                         }
-                        job.input = s.input;
-                        job.expected = s.compare.then_some(s.expected);
-                        let report = runner::execute(job.clone(), Action::Sample, flag.clone())?;
-                        summary +=
-                            &format!("Sample {}  {}\n{}\n", i + 1, report.verdict, report.stdout);
-                        if !matches!(report.verdict.as_str(), "OK" | "AC") {
-                            failures += 1;
-                            summary += &report.stderr;
-                            if failures == 1 {
-                                last = report;
-                            }
-                        } else if failures == 0 {
-                            last = report;
-                        }
-                    }
-                    last.status = format!("All samples  ·  {failures} failed");
-                    last.stdout = summary;
-                    last
+                        runner::execute(sample, Action::Sample, flag.clone())
+                    })?
                 } else {
                     runner::execute(job, action, flag.clone())?
                 };
@@ -364,6 +407,78 @@ pub fn save_submission(root: &Path, cpp: &str) -> io::Result<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn batch(verdicts: &[&str]) -> Report {
+        let samples = verdicts
+            .iter()
+            .enumerate()
+            .map(|(i, &verdict)| Sample {
+                input: i.to_string(),
+                compare: verdict != "OK",
+                expected: String::new(),
+            })
+            .collect();
+        let mut calls = 0;
+        run_samples(Job::default(), samples, |job| {
+            let verdict = verdicts[calls];
+            assert_eq!(job.input, calls.to_string());
+            assert_eq!(job.expected.as_deref(), (verdict != "OK").then_some(""));
+            calls += 1;
+            Ok(Report {
+                verdict: verdict.into(),
+                stdout: format!("output {calls}"),
+                stderr: if matches!(verdict, "AC" | "OK") {
+                    String::new()
+                } else {
+                    format!("error {calls}")
+                },
+                cpp: "int main() {}".into(),
+                json: serde_json::json!({"verdict": verdict, "cases": 1, "builds": 1}),
+                ..Default::default()
+            })
+        })
+        .unwrap()
+    }
+
+    #[test]
+    fn batch_requires_every_sample_to_be_checked_for_ac() {
+        for pair in [["OK", "AC"], ["AC", "OK"], ["OK", "OK"], ["AC", "AC"]] {
+            let r = batch(&pair);
+            let unchecked = pair.iter().filter(|&&v| v == "OK").count();
+            assert_eq!(r.verdict, if unchecked == 0 { "AC" } else { "OK" });
+            assert_eq!(r.json["verdict"], r.verdict);
+            assert_eq!(r.json["cases"], 2);
+            assert_eq!(r.json["builds"], 2);
+            assert_eq!(r.json["failed"], 0);
+            assert_eq!(r.json["accepted"], 2 - unchecked);
+            assert_eq!(r.json["unchecked"], unchecked);
+            assert_eq!(r.json["samples"][0]["verdict"], pair[0]);
+            assert_eq!(r.json["samples"][1]["verdict"], pair[1]);
+            assert!(!r.cpp.is_empty() && r.debug);
+        }
+    }
+
+    #[test]
+    fn batch_preserves_first_failure_and_each_diagnostic() {
+        let r = batch(&["OK", "WA", "RE", "AC"]);
+        assert_eq!(r.verdict, "WA");
+        assert_eq!(r.json["failed"], 2);
+        assert_eq!(r.json["cases"], 4);
+        assert_eq!(r.json["samples"][2]["verdict"], "RE");
+        assert!(r.status.contains("2 failed"));
+        assert!(r.stdout.contains("Sample 4  AC"));
+        assert!(!r.stdout.contains("error"));
+        assert!(r.stderr.contains("Sample 2  WA\nerror 2"));
+        assert!(r.stderr.contains("Sample 3  RE\nerror 3"));
+    }
+
+    #[test]
+    fn cancelled_batch_discards_partial_report_and_preview() {
+        let r = batch(&["AC", "CANCELLED", "AC"]);
+        assert_eq!(r.verdict, "CANCELLED");
+        assert!(r.stdout.is_empty() && r.cpp.is_empty() && r.json.is_null());
+    }
+
     #[test]
     fn stale_results_and_cancelled_exports_never_publish() {
         for stop in [false, true] {
