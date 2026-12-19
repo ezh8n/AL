@@ -73,7 +73,14 @@ inline I rem(I a,I b,int l){if constexpr(debug){if(!b)die(l,"remainder by zero")
 inline I neg(I a,int l){return sub(0,a,l);}
 inline I ab(I a,int l){return a<0?neg(a,l):a;}
 inline I closed_end(I a,int l){return fit((__int128)a+1,l);}
-inline I read(int l){I x;if(!(std::cin>>x))die(l,"expected integer input");return x;}
+inline I read(int l){
+    I x;
+    if (!(std::cin >> x)) die(l,"expected integer input");
+    const int next = std::cin.peek();
+    if (next != std::char_traits<char>::eof() && next != ' ' && !(next >= '\t' && next <= '\r'))
+        die(l,"expected integer input");
+    return x;
+}
 struct Arr {
  I lo,hi;std::vector<I> v;
  Arr(I a,I b,I value,int l):lo(a),hi(b){if(b<a)die(l,"reversed array domain");auto n=(__int128)b-a;if(n>std::numeric_limits<I>::max()||n>v.max_size())die(l,"array too large");try{v.assign(static_cast<std::size_t>(n),value);}catch(const std::exception&){die(l,"array allocation failed");}}
@@ -117,7 +124,11 @@ struct Compiler {
   else fail(l,"expected expression, got '"+x+"'");
   while(t.eat("[")){expect(e,Type::Array,l);auto i=expr(t);expect(i,Type::Int,l);t.need("]");e={Type::Int,e.c+".at("+i.c+argl(l),e.place};}return e;
  }
- Expr unary(Tokens& t){int l=t.l.no;if(t.eat("-")){if(t.at("9223372036854775808")){t.take();return {Type::Int,"std::numeric_limits<al::I>::min()"};}auto a=unary(t);expect(a,Type::Int,l);return {Type::Int,"al::neg("+a.c+argl(l)};}if(t.eat("+")){auto a=unary(t);expect(a,Type::Int,l);a.place=false;return a;}if(t.eat("!")||t.eat("not")){auto a=unary(t);expect(a,Type::Bool,l);return {Type::Bool,"(!"+a.c+")"};}return primary(t);}
+ static bool minimum_magnitude(const string& token) {
+    const auto first = token.find_first_not_of('0');
+    return first != string::npos && token.compare(first, string::npos, "9223372036854775808") == 0;
+ }
+ Expr unary(Tokens& t){int l=t.l.no;if(t.eat("-")){if(minimum_magnitude(t.peek())){t.take();return {Type::Int,"std::numeric_limits<al::I>::min()"};}auto a=unary(t);expect(a,Type::Int,l);return {Type::Int,"al::neg("+a.c+argl(l)};}if(t.eat("+")){auto a=unary(t);expect(a,Type::Int,l);a.place=false;return a;}if(t.eat("!")||t.eat("not")){auto a=unary(t);expect(a,Type::Bool,l);return {Type::Bool,"(!"+a.c+")"};}return primary(t);}
  Expr expr(Tokens& t,int minp=1){auto a=unary(t);int l=t.l.no;while(prec(t.peek())>=minp){string op=t.take();int p=prec(op);auto b=expr(t,p+1);if(p>=5){expect(a,Type::Int,l);expect(b,Type::Int,l);a={Type::Int,arith(op,a.c,b.c,l)};}else if(p==4){expect(a,Type::Int,l);expect(b,Type::Int,l);a={Type::Bool,"("+a.c+op+b.c+")"};}else if(p==3){if(a.t!=b.t||a.t==Type::Array)fail(l,"equality requires matching scalar types");a={Type::Bool,"("+a.c+op+b.c+")"};}else{expect(a,Type::Bool,l);expect(b,Type::Bool,l);a={Type::Bool,"("+a.c+(p==1?"||":"&&")+b.c+")"};}}return a;}
  pair<string,string> domain(Tokens& t,bool size_allowed){int l=t.l.no;auto a=expr(t);expect(a,Type::Int,l);if(t.at("..<")||t.at("..=")){bool closed=t.take()=="..=";auto b=expr(t);expect(b,Type::Int,l);return {a.c,closed?"al::closed_end("+b.c+argl(l):b.c};}if(size_allowed)return {"0LL",a.c};fail(l,"expected range '..<' or '..='");}
  void child(int parent,int l){if(pos>=ls.size()||ls[pos].indent<=parent)fail(l,"expected indented block");++depth;push();block(ls[pos].indent);pop();--depth;}
