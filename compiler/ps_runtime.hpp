@@ -101,6 +101,47 @@ public:
     }
 };
 )AL";
+    if (seg) code+=R"AL(template<auto Merge, I Identity>
+struct SegTree : private PSStorage {
+private:
+    std::size_t base=1;
+    void build(int line) {
+        while (base<count()) {
+            if (base>v.max_size()/2) die(line,"data structure too large");
+            base*=2;
+        }
+        if (base>v.max_size()/2) die(line,"data structure too large");
+        allocate(2*base,Identity,line);
+    }
+    void pull(std::size_t p, int line) { v[p]=Merge(v[2*p],v[2*p+1],line); }
+public:
+    SegTree(I a, I b, int line) : PSStorage(a,b,line) { build(line); }
+    SegTree(I a, I b, int line, const std::vector<I> &initial) : PSStorage(a,b,line) {
+        if (initial.size()!=count()) die(line,"initial length mismatch");
+        build(line);
+        std::copy(initial.begin(),initial.end(),v.begin()+base);
+        for (auto p=base; --p;) pull(p,line);
+    }
+    void set(I pos, I value, int line) {
+        auto p=base+point(pos,line);
+        v[p]=value;
+        while ((p>>=1)!=0) pull(p,line);
+    }
+    I query(I a, I b, int line) const {
+        range(a,b,line);
+        if (a==b) return Identity;
+        auto l=base+static_cast<std::size_t>(a-lo), r=base+static_cast<std::size_t>(b-lo);
+        I left=Identity, right=Identity;
+        while (l<r) {
+            if (l&1) left=Merge(left,v[l++],line);
+            if (r&1) right=Merge(v[--r],right,line);
+            l>>=1;
+            r>>=1;
+        }
+        return Merge(left,right,line);
+    }
+};
+)AL";
     return code;
 }
 } // namespace backend

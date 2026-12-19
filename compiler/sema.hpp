@@ -124,6 +124,7 @@ class Analyzer {
         int id;
         Type result;
         vector<Type> types;
+        bool external;
     };
     std::map<string, Signature> signatures;
     std::optional<Type> returnType;
@@ -172,12 +173,13 @@ class Analyzer {
                     result = Type::Void;
                 if (n == "same")
                     result = Type::Bool;
-            } else if (ty == Type::Fenwick && n == "add") {
+            } else if ((ty == Type::Fenwick && n == "add") || (ty == Type::SegTree && n == "set")) {
                 arity(3);
                 requireCoordinate(args[1], axis);
                 expect(args[2], Type::Int);
                 result = Type::Void;
-            } else if (ty == Type::Fenwick && (n == "prefix" || n == "query")) {
+            } else if ((ty == Type::Fenwick && n == "prefix") ||
+                       ((ty == Type::Fenwick || ty == Type::SegTree) && n == "query")) {
                 arity(n == "query" ? 3 : 2);
                 // A half-open end may be one past the last nominal point.
                 for (size_t i = 1; i < args.size(); ++i) {
@@ -377,7 +379,23 @@ class Analyzer {
                 resolveAxes(x, s);
                 s.kind = Kind::Structure;
                 s.op = x.type;
-                auto ty = x.type == "dsu" ? Type::DSU : Type::Fenwick;
+                auto ty = x.type == "dsu" ? Type::DSU : x.type == "fenwick" ? Type::Fenwick : Type::SegTree;
+                if (x.merge) {
+                    auto it = signatures.find(x.merge->text);
+                    if (it == signatures.end() || it->second.external || it->second.result != Type::Int ||
+                        it->second.types != vector<Type>{Type::Int, Type::Int})
+                        fail(x.merge->span, "expected AL merge function (int, int) -> int");
+                    s.merge = it->second.id;
+                    const auto &id = *x.identity;
+                    bool negative = id.form == ast::Form::Unary && id.token.text == "-" &&
+                                    id.args.front().form == ast::Form::Number;
+                    if (id.form != ast::Form::Number && !negative)
+                        fail(id.token.span, "expected integer literal for identity");
+                    auto value = expr(id);
+                    // INT64_MIN is already a single literal in HIR.
+                    s.identity =
+                        value.op == Op::Int ? std::stoll(value.text) : -std::stoll(value.args.front().text);
+                }
                 if (a.size() == 3) {
                     const auto &initial = a.at(2);
                     expect(initial, Type::Array);
@@ -520,7 +538,7 @@ class Analyzer {
         Program result;
         // Declare every signature before traversing any body, including main.
         for (const auto &f : p.functions) {
-            Signature sig{int(signatures.size()), scalar(f.result.text), {}};
+            Signature sig{int(signatures.size()), scalar(f.result.text), {}, f.external};
             for (const auto &param : f.params) {
                 auto type = scalar(param.type.text);
                 if (type == Type::MutView && sig.result != Type::Void)

@@ -44,6 +44,8 @@ inline void inspect(ir::Expr &expr, std::vector<int> &todo, const Domains &domai
 }
 inline void visit(ir::Block &block, std::vector<int> &todo, bool optimize, Domains &domains) {
     for (auto &s : block) {
+        if (s.merge >= 0)
+            todo.push_back(s.merge);
         for (auto &arg : s.args) {
             if (optimize)
                 fold(arg);

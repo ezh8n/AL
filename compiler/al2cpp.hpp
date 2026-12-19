@@ -185,7 +185,16 @@ class CppEmitter {
             };
             switch (s.kind) {
             case K::Structure: {
-                auto container = runtime.use(s.op == "dsu" ? "DSU" : "Fenwick");
+                auto container = runtime.use(s.op == "dsu"       ? "DSU"
+                                             : s.op == "fenwick" ? "Fenwick"
+                                                                 : "SegTree");
+                if (s.op == "segtree") {
+                    auto merge = s.merge < 0
+                                     ? runtime.use("add")
+                                     : runtime.use("ordered_merge") + "<" + functions.at(s.merge) + ">";
+                    container += "<" + merge + ", " +
+                                 expr({ir::Op::Int, Type::Int, s.span, to_string(s.identity)}) + ">";
+                }
                 auto lo = arg(0), hi = arg(1);
                 string initial = s.args.size() > 2 ? ", " + arg(2) + ".v" : "";
                 emit(container + " " + v + "{" + lo + ", " + hi + ", " + line + initial + "};", l);

@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 ROOT=Path(__file__).resolve().parents[1]
-STAGES=["dsu","fenwick"]
+STAGES=["dsu","fenwick","segtree"]
 
 
 def execute(cmd, data="", status=0):
@@ -183,6 +183,59 @@ def sums(c,stage):
 
 def fenwick(c):
     sums(c,"fenwick")
+
+def segtree(c):
+    sums(c,"segtree")
+    # Each ab represents x -> a*x+b mod 10. Apply left before right.
+    src="""fn digit(x: int) -> int:
+    return x % 10
+fn compose(x: int, y: int) -> int:
+    return digit(x / 10 * (y / 10)) * 10 + digit(digit(x) * (y / 10) + digit(y))
+read n, q: int
+read a: int[n]
+t: segtree[n] using compose, 10 = a
+repeat q:
+    read op, x, y: int
+    if op == 0:
+        set(t,x,y)
+    else:
+        print query(t,x,y)
+"""
+    cases=[]
+    rng=random.Random(915)
+    for n in (0,1,3,8,11):
+        values=[rng.randrange(100) for _ in range(n)]
+        initial=" ".join(map(str,values))
+        changes=[]
+        answers=[]
+        for step in range(13 if n else 1):
+            if step:
+                i=rng.randrange(n)
+                values[i]=rng.randrange(100)
+                changes.append(f"0 {i} {values[i]}")
+            for i in range(n+1):
+                for j in range(i,n+1):
+                    changes.append(f"1 {i} {j}")
+                    def apply(x):
+                        for v in values[i:j]:
+                            x=(x*(v//10)+v%10)%10
+                        return x
+                    answers.append(str((apply(1)-apply(0))%10*10+apply(0)))
+        c.ops+=len(changes)
+        cases.append((f"{n} {len(changes)}\n{initial}\n"+"\n".join(changes),"\n".join(answers)))
+    c.compare(src,["SegTree"],cases)
+    maximum="fn bigger(x: int, y: int) -> int:\n    return max(x,y)\n"
+    c.compare(maximum+"t: segtree[3] using bigger, -9223372036854775808\nset(t,0,-3)\n"
+              "u: segtree[1] using bigger, -7\nprint query(t,0,3),query(t,2,2),query(u,0,1)",
+              ["SegTree"],[("","-3 -9223372036854775808 -7")])
+    for fn in ["", "fn bigger(x: int) -> int:\n    return x\n",
+               "fn bigger(x: int,y: int) -> bool:\n    return x < y\n",
+               "extern cpp fn bigger(x: int,y: int) -> int\n"]:
+        c.bad(fn+"t: segtree[1] using bigger, 0","AL merge function")
+    for invalid in ("false","x","3 + 2","--1"):
+        c.bad(maximum+"x=0\nt: segtree[3] using bigger, "+invalid,"integer literal")
+    c.bad("t: segtree[3]\nprint prefix(t,1)","unsupported operation")
+
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()

@@ -59,6 +59,8 @@ struct Stmt {
     vector<Expr> args{};
     vector<Stmt> body{}, other{};
     vector<Shape> dimensions{};
+    std::optional<Token> merge{};
+    std::optional<Expr> identity{};
 };
 using Block = vector<Stmt>;
 struct Param {
@@ -398,12 +400,17 @@ class Parser {
             t.need(":");
             auto ty = t.next();
             s.type = ty.text;
-            if (s.type == "dsu" || s.type == "fenwick") {
+            if (s.type == "dsu" || s.type == "fenwick" || s.type == "segtree") {
                 s.kind = Kind::Structure;
                 t.need("[");
                 domain(t, s, true);
                 s.dimensions.push_back(s.shape);
                 t.need("]");
+                if (s.type == "segtree" && t.eat("using")) {
+                    s.merge = name(t);
+                    t.need(",");
+                    s.identity = expr(t);
+                }
                 if (s.type != "dsu" && t.eat("="))
                     s.args.push_back(expr(t));
                 t.end();
