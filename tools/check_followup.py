@@ -22,6 +22,71 @@ def normalize(data):
     return data.replace(b"\r\n", b"\n")
 
 
+def check_sweeps(generated):
+    from statistics import median
+
+    inputs = {}
+    for compiler in ("gcc", "clang"):
+        sweep = json.loads((RESULTS / f"dp-sweep-{compiler}.json").read_bytes())
+        assert sweep["correct"] and sweep["trials"] == 12 and sweep["warmups"] == 2
+        for filename, digest in sweep["files"].items():
+            assert sha(normalize((ROOT / "benchmarks" / filename).read_bytes())) == digest
+        assert len(sweep["programs"]) == 4
+        for name, data in sweep["programs"].items():
+            assert len(data["cases"]) == len({c["n"] for c in data["cases"]}) == 7
+            ref, selected = data["builds"]
+            assert ref == "reference"
+            for mode, build in data["builds"].items():
+                assert generated[f"{name}/{mode}"] == build["generated"]["sha256"]
+            for case in data["cases"]:
+                key = name, case["n"]
+                hashes = case["stdin_sha256"], case["stdout_sha256"]
+                assert case["correct"] and inputs.setdefault(key, hashes) == hashes
+                assert case["schedule"] == [[ref, selected], [selected, ref]] * 7
+                a, b = (case["results"][mode] for mode in (ref, selected))
+                for row in (a, b):
+                    assert len(row["samples"]) == 14
+                    for label, column in (("wall_ns", 0), ("peak_bytes", 3)):
+                        assert row[label]["median"] == median(x[column] for x in row["samples"][2:])
+                assert b["wall_ratio"] == b["wall_ns"]["median"] / a["wall_ns"]["median"]
+                assert b["peak_ratio"] == b["peak_bytes"]["median"] / a["peak_bytes"]["median"]
+    assert len(inputs) == 28
+
+
+def check_evidence(report):
+    """Match the six historical stages, current exports and actual Windows outputs."""
+    check_sweeps(report["exports"])
+    records = json.loads((RESULTS / "follow-regression.json").read_bytes())
+    for key in ("exports", "worst", "extra_space"):
+        assert report[key] == records[key], key
+    stages = records["stages"]
+    assert [row["stage"] for row in stages] == ["rec", "closure", "body", "cost", "integrated", "checked"]
+    digest = stages[0]["checks"][0]["comparison_sha256"]
+    for row in stages:
+        gcc, clang = row["checks"]
+        assert "g++" in gcc["compiler"] and "clang" in clang["compiler"]
+        for key in ("checks_sha256", "ezc_sha256", "seed"):
+            assert gcc[key] == clang[key], (row["stage"], key)
+        for record in (gcc, clang):
+            assert record["revision"] == row["stage"]
+            assert record["comparison_sha256"] == digest
+            assert [record[k] for k in ("verified_local","sources","cases","samples")] == [320,334,2507,502]
+
+    windows = json.loads((RESULTS / "follow-windows.json").read_bytes())
+    prior = json.loads((RESULTS / "boj-windows.json").read_bytes())
+    assert windows["checked"] and not windows["accepted_boj"] and not records["accepted_boj"]
+    # Same PE files and cases, compared per variant including the output digests.
+    for key in ("results", "ordered_sha256", "total_executions", "cases", "executions"):
+        assert windows[key] == prior[key], key
+    assert windows["judge_sha256"] == stages[-1]["checks"][0]["checks_sha256"]
+    native = json.loads((RESULTS / "follow-native.json").read_bytes())
+    assert native["ezc_sha256"] == windows["ezc_sha256"] and native["path_restricted"]
+    assert len(native["native"]) == 10 and sum(r["builds"] for r in native["native"]) == 15
+    for r in native["native"]:
+        path = ROOT / "examples" / (r["example"] + ".ez")
+        assert sha(normalize(path.read_bytes())) == r["source_sha256"], r["example"]
+
+
 def verify(cli, corpus):
     if not __debug__:
         raise RuntimeError("requires Python assertions")
@@ -93,6 +158,8 @@ if __name__=="__main__":
     parser.add_argument("--out",type=Path)
     args=parser.parse_args()
     result=verify(args.ezc.resolve(strict=True),args.corpus)
+    if args.corpus:
+        check_evidence(result)
     if args.out:
         args.out.write_bytes((json.dumps(result,indent=2)+"\n").encode())
     print("PASS",len(result["exports"]),"native exports,",len(result["cost_models"]),

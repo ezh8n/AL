@@ -1,0 +1,103 @@
+{
+  "ezc_sha256": "ccd79a35bf26c6415bc71fd20abbc2da084f4413f892c7dfcda13beb9397ab40",
+  "path_restricted": true,
+  "clean_vm": false,
+  "network_blocked": false,
+  "native": [
+    {
+      "example": "functions/nodes",
+      "expected": "10 20",
+      "builds": 1,
+      "source_sha256": "f41986e1f2312d0b25d7cb6309703bed03ee42e895eeda2702ae93aeba8936f6",
+      "wall_us": 683508,
+      "peak_bytes": 3358720,
+      "compiler": "clang version 23.1.8 (https://github.com/llvm/llvm-project.git 8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3)"
+    },
+    {
+      "example": "functions/captures",
+      "expected": "7 10 18 9 8",
+      "builds": 1,
+      "source_sha256": "6f08f789f12f7233ae67f1dac1722bfd2980da24ce0f6dc55c1d5405c66b729a",
+      "wall_us": 713435,
+      "peak_bytes": 3366912,
+      "compiler": "clang version 23.1.8 (https://github.com/llvm/llvm-project.git 8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3)"
+    },
+    {
+      "example": "bodies/range",
+      "expected": "20",
+      "builds": 2,
+      "source_sha256": "5e1935c3655fa64f2bad505d096e62e8f286f9810795165f6e450fdda50cc8f7",
+      "wall_us": 754184,
+      "peak_bytes": 3366912,
+      "reference": "Direct",
+      "selected": "TwoFenwick"
+    },
+    {
+      "example": "bodies/energy",
+      "expected": "26",
+      "builds": 1,
+      "source_sha256": "1456cd48fd2e3aafeb66e9e089884aca4ebd137ae0436d8be2b90f0018642a9d",
+      "wall_us": 819945,
+      "peak_bytes": 3354624,
+      "compiler": "clang version 23.1.8 (https://github.com/llvm/llvm-project.git 8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3)"
+    },
+    {
+      "example": "cost/blocked",
+      "expected": "1040384",
+      "builds": 1,
+      "source_sha256": "4049787196a04a52dcd6328d5450aa663fea15e93a90b5f8260b774e944f11f4",
+      "wall_us": 837030,
+      "peak_bytes": 3375104,
+      "compiler": "clang version 23.1.8 (https://github.com/llvm/llvm-project.git 8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3)"
+    },
+    {
+      "example": "cost/recursive",
+      "expected": "523776 11",
+      "builds": 1,
+      "source_sha256": "334597ece9598fab5b7627157450669fa91f6b9813908d7c142dd0ec433e6e3b",
+      "wall_us": 953862,
+      "peak_bytes": 3375104,
+      "compiler": "clang version 23.1.8 (https://github.com/llvm/llvm-project.git 8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3)"
+    },
+    {
+      "example": "m15/critical_path",
+      "expected": "12 21 13 3 7",
+      "builds": 2,
+      "source_sha256": "de424b8f8f8c9a736ac5be15188ec52b997267a83272bc4a4c8cb4f632f6c081",
+      "wall_us": 949937,
+      "peak_bytes": 3350528,
+      "reference": "reference",
+      "selected": "topological"
+    },
+    {
+      "example": "m15/subtrees",
+      "expected": "1 3 1 2 1 6",
+      "builds": 2,
+      "source_sha256": "ce3d6ed12dd424ed546b7a60692b921ebf1b8d4d3fe9726c7717d5c439b15bb8",
+      "wall_us": 874282,
+      "peak_bytes": 3354624,
+      "reference": "reference",
+      "selected": "topological"
+    },
+    {
+      "example": "m15/adjacent_merge",
+      "expected": "300",
+      "builds": 2,
+      "source_sha256": "20e402398d5e7bcf7bf5c20f4580c2db601e64df21c0bc950e86641084942790",
+      "wall_us": 766523,
+      "peak_bytes": 3358720,
+      "reference": "reference",
+      "selected": "packed"
+    },
+    {
+      "example": "m15/assignment",
+      "expected": "9",
+      "builds": 2,
+      "source_sha256": "3d5928ded777a7585dffb6c5910757ec0d40bd1c79fb801a62fedf631fee32e6",
+      "wall_us": 775202,
+      "peak_bytes": 3338240,
+      "reference": "reference",
+      "selected": "set_bits"
+    }
+  ]
+}

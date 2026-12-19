@@ -1,6 +1,16 @@
 # ez Algorithm-Oriented Programming 개발판 인계
 
-## 현 개발판의 시작점
+## 최신 인계 · 2026-12-20
+
+1. [상태](STATUS.md), [실행 예제](FOLLOWUP.md), [검사 기록](TEST_REPORT.md)을 먼저 확인한다. 컴파일러 디렉터리 Git 트리는 `8751de748930174629fbd59861a93fd9610ef395`, Studio는 `28b7b5a9fffdad7aecd565fae6d404d034a5ae75`이다. 버전 0.9.0은 호환 번호다. 소스 및 패키지 해시로 개발판을 구별한다.
+2. [Box](RECURSIVE_TYPES.md)는 포인터 경계로 재귀를 끊고, [캡처](CAPTURES.md)는 바인딩 위치에서 값을 한 번 평가한다. 컨테이너 원소의 소유권을 취할 때 인덱스와 front/back/top을 동일하게 다룬다. 바깥 콜백의 환경이 필요한 경우 호출 지점에 진단한다. 사용자 재귀와 깊은 복제의 스택 한도는 남았다.
+3. [연산](ALGORITHM_BODIES.md)을 늘릴 때 Direct와 독립 정답부터 추가한다. checked와 wrapping의 실패 시점이 다르므로 전략 허용 조건을 공유하기 전에 증명한다. 다음 확장 대상은 상태 여러 개와 연산의 조합이다. [비용](COST_INFERENCE.md)은 서로 독립인 입력 크기와 감소하는 분기 재귀, [DP](DP_EXPANSION.md)는 여러 상태의 의존성과 시간·공간 목표의 상충을 먼저 다룬다.
+4. 각 컴파일러 빌드를 다른 경로에 두고 [회귀 기록](../benchmarks/results/follow-regression.json)과 같은 절차로 검사한다. 출력 내용과 입력 지문이 같아도 컴파일러나 검사기 지문이 다른 쌍은 버린다. Windows는 번들 doctor 성공 후 네이티브 테스트와 GUI를 별도 폴더에서 실행한다. 예제 입력 원문과 캐시는 커밋하지 않는다.
+5. [M16~M20](ROADMAP.md)의 일반 함수 검증, 팀 노트별 실전 근거, 에디터의 타입 정보, 비용 목표 초과와 독립 설치 환경은 각각 증거가 생길 때 갱신한다. 기존 320문제 목록과 모든 변형을 유지한다.
+
+이하 기록은 과거 개발판에 한정한다.
+
+## 이전 개발판 34cc2e8의 시작점
 
 1. [상태](STATUS.md), [명세](SPEC.md), [단계별 잔여 범위](ROADMAP.md)와 [한계](LANGUAGE_GAPS.md)를 먼저 읽는다. 기준선 f9eccb3의 334개 제출본을 보존했다. 현재 컴파일러 트리는 15de58fe69f7c521ca9e9472d2c443f663d42e71, Studio 기능 커밋은 d7b9ab9다.
 2. [실행 계획](EXECUTION_PLAN.md)의 예제로 전략·참조·비용을 확인한다. [의도한 오답](../tests/test_plan_verification.py)과 [상태 버전](../tests/test_history.py)을 함께 실행한다. DP 항목의 전제는 배열 심벌과 축을 모두 확인해야 한다. 임의 구조체 필드에 근거를 재사용하지 않는다.

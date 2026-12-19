@@ -1,5 +1,9 @@
 # ez 벤치마크 설계와 초기 문제 목록
 
+## 재귀·캡처·연산·비용·점화식
+
+[결과와 조건](PERFORMANCE_PS.md)을 함께 읽는다. [소유권과 값 캡처](../benchmarks/ownership.py), [사용자 연산](../benchmarks/operation_bodies.py), [DP](../benchmarks/dp_expansion.py)는 같은 입력에서 실행 순서를 바꾸어 측정한다. 캡처 재측정은 Linux에서 `taskset -c 2 python3 -B benchmarks/ownership.py --feature captures --repetitions 31 --ezc build/ezc --cxx g++ --out capture.json`을 사용했다. 비용 모델과 측정용 생성 코드의 일치 여부는 [검사 도구](../tools/check_followup.py)로 별도 검증한다.
+
 ## 실행 계획 측정
 
 [10999 실험](RANGE_BENCH.md), [배낭과 선형 점화식](DP_STRATEGIES.md), [C++·ez·Python·Rust·Nim 비교](DP_LANGUAGES.md), [접두 집계](BOJ_35159.md)에서 동일 알고리즘과 전략 자체의 차이를 분리한다. 각 보고서에서 실행 파일 크기, 반복 시간과 최대 RSS, 입력과 실패 여부를 확인한다. 별도 빌드의 ezc 파일 해시가 다를 수 있어 제출본 바이트도 확인한다. 소스 토큰 집계는 언어마다 규칙이 달라 독립적인 생산성 척도로 쓸 수 없다. 모든 변형에 대한 수동 상태·인덱스·타입 표기 수와 반례 발견 시간의 통일 측정은 남아 있다.

@@ -1,6 +1,14 @@
 # Windows x64 배포본 만들기
 
-## Algorithm-Oriented Programming 개발판
+## 2026-12-20 · 재귀와 DP 확장판
+
+[최종 파일 지문](../benchmarks/results/follow-sha256.txt)과 [배포 검사](../benchmarks/results/follow-distribution.json)를 함께 확인한다. ezc 0.9.0은 호환 번호다. Windows x64 설치본은 100,005,498바이트, Portable은 105,208,532바이트다. 둘 다 Studio와 LLVM-MinGW Clang 23.1.8을 포함한다. Lite 4,862,356바이트와 CLI 1,298,769바이트는 네이티브 빌드에 별도 C++ 도구가 필요하다.
+
+관리자 권한 없이 시스템 경로만 남긴 환경에서 한글과 Ω 경로 설치, 설치형과 Portable 창 열기, 재설치, 템플릿 복구, 제거 뒤 세션과 프로젝트 보존을 확인했다. 설치형 창은 2,750ms, Portable 창은 1,588ms에 열렸다. [신규 예제 10개](../benchmarks/results/follow-native.json)를 15회 빌드하고 5개는 두 실행 계획의 출력을 대조했다. [일반 GUI와 재시작 검사](STUDIO.md)는 별도 폴더에서 진행했다.
+
+오프라인 빌드에 준비해 둔 도구 캐시를 사용했다. 완전히 새 OS와 차단된 네트워크는 확인하지 않았다. 설치 파일은 서명되지 않은 개발판이다. 패키지의 배포 안내는 빌드 시점의 사본이어서 최종 수치는 이 문서와 함께 제공한 검사 기록을 우선한다.
+
+## 이전 개발판 34cc2e8
 
 [Windows 11 배포 검사](../benchmarks/results/m20-distribution.json)와 [파일별 SHA-256](../benchmarks/results/m20-sha256.txt)을 함께 확인한다. 호환 번호 0.9.0을 유지한다. NSIS 설치본은 99,873,149바이트, Portable은 105,061,159바이트다. Lite와 CLI는 각각 4,714,983바이트와 1,196,148바이트이며 네이티브 컴파일에 별도 도구가 필요하다.
 

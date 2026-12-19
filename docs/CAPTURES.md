@@ -16,3 +16,5 @@ print add(4)
 [예제](../examples/functions/captures.ez)의 출력은 7 10 18과 9 8이다. [검사](../tests/test_captures.py)는 재귀·별칭·전달·섀도잉을 400개 생성 입력에서 스칼라 IR과 독립 기댓값에 대조한다. 두 프로필에서 네이티브 벡터 복제, 사용하지 않은 초기식의 실패, 거부 사례 14개와 생성 코드의 직접 호출도 확인한다.
 
 [측정](../benchmarks/ownership.py)에서 캡처한 계수로 500만 번 점화식을 적용했다. C++ 값 캡처를 분모로 한 11회 중앙값 비율은 [GCC](../benchmarks/results/captures-gcc.json) 0.9431, [Clang](../benchmarks/results/captures-clang.json) 0.9445였다. 1천 회 GCC는 2.408ms에서 3.052ms로 1.2674배가 걸렸다. 프로세스 시작과 동시 빌드가 포함돼 이 차이를 호출당 비용으로 해석할 수 없다.
+
+전체 Linux 재빌드 종료 후 CPU 2에 고정해 31쌍씩 재측정했다. 1천 회와 500만 회의 시간 중앙값 비율은 [GCC](../benchmarks/results/captures-repeat-gcc.json) 0.9436과 0.9996, [Clang](../benchmarks/results/captures-repeat-clang.json) 0.8650과 0.9160이었다. 500만 회의 최대 RSS 중앙값 비율은 각각 0.9860과 1.0044였다. Windows의 패키지 작업과 병행했다. 작은 입력의 첫 관측에서 보인 시간 초과 비율은 이 실행에서 재현되지 않았다.

@@ -30,7 +30,9 @@ function Invoke-StudioProbe {
     }
     $log = Join-Path $RunRoot $logName
     if (Test-Path -LiteralPath $log) { throw "Refusing to overwrite $log" }
-    $process = Start-Process -FilePath $Executable -ArgumentList $arguments -WindowStyle Normal -PassThru
+    $diagnostics = $RunRoot + '.' + $logName + '.stderr'
+    if (Test-Path -LiteralPath $diagnostics) { throw "Refusing to overwrite $diagnostics" }
+    $process = Start-Process -FilePath $Executable -ArgumentList $arguments -WindowStyle Normal -PassThru -RedirectStandardError $diagnostics
     try {
         # Keep a process handle open for ExitCode on Windows PowerShell.
         $null = $process.Handle
@@ -41,7 +43,7 @@ function Invoke-StudioProbe {
             }
             throw "Studio timed out after $TimeoutSeconds seconds. See $log"
         }
-        if ($process.ExitCode -ne 0) { throw "Studio exited with $($process.ExitCode). See $log" }
+        if ($process.ExitCode -ne 0) { throw "Studio exited with $($process.ExitCode). See $log and $diagnostics" }
     } finally {
         $process.Dispose()
     }

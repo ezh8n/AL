@@ -13,6 +13,8 @@ ezc export examples/algorithm/range.ez --target cpp -o submission.cpp
 
 직접 계산과 자동 선택된 두 펜윅 트리가 모두 20을 출력한다. [Studio](docs/STUDIO.md)에서는 Complexity의 New RangeSum demo를 열고 Ctrl+Shift+A로 계획을, Ctrl+Shift+K로 두 실행의 결과를 확인한다. [정적 함수와 람다](docs/STATIC_FUNCTIONS.md), [Optional과 Result](docs/OUTCOMES.md), [상태 버전](docs/STATE_MANAGEMENT.md), [배낭과 선형 점화식](docs/DP_STRATEGIES.md)을 함께 제공한다.
 
+[새 언어 기능과 실행 예제](docs/FOLLOWUP.md)에서 재귀 구조체, 명시적 값 캡처, 사용자 정의 연산, 비용 추론과 네 가지 DP 전개를 확인할 수 있다. 예를 들어 `ezc plan examples/bodies/range.ez --json`은 원소별 연산에서 두 펜윅 트리를 선택하는 이유를 보여 준다.
+
 현재 기준은 [M9~M20 로드맵](docs/ROADMAP.md)과 [검증 상태](docs/STATUS.md)다. 아래의 기존 개발 이력과 0.9.0 호환 번호는 보존한다. 320문제 기록은 로컬 검사 결과다.
 
 ez는 알고리즘 문제를 풀고 검증하며 독립 C++20 제출본을 생성하는 정적 타입 AOT 언어다.
