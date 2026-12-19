@@ -39,6 +39,7 @@ enum class Kind {
     Store,
     Structure,
     Effect,
+    Scope,
     Return
 };
 struct Stmt {
@@ -89,6 +90,7 @@ struct Program {
     std::vector<Decision> decisions{};
     std::vector<AggregateDecision> aggregates{};
     std::vector<Span> fusions{};
+    std::vector<std::pair<std::string,Span>> assumed{};
     composite::Table composites{};
 };
 } // namespace ir

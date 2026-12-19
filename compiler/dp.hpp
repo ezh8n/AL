@@ -180,7 +180,7 @@ struct Planner {
     std::map<int, std::int64_t> maxima;
     void discardWrites(const Block &body) {
         for (const auto &s : body) {
-            if (s.kind == K::Store && s.args[0].op == Op::Var) maxima.erase(s.args[0].id);
+            if ((s.kind == K::Store || s.kind == K::Scope) && s.args[0].op == Op::Var) maxima.erase(s.args[0].id);
             discardWrites(s.body);
             discardWrites(s.other);
         }

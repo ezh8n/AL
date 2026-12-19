@@ -486,6 +486,35 @@ class CppEmitter {
                 }
                 break;
             }
+            case K::Scope: {
+                auto slot=fresh(), name=fresh(), guard=fresh();
+                const bool rollback=s.op=="rollback";
+                emit("{",l);
+                ++depth;
+                emit("auto& "+slot+" = "+arg(0)+";");
+                string key="0";
+                if (tracing && !rollback && s.args[0].op==ir::Op::Index) {
+                    auto array=variable(s.args[0].args[0].id);
+                    key="("+array+".lo + (&"+slot+" - "+array+".v.data()))";
+                }
+                const string event = "ez_trace::event(false, \""+s.label+"\", "+line+", "+
+                                     to_string(s.span.column)+", ";
+                string restore=rollback ? "cell.restore(old);" : "cell = old;";
+                if (tracing)
+                    restore+=" "+event+"key, "+(rollback?"cell.level()":"cell")+");";
+                if (rollback) runtime.use("rollback");
+                auto prev=rollback ? slot+".checkpoint()" : slot;
+                string valueType=rollback ? "std::size_t" : type(s.args[0].type);
+                emit("struct "+name+" { decltype("+slot+") cell; "+valueType+" old; "+
+                     (tracing?"ez::I key; ":"")+"~"+name+"(){ "+restore+" } } "+guard+
+                     "{"+slot+", "+prev+(tracing?", "+key:"")+"};");
+                if (!rollback) emit(slot+" = "+arg(1)+";",l);
+                if (tracing) emit(event+guard+".key, "+slot+(rollback?".level()":"")+");");
+                block(s.body);
+                --depth;
+                emit("}");
+                break;
+            }
             case K::Effect:
                 emit(arg(0) + ";", l);
                 break;

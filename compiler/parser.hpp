@@ -51,6 +51,8 @@ enum class Kind {
     Store,
     Structure,
     Effect,
+    Scope,
+    Parallel,
     Return
 };
 enum class Shape { None, Size, Closed, HalfOpen, Indices };
@@ -512,7 +514,21 @@ class Parser {
             fail(t.here().span, "problem must appear once at file start");
         if (startsFunction(t))
             fail(s.head.span, "functions must be top-level");
-        if (t.at("dp") && (t.here(1).kind == TokenKind::Name ||
+        if (t.at("with") && t.here(1).kind == TokenKind::Name) {
+            s.kind = Kind::Scope;
+            t.next();
+            if (t.at("rollback") && t.here(1).text=="(") {
+                t.next(); t.need("(");
+                s.args.push_back(expr(t));
+                t.need(")");
+                s.head.text = "rollback";
+            } else {
+                s.args.push_back(expr(t));
+                t.need("=");
+                s.args.push_back(expr(t));
+            }
+            s.body=child(t);
+        } else if (t.at("dp") && (t.here(1).kind == TokenKind::Name ||
                            (t.here(1).text == "[" && t.here(3).text == ":"))) {
             recurrence(t, s);
         } else if (t.at("domain") && t.here(1).kind == TokenKind::Name) {
@@ -553,7 +569,7 @@ class Parser {
                 s.args.push_back(expr(t));
             } while (t.eat(","));
         } else if (t.here(1).kind == TokenKind::Name &&
-                   (op == "contract" || op == "invariant" || op == "decreases" || op == "ensures" ||
+                   (op == "contract" || op == "assume" || op == "invariant" || op == "decreases" || op == "ensures" ||
                     op == "monoid" || op == "sorted" || op == "monotone" || op == "nonnegative" ||
                     op == "topological" || op == "observe" || op == "track")) {
             t.next();
@@ -653,6 +669,16 @@ class Parser {
             s.args.push_back(expr(t));
             if (s.args.front().form == Form::Apply && t.here().kind == TokenKind::Eol) {
                 s.kind = Kind::Effect;
+                return s;
+            }
+            if (t.at(",")) {
+                s.kind = Kind::Parallel;
+                while (t.eat(",")) s.args.push_back(expr(t));
+                size_t n=s.args.size();
+                t.need("=");
+                do { s.args.push_back(expr(t)); } while (t.eat(","));
+                if (s.args.size()!=2*n) fail(s.head.span,"parallel assignment arity mismatch");
+                t.end();
                 return s;
             }
             s.head = t.next();

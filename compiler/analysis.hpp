@@ -36,7 +36,7 @@ inline void fold(ir::Expr &x) {
 using Ranges = std::map<int, problem::Bounds>;
 inline void discardWrites(const ir::Block &block, Ranges &ranges) {
     for (const auto &s : block) {
-        if (s.kind == ir::Kind::Store && s.args[0].op == ir::Op::Var)
+        if ((s.kind == ir::Kind::Store || s.kind == ir::Kind::Scope) && s.args[0].op == ir::Op::Var)
             ranges.erase(s.args[0].id);
         discardWrites(s.body, ranges);
         discardWrites(s.other, ranges);

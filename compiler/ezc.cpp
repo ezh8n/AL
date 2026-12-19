@@ -15,7 +15,7 @@ struct Options {
     string input, output;
     bool check = false;
     bool optimize = false, explain = false;
-    bool analysis = false, json = false;
+    bool analysis = false, json = false, reference = false;
     bool debug = false, contracts = false, trace = false, release = false;
     bool validate = false, stats = false;
     size_t count = 1;
@@ -64,7 +64,10 @@ Options parse_options(int argc, char **argv) {
                 throw Error("unknown option: " + arg);
             continue;
         }
-        if (analysis && arg=="--json") options.json=true;
+        if ((cmd=="emit" || cmd=="export" || options.check) && arg=="--strategy") {
+            if (++i >= argc || string(argv[i])!="reference") throw Error("expected --strategy reference");
+            options.reference=true;
+        } else if (analysis && arg=="--json") options.json=true;
         else if (arg == "--cxx" && i + 1 < argc && argv[i + 1][0])
             options.cxx = argv[++i];
         else if (arg == "--opt")
@@ -164,7 +167,7 @@ int main(int argc, char **argv) {
             return 0;
         }
         auto raw = jobs::read(options.input);
-        driver::Translation unit(raw, fs::canonical(options.input), options.debug, options.optimize, options.trace);
+        driver::Translation unit(raw, fs::canonical(options.input), options.debug, options.optimize, options.trace, options.reference);
         auto &program = unit.program;
         if (options.validate || options.generate) {
             if (!program.spec)
@@ -201,6 +204,13 @@ int main(int argc, char **argv) {
                      << ",\"line\":" << c.span.line << ",\"column\":" << c.span.column
                      << ",\"static_status\":\"" << (c.proven ? "proven" : "unknown")
                      << "\",\"status\":\"not_run\",\"checks\":0}";
+            }
+            for (const auto &[id,span]: program.assumed) {
+                if (!first) cout << ',';
+                first=false;
+                cout << "{\"id\":" << jobs::quote(id) << ",\"kind\":\"assume\",\"line\":" << span.line
+                     << ",\"column\":" << span.column
+                     << ",\"static_status\":\"assumed\",\"status\":\"not_run\",\"checks\":0}";
             }
             cout << "]}\n";
         }

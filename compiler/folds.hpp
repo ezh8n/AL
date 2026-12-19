@@ -45,9 +45,10 @@ inline void reuse(Expr &x, int source, int i, int temp) {
 struct Planner {
     Program &p;
     int &uid;
+    bool reference;
     void plan(Stmt &loop, Block &before) {
         const auto &lo = loop.args[0], &hi = loop.args[1];
-        string request = loop.op.empty() ? "auto" : loop.op;
+        string request = reference ? "reference" : loop.op.empty() ? "auto" : loop.op;
         const bool bytes = literal(lo,"0") && operation(hi,"bytes") && hi.args[0].op == O::Var;
         const bool array = operation(lo,"lo") && operation(hi,"end") &&
                            lo.args[0].op == O::Var && var(hi.args[0],lo.args[0].id);
@@ -142,7 +143,7 @@ struct Planner {
                readsByte(pred.args[0],id,f.id) ? id : -1;
     }
     void fuse(Block &b) {
-        if (p.trace) return;
+        if (p.trace || reference) return;
         Block out;
         for (size_t i=0; i<b.size();) {
             int source=full(b[i]);

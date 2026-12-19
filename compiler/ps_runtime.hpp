@@ -34,14 +34,36 @@ inline std::string psRuntime(const std::set<std::string> &used) {
     }
 };
 )ez";
-    if (dsu) code+=R"ez(struct DSU : private PSStorage {
+    const bool rollback = used.contains("rollback");
+    if (dsu) {
+        code+=R"ez(struct DSU : private PSStorage {
     DSU(I a, I b, int line) : PSStorage(a,b,line) { allocate(count(),-1,line); }
 private:
-    // Parents are physical indices. Only roots hold negative sizes.
+)ez";
+        if (rollback) code+=R"ez(    struct Change { I a,b,left,right; };
+    std::vector<Change> changes;
+    std::size_t depth=0;
+public:
+    std::size_t checkpoint() { ++depth; return changes.size(); }
+    std::size_t level() const { return depth; }
+    void restore(std::size_t pos) {
+        while(changes.size()>pos) {
+            auto x=changes.back();
+            changes.pop_back();
+            v[x.a]=x.left;
+            v[x.b]=x.right;
+        }
+        --depth;
+    }
+private:
+)ez";
+        code+=R"ez(    // Parents are physical indices. Only roots hold negative sizes.
     I root(I x, int line) {
         I i=static_cast<I>(point(x,line)), r=i;
         while (v[r]>=0) r=v[r];
-        while (i!=r) { I p=v[i]; v[i]=r; i=p; }
+)ez";
+        if (rollback) code+="        if (depth) return r;\n";
+        code+=R"ez(        while (i!=r) { I p=v[i]; v[i]=r; i=p; }
         return r;
     }
 public:
@@ -55,12 +77,19 @@ public:
         I a=root(x,line), b=root(y,line);
         if (a==b) return false;
         if (v[a]>v[b]) std::swap(a,b);
-        v[a]+=v[b];
+)ez";
+        if (rollback) code+=R"ez(        if (depth) {
+            try { changes.push_back({a,b,v[a],v[b]}); }
+            catch (const std::exception&) { die(line,"rollback log allocation failed"); }
+        }
+)ez";
+        code+=R"ez(        v[a]+=v[b];
         v[b]=a;
         return true;
     }
 };
 )ez";
+    }
     if (bit) code+=R"ez(struct Fenwick : private PSStorage {
     Fenwick(I a, I b, int line) : PSStorage(a,b,line) { allocate(count()+1,0,line); }
     Fenwick(I a, I b, int line, const std::vector<I> &initial) : PSStorage(a,b,line) {

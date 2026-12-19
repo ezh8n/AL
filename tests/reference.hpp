@@ -594,6 +594,23 @@ class Interpreter {
                 if (flow.state != Flow::Next) return flow;
                 break;
             }
+            case Kind::Scope: {
+                if (s.op=="rollback") {
+                    auto &d=f.structures.at(s.args[0].id);
+                    auto original=d.cells;
+                    auto flow=block(s.body,f);
+                    d.cells=std::move(original);
+                    if (flow.state!=Flow::Next) return flow;
+                } else {
+                    auto &dst=place(s.args[0],f);
+                    I old=dst;
+                    dst=arg(1);
+                    auto flow=block(s.body,f);
+                    dst=old;
+                    if (flow.state!=Flow::Next) return flow;
+                }
+                break;
+            }
             case Kind::While:
                 while (arg(0)) {
                     auto flow = block(s.body, f);

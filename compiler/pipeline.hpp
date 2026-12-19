@@ -60,12 +60,17 @@ inline ir::Block lower(const hir::Block &block, bool debug, bool trace = false) 
     for (const auto &s : block) {
         using H = hir::Kind;
         using K = ir::Kind;
+        if (s.kind == H::Contract && s.op == "assume") continue;
         if (((s.kind == H::Assert || s.kind == H::Contract) && !debug) || (s.kind == H::Trace && !trace))
             continue;
         ir::Stmt r{K::Let, s.span, s.id, s.op};
         const bool array = s.shape != ast::Shape::None;
         r.axes = s.axes;
         switch (s.kind) {
+        case H::Scope:
+            r.kind = K::Scope;
+            r.label = s.label;
+            break;
         case H::DP:
             throw std::logic_error("unexpanded recurrence");
         case H::Structure:
@@ -173,7 +178,7 @@ inline ir::Block inputs(const problem::ProblemSpec &p) {
 
 inline ir::Program compile_ir(std::istream &input, bool debug, bool optimize, bool trace = false,
                               const std::filesystem::path &origin = {},
-                              std::vector<std::filesystem::path> *dependencies = nullptr) {
+                              std::vector<std::filesystem::path> *dependencies = nullptr, bool reference = false) {
     auto lines = lex(input);
     auto ast = modules::Loader(origin, dependencies).read(lines);
     ast::Specializer templates;
@@ -182,6 +187,16 @@ inline ir::Program compile_ir(std::istream &input, bool debug, bool optimize, bo
     ir::Program program;
     program.composites = std::move(typed.composites);
     program.trace = trace;
+    auto assumptions = [&](const auto &self, const hir::Block &b) -> void {
+        for (const auto &s : b) {
+            if (s.kind==hir::Kind::Contract && s.op=="assume")
+                program.assumed.emplace_back(s.label,s.span);
+            self(self,s.body);
+            self(self,s.other);
+        }
+    };
+    assumptions(assumptions,typed.main);
+    for (const auto &f : typed.functions) assumptions(assumptions,f.body);
     dp::Planner planner{typed, program.decisions};
     for (auto &f : typed.functions)
         planner.run(f.body);
@@ -199,7 +214,7 @@ inline ir::Program compile_ir(std::istream &input, bool debug, bool optimize, bo
     if (debug)
         analysis::contracts(program);
     analysis::run(program, optimize);
-    folds::Planner reductions{program,typed.lastSymbol};
+    folds::Planner reductions{program,planner.last,reference};
     for (auto &f : program.functions) reductions.run(f.body);
     reductions.run(program.main);
     return program;

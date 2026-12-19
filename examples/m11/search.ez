@@ -1,0 +1,37 @@
+fn explore(visited: mut int[], i: int) -> int:
+    if i == len(visited):
+        return sum(visited)
+    with visited[i] = 1:
+        return explore(visited,i+1)
+
+a: int[5] = 0
+print explore(a,0), sum(a)
+x = 5
+y = 8
+x,y = y,x
+print x,y
+with x = 10:
+    with x = 11:
+        print x
+    print x
+print x
+index0 = 0
+for i in indices(a):
+    with a[index0] = i+1:
+        index0 += 1
+        if i == 0:
+            continue
+        if i == 3:
+            break
+        print sum(a)
+print sum(a), index0
+d: dsu[5]
+unite(d,0,1)
+with rollback(d):
+    unite(d,1,2)
+    with rollback(d):
+        unite(d,3,4)
+        unite(d,2,4)
+        print size(d,0)
+    print size(d,2), same(d,0,4)
+print size(d,0), same(d,0,2)

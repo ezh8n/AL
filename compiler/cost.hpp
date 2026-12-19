@@ -87,7 +87,7 @@ struct Facts {
     std::set<int> modified;
     void writes(const ir::Block &b) {
         for (const auto &s : b) {
-            if (s.kind == ir::Kind::Store && s.args[0].op == ir::Op::Var)
+            if ((s.kind == ir::Kind::Store || s.kind == ir::Kind::Scope) && s.args[0].op == ir::Op::Var)
                 modified.insert(s.args[0].id);
             writes(s.body);
             writes(s.other);
@@ -200,7 +200,9 @@ struct Analysis {
             for (const auto &a : s.args) expression(a, env, args);
             t.include(args);
             t.add(statement(s));
-            if (s.kind == K::If) {
+            if (s.kind == K::Scope) {
+                t.include(block(s.body,env));
+            } else if (s.kind == K::If) {
                 auto a = block(s.body, env);
                 a.join(block(s.other, env));
                 t.include(a);

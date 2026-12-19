@@ -42,6 +42,7 @@ enum class Kind {
     Store,
     Structure,
     Effect,
+    Scope,
     Return
 };
 struct Recurrence {
@@ -585,13 +586,44 @@ class Analyzer {
     std::set<string> contractNames;
     std::set<int> mergeChecks;
 
-    // Diagnostics must not call user code with hidden effects. A finite monoid
-    // test separately checks the transitive call graph of its merge function.
-    static void observable(const Expr &e) {
-        if (e.op == Op::Call)
-            fail(e.span, "observe the result of a function via a local variable");
-        for (const auto &arg : e.args)
-            observable(arg);
+    int checkedContracts = 0;
+    std::map<int,Span> diagnosticCalls;
+    void observable(const Expr &e, bool predicate) {
+        if (e.op == Op::Call) {
+            if (!predicate) fail(e.span,"observe the result of a function via a local variable");
+            diagnosticCalls.emplace(e.id,e.span);
+        }
+        if (e.op==Op::Builtin && (e.text=="eof" || e.text.starts_with("c:")))
+            fail(e.span,"diagnostic requires a read-only value");
+        for (const auto &arg : e.args) observable(arg,predicate);
+    }
+    void checkPredicates(const Program &p) const {
+        std::set<int> visited;
+        for (const auto &[root,span] : diagnosticCalls) {
+            for (auto ty : p.functions.at(root).types)
+                if (ty==Type::MutView || composite::is(ty))
+                    fail(span,"diagnostic cannot borrow mutable state; use a local variable");
+            std::set<int> pending{root};
+            while (!pending.empty()) {
+                const auto id=*pending.begin();
+                pending.erase(pending.begin());
+                if (!visited.insert(id).second) continue;
+                const auto &fn=p.functions.at(id);
+                if (fn.external) fail(span,"observe the result of external code via a local variable");
+                auto visit = [&](const auto &self,const Expr &e) -> void {
+                    if (e.op==Op::Builtin && e.text=="eof") fail(span,"diagnostic cannot inspect the input stream");
+                    for (const auto &a:e.args) self(self,a);
+                };
+                auto scan = [&](const auto &self,const Block &b) -> void {
+                    for (const auto &s:b) {
+                        for (const auto &e:s.args) visit(visit,e);
+                        self(self,s.body); self(self,s.other);
+                    }
+                };
+                scan(scan,fn.body);
+                checkMerge(fn.body,pending);
+            }
+        }
     }
     void diagnostic(const ast::Stmt &x, Stmt &s, bool prefix) {
         const auto &name = x.names.front();
@@ -602,7 +634,7 @@ class Analyzer {
         s.label = name.text;
         s.op = op;
         for (const auto &e : a)
-            observable(e);
+            observable(e, op=="contract" || op=="assume");
         auto count = [&](size_t n) {
             if (a.size() != n)
                 fail(s.span, op + " expects " + std::to_string(n) + " expressions");
@@ -621,7 +653,7 @@ class Analyzer {
             return;
         }
         s.kind = Kind::Contract;
-        s.id = int(contractNames.size());
+        s.id = op == "assume" ? -1 : checkedContracts++;
         if (!contractNames.insert(name.text).second)
             fail(name.span, "duplicate contract ID '" + name.text + "'");
         if (contractNames.size() > 4096)
@@ -1004,6 +1036,44 @@ class Analyzer {
                 matching(a[0], *returnType);
                 own(a[0]);
                 break;
+            case A::Parallel: {
+                std::set<int> targets;
+                const size_t n=a.size()/2;
+                for (size_t i=0; i<n; ++i) {
+                    auto &dst=a[i];
+                    if (!isScalar(dst.type) || !dst.place || dst.op!=Op::Var || !targets.insert(dst.id).second)
+                        fail(dst.span,"parallel assignment needs distinct mutable scalar names");
+                    expect(a[n+i],dst.type);
+                    if (dst.coordinate>=0) requireCoordinate(a[n+i],dst.coordinate);
+                    int id=++uid;
+                    out.push_back({Kind::Let,at,id,"",ast::Shape::None,{a[n+i]}});
+                    a[n+i]={Op::Var,dst.type,at,"",id};
+                }
+                for (size_t i=0;i<n;++i)
+                    out.push_back({Kind::Store,at,-1,"=",ast::Shape::None,{a[i],a[n+i]}});
+                continue;
+            }
+            case A::Scope: {
+                s.kind=Kind::Scope;
+                s.op=op;
+                if (op=="rollback") {
+                    expect(a[0],Type::DSU);
+                    if (a[0].op!=Op::Var) fail(at,"rollback expects a DSU name");
+                    s.label="checkpoint_"+std::to_string(a[0].id);
+                } else {
+                    const bool slot = a[0].op==Op::Index && a[0].text=="[]" && a[0].args.size()==2 &&
+                                      a[0].args[0].type==Type::Array;
+                    if (!isScalar(a[0].type) || !a[0].place || (!slot && a[0].op!=Op::Var))
+                        fail(at,"with requires a mutable scalar or a fixed one-dimensional integer cell");
+                    expect(a[1],a[0].type);
+                    if (a[0].coordinate>=0) requireCoordinate(a[1],a[0].coordinate);
+                    s.label="restore_"+std::to_string(slot?a[0].args[0].id:a[0].id);
+                }
+                scopes.emplace_back();
+                s.body=block(x.body);
+                scopes.pop_back();
+                break;
+            }
             case A::Store:
                 if (!a[0].place || isRows(a[0].type) || a[0].type == Type::Array || a[0].type == Type::Strings)
                     fail(a[0].span, "expected mutable scalar target");
@@ -1029,6 +1099,7 @@ class Analyzer {
         for (const auto &s : b) {
             if (s.kind == Kind::Return)
                 return true;
+            if (s.kind == Kind::Scope && returns(s.body)) return true;
             if (s.kind == Kind::If && returns(s.body) && returns(s.other))
                 return true;
         }
@@ -1097,6 +1168,7 @@ class Analyzer {
         }
         result.composites=std::move(catalog.types);
         result.lastSymbol = uid;
+        checkPredicates(result);
         std::set<int> seen;
         while (!mergeChecks.empty()) {
             int id = *mergeChecks.begin();
