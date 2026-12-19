@@ -23,6 +23,7 @@ struct Expr {
     bool place = false;
     vector<Expr> args{};
     int coordinate = -1;
+    int foldIndex = -1;
 };
 enum class Kind {
     DP,
@@ -362,6 +363,9 @@ class Analyzer {
         const auto at = x.token.span;
         const bool quantifier = op == "any" || op == "all";
         const bool elements = source == "elements";
+        const bool indexed = x.special.size() == 3;
+        if (indexed && !elements)
+            fail(x.special[2].span, "an (index, value) binder requires element traversal");
         const auto &range = x.args[0];
         const bool slice = elements && range.form == ast::Form::Apply && range.token.text == "slice"
                            && range.args.size() == 3;
@@ -372,10 +376,16 @@ class Analyzer {
             if (first.type == Type::String) {
                 lo = {Op::Int,Type::Int,at,"0"};
                 hi = edge(first,"bytes");
+            } else if (composite::is(first.type)) {
+                const auto &info = catalog.types.at(first.type);
+                if (!composite::sequence(info.kind) || (elements && info.parts.front() != Type::Int))
+                    fail(first.span, "expected an indexed sequence of int");
+                lo = {Op::Int,Type::Int,at,"0"};
+                hi = edge(first,"c:len");
             } else {
                 expect(first, Type::Array);
                 if (arrays.at(first.id).size() != 1) fail(at,"aggregate expects one axis");
-                if (!elements) coord = arrays.at(first.id)[0];
+                coord = arrays.at(first.id)[0];
                 lo = edge(first, "lo");
                 hi = edge(first, "end");
             }
@@ -397,14 +407,23 @@ class Analyzer {
             if (source == "..=") hi = edge(hi, "closed_end");
         }
         scopes.emplace_back();
-        int id = declare(binder, Type::Int, false, coord);
+        int index = indexed ? declare(x.special[2], Type::Int, false, coord) : -1;
+        int id = declare(binder, Type::Int, false, elements ? -1 : coord);
         auto predicate = expr(x.args[x.args.size()-2]);
         auto value = expr(x.args.back());
         scopes.pop_back();
         expect(predicate, Type::Bool);
         expect(value, Type::Int);
-        Expr result{Op::Builtin,quantifier ? Type::Bool : Type::Int,at,"fold:"+op,id,false,
+        Type output = quantifier ? Type::Bool : Type::Int;
+        if (op == "collect" || op == "distinct") {
+            const string kind = op == "collect" ? "Vector" : "Set";
+            if (catalog.record(kind) || records.contains(kind))
+                fail(at, "a user struct shadows the required " + kind + " container");
+            output = catalog.resolve(kind + "<int>", at);
+        }
+        Expr result{Op::Builtin,output,at,"fold:"+op,id,false,
                     {std::move(lo),std::move(hi),std::move(predicate),std::move(value)}};
+        result.foldIndex = index;
         if (elements) result.args.push_back(std::move(first));
         return result;
     }

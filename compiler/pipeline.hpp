@@ -47,6 +47,7 @@ inline ir::Expr lower(const hir::Expr &x) {
         text = "||";
     ir::Expr result{op, x.type, x.span, text, x.id};
     result.coordinate = x.coordinate;
+    result.foldIndex = x.foldIndex;
     for (const auto &arg : x.args)
         result.args.push_back(lower(arg));
     return result;

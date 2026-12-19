@@ -130,10 +130,16 @@ inline int prec(const string &op) {
 class Parser {
     const vector<Line> &lines;
     std::size_t pos = 0;
-    // Grammar shared by scalar reductions. A binder is metadata, not a call argument.
+    // Metadata order is value binder, source kind, optional logical index.
     void aggregate(Tokens &t, Expr &e, Expr projection) {
         e.form = Form::Aggregate;
+        std::optional<Token> position;
+        if (t.eat("(")) {
+            position = name(t);
+            t.need(",");
+        }
         e.special.push_back(name(t));
+        if (position) t.need(")");
         t.need("in");
         Token source = t.here();
         if (t.eat("indices")) {
@@ -149,6 +155,7 @@ class Parser {
                 source.text = "elements";
         }
         e.special.push_back(source);
+        if (position) e.special.push_back(*position);
         if (t.eat("where"))
             e.args.push_back(expr(t));
         else
@@ -202,11 +209,14 @@ class Parser {
         else if (tok.kind == TokenKind::Name) {
             if (t.eat("(")) {
                 e.form = Form::Apply;
-                if ((x == "count" || x == "any" || x == "all") && t.here(1).text == "in") {
+                if ((x == "count" || x == "any" || x == "all") &&
+                    (t.here(1).text == "in" || (t.at("(") && t.here(2).text == "," &&
+                                                t.here(4).text == ")" && t.here(5).text == "in"))) {
                     aggregate(t, e, {Form::Number, {"1", tok.span, TokenKind::Decimal}});
                 } else if (!t.eat(")")) {
                     auto first = expr(t);
-                    if ((x == "sum" || x == "product" || x == "min" || x == "max") && t.eat("for"))
+                    if ((x == "sum" || x == "product" || x == "min" || x == "max" ||
+                         x == "collect" || x == "distinct") && t.eat("for"))
                         aggregate(t, e, std::move(first));
                     else {
                         e.args.push_back(std::move(first));

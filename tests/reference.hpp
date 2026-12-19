@@ -377,6 +377,8 @@ class Interpreter {
                 return true;
             }
             if (op.starts_with("fold:")) {
+                if (op=="fold:collect" || op=="fold:distinct")
+                    throw std::logic_error("reference interpreter does not implement owned containers");
                 I lo=eval(e.args[0],f);
                 I end=eval(e.args[1],f);
                 bool elements=e.args.size()==5, text=elements && e.args[4].type==Type::String;
@@ -386,6 +388,7 @@ class Interpreter {
                 I total=(op=="fold:product" || op=="fold:all");
                 bool seen=false;
                 for (I i=lo;i<end;++i) {
+                    if (e.foldIndex>=0) f.scalar[e.foldIndex]=i;
                     f.scalar[e.id]=!elements ? i : text ? (unsigned char)f.strings.at(id).at(i) :
                         f.array(id).cells.at({i});
                     bool take=eval(e.args[2],f);

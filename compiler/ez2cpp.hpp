@@ -126,20 +126,24 @@ class CppEmitter {
         const auto op = e.text.substr(5), line = to_string(e.span.line);
         const bool quant = op == "any" || op == "all";
         const bool extrema = op == "min" || op == "max";
+        const bool materialize = op == "collect" || op == "distinct";
         const bool elements = e.args.size() == 5;
-        const auto i = elements ? fresh() : variable(e.id);
+        const auto i = !elements ? variable(e.id) : e.foldIndex < 0 ? fresh() : variable(e.foldIndex);
         const auto stop = fresh(), acc = fresh(), seen = fresh();
         const auto integer = runtime.use("I");
         string code = "([&]() -> " + type(e.type) + " { ";
-        if (!quant) code += integer + " " + acc + (op == "product" ? " = 1; " : " = 0; ");
+        if (materialize) code += type(e.type) + " " + acc + "; ";
+        else if (!quant) code += integer + " " + acc + (op == "product" ? " = 1; " : " = 0; ");
         if (extrema) code += "bool " + seen + " = false; ";
         code += integer + " " + i + " = " + expr(e.args[0]) + "; ";
         code += "const " + integer + " " + stop + " = " + expr(e.args[1]) + "; ";
         if (elements) {
             auto v = variable(e.args[4].id);
             bool text = e.args[4].type == Type::String;
-            auto lo = text ? "0" : v + ".lo";
-            auto hi = text ? runtime.use("bytes") + "(" + v + ", " + line + ")" : v + ".hi";
+            bool sequence = composite::is(e.args[4].type);
+            auto lo = text || sequence ? "0" : v + ".lo";
+            auto hi = text ? runtime.use("bytes") + "(" + v + ", " + line + ")" :
+                      sequence ? "ez::I(" + v + ".size())" : v + ".hi";
             code += "if (" + i + " < " + lo + " || " + stop + " < " + i + " || " + stop + " > " +
                     hi + ") " + runtime.use("die") + "(" + line + ", \"invalid slice\"); ";
         }
@@ -151,12 +155,15 @@ class CppEmitter {
             code += "const " + integer + " " + variable(e.id) + " = ";
             if (e.args[4].type == Type::String)
                 code += runtime.use("byte") + "(" + v + ", " + i + ", " + line + "); ";
+            else if (composite::is(e.args[4].type))
+                // The validated interval is fixed. Resizing a composite requires a statement.
+                code += v + "[std::size_t(" + i + ")]; ";
             else {
                 runtime.use("at");
                 code += v + ".at(" + i + ", " + line + "); ";
             }
         }
-        auto cond = expr(e.args[2]);
+        auto cond = expr(e.args[2], false);
         if (quant) {
             bool any = op == "any";
             return code + "if (" + (any ? "" : "!") + "(" + cond + ")) return " +
@@ -164,7 +171,15 @@ class CppEmitter {
         }
         code += "if (" + cond + ") { ";
         auto val = expr(e.args[3]);
-        if (extrema) {
+        if (materialize) {
+            // Filter before projection. Do not reserve the input length on sparse results.
+            headers.insert("exception");
+            const auto tmp = fresh();
+            code += "const " + integer + " " + tmp + " = " + val + "; try { " + acc +
+                    (op == "collect" ? ".push_back(" : ".insert(") + tmp +
+                    "); } catch (const std::exception&) { " + runtime.use("die") +
+                    "(" + line + ", \"container allocation failed\"); } ";
+        } else if (extrema) {
             const auto tmp = fresh();
             code += "const auto " + tmp + " = " + val + "; if (!" + seen + " || " + tmp +
                     (op == "min" ? " < " : " > ") + acc + ") " + acc + " = " + tmp +

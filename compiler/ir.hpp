@@ -19,6 +19,7 @@ struct Expr {
     // Proof witness: the induction variable bound to this array's exact domain.
     int domainIndex = -1;
     int coordinate = -1;
+    int foldIndex = -1; // Optional logical index of an element reduction.
 };
 enum class Kind {
     Domain,
