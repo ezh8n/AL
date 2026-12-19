@@ -1,34 +1,34 @@
 # ez 알고리즘 카탈로그
 
-[목록 데이터](../stdlib/catalog.json)를 고친 뒤 `python tools/algorithm_coverage.py --write`로 두 문서를 갱신한다. `--check`는 문서와 데이터의 차이를 검사한다.
+[목록 데이터](../stdlib/catalog.json)를 고친 뒤 `python tools/algorithm_coverage.py --write`로 세 문서를 갱신한다. `--check`는 문서와 데이터의 차이, 등록한 문제 번호와 로컬 보고서의 소스 해시를 검사한다.
 
-[팀 노트 15쪽 대조표](TEAMNOTE_COVERAGE.md) · [실제 언어 명세](SPEC.md) · [자료구조](STDLIB.md) · [점화식과 전략](DP.md) · [검사 기록](TEST_REPORT.md)
+[팀 노트 15쪽 대조표](TEAMNOTE_COVERAGE.md) · [실제 언어 명세](SPEC.md) · [직접 구현](MANUAL_IMPLEMENTATION.md) · [자료구조](STDLIB.md) · [그래프](GRAPH_LIBRARY.md) · [점화식과 전략](DP.md) · [검사 기록](TEST_REPORT.md)
 
 ## 지원 범위를 읽는 법
 
-모듈은 책임을 나눈 설계 단위다. ‘ez 모듈’로 표시된 API에만 해당 import를 사용한다. ‘내장’은 컴파일러가 제공한다. ‘전략’은 명세에 맞는 점화식에서만 선택한다. 라이브러리 수에는 범위를 갖춘 내장과 ez 모듈을 합치며 일부 지원과 전략은 따로 센다. 따라서 ez.ds의 지연 전파 덧셈·합은 사용할 수 있지만 사용자 정의 태그까지 완료한 것으로 세지 않는다.
+모듈은 책임을 나눈 설계 단위다. ‘ez 모듈’로 표시된 API에만 해당 import를 사용한다. ‘내장’은 컴파일러가 제공한다. ‘전략’은 명세에 맞는 점화식에서만 선택한다. 라이브러리 수에는 범위를 갖춘 내장과 ez 모듈을 합치며 일부 지원과 전략은 따로 센다. ez.ds의 [사용자 정의 지연 전파](../examples/library/ds/lazy_action.ez)는 병합·적용·합성을 함수로 받는다. 특정 태그의 법칙을 각 호출자가 검증해야 한다.
 
 직접은 알고리즘 본체를 작성한 순수 ez 파일이다. 미등록은 작성 불가를 뜻하지 않는다. 검사는 해당 행의 근거가 있는 경우만, 측정은 기록된 특정 부하만 센다. 같은 항목에 직접·라이브러리·검사·측정이 겹칠 수 있다. 개별 검사나 측정 기록은 모든 변형의 검증, 성능 목표 달성, 온라인 AC를 보장하지 않는다. BOJ는 [문제 메타데이터](https://github.com/Hiyabye/solvedac/tree/4c67dbc6dcec323dd3af0c03d639077aabb66389/data)와 대조한 응용 후보이며 해법은 여러 가지일 수 있다.
 
 | 범위 | 항목 | 직접 | 라이브러리 | 일부 | 전략 | 검사 | 측정 |
 |---|---|---|---|---|---|---|---|
-| 전체 | 161 | 6 | 9 | 3 | 2 | 16 | 6 |
-| 팀 노트 | 139 | 2 | 3 | 3 | 1 | 7 | 5 |
+| 전체 | 161 | 79 | 31 | 7 | 1 | 85 | 8 |
+| 팀 노트 | 139 | 61 | 22 | 4 | 0 | 63 | 6 |
 | ez.core | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
 | ez.io | 2 | 0 | 0 | 1 | 0 | 1 | 1 |
-| ez.collections | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
-| ez.algorithm | 7 | 2 | 4 | 0 | 0 | 4 | 0 |
-| ez.math | 30 | 1 | 1 | 0 | 0 | 2 | 0 |
-| ez.poly | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
-| ez.geometry | 19 | 0 | 0 | 0 | 0 | 0 | 0 |
-| ez.ds | 24 | 2 | 3 | 1 | 0 | 5 | 3 |
-| ez.graph | 15 | 0 | 0 | 0 | 0 | 0 | 0 |
-| ez.flow | 12 | 0 | 0 | 0 | 0 | 0 | 0 |
-| ez.tree | 13 | 0 | 0 | 0 | 0 | 0 | 0 |
-| ez.dp | 14 | 1 | 0 | 0 | 2 | 3 | 2 |
-| ez.string | 12 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ez.collections | 5 | 5 | 1 | 2 | 0 | 5 | 0 |
+| ez.algorithm | 6 | 5 | 4 | 0 | 0 | 6 | 0 |
+| ez.math | 30 | 8 | 3 | 2 | 0 | 10 | 0 |
+| ez.poly | 5 | 2 | 2 | 0 | 0 | 2 | 0 |
+| ez.geometry | 19 | 6 | 3 | 0 | 0 | 6 | 0 |
+| ez.ds | 24 | 14 | 4 | 0 | 0 | 14 | 5 |
+| ez.graph | 15 | 12 | 2 | 0 | 0 | 12 | 0 |
+| ez.flow | 12 | 3 | 1 | 0 | 0 | 3 | 0 |
+| ez.tree | 13 | 7 | 1 | 0 | 0 | 7 | 0 |
+| ez.dp | 14 | 8 | 4 | 1 | 1 | 9 | 2 |
+| ez.string | 12 | 8 | 4 | 0 | 0 | 8 | 0 |
 | ez.bit | 1 | 0 | 1 | 0 | 0 | 1 | 0 |
-| ez.util | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| ez.util | 2 | 1 | 1 | 0 | 0 | 1 | 0 |
 | ez.testing | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ## 모듈별 경계와 보완 과제
@@ -37,57 +37,57 @@
 
 | 모듈 | 책임 | 기존 기능과 후속 점검 |
 |---|---|---|
-| [ez.core](#ez-core) | 스칼라 타입, 범위, 도메인·좌표와 변환 | int·bool·범위·명목 좌표·min/max/abs는 명세 참조. Pair, Tuple, Optional, 일반 형 변환, clamp, swap을 분리한다. |
-| [ez.io](#ez-io) | 입력·출력·버퍼와 대화 효과 | read·print와 정수 배열·행렬 입력, 반복 테스트, 지정 프로토콜 flush를 유지한다. read_line·EOF·그래프 입력, 실수 정밀도와 일반 flush가 후속이다. |
-| [ez.collections](#ez-collections) | 컨테이너의 저장 순서, 용량과 변경 연산 | Vector, Set/Multiset, Map/Multimap, HashSet/HashMap 및 Bitset 소유·복사 비용을 정한다. |
+| [ez.core](#ez-core) | 스칼라 타입, 범위, 도메인·좌표와 변환 | 정수·불리언·범위와 명목 좌표를 지원한다. clamp, swap_at과 비교 함수를 받는 choose를 제공한다. Pair, Tuple, Optional과 일반 형 변환을 보완한다. |
+| [ez.io](#ez-io) | 입력·출력·버퍼와 대화 효과 | 정수·문자열 토큰, 줄 단위 입력과 EOF, 출력과 프로토콜별 flush 규칙을 구분한다. 정밀도가 필요한 실수와 그래프 입력 도우미를 보완한다. |
+| [ez.collections](#ez-collections) | 컨테이너의 저장 순서, 용량과 변경 연산 | 고정 용량 정수 순환 큐와 최소 힙을 제공한다. Vector, Set/Multiset, Map/Multimap, HashSet/HashMap의 소유·복사 비용을 정한다. |
 | [ez.algorithm](#ez-algorithm) | 검색·정렬·순열과 구간 순회 | 정수 힙 정렬과 뒤집기 및 두 경계 검색은 ez.algorithm에 있다. stable_sort, unique, binary_search, next/prev_permutation, 극값·위치, sum/product/count/find, 차분·부분합, enumerate, zip, partition, 투 포인터와 슬라이딩 윈도를 대조한다. sum·min·max는 배열 내장이다. |
-| [ez.math](#ez-math) | 정수·조합·행렬 연산 | LCM, 일반 체, 약수 처리, 가우스 소거와 연립식, 올림·내림 나눗셈의 음수 의미를 구분한다. |
-| [ez.poly](#ez-poly) | 변환과 다항식 계수 연산 | 덧셈·뺄셈·곱셈과 합성곱, 역원·평가·보간의 지원 차수와 오차 모델을 정한다. |
+| [ez.math](#ez-math) | 정수·조합·행렬 연산 | 최대공약수·최소공배수, 체와 모듈러 연산, 음수 올림·내림 나눗셈을 제공한다. 약수 처리·행렬·가우스 소거를 보완한다. |
+| [ez.poly](#ez-poly) | 변환과 다항식 계수 연산 | 두 소수 법의 NTT와 합성곱을 제공한다. 임의 법, 복소 FFT, 역원·평가·보간의 차수와 오차 모델을 정한다. |
 | [ez.geometry](#ez-geometry) | 정수·실수 도형과 퇴화 판정 | 선·선분·원의 값 타입, 점과 직선 거리, 최근접 점 쌍, 원과 직선 및 두 원의 교점을 보완한다. |
-| [ez.ds](#ez-ds) | 동적 구간 집계·분할·연결 | 가중 DSU, 동적 트리, 정렬 집합과 갱신별 지연 합성 규약을 보완한다. 문자 트라이는 ez.string이 담당한다. |
-| [ez.graph](#ez-graph) | 그래프 표현, 탐색과 경로 | 가중·유향 및 가변 인접 리스트, 다중 시작점 BFS, 오일러 경로·회로와 간선 순회를 보완한다. |
+| [ez.ds](#ez-ds) | 동적 구간 집계·분할·연결 | 일반 지연 전파로 합성 규약을 지정할 수 있다. 가중 DSU, 동적 트리, 정렬 집합을 보완한다. 문자 트라이는 ez.string이 담당한다. |
+| [ez.graph](#ez-graph) | 그래프 표현, 탐색과 경로 | 가중 인접 리스트와 단일 시작점 BFS·다익스트라를 제공한다. 다중 시작점과 오일러 경로·회로를 보완한다. |
 | [ez.flow](#ez-flow) | 매칭·잔여 네트워크와 컷 | 호프크로프트–카프와 유량 변형을 작은 모든 매칭·컷 열거와 대조한다. |
 | [ez.tree](#ez-tree) | 루트·경로·부분 트리와 동형 | 가중 LCA, 지름, 루트 재지정, 가상 트리를 확장한다. 트리 DP는 여기서 한 번 센다. |
 | [ez.dp](#ez-dp) | 상태 전개·후보 선택과 메모리 최적화 | 메모이제이션, 표 계산, 구간·자릿수 DP와 단조 큐 최적화를 보완한다. 일반 자동 최적화는 전제 증명이 필요하다. |
 | [ez.string](#ez-string) | 문자열 표현·검색·색인과 패턴 | 토큰 입력과 바이트 접근을 바탕으로 생성·비교·분할·부분 문자열·연결의 인코딩과 복사 비용을 고정한다. |
-| [ez.bit](#ez-bit) | 비트 폭과 집합 연산 | 64비트 정수 내장 연산을 바탕으로 고정·동적 Bitset과 마스크·부분집합·집합 연산을 확장한다. |
-| [ez.util](#ez-util) | 재현 가능한 보조 함수와 진단 | 좌표 압축은 ez.algorithm이 담당한다. 범위 도우미, 출력·로깅과 시간 측정을 제출 경로에서 분리한다. |
-| ez.testing | 명세·시드·독립 판정·축소·재생·추적 | ProblemSpec, 경계·난수 생성, 차등·속성 검사, 사용자 판정, 축소, 재생, stress, trace의 기존 CLI를 재사용한다. |
+| [ez.bit](#ez-bit) | 비트 폭과 집합 연산 | 정수 연산과 배열 기반 비트 집합, 마스크·부분집합 도우미를 제공한다. 크기 변경과 다른 저장 형식을 보완한다. |
+| [ez.util](#ez-util) | 재현 가능한 보조 함수와 진단 | 좌표 압축을 제공한다. 범위 도우미와 출력·로깅, 시간 측정을 제출 경로에서 분리한다. |
+| ez.testing | 명세·시드·독립 판정·축소·재생·추적 | next_seed와 equal_elements를 제공한다. 문제 명세, 경계·난수 생성, 차등·속성 검사, 사용자 판정, 축소와 재생은 기존 CLI를 사용한다. |
 
 ## 직접 구현 우선 항목
 
-순수 ez 예제가 등록된 목표는 1/30개다. FFT와 NTT 중 하나를 선택하는 목표는 한 번만 센다. 개별 항목 표에는 둘을 별개로 둔다.
+순수 ez 예제가 등록된 목표는 30/30개다. FFT와 NTT 중 하나를 선택하는 목표는 한 번만 센다. 개별 항목 표에는 둘을 별개로 둔다. [구현별 범위와 재현법](MANUAL_IMPLEMENTATION.md)도 참조한다.
 
-- [ ] [스택](#stack)
-- [ ] [큐](#queue)
-- [ ] [이진 힙](#binary_heap)
-- [ ] [우선순위 큐](#priority_queue)
-- [ ] [DSU](#dsu)
-- [ ] [Fenwick Tree](#fenwick)
-- [ ] [반복형 세그먼트 트리](#segment_tree)
+- [x] [스택](#stack)
+- [x] [큐](#queue)
+- [x] [이진 힙](#binary_heap)
+- [x] [우선순위 큐](#priority_queue)
+- [x] [DSU](#dsu)
+- [x] [Fenwick Tree](#fenwick)
+- [x] [반복형 세그먼트 트리](#segment_tree)
 - [x] [지연 전파 세그먼트 트리](#lazy_segment_tree)
-- [ ] [영속 세그먼트 트리](#persistent_segment_tree)
-- [ ] [깊이 우선 탐색](#dfs)
-- [ ] [너비 우선 탐색](#bfs)
-- [ ] [다익스트라](#dijkstra)
-- [ ] [벨만–포드](#bellman_ford)
-- [ ] [플로이드–워셜](#floyd_warshall)
-- [ ] [크루스칼](#kruskal)
-- [ ] [타잔 강연결 성분](#scc)
-- [ ] [디닉 최대 유량](#dinic)
-- [ ] [이진 리프팅·최소 공통 조상](#lca)
-- [ ] [무거운 경로 분할 HLD](#hld)
-- [ ] [트리 DP](#tree_dp)
-- [ ] [엄격 증가 LIS 길이](#lis)
-- [ ] [0/1 배낭](#knapsack)
-- [ ] [볼록 껍질 트릭](#cht)
-- [ ] [KMP](#kmp)
-- [ ] [문자 트라이](#trie)
-- [ ] [아호–코라식](#aho_corasick)
-- [ ] [접미사 배열](#suffix_array)
-- [ ] [복소 FFT](#fft) 또는 [정수론적 변환](#ntt)
-- [ ] [행렬과 행렬 곱](#matrix)
-- [ ] [정수 볼록 껍질](#hull_int)
+- [x] [영속 세그먼트 트리](#persistent_segment_tree)
+- [x] [깊이 우선 탐색](#dfs)
+- [x] [너비 우선 탐색](#bfs)
+- [x] [다익스트라](#dijkstra)
+- [x] [벨만–포드](#bellman_ford)
+- [x] [플로이드–워셜](#floyd_warshall)
+- [x] [크루스칼](#kruskal)
+- [x] [타잔 강연결 성분](#scc)
+- [x] [디닉 최대 유량](#dinic)
+- [x] [이진 리프팅·최소 공통 조상](#lca)
+- [x] [무거운 경로 분할 HLD](#hld)
+- [x] [트리 DP](#tree_dp)
+- [x] [엄격 증가 LIS 길이](#lis)
+- [x] [0/1 배낭](#knapsack)
+- [x] [볼록 껍질 트릭](#cht)
+- [x] [KMP](#kmp)
+- [x] [문자 트라이](#trie)
+- [x] [아호–코라식](#aho_corasick)
+- [x] [접미사 배열](#suffix_array)
+- [x] [복소 FFT](#fft) 또는 [정수론적 변환](#ntt)
+- [x] [행렬과 행렬 곱](#matrix)
+- [x] [정수 볼록 껍질](#hull_int)
 
 ## 의존 관계와 비용
 
@@ -99,28 +99,97 @@
 
 ## 구현과 근거
 
-실행 시간 배율은 [측정 조건](BENCHMARKS.md)의 특정 부하에만 해당한다. M4는 같은 부하에서의 수기 C++과 비교했다. M8은 각각 참조 전개와 선택 전략을 비교했다.
+실행 시간 배율은 [측정 조건](BENCHMARKS.md)의 특정 부하에만 해당한다. M4는 같은 부하에서의 수기 C++과 비교했다. M8은 각각 참조 전개와 선택 전략을 비교했다. 10999는 직접 지연 전파, 라이브러리, 두 Fenwick 응용과 수기 C++을 비교했다.
+
+GCC와 Clang 링크는 파일 이름·문제 번호·원본 SHA-256을 대조한 로컬 검사다. 표의 검사 건수는 같은 행에 근거가 하나 이상 있는 항목 수다. 예제의 적용 범위와 표준 모듈의 지원 범위는 다를 수 있다. 등록한 보고서의 컴파일러와 입력에만 적용된다.
 
 | 항목 | 직접 | 구현·사용 예제 | 제공 API | 검사 근거 | 측정 근거 |
 |---|---|---|---|---|---|
 | [정수·실수·인덱스](#types) | — | [일부 내장](../compiler/types.hpp) [예제](../examples/negative_domain.ez) | int(i64), bool과 명목 인덱스 | — | — |
-| [파라메트릭 서치](#parametric_search) | [직접](../examples/m6/binary_search.ez) | — | — | [단조 0/1 배열 첫 참 위치 확인](../tests/test_contracts.py) | — |
+| [좌표 압축](#compression) | [직접](../solutions/boj/18870/library.ez) | [ez 모듈](../stdlib/util.ez) | compress(a, ranks, keys) | 18870/library.ez [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json)<br>[모듈 회귀 검사](../tests/test_dp_math.py) | — |
+| [파라메트릭 서치](#parametric_search) | [직접](../solutions/boj/1654/manual.ez) | — | — | 1654/manual.ez [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json) | — |
 | [대화형 입출력](#interactive) | — | [일부 내장](../compiler/ez2cpp.hpp) [예제](../examples/m7/lost.ez) | 두 프로토콜의 query, answer와 후속 read | [두 프로토콜 1,104건 재생](../benchmarks/m7_interact.py) | [전달 시간 측정, 수기 비교 없음](../benchmarks/results/m7-gcc.json) |
-| [DSU](#dsu) | — | [내장](../compiler/ps_runtime.hpp) [예제](../examples/m4/dsu.ez) | dsu[D] · unite, same, find, size | [M4 세 구조 합계 14,484연산 대조](../tests/test_ps.py) | [M4 GCC 수기 C++ 대비 중앙값 0.982배](../benchmarks/results/m4-paired-gcc.json) |
-| [Fenwick Tree](#fenwick) | — | [내장](../compiler/ps_runtime.hpp) [예제](../examples/m4/fenwick.ez) | fenwick[D] · add, prefix, query | [M4 세 구조 합계 14,484연산 대조](../tests/test_ps.py) | [M4 GCC 수기 C++ 대비 중앙값 1.051배](../benchmarks/results/m4-paired-gcc.json) |
-| [반복형 세그먼트 트리](#segment_tree) | — | [내장](../compiler/ps_runtime.hpp) [예제](../examples/m4/segtree.ez) | segtree[D] · set, query, using merge | [M4 세 구조 합계 14,484연산 대조](../tests/test_ps.py) | [M4 GCC 수기 C++ 대비 중앙값 1.000배](../benchmarks/results/m4-paired-gcc.json) |
-| [지연 전파 세그먼트 트리](#lazy_segment_tree) | [직접](../solutions/boj/10999/manual.ez) | [일부 ez 모듈](../stdlib/ds.ez) [예제](../solutions/boj/10999/library.ez) | lazy_build_wrap, lazy_add_wrap, lazy_sum_wrap · 덧셈/합 mod 2⁶⁴ | [10999 GCC에서 30+2건 대조, 상세 결과는 문제별 기록 참조](../solutions/boj/10999/reference.cpp) | — |
-| [엄격 증가 LIS 길이](#lis) | — | [DP 전략](../compiler/dp.hpp) [예제](../examples/m8/lis.ez) | 엄격 증가 길이 점화식에 using tails | [M8 수열 3,283개](../tests/test_dp_strategies.py) | [M8 GCC n=4,096에서 참조 85.03 → 4.12ms](../benchmarks/results/m8-gcc.json) |
-| [비교 정렬](#sort) | — | [ez 모듈](../stdlib/algorithm.ez) | sort(a) | [두 프로필 AOT와 IR의 고정 기대값 대조](../tests/test_practice.py) | — |
-| [첫 이상 위치](#lower_bound) | — | [ez 모듈](../stdlib/algorithm.ez) | lower_bound(a, x) | [두 프로필 AOT와 IR의 고정 기대값 대조](../tests/test_practice.py) | — |
-| [첫 초과 위치](#upper_bound) | — | [ez 모듈](../stdlib/algorithm.ez) | upper_bound(a, x) | — | — |
-| [접두 합](#prefix_sum) | [직접](../examples/prefix.ez) | — | — | [각 질의의 직접 합과 대조](../tests/test_compiler.py) | — |
+| [나머지 정규화](#mod_normalize) | — | [ez 모듈](../stdlib/math.ez) | mod_normalize(a, m) | [모듈 회귀 검사](../tests/test_dp_math.py) | — |
+| [모듈러 거듭제곱](#mod_pow) | [직접](../solutions/boj/1629/manual.ez) | [ez 모듈](../stdlib/math.ez) | mod_pow(base, exponent, m) · 1 ≤ m ≤ 3037000500 | 1629/manual.ez [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json)<br>[모듈 회귀 검사](../tests/test_dp_math.py) | — |
+| [팩토리얼·이항계수](#binomial) | [직접](../solutions/boj/13977/manual.ez) | [일부 ez 모듈](../stdlib/math.ez) [예제](../solutions/boj/11401/library.ez) | binomial_prime · 소수 법 단건 질의, factorial_mod | 13977/manual.ez [GCC](../benchmarks/results/ps-platinum_c-gcc.json) · [Clang](../benchmarks/results/ps-platinum_c-clang.json)<br>11401/library.ez [GCC](../benchmarks/results/ps-all-gcc.json) · [Clang](../benchmarks/results/ps-all-clang.json)<br>[모듈 회귀 검사](../tests/test_dp_math.py) | — |
+| [피보나치 빠른 배가](#fibonacci) | [직접](../solutions/boj/11444/manual.ez) | — | — | 11444/manual.ez [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json) | — |
+| [뫼비우스 반전과 디리클레 합성곱](#mobius) | [직접](../solutions/boj/8464/manual.ez) | — | — | 8464/manual.ez [GCC](../benchmarks/results/ps-diamond_c-gcc.json) · [Clang](../benchmarks/results/ps-diamond_c-clang.json) | — |
+| [오일러 φ 단일값](#totient_single) | [직접](../solutions/boj/11689/manual.ez) | — | — | 11689/manual.ez [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json) | — |
+| [정방행렬 거듭제곱](#matrix_power) | [직접](../solutions/boj/10830/manual.ez) | — | — | 10830/manual.ez [GCC](../benchmarks/results/ps-gold_b-gcc.json) · [Clang](../benchmarks/results/ps-gold_b-clang.json) | — |
+| [정수론적 변환](#ntt) | [직접](../solutions/boj/1067/manual.ez) | [ez 모듈](../stdlib/poly.ez) [예제](../solutions/boj/11385/library.ez) | ntt(a, p, inverse) · 998244353 또는 1004535809 | 1067/manual.ez [GCC](../benchmarks/results/ps-poly-gcc.json) · [Clang](../benchmarks/results/ps-poly-clang.json)<br>11385/library.ez [GCC](../benchmarks/results/ps-poly-gcc.json) · [Clang](../benchmarks/results/ps-poly-clang.json) | — |
+| [NTT 다항식 곱](#poly_ntt) | [직접](../solutions/boj/1067/manual.ez) | [ez 모듈](../stdlib/poly.ez) [예제](../solutions/boj/17104/library.ez) | square_mod, convolve_mod · 두 배열을 제자리에서 갱신 | 1067/manual.ez [GCC](../benchmarks/results/ps-poly-gcc.json) · [Clang](../benchmarks/results/ps-poly-clang.json)<br>17104/library.ez [GCC](../benchmarks/results/ps-all-gcc.json) · [Clang](../benchmarks/results/ps-all-clang.json) | — |
+| [정수 점·벡터·내적·외적·CCW](#point_int) | [직접](../solutions/boj/11758/manual.ez) | [ez 모듈](../stdlib/geometry.ez) | dot, cross, ccw | 11758/manual.ez [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json)<br>[모듈 회귀 검사](../tests/test_string_geometry.py) | — |
+| [정수 선분 교차](#segment_int) | [직접](../solutions/boj/17387/manual.ez) | [ez 모듈](../stdlib/geometry.ez) | on_segment, segments_intersect | 17387/manual.ez [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json)<br>[모듈 회귀 검사](../tests/test_string_geometry.py) | — |
+| [직선 교점의 유리 매개변수](#line_int) | [직접](../solutions/boj/20149/manual.ez) | — | — | 20149/manual.ez [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json) | — |
+| [정수 볼록 껍질](#hull_int) | [직접](../solutions/boj/1708/manual.ez) | [ez 모듈](../stdlib/geometry.ez) [예제](../solutions/boj/1708/library.ez) | convex_hull(x, y, out) | 1708/manual.ez [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json)<br>1708/library.ez [GCC](../benchmarks/results/ps-all-gcc.json) · [Clang](../benchmarks/results/ps-all-clang.json)<br>[모듈 회귀 검사](../tests/test_string_geometry.py) | — |
+| [정수 신발끈 넓이](#area_int) | [직접](../solutions/boj/2166/manual.ez) | — | — | 2166/manual.ez [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json) | — |
+| [회전하는 캘리퍼스·지름](#calipers) | [직접](../solutions/boj/10254/manual.ez) | — | — | 10254/manual.ez [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json) | — |
+| [DSU](#dsu) | [직접](../solutions/boj/1717/manual.ez) | [내장](../compiler/ps_runtime.hpp) [예제](../examples/m4/dsu.ez) | dsu[D] · unite, same, find, size | 1717/manual.ez [GCC](../benchmarks/results/ps-gold_a-gcc.json) · [Clang](../benchmarks/results/ps-gold_a-clang.json)<br>[M4 세 구조 합계 14,484연산 대조](../tests/test_ps.py) | [M4 GCC 수기 C++ 대비 중앙값 0.982배](../benchmarks/results/m4-paired-gcc.json) |
+| [롤백 DSU](#rollback_dsu) | [직접](../solutions/boj/16911/library.ez) | — | — | 16911/library.ez [GCC](../benchmarks/results/ps-diamond_a-gcc.json) · [Clang](../benchmarks/results/ps-diamond_a-clang.json) | — |
+| [Fenwick Tree](#fenwick) | [직접](../solutions/boj/16975/manual.ez) | [내장](../compiler/ps_runtime.hpp) [예제](../solutions/boj/16975/library.ez) | fenwick[D] · add, prefix, query | 16975/manual.ez [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json)<br>16975/library.ez [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json)<br>[M4 세 구조 합계 14,484연산 대조](../tests/test_ps.py) | [M4 GCC 수기 C++ 대비 중앙값 1.051배](../benchmarks/results/m4-paired-gcc.json) |
+| [반복형 세그먼트 트리](#segment_tree) | [직접](../solutions/boj/2042/manual.ez) | [내장](../compiler/ps_runtime.hpp) [예제](../solutions/boj/2042/library.ez) | segtree[D] · set, query, using merge | 2042/manual.ez [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json)<br>2042/library.ez [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json)<br>[M4 세 구조 합계 14,484연산 대조](../tests/test_ps.py) | [M4 GCC 수기 C++ 대비 중앙값 1.000배](../benchmarks/results/m4-paired-gcc.json) |
+| [지연 전파 세그먼트 트리](#lazy_segment_tree) | [직접](../solutions/boj/10999/manual.ez) | [ez 모듈](../stdlib/ds.ez) [예제](../solutions/boj/10999/library.ez) | lazy_init, lazy_update, lazy_query · 덧셈과 합 mod 2⁶⁴에 lazy_build_wrap, lazy_add_wrap, lazy_sum_wrap | 10999/manual.ez [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json)<br>10999/library.ez [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json) | [10999 GCC 4종 비교](../benchmarks/results/ps-interval-bench-gcc.json) |
+| [Segment Tree Beats](#segment_beats) | [직접](../solutions/boj/17474/manual.ez) | — | — | 17474/manual.ez [GCC](../benchmarks/results/ps-diamond_c-gcc.json) · [Clang](../benchmarks/results/ps-diamond_c-clang.json) | — |
+| [영속 세그먼트 트리](#persistent_segment_tree) | [직접](../solutions/boj/13517/manual.ez) | — | — | 13517/manual.ez [GCC](../benchmarks/results/ps-diamond_a-gcc.json) · [Clang](../benchmarks/results/ps-diamond_a-clang.json) | — |
+| [이진 XOR 트라이](#xor_trie) | [직접](../solutions/boj/16903/manual.ez) | — | — | 16903/manual.ez [GCC](../benchmarks/results/ps-platinum_c-gcc.json) · [Clang](../benchmarks/results/ps-platinum_c-clang.json) | — |
+| [모 알고리즘](#mo) | [직접](../solutions/boj/13548/library.ez) | — | — | 13548/library.ez [GCC](../benchmarks/results/ps-platinum_c-gcc.json) · [Clang](../benchmarks/results/ps-platinum_c-clang.json) | — |
+| [오프라인 동적 연결성](#offline_connectivity) | [직접](../solutions/boj/16911/library.ez) | — | — | 16911/library.ez [GCC](../benchmarks/results/ps-diamond_a-gcc.json) · [Clang](../benchmarks/results/ps-diamond_a-clang.json) | — |
+| [압축 인접 배열 CSR](#csr) | [직접](../solutions/boj/2188/manual.ez) | — | — | 2188/manual.ez [GCC](../benchmarks/results/ps-platinum_a-gcc.json) · [Clang](../benchmarks/results/ps-platinum_a-clang.json) | — |
+| [너비 우선 탐색](#bfs) | [직접](../solutions/boj/2178/manual.ez) | [ez 모듈](../stdlib/graph.ez) | bfs(g, start, dist) · 도달 불가 −1 | 2178/manual.ez [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json)<br>[모듈 회귀 검사](../tests/test_graph_library.py) | — |
+| [다익스트라](#dijkstra) | [직접](../solutions/boj/1753/manual.ez) | [ez 모듈](../stdlib/graph.ez) [예제](../solutions/boj/1753/library.ez) | dijkstra(g, start, dist) | 1753/manual.ez [GCC](../benchmarks/results/ps-gold_a-gcc.json) · [Clang](../benchmarks/results/ps-gold_a-clang.json)<br>1753/library.ez [GCC](../benchmarks/results/ps-all-gcc.json) · [Clang](../benchmarks/results/ps-all-clang.json)<br>[모듈 회귀 검사](../tests/test_graph_library.py) | — |
+| [벨만–포드](#bellman_ford) | [직접](../solutions/boj/11657/manual.ez) | — | — | 11657/manual.ez [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json) | — |
+| [플로이드–워셜](#floyd_warshall) | [직접](../solutions/boj/11404/manual.ez) | — | — | 11404/manual.ez [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json) | — |
+| [칸 위상 정렬](#topological_sort) | [직접](../solutions/boj/2252/manual.ez) | — | — | 2252/manual.ez [GCC](../benchmarks/results/ps-gold_b-gcc.json) · [Clang](../benchmarks/results/ps-gold_b-clang.json) | — |
+| [크루스칼](#kruskal) | [직접](../solutions/boj/1197/library.ez) | — | — | 1197/library.ez [GCC](../benchmarks/results/ps-gold_a-gcc.json) · [Clang](../benchmarks/results/ps-gold_a-clang.json) | — |
+| [타잔 강연결 성분](#scc) | [직접](../examples/manual/tarjan.ez) | — | — | [2150 형식 · GCC 및 Clang 각 67건](../tests/boj/platinum_a.py) | — |
+| [2-SAT](#two_sat) | [직접](../solutions/boj/11281/manual.ez) | — | — | 11281/manual.ez [GCC](../benchmarks/results/ps-platinum_a-gcc.json) · [Clang](../benchmarks/results/ps-platinum_a-clang.json) | — |
+| [단절점](#articulation) | [직접](../solutions/boj/11266/manual.ez) | — | — | 11266/manual.ez [GCC](../benchmarks/results/ps-platinum_a-gcc.json) · [Clang](../benchmarks/results/ps-platinum_a-clang.json) | — |
+| [단절선](#bridge) | [직접](../solutions/boj/11400/library.ez) | — | — | 11400/library.ez [GCC](../benchmarks/results/ps-platinum_a-gcc.json) · [Clang](../benchmarks/results/ps-platinum_a-clang.json) | — |
+| [이분 그래프 증강 경로 매칭](#bipartite_matching) | [직접](../solutions/boj/2188/manual.ez) | — | — | 2188/manual.ez [GCC](../benchmarks/results/ps-platinum_a-gcc.json) · [Clang](../benchmarks/results/ps-platinum_a-clang.json) | — |
+| [에드몬드–카프 최대 유량](#edmonds_karp) | [직접](../solutions/boj/6086/manual.ez) | — | — | 6086/manual.ez [GCC](../benchmarks/results/ps-gold_b-gcc.json) · [Clang](../benchmarks/results/ps-gold_b-clang.json) | — |
+| [디닉 최대 유량](#dinic) | [직접](../solutions/boj/17412/manual.ez) | [ez 모듈](../stdlib/flow.ez) [예제](../solutions/boj/17412/library.ez) | flow_init, flow_add, maxflow · 반복형 디닉 | 17412/manual.ez [GCC](../benchmarks/results/ps-platinum_a-gcc.json) · [Clang](../benchmarks/results/ps-platinum_a-clang.json)<br>17412/library.ez [GCC](../benchmarks/results/ps-all-gcc.json) · [Clang](../benchmarks/results/ps-all-clang.json)<br>[모듈 회귀 검사](../tests/test_graph_library.py) | — |
+| [루트 트리 BFS와 부모·깊이·부분 크기](#tree_bfs) | [직접](../solutions/boj/15681/manual.ez) | — | — | 15681/manual.ez [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json) | — |
+| [트리 DFS 전위 순회](#tree_dfs) | [직접](../solutions/boj/11725/manual.ez) | — | — | 11725/manual.ez [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json) | — |
+| [트리 DP](#tree_dp) | [직접](../solutions/boj/1949/manual.ez) | — | — | 1949/manual.ez [GCC](../benchmarks/results/ps-gold_a-gcc.json) · [Clang](../benchmarks/results/ps-gold_a-clang.json) | — |
+| [이진 리프팅·최소 공통 조상](#lca) | [직접](../solutions/boj/11438/manual.ez) | [ez 모듈](../stdlib/tree.ez) [예제](../solutions/boj/11438/library.ez) | lca_build, kth_ancestor, lca, tree_distance | 11438/manual.ez [GCC](../benchmarks/results/ps-platinum_a-gcc.json) · [Clang](../benchmarks/results/ps-platinum_a-clang.json)<br>11438/library.ez [GCC](../benchmarks/results/ps-all-gcc.json) · [Clang](../benchmarks/results/ps-all-clang.json)<br>[모듈 회귀 검사](../tests/test_graph_library.py) | — |
+| [오일러 순회로 부분 트리 평탄화](#euler_tree) | [직접](../solutions/boj/17429/manual.ez) | — | — | 17429/manual.ez [GCC](../benchmarks/results/ps-diamond_a-gcc.json) · [Clang](../benchmarks/results/ps-diamond_a-clang.json) | — |
+| [무거운 경로 분할 HLD](#hld) | [직접](../solutions/boj/13510/manual.ez) | — | — | 13510/manual.ez [GCC](../benchmarks/results/ps-platinum_a-gcc.json) · [Clang](../benchmarks/results/ps-platinum_a-clang.json) | — |
+| [센트로이드 분할](#centroid) | [직접](../solutions/boj/13514/manual.ez) | — | — | 13514/manual.ez [GCC](../benchmarks/results/ps-diamond_a-gcc.json) · [Clang](../benchmarks/results/ps-diamond_a-clang.json) | — |
+| [비트마스크 DP·부분마스크 순회](#bitmask_dp) | [직접](../solutions/boj/2098/manual.ez) | — | — | 2098/manual.ez [GCC](../benchmarks/results/ps-gold_a-gcc.json) · [Clang](../benchmarks/results/ps-gold_a-clang.json) | — |
+| [엄격 증가 LIS 길이](#lis) | [직접](../solutions/boj/14003/manual.ez) | [ez 모듈](../stdlib/dp.ez) [예제](../solutions/boj/12015/library.ez) | lis_length(a) · 별도 점화식 전략 using tails | 14003/manual.ez [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json)<br>12015/library.ez [GCC](../benchmarks/results/ps-all-gcc.json) · [Clang](../benchmarks/results/ps-all-clang.json)<br>[모듈 회귀 검사](../tests/test_dp_math.py) | [M8 GCC tails 전략 n=4,096 참조 85.03 → 4.12ms](../benchmarks/results/m8-gcc.json) |
+| [LIS 수열 복원](#lis_restore) | [직접](../solutions/boj/14003/manual.ez) | [ez 모듈](../stdlib/dp.ez) | lis_restore(a, path) · 원본 인덱스 반환 | 14003/manual.ez [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json)<br>[모듈 회귀 검사](../tests/test_dp_math.py) | — |
+| [최장 공통 부분 수열과 복원](#lcs) | [직접](../solutions/boj/9252/manual.ez) | [일부 ez 모듈](../stdlib/dp.ez) [예제](../solutions/boj/9251/library.ez) | lcs_length(a, b) · 길이만 반환 | 9252/manual.ez [GCC](../benchmarks/results/ps-gold_b-gcc.json) · [Clang](../benchmarks/results/ps-gold_b-clang.json)<br>9251/library.ez [GCC](../benchmarks/results/ps-all-gcc.json) · [Clang](../benchmarks/results/ps-all-clang.json)<br>[모듈 회귀 검사](../tests/test_dp_math.py) | — |
+| [볼록 껍질 트릭](#cht) | [직접](../solutions/boj/13263/manual.ez) | — | — | 13263/manual.ez [GCC](../benchmarks/results/ps-platinum_c-gcc.json) · [Clang](../benchmarks/results/ps-platinum_c-clang.json) | — |
+| [크누스 최적화](#knuth) | [직접](../solutions/boj/11066/manual.ez) | — | — | 11066/manual.ez [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json) | — |
+| [문자 트라이](#trie) | [직접](../solutions/boj/5052/manual.ez) | [ez 모듈](../stdlib/string.ez) | trie_size, trie_node, trie_count, trie_insert · 소문자 ASCII | 5052/manual.ez [GCC](../benchmarks/results/ps-gold_b-gcc.json) · [Clang](../benchmarks/results/ps-gold_b-clang.json)<br>[모듈 회귀 검사](../tests/test_string_geometry.py) | — |
+| [접두 함수·실패 함수](#prefix_function) | [직접](../solutions/boj/1305/manual.ez) | [ez 모듈](../stdlib/string.ez) | prefix_function(pattern, pi) | 1305/manual.ez [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json)<br>[모듈 회귀 검사](../tests/test_string_geometry.py) | — |
+| [KMP](#kmp) | [직접](../solutions/boj/1786/manual.ez) | [ez 모듈](../stdlib/string.ez) [예제](../solutions/boj/1786/library.ez) | kmp(text, pattern, starts) | 1786/manual.ez [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json)<br>1786/library.ez [GCC](../benchmarks/results/ps-all-gcc.json) · [Clang](../benchmarks/results/ps-all-clang.json)<br>[모듈 회귀 검사](../tests/test_string_geometry.py) | — |
+| [아호–코라식](#aho_corasick) | [직접](../solutions/boj/9250/manual.ez) | — | — | 9250/manual.ez [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json) | — |
+| [매내처](#manacher) | [직접](../solutions/boj/13275/manual.ez) | [ez 모듈](../stdlib/string.ez) [예제](../solutions/boj/13275/library.ez) | manacher(text, radius) | 13275/manual.ez [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json)<br>13275/library.ez [GCC](../benchmarks/results/ps-all-gcc.json) · [Clang](../benchmarks/results/ps-all-clang.json)<br>[모듈 회귀 검사](../tests/test_string_geometry.py) | — |
+| [접미사 배열](#suffix_array) | [직접](../solutions/boj/9248/manual.ez) | — | — | 9248/manual.ez [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json) | — |
+| [카사이 LCP 배열](#kasai) | [직접](../solutions/boj/9248/manual.ez) | — | — | 9248/manual.ez [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json) | — |
+| [서로 다른 부분 문자열 수](#distinct_substrings) | [직접](../solutions/boj/11478/library.ez) | — | — | 11478/library.ez [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json) | — |
+| [스택](#stack) | [직접](../solutions/boj/10828/manual.ez) | — | — | 10828/manual.ez [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json) | — |
+| [큐](#queue) | [직접](../solutions/boj/10845/manual.ez) | [ez 모듈](../stdlib/collections.ez) | queue_size, queue_push, queue_front, queue_pop, queue_count · 고정 용량 순환 큐 | 10845/manual.ez [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json)<br>[모듈 회귀 검사](../tests/test_graph_library.py) | — |
+| [덱](#deque) | [직접](../solutions/boj/10866/manual.ez) | — | — | 10866/manual.ez [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json) | — |
+| [이진 힙](#binary_heap) | [직접](../solutions/boj/1927/manual.ez) | [일부 ez 모듈](../stdlib/collections.ez) | heap_size, heap_push, heap_top, heap_priority, heap_pop · 정수 쌍 최소 힙, 삽입식 구축 | 1927/manual.ez [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json)<br>[모듈 회귀 검사](../tests/test_graph_library.py) | — |
+| [우선순위 큐](#priority_queue) | [직접](../solutions/boj/11279/manual.ez) | [일부 ez 모듈](../stdlib/collections.ez) | heap_size, heap_push, heap_top, heap_priority, heap_pop · 정수 쌍 최소 힙, 삽입식 구축 | 11279/manual.ez [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json)<br>[모듈 회귀 검사](../tests/test_graph_library.py) | — |
+| [비교 정렬](#sort) | [직접](../solutions/boj/1517/manual.ez) | [ez 모듈](../stdlib/algorithm.ez) [예제](../solutions/boj/1920/library.ez) | sort(a) | 1517/manual.ez [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json)<br>1920/library.ez [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json)<br>[두 프로필 AOT와 IR의 고정 기대값 대조](../tests/test_practice.py) | — |
+| [첫 이상 위치](#lower_bound) | [직접](../solutions/boj/11053/manual.ez) | [ez 모듈](../stdlib/algorithm.ez) [예제](../solutions/boj/1920/library.ez) | lower_bound(a, x) | 11053/manual.ez [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json)<br>1920/library.ez [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json)<br>[두 프로필 AOT와 IR의 고정 기대값 대조](../tests/test_practice.py) | — |
+| [첫 초과 위치](#upper_bound) | — | [ez 모듈](../stdlib/algorithm.ez) [예제](../solutions/boj/10816/library.ez) | upper_bound(a, x) | 10816/library.ez [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json) | — |
+| [접두 합](#prefix_sum) | [직접](../solutions/boj/11659/manual.ez) | — | — | 11659/manual.ez [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json) | — |
+| [깊이 우선 탐색](#dfs) | [직접](../solutions/boj/1260/manual.ez) | — | — | 1260/manual.ez [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json) | — |
 | [최대공약수](#gcd) | — | [내장](../compiler/runtime.hpp) [예제](../examples/gcd.ez) | gcd(a,b) | [Python math.gcd 대조](../tests/test_compiler.py) | — |
-| [팩토리얼](#factorial) | [직접](../examples/recursion.ez) | — | — | [재귀 예제 회귀 검사](../tests/test_functions.py) | — |
-| [Fenwick 두 개를 이용한 구간 갱신](#fenwick_pair) | [직접](../solutions/boj/10999/fenwick.ez) | — | — | [10999 GCC에서 30+2건 대조, 상세 결과는 문제별 기록 참조](../solutions/boj/10999/reference.cpp) | — |
-| [최대 연속 부분 합](#kadane) | [직접](../examples/kadane.ez) | — | — | [연속 구간 전수와 대조](../tests/test_compiler.py) | — |
+| [팩토리얼](#factorial) | [직접](../examples/recursion.ez) | [일부 ez 모듈](../stdlib/math.ez) | factorial_mod(n, m) · 나머지 반환 | [모듈 회귀 검사](../tests/test_dp_math.py) | — |
+| [행렬과 행렬 곱](#matrix) | [직접](../solutions/boj/10830/manual.ez) | — | — | 10830/manual.ez [GCC](../benchmarks/results/ps-gold_b-gcc.json) · [Clang](../benchmarks/results/ps-gold_b-clang.json) | — |
+| [Fenwick 두 개를 이용한 구간 갱신](#fenwick_pair) | [직접](../solutions/boj/10999/fenwick.ez) | — | — | 10999/fenwick.ez [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json) | [10999 GCC 4종 비교](../benchmarks/results/ps-interval-bench-gcc.json) |
+| [구간 반전과 켜진 수](#lazy_flip) | [직접](../solutions/boj/1395/manual.ez) | — | — | 1395/manual.ez [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json) | — |
+| [구간 XOR과 XOR 집계](#lazy_xor) | [직접](../solutions/boj/12844/manual.ez) | — | — | 12844/manual.ez [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json) | — |
+| [모듈러 아핀 갱신과 합](#lazy_affine) | [직접](../solutions/boj/13925/manual.ez) | — | — | 13925/manual.ez [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json) | — |
+| [0/1 배낭](#knapsack) | [직접](../solutions/boj/12865/manual.ez) | [ez 모듈](../stdlib/dp.ez) [예제](../solutions/boj/12865/library.ez) | knapsack01(weight, value, capacity) | 12865/manual.ez [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json)<br>12865/library.ez [GCC](../benchmarks/results/ps-all-gcc.json) · [Clang](../benchmarks/results/ps-all-clang.json)<br>[모듈 회귀 검사](../tests/test_dp_math.py) | — |
+| [최대 연속 부분 합](#kadane) | [직접](../solutions/boj/1912/manual.ez) | [ez 모듈](../stdlib/dp.ez) | kadane(a) | 1912/manual.ez [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json)<br>[모듈 회귀 검사](../tests/test_dp_math.py) | — |
 | [행 단위 메모리 절약](#rolling) | — | [DP 전략](../compiler/dp.hpp) [예제](../examples/m8/rows.ez) | 직전 행만 필요한 표에 using rolling | [M8 81개 표 크기](../tests/test_dp_strategies.py) | [M8 GCC n=2,048에서 참조 56.80 → 45.98ms](../benchmarks/results/m8-gcc.json) |
-| [순서 뒤집기](#reverse) | — | [ez 모듈](../stdlib/algorithm.ez) | reverse(a) | — | — |
+| [순서 뒤집기](#reverse) | [직접](../solutions/boj/10811/manual.ez) | [ez 모듈](../stdlib/algorithm.ez) | reverse(a) | 10811/manual.ez [GCC](../benchmarks/results/ps-bronze-gcc.json) · [Clang](../benchmarks/results/ps-bronze-clang.json) | — |
 | [64비트 정수 비트 연산](#bit_ops) | — | [내장](../compiler/runtime.hpp) | bit_and/or/xor/not, shl, shr, popcount, bit_width, countl_zero, countr_zero, lowbit | [두 프로필 AOT와 IR의 고정 기대값 대조](../tests/test_practice.py) | — |
 
 ## 항목별 계약
@@ -163,7 +232,7 @@
 
 - 시간 b · 공간 버퍼 크기
 - 선행 없음 · 필요 기능 입출력, flush
-- BOJ 미정 · 직접 구현 — · 제공 기능 [일부 내장](../compiler/ez2cpp.hpp) [예제](../examples/m7/lost.ez) · 검사 기록 · 측정 기록
+- BOJ 미정 · 직접 구현 — · 제공 기능 [일부 내장](../compiler/ez2cpp.hpp) [예제](../examples/m7/lost.ez) · 검사 [검사](../benchmarks/m7_interact.py) · 측정 [측정](../benchmarks/results/m7-gcc.json)
 
 <a id="ez-collections"></a>
 
@@ -175,9 +244,11 @@
 
 마지막으로 넣은 값을 먼저 꺼낸다. 빈 스택과 고정 용량 초과를 검사한다.
 
+직접 구현 범위 · 스택 명령을 받아 배열 끝의 원소를 읽거나 뺀다. 명령 수만큼 칸을 확보한다.
+
 - 시간 연산 1 · 공간 n
 - 선행 없음 · 필요 기능 배열, 인덱스
-- BOJ [10828](https://www.acmicpc.net/problem/10828) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [10828](https://www.acmicpc.net/problem/10828) · 직접 구현 [직접](../solutions/boj/10828/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json) · 측정 —
 
 <a id="queue"></a>
 
@@ -185,9 +256,11 @@
 
 맨 뒤에 넣고 맨 앞에서 꺼낸다. 순환 버퍼에서 비어 있음과 가득 참을 구분한다.
 
+직접 구현 범위 · 명령 수만큼 칸을 잡고 읽기·쓰기 위치를 앞으로만 옮긴다. 빈 큐는 −1을 출력한다.
+
 - 시간 연산 1 · 공간 n
 - 선행 없음 · 필요 기능 배열, 인덱스
-- BOJ [10845](https://www.acmicpc.net/problem/10845) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [10845](https://www.acmicpc.net/problem/10845) · 직접 구현 [직접](../solutions/boj/10845/manual.ez) · 제공 기능 [ez 모듈](../stdlib/collections.ez) · 검사 [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json) · 측정 —
 
 <a id="deque"></a>
 
@@ -197,7 +270,7 @@
 
 - 시간 연산 1 · 공간 n
 - 선행 없음 · 필요 기능 배열, 인덱스
-- BOJ [10866](https://www.acmicpc.net/problem/10866) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [10866](https://www.acmicpc.net/problem/10866) · 직접 구현 [직접](../solutions/boj/10866/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json) · 측정 —
 
 <a id="binary_heap"></a>
 
@@ -205,9 +278,11 @@
 
 부모와 자식의 대소 관계가 어긋난 경로만 고쳐 루트에 최우선 값을 둔다. 자식이 하나뿐인 노드, 같은 값과 빈 힙을 검사한다.
 
+직접 구현 범위 · 양수를 삽입하고 0이 들어오면 최솟값을 꺼낸다. 마지막 원소로 빈 루트를 채워 아래로 내린다.
+
 - 시간 구축 n, 삽입·삭제 log n · 공간 n
 - 선행 없음 · 필요 기능 배열, 인덱스
-- BOJ [1927](https://www.acmicpc.net/problem/1927) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [1927](https://www.acmicpc.net/problem/1927) · 직접 구현 [직접](../solutions/boj/1927/manual.ez) · 제공 기능 [일부 ez 모듈](../stdlib/collections.ez) · 검사 [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json) · 측정 —
 
 <a id="priority_queue"></a>
 
@@ -215,23 +290,15 @@
 
 비교 기준에 따라 가장 우선하는 항목을 읽거나 뺀다. 최소·최대 방향 및 동률 처리, 빈 큐를 명시한다.
 
+직접 구현 범위 · 가장 큰 수를 먼저 반환한다. 비교 함수로 우선순위를 정하고 빈 큐에서 꺼내면 0을 출력한다.
+
 - 시간 삽입·삭제 log n, 조회 1 · 공간 n
 - 선행 [이진 힙](#binary_heap) · 필요 기능 배열, 비교
-- BOJ [11279](https://www.acmicpc.net/problem/11279) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [11279](https://www.acmicpc.net/problem/11279) · 직접 구현 [직접](../solutions/boj/11279/manual.ez) · 제공 기능 [일부 ez 모듈](../stdlib/collections.ez) · 검사 [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json) · 측정 —
 
 <a id="ez-algorithm"></a>
 
 ### ez.algorithm
-
-<a id="compression"></a>
-
-#### 좌표 압축 · 0.2 · 1
-
-서로 다른 값을 순서대로 저장해 좌표와 순위 사이를 오간다. 첫 이상과 이하 개수는 다르다. 음수·중복·범위 밖을 확인한다.
-
-- 시간 n log n, 조회 log n · 공간 n
-- 선행 [비교 정렬](#sort), [첫 이상 위치](#lower_bound), [첫 초과 위치](#upper_bound) · 필요 기능 배열, 정렬, 비교
-- BOJ [18870](https://www.acmicpc.net/problem/18870) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
 
 <a id="parametric_search"></a>
 
@@ -239,9 +306,11 @@
 
 단조 판정이 거짓에서 참으로 바뀌는 첫 위치를 찾는다. P는 판정 비용이다. 모두 거짓일 때 끝 경계를 반환하고 중점의 오버플로를 피한다.
 
+직접 구현 범위 · 조건을 만족하는 최대 길이를 찾는다. 길이가 커질수록 만들 수 있는 조각 수가 줄어드는 문제다.
+
 - 시간 P log U · 공간 1
 - 선행 없음 · 필요 기능 반복, 조건
-- BOJ [1654](https://www.acmicpc.net/problem/1654) [2805](https://www.acmicpc.net/problem/2805) · 직접 구현 [직접](../examples/m6/binary_search.ez) · 제공 기능 — · 검사 기록 · 측정 —
+- BOJ [1654](https://www.acmicpc.net/problem/1654) [2805](https://www.acmicpc.net/problem/2805) · 직접 구현 [직접](../solutions/boj/1654/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json) · 측정 —
 
 <a id="sort"></a>
 
@@ -249,9 +318,11 @@
 
 같은 비교 규칙으로 원소를 순서대로 재배치한다. 불안정 정렬에서 같은 키의 순서를 가정하지 않는다.
 
+직접 구현 범위 · 반복형 안정 병합 정렬을 이용해 역전 수를 센다. 보조 배열은 O(n) 공간을 쓴다.
+
 - 시간 n log n · 공간 ez 힙 정렬 1
 - 선행 [이진 힙](#binary_heap) · 필요 기능 배열, 비교
-- BOJ [2750](https://www.acmicpc.net/problem/2750) · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/algorithm.ez) · 검사 기록 · 측정 —
+- BOJ [2750](https://www.acmicpc.net/problem/2750) [1920](https://www.acmicpc.net/problem/1920) [1517](https://www.acmicpc.net/problem/1517) · 직접 구현 [직접](../solutions/boj/1517/manual.ez) · 제공 기능 [ez 모듈](../stdlib/algorithm.ez) [예제](../solutions/boj/1920/library.ez) · 검사 [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json) · 측정 —
 
 <a id="lower_bound"></a>
 
@@ -259,9 +330,11 @@
 
 키보다 작지 않은 첫 원소의 경계를 찾는다. 같은 비교 규칙으로 정렬된 구간에서만 쓴다.
 
+직접 구현 범위 · 정렬된 LIS 끝값 중 현재 값 이상인 첫 위치를 찾는다. 해당 원소가 없으면 사용한 길이가 반환 위치다.
+
 - 시간 log n · 공간 1
 - 선행 [파라메트릭 서치](#parametric_search) · 필요 기능 배열, 비교
-- BOJ [1920](https://www.acmicpc.net/problem/1920) · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/algorithm.ez) · 검사 기록 · 측정 —
+- BOJ [1920](https://www.acmicpc.net/problem/1920) [11053](https://www.acmicpc.net/problem/11053) · 직접 구현 [직접](../solutions/boj/11053/manual.ez) · 제공 기능 [ez 모듈](../stdlib/algorithm.ez) [예제](../solutions/boj/1920/library.ez) · 검사 [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json) · 측정 —
 
 <a id="upper_bound"></a>
 
@@ -271,7 +344,7 @@
 
 - 시간 log n · 공간 1
 - 선행 [파라메트릭 서치](#parametric_search) · 필요 기능 배열, 비교
-- BOJ [10816](https://www.acmicpc.net/problem/10816) · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/algorithm.ez) · 검사 — · 측정 —
+- BOJ [10816](https://www.acmicpc.net/problem/10816) · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/algorithm.ez) [예제](../solutions/boj/10816/library.ez) · 검사 [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json) · 측정 —
 
 <a id="prefix_sum"></a>
 
@@ -281,7 +354,7 @@
 
 - 시간 구축 n, 질의 1 · 공간 n
 - 선행 없음 · 필요 기능 배열, 비교
-- BOJ [11659](https://www.acmicpc.net/problem/11659) · 직접 구현 [직접](../examples/prefix.ez) · 제공 기능 — · 검사 기록 · 측정 —
+- BOJ [11659](https://www.acmicpc.net/problem/11659) · 직접 구현 [직접](../solutions/boj/11659/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json) · 측정 —
 
 <a id="reverse"></a>
 
@@ -289,9 +362,11 @@
 
 양 끝의 원소를 교환하며 안으로 좁힌다. 빈 배열·홀수 길이·음수 하한에서도 범위를 벗어나면 안 된다.
 
+직접 구현 범위 · 닫힌 구간의 양 끝 원소를 교환하며 뒤집는다. 길이가 1이면 교환하지 않는다.
+
 - 시간 n · 공간 1
 - 선행 없음 · 필요 기능 배열, 가변인자
-- BOJ 미정 · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/algorithm.ez) · 검사 — · 측정 —
+- BOJ [10811](https://www.acmicpc.net/problem/10811) · 직접 구현 [직접](../solutions/boj/10811/manual.ez) · 제공 기능 [ez 모듈](../stdlib/algorithm.ez) · 검사 [GCC](../benchmarks/results/ps-bronze-gcc.json) · [Clang](../benchmarks/results/ps-bronze-clang.json) · 측정 —
 
 <a id="ez-math"></a>
 
@@ -305,7 +380,7 @@
 
 - 시간 1 · 공간 1
 - 선행 없음 · 필요 기능 정수, 넓은곱
-- BOJ [10430](https://www.acmicpc.net/problem/10430) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [10430](https://www.acmicpc.net/problem/10430) · 직접 구현 — · 제공 기능 [ez 모듈](../stdlib/math.ez) · 검사 [검사](../tests/test_dp_math.py) · 측정 —
 
 <a id="mod_pow"></a>
 
@@ -313,9 +388,11 @@
 
 양의 법에 대해 지수의 비트별 제곱을 누적한다. e는 음이 아닌 지수다. 법 1과 지수 0을 동시에 시험한다.
 
+직접 구현 범위 · 양의 밑·지수·법을 받는 문제의 범위에서 각 곱을 64비트로 계산한다.
+
 - 시간 log(e+1) · 공간 1
 - 선행 [나머지 정규화](#mod_normalize) · 필요 기능 정수, 넓은곱
-- BOJ [1629](https://www.acmicpc.net/problem/1629) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [1629](https://www.acmicpc.net/problem/1629) · 직접 구현 [직접](../solutions/boj/1629/manual.ez) · 제공 기능 [ez 모듈](../stdlib/math.ez) · 검사 [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json) · 측정 —
 
 <a id="mod_field"></a>
 
@@ -335,7 +412,7 @@
 
 - 시간 n+log p, 질의 1 · 공간 n
 - 선행 [소수 법 원소와 사칙연산](#mod_field) · 필요 기능 배열, 넓은곱
-- BOJ [11401](https://www.acmicpc.net/problem/11401) [13977](https://www.acmicpc.net/problem/13977) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [11401](https://www.acmicpc.net/problem/11401) [13977](https://www.acmicpc.net/problem/13977) · 직접 구현 [직접](../solutions/boj/13977/manual.ez) · 제공 기능 [일부 ez 모듈](../stdlib/math.ez) [예제](../solutions/boj/11401/library.ez) · 검사 [GCC](../benchmarks/results/ps-platinum_c-gcc.json) · [Clang](../benchmarks/results/ps-platinum_c-clang.json) · 측정 —
 
 <a id="lucas"></a>
 
@@ -425,7 +502,7 @@ C(2n,n)−C(2n,n+1)로 균형 괄호·순서 있는 완전 이진 트리·볼록
 
 - 시간 log(n+1) · 공간 1
 - 선행 [소수 법 원소와 사칙연산](#mod_field) · 필요 기능 정수, 넓은곱
-- BOJ [11444](https://www.acmicpc.net/problem/11444) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [11444](https://www.acmicpc.net/problem/11444) · 직접 구현 [직접](../solutions/boj/11444/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json) · 측정 —
 
 <a id="fibonacci_identities"></a>
 
@@ -493,9 +570,11 @@ C(2n,n)−C(2n,n+1)로 균형 괄호·순서 있는 완전 이진 트리·볼록
 
 약수에 대한 누계를 반전한다. 일·항등·단위원 함수 및 약수 개수·약수 합·φ의 관계를 이용한다. 1에서의 값과 합성곱 항등원을 구별한다.
 
+직접 구현 범위 · 제곱 인수의 포함·배제에 쓸 뫼비우스 값을 체로 구한다. 이진 탐색마다 제곱수의 배수 개수를 가중 합산한다.
+
 - 시간 표 계산 n log n · 공간 n
 - 선행 [선형 체와 최소 소인수·φ·μ 표](#linear_sieve) · 필요 기능 배열, 정수
-- BOJ 미정 · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [8464](https://www.acmicpc.net/problem/8464) · 직접 구현 [직접](../solutions/boj/8464/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-diamond_c-gcc.json) · [Clang](../benchmarks/results/ps-diamond_c-clang.json) · 측정 —
 
 <a id="coprime_pairs"></a>
 
@@ -553,9 +632,11 @@ C(2n,n)−C(2n,n+1)로 균형 괄호·순서 있는 완전 이진 트리·볼록
 
 주어진 약수 정보로 단일 n의 서로소 개수를 계산한다. 양의 n에 대해 중복을 제거한 소수 목록이 입력이다. 목록을 구하는 비용은 제외한다.
 
+직접 구현 범위 · 소인수를 직접 나눠 찾으며 각 소수에 한 번씩 φ 공식을 적용한다. 인수분해를 포함한 시간은 O(√n)이다.
+
 - 시간 주어진 서로 다른 소수 개수 k · 공간 1
 - 선행 없음 · 필요 기능 정수, 넓은곱
-- BOJ 미정 · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [11689](https://www.acmicpc.net/problem/11689) · 직접 구현 [직접](../solutions/boj/11689/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json) · 측정 —
 
 <a id="matrix_power"></a>
 
@@ -565,7 +646,7 @@ C(2n,n)−C(2n,n+1)로 균형 괄호·순서 있는 완전 이진 트리·볼록
 
 - 시간 n³ log(e+1)+n² · 공간 n²
 - 선행 [행렬과 행렬 곱](#matrix) · 필요 기능 다차원배열, 넓은곱
-- BOJ [10830](https://www.acmicpc.net/problem/10830) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [10830](https://www.acmicpc.net/problem/10830) · 직접 구현 [직접](../solutions/boj/10830/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-gold_b-gcc.json) · [Clang](../benchmarks/results/ps-gold_b-clang.json) · 측정 —
 
 <a id="gcd"></a>
 
@@ -575,7 +656,7 @@ C(2n,n)−C(2n,n+1)로 균형 괄호·순서 있는 완전 이진 트리·볼록
 
 - 시간 log U · 공간 1
 - 선행 없음 · 필요 기능 정수
-- BOJ [2609](https://www.acmicpc.net/problem/2609) · 직접 구현 — · 제공 기능 [내장](../compiler/runtime.hpp) [예제](../examples/gcd.ez) · 검사 기록 · 측정 —
+- BOJ [2609](https://www.acmicpc.net/problem/2609) · 직접 구현 — · 제공 기능 [내장](../compiler/runtime.hpp) [예제](../examples/gcd.ez) · 검사 [검사](../tests/test_compiler.py) · 측정 —
 
 <a id="factorial"></a>
 
@@ -585,7 +666,7 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 - 시간 n · 공간 재귀 n
 - 선행 없음 · 필요 기능 재귀, 정수
-- BOJ [10872](https://www.acmicpc.net/problem/10872) · 직접 구현 [직접](../examples/recursion.ez) · 제공 기능 — · 검사 기록 · 측정 —
+- BOJ [10872](https://www.acmicpc.net/problem/10872) · 직접 구현 [직접](../examples/recursion.ez) · 제공 기능 [일부 ez 모듈](../stdlib/math.ez) · 검사 [검사](../tests/test_dp_math.py) · 측정 —
 
 <a id="matrix"></a>
 
@@ -593,9 +674,11 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 행과 열의 대응 항을 곱해 누적한다. 내부 차원과 곱셈·누적 합의 범위를 검사한다.
 
+직접 구현 범위 · 정사각 행렬 곱을 세 겹 반복문으로 구현한다. 1000으로 나눈 나머지를 유지하며 거듭제곱 결과를 출력한다.
+
 - 시간 n×k와 k×m의 곱 nkm · 공간 결과 nm
 - 선행 없음 · 필요 기능 다차원배열, 정수
-- BOJ [2740](https://www.acmicpc.net/problem/2740) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [2740](https://www.acmicpc.net/problem/2740) [10830](https://www.acmicpc.net/problem/10830) · 직접 구현 [직접](../solutions/boj/10830/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-gold_b-gcc.json) · [Clang](../benchmarks/results/ps-gold_b-clang.json) · 측정 —
 
 <a id="ez-poly"></a>
 
@@ -607,9 +690,11 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 유한체의 단위근으로 계수와 표본을 상호 변환한다. 2의 거듭제곱 n이 p−1을 나눠야 한다. 역변환 정규화를 검사한다.
 
+직접 구현 범위 · 길이를 두 배 이상으로 채워 998244353 법에서 변환한다. 역순 수열과의 합성곱으로 원형 상관의 최댓값을 구한다.
+
 - 시간 n log n · 공간 제자리 1
 - 선행 [소수 법 원소와 사칙연산](#mod_field) · 필요 기능 배열, 모듈러정수
-- BOJ [11385](https://www.acmicpc.net/problem/11385) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [11385](https://www.acmicpc.net/problem/11385) [1067](https://www.acmicpc.net/problem/1067) · 직접 구현 [직접](../solutions/boj/1067/manual.ez) · 제공 기능 [ez 모듈](../stdlib/poly.ez) [예제](../solutions/boj/11385/library.ez) · 검사 [GCC](../benchmarks/results/ps-poly-gcc.json) · [Clang](../benchmarks/results/ps-poly-clang.json) · 측정 —
 
 <a id="poly_ntt"></a>
 
@@ -619,7 +704,7 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 - 시간 L log L · 공간 L
 - 선행 [정수론적 변환](#ntt) · 필요 기능 배열, 모듈러정수
-- BOJ [11385](https://www.acmicpc.net/problem/11385) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [11385](https://www.acmicpc.net/problem/11385) [1067](https://www.acmicpc.net/problem/1067) [10531](https://www.acmicpc.net/problem/10531) [17104](https://www.acmicpc.net/problem/17104) · 직접 구현 [직접](../solutions/boj/1067/manual.ez) · 제공 기능 [ez 모듈](../stdlib/poly.ez) [예제](../solutions/boj/17104/library.ez) · 검사 [GCC](../benchmarks/results/ps-poly-gcc.json) · [Clang](../benchmarks/results/ps-poly-clang.json) · 측정 —
 
 <a id="poly_garner"></a>
 
@@ -661,9 +746,11 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 좌표차, 제곱거리와 부호 있는 넓이로 방향을 판정한다. 빼기 전에 폭을 넓힌다. 모든 i64 좌표차의 곱이 i128에 들어가지는 않는다.
 
+직접 구현 범위 · 세 점의 좌표 차와 외적으로 CCW 부호를 구한다. 내적은 표준 모듈에서 별도로 검사한다.
+
 - 시간 1 · 공간 1
 - 선행 없음 · 필요 기능 점, 넓은곱
-- BOJ [11758](https://www.acmicpc.net/problem/11758) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [11758](https://www.acmicpc.net/problem/11758) · 직접 구현 [직접](../solutions/boj/11758/manual.ez) · 제공 기능 [ez 모듈](../stdlib/geometry.ez) · 검사 [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json) · 측정 —
 
 <a id="segment_int"></a>
 
@@ -673,7 +760,7 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 - 시간 1 · 공간 1
 - 선행 [정수 점·벡터·내적·외적·CCW](#point_int) · 필요 기능 점, 넓은곱
-- BOJ [17387](https://www.acmicpc.net/problem/17387) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [17387](https://www.acmicpc.net/problem/17387) · 직접 구현 [직접](../solutions/boj/17387/manual.ez) · 제공 기능 [ez 모듈](../stdlib/geometry.ez) · 검사 [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json) · 측정 —
 
 <a id="line_int"></a>
 
@@ -683,7 +770,7 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 - 시간 1 · 공간 1
 - 선행 [정수 점·벡터·내적·외적·CCW](#point_int) · 필요 기능 점, 넓은곱, 선택값
-- BOJ [20149](https://www.acmicpc.net/problem/20149) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [20149](https://www.acmicpc.net/problem/20149) · 직접 구현 [직접](../solutions/boj/20149/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json) · 측정 —
 
 <a id="angle_int"></a>
 
@@ -701,9 +788,11 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 정렬한 점을 두 방향으로 훑어 안쪽으로 꺾이는 점을 뺀다. 중복을 제거한다. 빈 집합과 공선 집합의 반환 규칙을 고정한다.
 
+직접 구현 범위 · 문제 좌표 범위에서 정렬 키를 만들고 양쪽 껍질을 직접 쌓는다. 공선인 중간 점은 빼고 꼭짓점 수를 출력한다.
+
 - 시간 n log n · 공간 n
 - 선행 [정수 점·벡터·내적·외적·CCW](#point_int), [비교 정렬](#sort) · 필요 기능 배열, 점, 넓은곱, 정렬
-- BOJ [1708](https://www.acmicpc.net/problem/1708) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [1708](https://www.acmicpc.net/problem/1708) · 직접 구현 [직접](../solutions/boj/1708/manual.ez) · 제공 기능 [ez 모듈](../stdlib/geometry.ez) [예제](../solutions/boj/1708/library.ez) · 검사 [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json) · 측정 —
 
 <a id="area_int"></a>
 
@@ -713,7 +802,7 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 - 시간 n · 공간 1
 - 선행 [정수 점·벡터·내적·외적·CCW](#point_int) · 필요 기능 점, 넓은곱
-- BOJ [2166](https://www.acmicpc.net/problem/2166) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [2166](https://www.acmicpc.net/problem/2166) · 직접 구현 [직접](../solutions/boj/2166/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json) · 측정 —
 
 <a id="pick"></a>
 
@@ -753,7 +842,7 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 - 시간 껍질 이후 n · 공간 1
 - 선행 [정수 볼록 껍질](#hull_int) · 필요 기능 점, 넓은곱
-- BOJ [10254](https://www.acmicpc.net/problem/10254) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [10254](https://www.acmicpc.net/problem/10254) · 직접 구현 [직접](../solutions/boj/10254/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json) · 측정 —
 
 <a id="point_real"></a>
 
@@ -855,9 +944,11 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 루트에 크기를 두고 작은 트리를 큰 트리에 붙인다. 경로를 줄이며 대표·크기·연결을 얻는다. 대표 번호는 최소 정점이 아니다. 자기 병합과 반복 병합에서 크기가 유지돼야 한다.
 
+직접 구현 범위 · 집합을 합치거나 같은 집합인지 판정한다. 음수 크기를 루트에 저장하고 경로를 절반씩 줄인다.
+
 - 시간 구축 n, 연산 상각 α(n) · 공간 n
 - 선행 없음 · 필요 기능 배열, 인덱스
-- BOJ [1717](https://www.acmicpc.net/problem/1717) · 직접 구현 — · 제공 기능 [내장](../compiler/ps_runtime.hpp) [예제](../examples/m4/dsu.ez) · 검사 기록 · 측정 기록
+- BOJ [1717](https://www.acmicpc.net/problem/1717) · 직접 구현 [직접](../solutions/boj/1717/manual.ez) · 제공 기능 [내장](../compiler/ps_runtime.hpp) [예제](../examples/m4/dsu.ez) · 검사 [GCC](../benchmarks/results/ps-gold_a-gcc.json) · [Clang](../benchmarks/results/ps-gold_a-clang.json) · 측정 [측정](../benchmarks/results/m4-paired-gcc.json)
 
 <a id="rollback_dsu"></a>
 
@@ -867,7 +958,7 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 - 시간 검색·합치기 log n, 성공 한 건 복구 1 · 공간 n
 - 선행 [DSU](#dsu), [스택](#stack) · 필요 기능 배열, 인덱스
-- BOJ [16911](https://www.acmicpc.net/problem/16911) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [16911](https://www.acmicpc.net/problem/16911) · 직접 구현 [직접](../solutions/boj/16911/library.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-diamond_a-gcc.json) · [Clang](../benchmarks/results/ps-diamond_a-clang.json) · 측정 —
 
 <a id="sparse_table"></a>
 
@@ -885,9 +976,11 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 최하위 비트에 따른 블록 합을 유지한다. 점 덧셈과 접두·구간 합을 처리한다. ez는 임의 하한과 반열린 구간을 사용한다. 논리 원소와 블록 합이 모두 표현 가능해야 한다.
 
+직접 구현 범위 · 차분에 두 번 점 갱신해 닫힌 구간에 더한다. 한 점의 값은 원래 값과 차분 접두 합의 합이다.
+
 - 시간 구축 n, 연산 log n · 공간 n
 - 선행 없음 · 필요 기능 배열, 인덱스
-- BOJ [2042](https://www.acmicpc.net/problem/2042) · 직접 구현 — · 제공 기능 [내장](../compiler/ps_runtime.hpp) [예제](../examples/m4/fenwick.ez) · 검사 기록 · 측정 기록
+- BOJ [2042](https://www.acmicpc.net/problem/2042) [16975](https://www.acmicpc.net/problem/16975) · 직접 구현 [직접](../solutions/boj/16975/manual.ez) · 제공 기능 [내장](../compiler/ps_runtime.hpp) [예제](../solutions/boj/16975/library.ez) · 검사 [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json) · 측정 [측정](../benchmarks/results/m4-paired-gcc.json)
 
 <a id="fenwick_kth"></a>
 
@@ -915,9 +1008,11 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 점 대입 뒤 조상을 갱신하고 왼쪽과 오른쪽 누계를 순서대로 결합한다. 결합법칙과 양쪽 항등원이 필요하다. 교환법칙은 요구하지 않는다. 빈 질의는 항등원이다.
 
+직접 구현 범위 · 점 대입과 닫힌 구간 합을 처리한다. 잎은 n부터 놓고 합은 64비트 모듈러 연산으로 유지한다.
+
 - 시간 구축 n, 연산 log n · 공간 n
 - 선행 없음 · 필요 기능 배열, 결합함수
-- BOJ [2042](https://www.acmicpc.net/problem/2042) [10868](https://www.acmicpc.net/problem/10868) · 직접 구현 — · 제공 기능 [내장](../compiler/ps_runtime.hpp) [예제](../examples/m4/segtree.ez) · 검사 기록 · 측정 기록
+- BOJ [2042](https://www.acmicpc.net/problem/2042) [10868](https://www.acmicpc.net/problem/10868) · 직접 구현 [직접](../solutions/boj/2042/manual.ez) · 제공 기능 [내장](../compiler/ps_runtime.hpp) [예제](../solutions/boj/2042/library.ez) · 검사 [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json) · 측정 [측정](../benchmarks/results/m4-paired-gcc.json)
 
 <a id="lazy_segment_tree"></a>
 
@@ -925,9 +1020,11 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 구간 전체의 갱신을 노드의 합과 대기 값에 반영한다. ez의 덧셈 구현은 태그를 제자리에 두고 겹치는 길이만큼 조회에 반영한다. 합은 길이×증분이다. 일반화하려면 이전 태그 뒤에 새 태그를 적용한다. 빈·음수·중첩 구간을 검사한다.
 
+직접 구현 범위 · 닫힌 구간 덧셈·합을 처리한다. 합과 대기 중인 증분은 64비트 순환 연산을 사용한다.
+
 - 시간 구축 n, 연산 log n · 공간 n
 - 선행 [반복형 세그먼트 트리](#segment_tree) · 필요 기능 배열, 가변인자, 재귀
-- BOJ [10999](https://www.acmicpc.net/problem/10999) [16975](https://www.acmicpc.net/problem/16975) · 직접 구현 [직접](../solutions/boj/10999/manual.ez) · 제공 기능 [일부 ez 모듈](../stdlib/ds.ez) [예제](../solutions/boj/10999/library.ez) · 검사 기록 · 측정 —
+- BOJ [10999](https://www.acmicpc.net/problem/10999) [16975](https://www.acmicpc.net/problem/16975) · 직접 구현 [직접](../solutions/boj/10999/manual.ez) · 제공 기능 [ez 모듈](../stdlib/ds.ez) [예제](../solutions/boj/10999/library.ez) · 검사 [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json) · 측정 [측정](../benchmarks/results/ps-interval-bench-gcc.json)
 
 <a id="merge_sort_tree"></a>
 
@@ -947,7 +1044,7 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 - 시간 상각 log² n · 공간 n
 - 선행 [지연 전파 세그먼트 트리](#lazy_segment_tree) · 필요 기능 값타입, 재귀, 가변인자
-- BOJ [17474](https://www.acmicpc.net/problem/17474) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [17474](https://www.acmicpc.net/problem/17474) · 직접 구현 [직접](../solutions/boj/17474/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-diamond_c-gcc.json) · [Clang](../benchmarks/results/ps-diamond_c-clang.json) · 측정 —
 
 <a id="persistent_segment_tree"></a>
 
@@ -955,9 +1052,11 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 갱신 경로만 복제해 버전별 루트에서 합을 얻고 두 버전의 빈도 차로 순위를 찾는다. 순위 탐색에는 차분 빈도가 음이 아니어야 한다. 이전 루트가 바뀌지 않는지 확인한다.
 
+직접 구현 범위 · 정점마다 빈도 트리의 루트를 보관한다. 양 끝점과 LCA, 그 부모의 네 버전으로 경로의 k번째 값을 찾는다.
+
 - 시간 갱신·질의 log U · 공간 q log U
 - 선행 [반복형 세그먼트 트리](#segment_tree) · 필요 기능 노드풀, 재귀, 가변인자
-- BOJ [7469](https://www.acmicpc.net/problem/7469) [16978](https://www.acmicpc.net/problem/16978) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [7469](https://www.acmicpc.net/problem/7469) [16978](https://www.acmicpc.net/problem/16978) [13517](https://www.acmicpc.net/problem/13517) · 직접 구현 [직접](../solutions/boj/13517/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-diamond_a-gcc.json) · [Clang](../benchmarks/results/ps-diamond_a-clang.json) · 측정 —
 
 <a id="li_chao"></a>
 
@@ -1005,9 +1104,11 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 상위 비트부터 분기하며 부분 개수로 삽입·삭제·XOR 극값·임계 미만 개수를 계산한다. w비트 값만 받는다. 빈 집합·중복·없는 원소 삭제·폭 이상의 시프트를 구분한다.
 
+직접 구현 범위 · 삽입·삭제와 XOR 최댓값을 처리한다. 임계값 미만 개수는 포함하지 않는다.
+
 - 시간 연산 w · 공간 최대 qw
 - 선행 없음 · 필요 기능 노드풀, 비트
-- BOJ [16903](https://www.acmicpc.net/problem/16903) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [16903](https://www.acmicpc.net/problem/16903) · 직접 구현 [직접](../solutions/boj/16903/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-platinum_c-gcc.json) · [Clang](../benchmarks/results/ps-platinum_c-clang.json) · 측정 —
 
 <a id="mo"></a>
 
@@ -1017,7 +1118,7 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 - 시간 q log q+n²/B+qB · 공간 q+상태
 - 선행 [비교 정렬](#sort) · 필요 기능 배열, 비교, 가변인자
-- BOJ [13547](https://www.acmicpc.net/problem/13547) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [13547](https://www.acmicpc.net/problem/13547) [13548](https://www.acmicpc.net/problem/13548) · 직접 구현 [직접](../solutions/boj/13548/library.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-platinum_c-gcc.json) · [Clang](../benchmarks/results/ps-platinum_c-clang.json) · 측정 —
 
 <a id="sqrt_decomposition"></a>
 
@@ -1037,7 +1138,7 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 - 시간 T+m log T log n · 공간 n+T+m log T
 - 선행 [롤백 DSU](#rollback_dsu), [반복형 세그먼트 트리](#segment_tree) · 필요 기능 중첩배열, 재귀
-- BOJ [16911](https://www.acmicpc.net/problem/16911) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [16911](https://www.acmicpc.net/problem/16911) · 직접 구현 [직접](../solutions/boj/16911/library.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-diamond_a-gcc.json) · [Clang](../benchmarks/results/ps-diamond_a-clang.json) · 측정 —
 
 <a id="cdq"></a>
 
@@ -1055,9 +1156,11 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 차분과 인덱스 가중 차분의 접두 합 두 개로 구간 덧셈과 구간 합을 처리한다. 한 칸 뒤의 취소 갱신은 배열 밖이면 생략한다. 가중 곱 범위에 주의한다.
 
+직접 구현 범위 · 차분과 가중 차분, 큰 값을 낮은 부분과 높은 부분으로 나누는 처리를 직접 작성한다. 단일 트리 연산은 내장 Fenwick을 사용한다.
+
 - 시간 구축 n, 연산 log n · 공간 n
 - 선행 [Fenwick Tree](#fenwick) · 필요 기능 배열, 정수
-- BOJ [10999](https://www.acmicpc.net/problem/10999) · 직접 구현 [직접](../solutions/boj/10999/fenwick.ez) · 제공 기능 — · 검사 기록 · 측정 —
+- BOJ [10999](https://www.acmicpc.net/problem/10999) · 직접 구현 [직접](../solutions/boj/10999/fenwick.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json) · 측정 [측정](../benchmarks/results/ps-interval-bench-gcc.json)
 
 <a id="lazy_flip"></a>
 
@@ -1067,7 +1170,7 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 - 시간 연산 log n · 공간 n
 - 선행 [지연 전파 세그먼트 트리](#lazy_segment_tree) · 필요 기능 배열, 정수
-- BOJ [1395](https://www.acmicpc.net/problem/1395) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [1395](https://www.acmicpc.net/problem/1395) · 직접 구현 [직접](../solutions/boj/1395/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json) · 측정 —
 
 <a id="lazy_xor"></a>
 
@@ -1077,7 +1180,7 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 - 시간 연산 log n · 공간 n
 - 선행 [지연 전파 세그먼트 트리](#lazy_segment_tree) · 필요 기능 배열, 비트
-- BOJ [12844](https://www.acmicpc.net/problem/12844) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [12844](https://www.acmicpc.net/problem/12844) · 직접 구현 [직접](../solutions/boj/12844/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json) · 측정 —
 
 <a id="lazy_affine"></a>
 
@@ -1087,7 +1190,7 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 - 시간 연산 log n · 공간 n
 - 선행 [지연 전파 세그먼트 트리](#lazy_segment_tree) · 필요 기능 배열, 넓은곱
-- BOJ [13925](https://www.acmicpc.net/problem/13925) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [13925](https://www.acmicpc.net/problem/13925) · 직접 구현 [직접](../solutions/boj/13925/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json) · 측정 —
 
 <a id="ez-graph"></a>
 
@@ -1099,9 +1202,11 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 차수의 접두 합으로 이웃을 연속 배치하고 정점과 원래 간선 번호를 함께 보관한다. 방향 그래프는 한 번, 무방향은 양방향으로 넣는다. 가중치는 간선 번호로 읽는다.
 
+직접 구현 범위 · 한쪽 정점별 구간 시작점과 연속된 목적지 배열을 만든다. 문제의 차수 상한을 이용해 목적지 공간을 미리 잡는다.
+
 - 시간 구축 n+m, 열거 차수 · 공간 n+m
 - 선행 없음 · 필요 기능 구조체, 배열, 뷰
-- BOJ [24444](https://www.acmicpc.net/problem/24444) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [24444](https://www.acmicpc.net/problem/24444) [2188](https://www.acmicpc.net/problem/2188) · 직접 구현 [직접](../solutions/boj/2188/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-platinum_a-gcc.json) · [Clang](../benchmarks/results/ps-platinum_a-clang.json) · 측정 —
 
 <a id="bfs"></a>
 
@@ -1109,9 +1214,11 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 거리 0인 시작점부터 큐로 처음 도달한 정점마다 간선 수를 배정한다. 모든 변의 비용이 같다. 미도달과 시작점 거리를 구분한다.
 
+직접 구현 범위 · 격자에서 한 칸씩 이동한 최단 경로의 칸 수를 출력한다. 시작 칸의 거리는 1이다.
+
 - 시간 n+m · 공간 n
 - 선행 [압축 인접 배열 CSR](#csr), [큐](#queue) · 필요 기능 배열, 간선ID
-- BOJ [24444](https://www.acmicpc.net/problem/24444) [2178](https://www.acmicpc.net/problem/2178) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [24444](https://www.acmicpc.net/problem/24444) [2178](https://www.acmicpc.net/problem/2178) · 직접 구현 [직접](../solutions/boj/2178/manual.ez) · 제공 기능 [ez 모듈](../stdlib/graph.ez) · 검사 [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json) · 측정 —
 
 <a id="bfs01"></a>
 
@@ -1129,9 +1236,11 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 가장 짧은 잠정 거리를 꺼내 낡은 후보를 버리고 나가는 간선을 완화한다. 음수 가중치를 거부한다. 미도달과 거리 합 오버플로를 분리한다.
 
+직접 구현 범위 · 음수 가중치가 없는 유향 그래프에서 인접 리스트와 최소 힙을 직접 관리한다. 미도달 정점은 INF로 출력한다.
+
 - 시간 n+m log(m+1) · 공간 n+m
 - 선행 [압축 인접 배열 CSR](#csr), [우선순위 큐](#priority_queue) · 필요 기능 튜플, 배열, 비교
-- BOJ [1753](https://www.acmicpc.net/problem/1753) [1916](https://www.acmicpc.net/problem/1916) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [1753](https://www.acmicpc.net/problem/1753) [1916](https://www.acmicpc.net/problem/1916) · 직접 구현 [직접](../solutions/boj/1753/manual.ez) · 제공 기능 [ez 모듈](../stdlib/graph.ez) [예제](../solutions/boj/1753/library.ez) · 검사 [GCC](../benchmarks/results/ps-gold_a-gcc.json) · [Clang](../benchmarks/results/ps-gold_a-clang.json) · 측정 —
 
 <a id="bellman_ford"></a>
 
@@ -1139,9 +1248,11 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 도달한 정점의 간선을 여러 번 완화하고 n번째 변화로 음의 순환을 판정한다. 인접 배열을 매회 모두 순회하는 비용이다. 출발점에서 못 가는 순환은 제외한다.
 
+직접 구현 범위 · 1번 정점에서 출발해 도달 가능한 간선만 완화한다. 마지막 회차의 변화로 도달 가능한 음수 순환을 판정한다.
+
 - 시간 n(n+m) · 공간 n
 - 선행 [압축 인접 배열 CSR](#csr) · 필요 기능 배열, 간선ID
-- BOJ [11657](https://www.acmicpc.net/problem/11657) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [11657](https://www.acmicpc.net/problem/11657) · 직접 구현 [직접](../solutions/boj/11657/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json) · 측정 —
 
 <a id="floyd_warshall"></a>
 
@@ -1149,9 +1260,11 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 허용할 경유지를 하나씩 추가하며 모든 쌍의 거리를 줄인다. 대각선 0과 평행 간선 최솟값으로 시작한다. 무한대 덧셈을 피하고 음수 대각선을 검사한다.
 
+직접 구현 범위 · 양수 요금의 평행 간선을 최솟값으로 합쳐 도시 쌍별 최저 비용을 구한다. 결측 거리의 표식 두 개도 더할 수 있다.
+
 - 시간 n³ · 공간 n²
 - 선행 없음 · 필요 기능 다차원배열, 정수
-- BOJ [11404](https://www.acmicpc.net/problem/11404) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [11404](https://www.acmicpc.net/problem/11404) · 직접 구현 [직접](../solutions/boj/11404/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json) · 측정 —
 
 <a id="topological_sort"></a>
 
@@ -1161,7 +1274,7 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 - 시간 n+m · 공간 n
 - 선행 [압축 인접 배열 CSR](#csr), [큐](#queue) · 필요 기능 배열, 간선ID
-- BOJ [2252](https://www.acmicpc.net/problem/2252) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [2252](https://www.acmicpc.net/problem/2252) · 직접 구현 [직접](../solutions/boj/2252/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-gold_b-gcc.json) · [Clang](../benchmarks/results/ps-gold_b-clang.json) · 측정 —
 
 <a id="kruskal"></a>
 
@@ -1169,9 +1282,11 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 가중치 순으로 서로 다른 성분을 잇는 간선의 번호를 고른다. 무방향 그래프다. n−1개 미만이면 최소 신장 숲이다. 같은 비용의 해가 여럿일 수 있다.
 
+직접 구현 범위 · 가중치와 간선 번호를 정수로 묶어 정렬한다. 경로 단축과 크기 병합으로 신장 트리 비용을 구한다.
+
 - 시간 n+m log(m+1) · 공간 n+m
 - 선행 [DSU](#dsu), [비교 정렬](#sort) · 필요 기능 배열, 간선ID
-- BOJ [1197](https://www.acmicpc.net/problem/1197) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [1197](https://www.acmicpc.net/problem/1197) · 직접 구현 [직접](../solutions/boj/1197/library.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-gold_a-gcc.json) · [Clang](../benchmarks/results/ps-gold_a-clang.json) · 측정 —
 
 <a id="prim"></a>
 
@@ -1189,9 +1304,11 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 반복형 DFS에서 방문 순서와 아직 닫히지 않은 정점의 도달 번호로 성분을 만든다. 완료된 성분으로 향한 간선은 무시한다. 성분 번호 방향은 구현 의존적이다.
 
+직접 구현 범위 · 발견 시각과 열린 정점으로의 최소 번호를 관리한다. 각 성분의 정점과 성분 목록을 오름차순으로 출력한다.
+
 - 시간 n+m · 공간 n
 - 선행 [압축 인접 배열 CSR](#csr), [스택](#stack) · 필요 기능 배열, 간선ID
-- BOJ [2150](https://www.acmicpc.net/problem/2150) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [2150](https://www.acmicpc.net/problem/2150) · 직접 구현 [직접](../examples/manual/tarjan.ez) · 제공 기능 — · 검사 [검사](../tests/boj/platinum_a.py) · 측정 —
 
 <a id="two_sat"></a>
 
@@ -1199,9 +1316,11 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 두 리터럴의 절을 함의 간선으로 만들고 강연결 성분에서 진리값을 꺼낸다. 변수와 부정이 같은 성분이면 해가 없다. 반환한 배정으로 모든 절을 다시 검사한다.
 
+직접 구현 범위 · 함의 그래프에서 강연결 성분을 코사라주로 구한다. 성분 순서로 만족하는 변수 배정 한 개를 복원한다.
+
 - 시간 n+m · 공간 n+m
 - 선행 [타잔 강연결 성분](#scc) · 필요 기능 배열, 간선ID
-- BOJ [11281](https://www.acmicpc.net/problem/11281) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [11281](https://www.acmicpc.net/problem/11281) · 직접 구현 [직접](../solutions/boj/11281/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-platinum_a-gcc.json) · [Clang](../benchmarks/results/ps-platinum_a-clang.json) · 측정 —
 
 <a id="articulation"></a>
 
@@ -1211,7 +1330,7 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 - 시간 n+m · 공간 n
 - 선행 [압축 인접 배열 CSR](#csr), [깊이 우선 탐색](#dfs) · 필요 기능 배열, 간선ID
-- BOJ [11266](https://www.acmicpc.net/problem/11266) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [11266](https://www.acmicpc.net/problem/11266) · 직접 구현 [직접](../solutions/boj/11266/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-platinum_a-gcc.json) · [Clang](../benchmarks/results/ps-platinum_a-clang.json) · 측정 —
 
 <a id="bridge"></a>
 
@@ -1221,7 +1340,7 @@ n부터 1까지 곱한다. 0! = 1이며 예제의 i64 범위는 n≤20이다.
 
 - 시간 n+m · 공간 n
 - 선행 [압축 인접 배열 CSR](#csr), [깊이 우선 탐색](#dfs) · 필요 기능 배열, 간선ID
-- BOJ [11400](https://www.acmicpc.net/problem/11400) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [11400](https://www.acmicpc.net/problem/11400) · 직접 구현 [직접](../solutions/boj/11400/library.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-platinum_a-gcc.json) · [Clang](../benchmarks/results/ps-platinum_a-clang.json) · 측정 —
 
 <a id="bcc"></a>
 
@@ -1239,9 +1358,11 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 
 가장 최근 정점의 미방문 이웃으로 깊어지며 선행·종료 순서를 얻는다. 재귀와 순서가 같아야 하면 프레임에 다음 간선 위치도 보존한다.
 
+직접 구현 범위 · 인접 행렬에서 방문 순서를 출력한다. 다음 이웃 위치를 보관하고 작은 번호부터 살핀다. 행렬 비용은 O(n²)다.
+
 - 시간 n+m · 공간 n
 - 선행 [압축 인접 배열 CSR](#csr), [스택](#stack) · 필요 기능 배열, 방문표시
-- BOJ [24479](https://www.acmicpc.net/problem/24479) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [24479](https://www.acmicpc.net/problem/24479) [1260](https://www.acmicpc.net/problem/1260) · 직접 구현 [직접](../solutions/boj/1260/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json) · 측정 —
 
 <a id="ez-flow"></a>
 
@@ -1255,7 +1376,7 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 
 - 시간 L(m+R) · 공간 L+R
 - 선행 [압축 인접 배열 CSR](#csr), [깊이 우선 탐색](#dfs) · 필요 기능 배열, 가변인자
-- BOJ [2188](https://www.acmicpc.net/problem/2188) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [2188](https://www.acmicpc.net/problem/2188) · 직접 구현 [직접](../solutions/boj/2188/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-platinum_a-gcc.json) · [Clang](../benchmarks/results/ps-platinum_a-clang.json) · 측정 —
 
 <a id="konig"></a>
 
@@ -1305,7 +1426,7 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 
 - 시간 nm² · 공간 n+m
 - 선행 [큐](#queue) · 필요 기능 배열, 가변인자
-- BOJ [6086](https://www.acmicpc.net/problem/6086) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [6086](https://www.acmicpc.net/problem/6086) · 직접 구현 [직접](../solutions/boj/6086/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-gold_b-gcc.json) · [Clang](../benchmarks/results/ps-gold_b-clang.json) · 측정 —
 
 <a id="dinic"></a>
 
@@ -1313,9 +1434,11 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 
 층별 잔여 그래프에서 간선 포인터를 전진시키며 차단 유량을 만든다. 서로 다른 원천과 싱크를 쓴다. 경로 깊이와 총량 범위에 유의한다.
 
+직접 구현 범위 · 정점 1에서 2까지 간선을 공유하지 않는 경로의 최대 개수를 구한다. 단위 용량의 잔여 행렬은 O(n²) 공간을 쓴다.
+
 - 시간 n²m · 공간 n+m
 - 선행 [큐](#queue) · 필요 기능 재귀, 배열, 가변인자
-- BOJ [6086](https://www.acmicpc.net/problem/6086) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [6086](https://www.acmicpc.net/problem/6086) [17412](https://www.acmicpc.net/problem/17412) · 직접 구현 [직접](../solutions/boj/17412/manual.ez) · 제공 기능 [ez 모듈](../stdlib/flow.ez) [예제](../solutions/boj/17412/library.ez) · 검사 [GCC](../benchmarks/results/ps-platinum_a-gcc.json) · [Clang](../benchmarks/results/ps-platinum_a-clang.json) · 측정 —
 
 <a id="minimum_cut"></a>
 
@@ -1377,9 +1500,11 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 
 부모·자식·간선 순서를 저장해 깊이를 얻고 역순 누적으로 부분 크기를 구한다. 단일 연결 무사이클 트리다. 루트의 부모와 크기 1인 트리를 분리한다.
 
+직접 구현 범위 · BFS로 부모와 방문 순서를 정하고 부분 트리 크기를 구한다. 깊이 표는 만들지 않는다.
+
 - 시간 n · 공간 n
 - 선행 [압축 인접 배열 CSR](#csr), [큐](#queue) · 필요 기능 배열, 간선ID
-- BOJ [11725](https://www.acmicpc.net/problem/11725) [15681](https://www.acmicpc.net/problem/15681) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [11725](https://www.acmicpc.net/problem/11725) [15681](https://www.acmicpc.net/problem/15681) · 직접 구현 [직접](../solutions/boj/15681/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json) · 측정 —
 
 <a id="tree_dfs"></a>
 
@@ -1387,9 +1512,11 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 
 부모를 제외한 이웃을 스택에 넣어 부분 트리가 연속인 방문열을 얻는다. 트리 전용이다. 일반 그래프에서 부모만 건너뛰면 재방문한다.
 
+직접 구현 범위 · 부모를 제외하고 명시적 스택으로 순회해 각 정점의 부모를 출력한다.
+
 - 시간 n · 공간 n
 - 선행 [압축 인접 배열 CSR](#csr), [스택](#stack) · 필요 기능 배열, 간선ID
-- BOJ [15681](https://www.acmicpc.net/problem/15681) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [15681](https://www.acmicpc.net/problem/15681) [11725](https://www.acmicpc.net/problem/11725) · 직접 구현 [직접](../solutions/boj/11725/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json) · 측정 —
 
 <a id="tree_dp"></a>
 
@@ -1397,9 +1524,11 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 
 자식부터 정해지는 값을 방문 역순으로 부모에 합친다. 루트 초기화, 잎의 기본값, 자식 병합의 실제 비용을 명시한다.
 
+직접 구현 범위 · 양수 가중치 트리의 독립 집합 최대 합을 구한다. 부모의 선택 여부에 따라 자식의 두 상태를 병합한다.
+
 - 시간 정점·간선당 상수면 n · 공간 n
 - 선행 [루트 트리 BFS와 부모·깊이·부분 크기](#tree_bfs) · 필요 기능 배열, 간선ID
-- BOJ [1949](https://www.acmicpc.net/problem/1949) [2533](https://www.acmicpc.net/problem/2533) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [1949](https://www.acmicpc.net/problem/1949) [2533](https://www.acmicpc.net/problem/2533) · 직접 구현 [직접](../solutions/boj/1949/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-gold_a-gcc.json) · [Clang](../benchmarks/results/ps-gold_a-clang.json) · 측정 —
 
 <a id="small_to_large"></a>
 
@@ -1417,9 +1546,11 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 
 거듭제곱 거리 조상으로 깊이를 맞추고 두 정점을 함께 올려 조상과 간선 거리를 찾는다. 루트를 넘는 요청은 부재다. 가중 거리에는 루트 누적 비용이 추가로 필요하다.
 
+직접 구현 범위 · 1번 루트의 깊이·조상 표를 구성하고 질의마다 두 정점의 가장 가까운 공통 조상을 출력한다.
+
 - 시간 구축 n log n, 질의 log n · 공간 n log n
 - 선행 [루트 트리 BFS와 부모·깊이·부분 크기](#tree_bfs) · 필요 기능 다차원배열, 비트
-- BOJ [11438](https://www.acmicpc.net/problem/11438) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [11438](https://www.acmicpc.net/problem/11438) · 직접 구현 [직접](../solutions/boj/11438/manual.ez) · 제공 기능 [ez 모듈](../stdlib/tree.ez) [예제](../solutions/boj/11438/library.ez) · 검사 [GCC](../benchmarks/results/ps-platinum_a-gcc.json) · [Clang](../benchmarks/results/ps-platinum_a-clang.json) · 측정 —
 
 <a id="euler_tree"></a>
 
@@ -1429,7 +1560,7 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 
 - 시간 n · 공간 n
 - 선행 [트리 DFS 전위 순회](#tree_dfs) · 필요 기능 배열, 간선ID
-- BOJ [14268](https://www.acmicpc.net/problem/14268) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [14268](https://www.acmicpc.net/problem/14268) [17429](https://www.acmicpc.net/problem/17429) · 직접 구현 [직접](../solutions/boj/17429/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-diamond_a-gcc.json) · [Clang](../benchmarks/results/ps-diamond_a-clang.json) · 측정 —
 
 <a id="hld"></a>
 
@@ -1437,9 +1568,11 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 
 큰 자식을 같은 사슬에 넣고 경로를 여러 구간으로 분해한다. 간선은 깊은 정점에 둔다. 간선 질의에서는 최소 공통 조상을 제외한다. 비가환 연산은 경로 방향을 보존한다.
 
+직접 구현 범위 · 간선 값을 더 깊은 정점에 붙여 갱신한다. 경로 최댓값을 찾을 때 공통 조상의 자리는 뺀다.
+
 - 시간 구축 n, 경로 분해 log n, 구간 질의 합계 log² n · 공간 n
 - 선행 [루트 트리 BFS와 부모·깊이·부분 크기](#tree_bfs), [반복형 세그먼트 트리](#segment_tree) · 필요 기능 배열, 간선ID
-- BOJ [13510](https://www.acmicpc.net/problem/13510) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [13510](https://www.acmicpc.net/problem/13510) · 직접 구현 [직접](../solutions/boj/13510/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-platinum_a-gcc.json) · [Clang](../benchmarks/results/ps-platinum_a-clang.json) · 측정 —
 
 <a id="centroid"></a>
 
@@ -1447,9 +1580,11 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 
 제거 후 남는 최대 성분이 절반 이하인 정점을 선택해 성분마다 반복한다. 이미 제거한 노드는 크기에 넣지 않는다. 각 하위 성분의 크기를 다시 산출한다.
 
+직접 구현 범위 · 센트로이드 조상과 거리 표를 추가해 색을 바꿀 때 가장 가까운 흰 정점까지 질의한다. 추가 공간은 O(n log n)이다.
+
 - 시간 n log n · 공간 n
 - 선행 [압축 인접 배열 CSR](#csr) · 필요 기능 배열, 간선ID
-- BOJ [13514](https://www.acmicpc.net/problem/13514) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [13514](https://www.acmicpc.net/problem/13514) · 직접 구현 [직접](../solutions/boj/13514/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-diamond_a-gcc.json) · [Clang](../benchmarks/results/ps-diamond_a-clang.json) · 측정 —
 
 <a id="tree_center"></a>
 
@@ -1521,9 +1656,11 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 
 선택 집합과 마지막 원소로 상태를 만들거나 포함된 집합들을 열거한다. 빈 부분집합을 포함할지 명시한다. 시프트 폭과 상태 수의 곱을 검사한다.
 
+직접 구현 범위 · 방문 집합과 마지막 도시를 상태로 사용하는 순회 DP다. 부분마스크 전체 순회는 사용하지 않는다.
+
 - 시간 끝점 전이 n²2ⁿ, 모든 부분마스크 쌍 3ⁿ · 공간 n2ⁿ
 - 선행 없음 · 필요 기능 배열, 비트
-- BOJ [2098](https://www.acmicpc.net/problem/2098) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [2098](https://www.acmicpc.net/problem/2098) · 직접 구현 [직접](../solutions/boj/2098/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-gold_a-gcc.json) · [Clang](../benchmarks/results/ps-gold_a-clang.json) · 측정 —
 
 <a id="lis"></a>
 
@@ -1531,9 +1668,11 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 
 길이별 가장 작은 끝값을 이진 탐색으로 교체하고 최대 길이를 얻는다. 같은 값은 길이를 늘리지 않는다. 비감소 버전은 첫 초과 위치를 쓴다.
 
+직접 구현 범위 · 같은 값에서 길이를 늘리지 않는 이진 탐색을 작성한다. 길이와 실제 증가 부분 수열 한 개를 출력한다.
+
 - 시간 n log n · 공간 n
 - 선행 [첫 이상 위치](#lower_bound) · 필요 기능 배열, 반복
-- BOJ [12015](https://www.acmicpc.net/problem/12015) · 직접 구현 — · 제공 기능 [DP 전략](../compiler/dp.hpp) [예제](../examples/m8/lis.ez) · 검사 기록 · 측정 기록
+- BOJ [12015](https://www.acmicpc.net/problem/12015) [14003](https://www.acmicpc.net/problem/14003) · 직접 구현 [직접](../solutions/boj/14003/manual.ez) · 제공 기능 [ez 모듈](../stdlib/dp.ez) [예제](../solutions/boj/12015/library.ez) · 검사 [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json) · 측정 [측정](../benchmarks/results/m8-gcc.json)
 
 <a id="lis_restore"></a>
 
@@ -1543,7 +1682,7 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 
 - 시간 n log n · 공간 n
 - 선행 [엄격 증가 LIS 길이](#lis) · 필요 기능 배열, 반복
-- BOJ [14003](https://www.acmicpc.net/problem/14003) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [14003](https://www.acmicpc.net/problem/14003) · 직접 구현 [직접](../solutions/boj/14003/manual.ez) · 제공 기능 [ez 모듈](../stdlib/dp.ez) · 검사 [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json) · 측정 —
 
 <a id="lcs"></a>
 
@@ -1553,7 +1692,7 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 
 - 시간 nm · 공간 nm
 - 선행 없음 · 필요 기능 문자열, 다차원배열
-- BOJ [9252](https://www.acmicpc.net/problem/9252) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [9252](https://www.acmicpc.net/problem/9252) [9251](https://www.acmicpc.net/problem/9251) · 직접 구현 [직접](../solutions/boj/9252/manual.ez) · 제공 기능 [일부 ez 모듈](../stdlib/dp.ez) [예제](../solutions/boj/9251/library.ez) · 검사 [GCC](../benchmarks/results/ps-gold_b-gcc.json) · [Clang](../benchmarks/results/ps-gold_b-clang.json) · 측정 —
 
 <a id="cht"></a>
 
@@ -1561,9 +1700,11 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 
 더는 최솟값을 낼 수 없는 중간 직선을 빼고 x별 최적 직선을 이진 탐색한다. 기울기 감소 순서다. 같은 기울기는 더 싼 절편만 남긴다. 차와 곱을 모두 넓혀 계산한다.
 
+직접 구현 범위 · 기울기가 엄격하게 감소하고 질의 좌표가 증가한다. 정수 교체 지점과 앞쪽 포인터로 최종 비용을 구한다.
+
 - 시간 삽입 상각 1, 질의 log n · 공간 n
 - 선행 [파라메트릭 서치](#parametric_search) · 필요 기능 배열, 넓은곱
-- BOJ [13263](https://www.acmicpc.net/problem/13263) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [13263](https://www.acmicpc.net/problem/13263) · 직접 구현 [직접](../solutions/boj/13263/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-platinum_c-gcc.json) · [Clang](../benchmarks/results/ps-platinum_c-clang.json) · 측정 —
 
 <a id="knuth"></a>
 
@@ -1573,7 +1714,7 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 
 - 시간 n² · 공간 n²
 - 선행 없음 · 필요 기능 다차원배열, 비용함수
-- BOJ [11066](https://www.acmicpc.net/problem/11066) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [11066](https://www.acmicpc.net/problem/11066) · 직접 구현 [직접](../solutions/boj/11066/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json) · 측정 —
 
 <a id="sos"></a>
 
@@ -1621,9 +1762,11 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 
 물건마다 용량 W에서 거꾸로 내려가며 가능한 최대 가치를 갱신한다. 오름차순으로 덮으면 같은 물건을 다시 쓸 수 있다. 무게 0을 확인한다.
 
+직접 구현 범위 · 각 물건의 무게와 가치를 읽고 용량을 역순으로 순회해 하나씩만 사용한 최대 가치를 구한다.
+
 - 시간 nW · 공간 W
 - 선행 없음 · 필요 기능 배열, 반복
-- BOJ [12865](https://www.acmicpc.net/problem/12865) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [12865](https://www.acmicpc.net/problem/12865) · 직접 구현 [직접](../solutions/boj/12865/manual.ez) · 제공 기능 [ez 모듈](../stdlib/dp.ez) [예제](../solutions/boj/12865/library.ez) · 검사 [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json) · 측정 —
 
 <a id="kadane"></a>
 
@@ -1633,7 +1776,7 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 
 - 시간 n · 공간 입력 외 1
 - 선행 없음 · 필요 기능 배열, 반복
-- BOJ [1912](https://www.acmicpc.net/problem/1912) · 직접 구현 [직접](../examples/kadane.ez) · 제공 기능 — · 검사 기록 · 측정 —
+- BOJ [1912](https://www.acmicpc.net/problem/1912) · 직접 구현 [직접](../solutions/boj/1912/manual.ez) · 제공 기능 [ez 모듈](../stdlib/dp.ez) · 검사 [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json) · 측정 —
 
 <a id="rolling"></a>
 
@@ -1643,7 +1786,7 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 
 - 시간 nm · 공간 m
 - 선행 없음 · 필요 기능 다차원배열, 점화식
-- BOJ 미정 · 직접 구현 — · 제공 기능 [DP 전략](../compiler/dp.hpp) [예제](../examples/m8/rows.ez) · 검사 기록 · 측정 기록
+- BOJ 미정 · 직접 구현 — · 제공 기능 [DP 전략](../compiler/dp.hpp) [예제](../examples/m8/rows.ez) · 검사 [검사](../tests/test_dp_strategies.py) · 측정 [측정](../benchmarks/results/m8-gcc.json)
 
 <a id="ez-string"></a>
 
@@ -1655,9 +1798,11 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 
 문자별 간선을 따라가며 마지막 노드에서 단어 종료 횟수를 센다. 고정 소문자 알파벳이다. 단순 접두사와 단어를 구별하고 중복 삽입·노드 수를 검사한다.
 
+직접 구현 범위 · 숫자 열을 삽입하며 기존 번호의 접두사인지 양방향으로 검사한다. 앞자리 0을 보존한다.
+
 - 시간 삽입·검색 m · 공간 σN
 - 선행 없음 · 필요 기능 문자열, 노드풀
-- BOJ [14425](https://www.acmicpc.net/problem/14425) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [14425](https://www.acmicpc.net/problem/14425) [5052](https://www.acmicpc.net/problem/5052) · 직접 구현 [직접](../solutions/boj/5052/manual.ez) · 제공 기능 [ez 모듈](../stdlib/string.ez) · 검사 [GCC](../benchmarks/results/ps-gold_b-gcc.json) · [Clang](../benchmarks/results/ps-gold_b-clang.json) · 측정 —
 
 <a id="prefix_function"></a>
 
@@ -1667,7 +1812,7 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 
 - 시간 m · 공간 m
 - 선행 없음 · 필요 기능 문자열, 배열
-- BOJ [1305](https://www.acmicpc.net/problem/1305) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [1305](https://www.acmicpc.net/problem/1305) · 직접 구현 [직접](../solutions/boj/1305/manual.ez) · 제공 기능 [ez 모듈](../stdlib/string.ez) · 검사 [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json) · 측정 —
 
 <a id="kmp"></a>
 
@@ -1675,9 +1820,11 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 
 실패 링크로 이미 검사한 구간을 재사용하고 겹치는 일치 위치를 모두 구한다. 빈 패턴 정책과 시작 인덱스를 고정한다. 일치 직후에도 실패 링크를 따른다.
 
+직접 구현 범위 · 공백이 있는 두 줄에서 패턴의 일치 횟수와 위치를 출력한다. 1부터 시작하며 겹치는 일치도 센다.
+
 - 시간 n+m · 공간 m+출력
 - 선행 [접두 함수·실패 함수](#prefix_function) · 필요 기능 문자열, 배열
-- BOJ [1786](https://www.acmicpc.net/problem/1786) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [1786](https://www.acmicpc.net/problem/1786) · 직접 구현 [직접](../solutions/boj/1786/manual.ez) · 제공 기능 [ez 모듈](../stdlib/string.ez) [예제](../solutions/boj/1786/library.ez) · 검사 [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json) · 측정 —
 
 <a id="kmp_variant"></a>
 
@@ -1695,9 +1842,11 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 
 BFS로 실패 전이를 완성하고 방문 횟수를 역순으로 전파해 각 패턴 출현 수를 얻는다. 고정 문자 집합과 비어 있지 않은 패턴이다. 구축 후 삽입 금지, 접미 패턴과 중복을 검사한다.
 
+직접 구현 범위 · 소문자 패턴 사전의 실패 전이를 BFS로 완성한다. 각 문자열에 사전 패턴이 하나라도 등장하는지만 판정한다.
+
 - 시간 전체 패턴 길이+σN+n · 공간 σN
 - 선행 [문자 트라이](#trie), [큐](#queue) · 필요 기능 문자열, 노드풀, 배열
-- BOJ [9250](https://www.acmicpc.net/problem/9250) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [9250](https://www.acmicpc.net/problem/9250) · 직접 구현 [직접](../solutions/boj/9250/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json) · 측정 —
 
 <a id="rolling_hash"></a>
 
@@ -1727,7 +1876,7 @@ BFS로 실패 전이를 완성하고 방문 횟수를 역순으로 전파해 각
 
 - 시간 n · 공간 n
 - 선행 없음 · 필요 기능 문자열, 배열
-- BOJ [13275](https://www.acmicpc.net/problem/13275) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [13275](https://www.acmicpc.net/problem/13275) · 직접 구현 [직접](../solutions/boj/13275/manual.ez) · 제공 기능 [ez 모듈](../stdlib/string.ez) [예제](../solutions/boj/13275/library.ez) · 검사 [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json) · 측정 —
 
 <a id="suffix_array"></a>
 
@@ -1735,9 +1884,11 @@ BFS로 실패 전이를 완성하고 방문 횟수를 역순으로 전파해 각
 
 두 구간의 순위 쌍으로 접두 길이를 배가하며 접미사를 사전순 정렬한다. 비교 정렬 기준이다. 문자열 밖의 순위와 최솟값 바이트를 구별한다.
 
+직접 구현 범위 · 바이트 접미사의 순위를 두 배씩 늘리며 두 번의 안정 계수 정렬을 한다. O(n log n)에 접미사 배열과 LCP를 출력한다.
+
 - 시간 n log² n · 공간 n
 - 선행 [비교 정렬](#sort) · 필요 기능 문자열, 배열, 비교
-- BOJ [9248](https://www.acmicpc.net/problem/9248) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [9248](https://www.acmicpc.net/problem/9248) · 직접 구현 [직접](../solutions/boj/9248/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json) · 측정 —
 
 <a id="kasai"></a>
 
@@ -1747,7 +1898,7 @@ BFS로 실패 전이를 완성하고 방문 횟수를 역순으로 전파해 각
 
 - 시간 접미사 배열 이후 n · 공간 n
 - 선행 [접미사 배열](#suffix_array) · 필요 기능 문자열, 배열
-- BOJ [9248](https://www.acmicpc.net/problem/9248) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [9248](https://www.acmicpc.net/problem/9248) · 직접 구현 [직접](../solutions/boj/9248/manual.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-platinum_b-gcc.json) · [Clang](../benchmarks/results/ps-platinum_b-clang.json) · 측정 —
 
 <a id="distinct_substrings"></a>
 
@@ -1755,9 +1906,11 @@ BFS로 실패 전이를 완성하고 방문 횟수를 역순으로 전파해 각
 
 전체 비어 있지 않은 출현 구간 수에서 인접 공통 접두 길이 합을 뺀다. 곱셈 전 넓은 정수로 바꾼다. 빈 문자열은 세지 않는다.
 
+직접 구현 범위 · 접미사를 모두 복사해 정렬하고 인접 LCP를 직접 센다. 정렬 포함 최악의 시간은 O(n² log n), 공간은 O(n²)이다.
+
 - 시간 LCP 이후 n · 공간 추가 1
 - 선행 [카사이 LCP 배열](#kasai) · 필요 기능 문자열, 배열
-- BOJ [11478](https://www.acmicpc.net/problem/11478) · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+- BOJ [11478](https://www.acmicpc.net/problem/11478) · 직접 구현 [직접](../solutions/boj/11478/library.ez) · 제공 기능 — · 검사 [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json) · 측정 —
 
 <a id="suffix_automaton"></a>
 
@@ -1781,7 +1934,7 @@ BFS로 실패 전이를 완성하고 방문 횟수를 역순으로 전파해 각
 
 - 시간 1 · 공간 1
 - 선행 없음 · 필요 기능 정수, 비트
-- BOJ 미정 · 직접 구현 — · 제공 기능 [내장](../compiler/runtime.hpp) · 검사 기록 · 측정 —
+- BOJ 미정 · 직접 구현 — · 제공 기능 [내장](../compiler/runtime.hpp) · 검사 [검사](../tests/test_practice.py) · 측정 —
 
 <a id="ez-util"></a>
 
@@ -1796,3 +1949,13 @@ BFS로 실패 전이를 완성하고 방문 횟수를 역순으로 전파해 각
 - 시간 기대 1, 셔플 n · 공간 1
 - 선행 없음 · 필요 기능 난수, 시드
 - BOJ 미정 · 직접 구현 — · 제공 기능 — · 검사 — · 측정 —
+
+<a id="compression"></a>
+
+#### 좌표 압축 · 0.2 · 1
+
+서로 다른 값을 순서대로 저장해 좌표와 순위 사이를 오간다. 첫 이상과 이하 개수는 다르다. 음수·중복·범위 밖을 확인한다.
+
+- 시간 n log n, 조회 log n · 공간 n
+- 선행 [비교 정렬](#sort), [첫 이상 위치](#lower_bound), [첫 초과 위치](#upper_bound) · 필요 기능 배열, 정렬, 비교
+- BOJ [18870](https://www.acmicpc.net/problem/18870) · 직접 구현 [직접](../solutions/boj/18870/library.ez) · 제공 기능 [ez 모듈](../stdlib/util.ez) · 검사 [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json) · 측정 —

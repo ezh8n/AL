@@ -1,10 +1,12 @@
-"""Validate the ez algorithm index and render the two Korean reference tables."""
+"""Validate source and local-run evidence, then render three Korean reference tables."""
 
 import argparse
+import hashlib
 import json
 import re
 import sys
 from collections import Counter
+from functools import lru_cache
 from graphlib import TopologicalSorter
 from pathlib import Path
 
@@ -54,14 +56,47 @@ def evidence(name, source, pure=False):
             and path.relative_to(ROOT).as_posix() == source, f"{name}: invalid evidence {source}")
     if pure:
         text = path.read_text(encoding="utf8")
-        require(path.suffix == ".ez" and not re.search(r"(?m)^\s*(?:extern\s+)?cpp\b", text),
+        require(path.suffix == ".ez" and not re.search(
+            r"(?m)^\s*(?:(?:extern\s+)?cpp\b|(?:from|import)\s+(?!ez\.[a-z]+\b))", text),
                 f"{name}: expected pure ez example")
+
+
+@lru_cache(maxsize=None)
+def report(path):
+    evidence("local report", path)
+    rows = json.loads((ROOT / path).read_text(encoding="utf8"), object_pairs_hook=pairs)["problems"]
+    return pairs((row["id"], row) for row in rows)
+
+
+def check_run(name, source, paths):
+    """Accept both ordinary solution reports and the separate interval harness."""
+    pid, file = source.split("/")[-2:]
+    require(isinstance(paths, list) and len(paths) == 2, f"{name}: expected GCC and Clang")
+    raw = (ROOT / source).read_bytes()
+    hashes = {hashlib.sha256(b).hexdigest() for b in (raw, raw.replace(b"\r\n", b"\n"))}
+    for compiler, path in zip(("gcc", "clang"), paths):
+        require(path.endswith("-" + compiler + ".json"), f"{name}: wrong report {path}")
+        row = report(path)[int(pid)]
+        require(row["status"] == "VERIFIED_LOCAL" and not row["accepted_boj"]
+                and sum(row["cases"].values()) > 0, f"{name}: local results missing {path}")
+        variants = row["variants"]
+        if file in variants:
+            # The six interval tasks keep per-profile hashes outside variants.
+            release = Path(file).stem + "-release"
+            require(row["correct"] and row["executions"][release] > 0, f"{name}: {release}")
+            digest = row["builds"][release]["source_sha256"]
+        else:
+            digest = next((v["source_sha256"] for v in variants
+                           if isinstance(v, dict) and v["file"] == file), None)
+        require(digest in hashes, f"{name}: missing or stale {source} in {path}")
 
 
 def load_catalog(path=DEFAULT):
     data = json.loads(Path(path).read_text(encoding="utf8"), object_pairs_hook=pairs)
     require(data["version"] == 1 and data["pages"] == len(HEADINGS), "catalog version or page count")
     require(set(data["modules"]) == set(data["roadmap"]) == {"ez." + m for m in MODULES}, "modules")
+    manifest = json.loads((ROOT / "solutions/manifest.json").read_text(encoding="utf8"))
+    selected = {p["id"] for p in manifest["problems"]}
     graph, pages = {}, set()
     for a in data["algorithms"]:
         key, section, pp = a["id"], a["teamnote"], a["pages"]
@@ -85,12 +120,23 @@ def load_catalog(path=DEFAULT):
             evidence(key, lib["source"], lib["kind"] == "ez")
             if lib["example"] is not None:
                 evidence(key, lib["example"], pure=True)
+        examples = {a["manual"], lib["example"] if lib else None} - {None}
+        runs = a.get("runs", {})
+        for source in examples:
+            if source.startswith("solutions/boj/"):
+                pid = int(source.split("/")[2])
+                require(pid in selected and pid in a["boj"], f"{key}: unrelated BOJ id {pid}")
+                require(source in runs, f"{key}: missing example run for {source}")
+        for source, paths in runs.items():
+            require(source in examples and source.startswith("solutions/boj/"),
+                    f"{key}: unexpected report for {source}")
+            check_run(key, source, paths)
         for field in ("verification", "benchmark"):
             proof = a[field]
             if proof is not None:
                 require((a["manual"] or lib) and proof["result"], f"{key}: {field}")
                 evidence(key, proof["source"])
-        require(not a["benchmark"] or a["verification"], f"{key}: benchmark without check")
+        require(not a["benchmark"] or a["verification"] or runs, f"{key}: benchmark without check")
     expected = set(FIRST.items()) | {(s, FIRST[s] + 1) for s in CONTINUES}
     require(pages == expected, f"wrong section pages: {pages ^ expected}")
     for key, dependencies in graph.items():
@@ -98,6 +144,10 @@ def load_catalog(path=DEFAULT):
     list(TopologicalSorter(graph).static_order())  # raises CycleError with the offending path
     goals = [key for group in data["manual_targets"] for key in group.split("/")]
     require(len(set(goals)) == len(goals) and set(goals) <= graph.keys(), "manual targets")
+    for entry in data["algorithms"]:
+        if entry["id"] in goals and entry["manual"]:
+            require(entry.get("variant") and (entry.get("runs") or entry["verification"]),
+                    f"{entry['id']}: missing variant or evidence")
     return data
 
 
@@ -108,7 +158,7 @@ def totals(items):
                 library=sum(not lib["partial"] and lib["kind"] != "strategy" for lib in libraries),
                 partial=sum(lib["partial"] for lib in libraries),
                 strategy=sum(lib["kind"] == "strategy" for lib in libraries),
-                verified=sum(bool(a["verification"]) for a in items),
+                verified=sum(bool(a["verification"] or a.get("runs")) for a in items),
                 measured=sum(bool(a["benchmark"]) for a in items))
 
 
@@ -148,6 +198,19 @@ def problem_links(a):
     return " ".join(f"[{n}](https://www.acmicpc.net/problem/{n})" for n in a["boj"]) or "미정"
 
 
+def checks(a, manual=False):
+    items = []
+    for source, pair in a.get("runs", {}).items():
+        if manual and source != a["manual"]:
+            continue
+        label = "/".join(source.split("/")[-2:])
+        items.append(label + " " + " · ".join(link(p, c) for p, c in zip(pair, ("GCC", "Clang"))))
+    proof = a["verification"]
+    if proof and (not manual or not items):
+        items.append(link(proof["source"], proof["result"]))
+    return "<br>".join(items) or "—"
+
+
 def coverage(a):
     lib = a["library"]
     manual = link(a["manual"], "직접") if a["manual"] else "—"
@@ -157,8 +220,13 @@ def coverage(a):
         implementation = link(lib["source"], label)
         if lib["example"]:
             implementation += " " + link(lib["example"], "예제")
-    return [manual, implementation, "기록" if a["verification"] else "—",
-            "기록" if a["benchmark"] else "—"]
+    checked = next(iter(a.get("runs", {}).values()), [])
+    proof = a["verification"]
+    status = " · ".join(link(p, c) for p, c in zip(checked, ("GCC", "Clang")))
+    if not status and proof:
+        status = link(proof["source"], "검사")
+    return [manual, implementation, status or "—",
+            link(a["benchmark"]["source"], "측정") if a["benchmark"] else "—"]
 
 
 def stats(out, series):
@@ -169,8 +237,8 @@ def stats(out, series):
 def heading(title):
     return [f"# {title}", "",
             "[목록 데이터](../stdlib/catalog.json)를 고친 뒤 "
-            "`python tools/algorithm_coverage.py --write`로 두 문서를 갱신한다. "
-            "`--check`는 문서와 데이터의 차이를 검사한다.", ""]
+            "`python tools/algorithm_coverage.py --write`로 세 문서를 갱신한다. "
+            "`--check`는 문서와 데이터의 차이, 등록한 문제 번호와 로컬 보고서의 소스 해시를 검사한다.", ""]
 
 
 def render_note(data):
@@ -183,7 +251,8 @@ def render_note(data):
             "구현률에서는 한 번만 센다. 페이지별 절 수에는 이어지는 절을 포함한다.", "",
             "참조 자료에는 코드별 저작권자와 재배포를 허가하는 통일된 라이선스를 확인할 근거가 "
             "없었다. 원문·코드·개인 식별 정보는 싣지 않았다. 1.5와 1.5.1은 서지 목록으로만 "
-            "남기고 전체 분모에 포함한다. [기능별 원리와 의존성](ALGORITHM_CATALOG.md)도 참조한다.", ""]
+            "남기고 전체 분모에 포함한다. [기능별 원리와 의존성](ALGORITHM_CATALOG.md)과 "
+            "[직접 구현 목표](MANUAL_IMPLEMENTATION.md)는 별도 표에서 볼 수 있다.", ""]
     stats(out, [("팀 노트", n)])
     out += [f"직접 작성한 예제의 비율은 {n['manual']}/{n['total']} "
             f"({100*n['manual']/n['total']:.1f}%), 범위를 갖춘 라이브러리 항목은 "
@@ -199,7 +268,8 @@ def render_note(data):
     out += ["## 구현별 대조", "",
             "첫 두 상태는 실제 소스에 연결한다. 일부는 지원 범위가 제한적이다. "
             "전략은 컴파일러가 조건을 검사하는 변환이다. —는 증거를 등록하지 않았다는 뜻이다. "
-            "검사·실측의 범위와 관련 API는 각 항목의 링크에서 확인한다. "
+            "검사 칸은 대표 예제의 로컬 보고서 또는 API 시험을 가리킨다. "
+            "직접 구현의 세부 범위와 예제별 근거는 카탈로그에서 확인한다. "
             "BOJ 번호는 응용 후보이며 선택 목록이나 정답 판정에 더하지 않는다.", ""]
     chapters = {"template": "기본 템플릿", "0": "유틸리티", "1": "수학", "2A": "정수 기하",
                 "2B": "실수 기하", "3": "자료구조", "4": "그래프와 유량", "5": "트리",
@@ -235,12 +305,14 @@ def render_catalog(data):
     result = summary(data)
     out = heading("ez 알고리즘 카탈로그")
     out += ["[팀 노트 15쪽 대조표](TEAMNOTE_COVERAGE.md) · [실제 언어 명세](SPEC.md) · "
-            "[자료구조](STDLIB.md) · [점화식과 전략](DP.md) · [검사 기록](TEST_REPORT.md)", "",
+            "[직접 구현](MANUAL_IMPLEMENTATION.md) · [자료구조](STDLIB.md) · [그래프](GRAPH_LIBRARY.md) · "
+            "[점화식과 전략](DP.md) · [검사 기록](TEST_REPORT.md)", "",
             "## 지원 범위를 읽는 법", "",
             "모듈은 책임을 나눈 설계 단위다. ‘ez 모듈’로 표시된 API에만 해당 import를 사용한다. "
             "‘내장’은 컴파일러가 제공한다. ‘전략’은 명세에 맞는 점화식에서만 선택한다. "
             "라이브러리 수에는 범위를 갖춘 내장과 ez 모듈을 합치며 일부 지원과 전략은 따로 센다. "
-            "따라서 ez.ds의 지연 전파 덧셈·합은 사용할 수 있지만 사용자 정의 태그까지 완료한 것으로 세지 않는다.", "",
+            "ez.ds의 [사용자 정의 지연 전파](../examples/library/ds/lazy_action.ez)는 병합·적용·합성을 "
+            "함수로 받는다. 특정 태그의 법칙을 각 호출자가 검증해야 한다.", "",
             "직접은 알고리즘 본체를 작성한 순수 ez 파일이다. 미등록은 작성 불가를 뜻하지 않는다. "
             "검사는 해당 행의 근거가 있는 경우만, 측정은 기록된 특정 부하만 센다. "
             "같은 항목에 직접·라이브러리·검사·측정이 겹칠 수 있다. 개별 검사나 측정 기록은 모든 "
@@ -256,7 +328,8 @@ def render_catalog(data):
     goals = result["manual_targets"]
     out += ["## 직접 구현 우선 항목", "",
             f"순수 ez 예제가 등록된 목표는 {goals['completed']}/{goals['total']}개다. "
-            "FFT와 NTT 중 하나를 선택하는 목표는 한 번만 센다. 개별 항목 표에는 둘을 별개로 둔다.", ""]
+            "FFT와 NTT 중 하나를 선택하는 목표는 한 번만 센다. 개별 항목 표에는 둘을 별개로 둔다. "
+            "[구현별 범위와 재현법](MANUAL_IMPLEMENTATION.md)도 참조한다.", ""]
     by = {a["id"]: a for a in rows}
     for goal in data["manual_targets"]:
         group = goal.split("/")
@@ -274,10 +347,14 @@ def render_catalog(data):
             "‘필요 기능’은 설계 요구다. 예제 없는 문법의 지원을 의미하지 않는다.", "",
             "## 구현과 근거", "",
             "실행 시간 배율은 [측정 조건](BENCHMARKS.md)의 특정 부하에만 해당한다. "
-            "M4는 같은 부하에서의 수기 C++과 비교했다. M8은 각각 참조 전개와 선택 전략을 비교했다.", ""]
+            "M4는 같은 부하에서의 수기 C++과 비교했다. M8은 각각 참조 전개와 선택 전략을 비교했다. "
+            "10999는 직접 지연 전파, 라이브러리, 두 Fenwick 응용과 수기 C++을 비교했다.", "",
+            "GCC와 Clang 링크는 파일 이름·문제 번호·원본 SHA-256을 대조한 로컬 검사다. "
+            "표의 검사 건수는 같은 행에 근거가 하나 이상 있는 항목 수다. 예제의 적용 범위와 "
+            "표준 모듈의 지원 범위는 다를 수 있다. 등록한 보고서의 컴파일러와 입력에만 적용된다.", ""]
     table(out, ["항목", "직접", "구현·사용 예제", "제공 API", "검사 근거", "측정 근거"],
           ([f"[{a['name']}](#{a['id']})", *coverage(a)[:2], a["library"]["api"] if a["library"] else "—",
-            *[link(a[f]["source"], a[f]["result"]) if a[f] else "—" for f in ("verification", "benchmark")]]
+            checks(a), link(a["benchmark"]["source"], a["benchmark"]["result"]) if a["benchmark"] else "—"]
            for a in rows if a["library"] or a["manual"]))
     out += ["## 항목별 계약", "",
             "각 행의 입력·출력과 경계가 기본 시험 조건이다. "
@@ -293,11 +370,74 @@ def render_catalog(data):
             out += [f'<a id="{a["id"]}"></a>', "",
                     f"#### {a['name']} · {section(a)}", "",
                     f"{a['principle']} {a['conditions']}", "",
+                    *([f"직접 구현 범위 · {a['variant']}", ""] if a.get("variant") else []),
                     f"- 시간 {a['time']} · 공간 {a['space']}",
                     f"- 선행 {deps} · 필요 기능 {', '.join(a['requires'])}",
                     f"- BOJ {problem_links(a)} · " + " · ".join(
                         f"{label} {value}" for label, value in
                         zip(("직접 구현", "제공 기능", "검사", "측정"), coverage(a))), ""]
+    return "\n".join(out)
+
+
+def render_manual(data):
+    by = {a["id"]: a for a in data["algorithms"]}
+    goals = summary(data)["manual_targets"]
+    out = heading("순수 ez로 직접 구현하기")
+    out += [f"우선 목표 {goals['total']}개 중 {goals['completed']}개에서 핵심 절차를 직접 작성했다. "
+            "목표는 FFT와 NTT 중 하나를 허용한다. 이번 예제는 유한체 NTT를 사용한다. "
+            "전체 목록의 구현률은 [팀 노트 대조표](TEAMNOTE_COVERAGE.md)에서 별도로 계산한다.", "",
+            "행마다 첫 링크는 원리·비용·선행 기능, 두 번째 링크는 실행 가능한 소스다. "
+            "저장소의 파일명은 풀이 전체에 적용된다. 1197의 `library.ez`는 정렬만 빌리고 "
+            "서로소 집합과 크루스칼을 직접 구현한다. 10999의 `fenwick.ez`는 두 트리의 "
+            "결합 공식을 작성한 예제다. 단일 Fenwick의 내부 연산은 16975에서 확인할 수 있다.", "",
+            "## 목표별 예제와 검사", "",
+            "입출력은 각 문제 형식을 따른다. 문제 번호를 누르면 원문으로 이동한다. "
+            "검사는 해당 구현의 로컬 실행 결과다. 온라인 제출과 공식 판정은 수행하지 않았다.", ""]
+    rows = []
+    for goal in data["manual_targets"]:
+        choices = [by[k] for k in goal.split("/")]
+        a = next((item for item in choices if item["manual"]), choices[0])
+        title = f"[{a['name']}](ALGORITHM_CATALOG.md#{a['id']})"
+        source = a["manual"]
+        if not source:
+            rows.append([title, "—", "—", "—", "—"])
+            continue
+        pid = int(source.split("/")[2]) if source.startswith("solutions/boj/") else a["boj"][0]
+        rows.append([title, link(source, Path(source).name), f"[{pid}](https://www.acmicpc.net/problem/{pid})",
+                     a["variant"], checks(a, manual=True)])
+    table(out, ["기법", "직접 구현", "문제", "입출력과 적용 조건", "검사 근거"], rows)
+    out += ["## 같은 문제에서 표준 API와 비교하기", "",
+            "각 행의 두 풀이에는 같은 입력을 넣을 수 있다. "
+            "관련 API의 자료 배치와 오류 조건은 [그래프 문서](GRAPH_LIBRARY.md)와 "
+            "[카탈로그](ALGORITHM_CATALOG.md)에 정리했다.", ""]
+    pairs = []
+    for a in data["algorithms"]:
+        src, lib = a["manual"], a["library"]
+        if not src or not lib or not lib["example"] or not src.startswith("solutions/boj/"):
+            continue
+        if Path(src).parent == Path(lib["example"]).parent and src != lib["example"]:
+            pairs.append([Path(src).parent.name, link(src, a["name"]), link(lib["example"], lib["api"])])
+    table(out, ["문제", "직접 구현", "표준 기능을 쓴 풀이"], pairs)
+    out += ["다익스트라 예제에서 1→2의 비용은 8이지만 3을 경유하면 3이 된다. "
+            "4번 정점으로 가는 길은 없다. 두 실행 모두 `0`, `3`, `2`, `INF`를 한 줄씩 출력한다.", "",
+            "```sh", "ezc build solutions/boj/1753/manual.ez --release -o manual",
+            "ezc build solutions/boj/1753/library.ez --release -o library",
+            "for exe in ./manual ./library; do", "    \"$exe\" <<'INPUT'", "4 3", "1",
+            "1 2 8", "1 3 2", "3 2 1", "INPUT", "done", "```", "",
+            "## 타잔 SCC 재현", "",
+            "2150의 [일반 풀이](../solutions/boj/2150/manual.ez)는 코사라주다. "
+            "팀 노트의 타잔 항목은 별도 예제로 검사했다. 두 스택 중 하나는 DFS 경로를, 다른 하나는 "
+            "성분이 확정되지 않은 정점을 보관한다. 닫힌 성분에 닿은 간선은 무시한다.", "",
+            "Linux에서 GCC와 Clang으로 각각 공식 예제 1건, 경계 1건, 최대 1건, 무작위 64건을 대조했다. "
+            "아래 명령은 저장소의 독립 생성기에서 예제를 제외한 66건을 재현한다. "
+            "다른 컴파일러로 바꿀 때는 `--cxx` 인수를 변경한다.", "",
+            "```sh", "ezc build examples/manual/tarjan.ez --release --cxx g++ -o tarjan",
+            "PYTHONPATH=tests/boj python3 -B - <<'PY'", "import random, subprocess",
+            "from platinum_a import cases", "for seed in range(64):",
+            "    for kind, raw, answer in cases(2150, random.Random(seed)):",
+            "        if seed and kind != 'random':", "            continue",
+            "        out = subprocess.check_output(['./tarjan'], input=raw, text=True)",
+            "        assert out.split() == answer.split(), (seed, kind)", "PY", "```", ""]
     return "\n".join(out)
 
 
@@ -318,7 +458,8 @@ def main():
         print("}")
         return
     if args.check or args.write:
-        for name, render in [("TEAMNOTE_COVERAGE", render_note), ("ALGORITHM_CATALOG", render_catalog)]:
+        for name, render in [("TEAMNOTE_COVERAGE", render_note), ("ALGORITHM_CATALOG", render_catalog),
+                             ("MANUAL_IMPLEMENTATION", render_manual)]:
             path = ROOT / "docs" / (name + ".md")
             output = render(data)
             if args.write:

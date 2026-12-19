@@ -20,22 +20,22 @@
     "ez.testing": "명세·시드·독립 판정·축소·재생·추적"
   },
   "roadmap": {
-    "ez.core": "int·bool·범위·명목 좌표·min/max/abs는 명세 참조. Pair, Tuple, Optional, 일반 형 변환, clamp, swap을 분리한다.",
-    "ez.io": "read·print와 정수 배열·행렬 입력, 반복 테스트, 지정 프로토콜 flush를 유지한다. read_line·EOF·그래프 입력, 실수 정밀도와 일반 flush가 후속이다.",
-    "ez.collections": "Vector, Set/Multiset, Map/Multimap, HashSet/HashMap 및 Bitset 소유·복사 비용을 정한다.",
+    "ez.core": "정수·불리언·범위와 명목 좌표를 지원한다. clamp, swap_at과 비교 함수를 받는 choose를 제공한다. Pair, Tuple, Optional과 일반 형 변환을 보완한다.",
+    "ez.io": "정수·문자열 토큰, 줄 단위 입력과 EOF, 출력과 프로토콜별 flush 규칙을 구분한다. 정밀도가 필요한 실수와 그래프 입력 도우미를 보완한다.",
+    "ez.collections": "고정 용량 정수 순환 큐와 최소 힙을 제공한다. Vector, Set/Multiset, Map/Multimap, HashSet/HashMap의 소유·복사 비용을 정한다.",
     "ez.algorithm": "정수 힙 정렬과 뒤집기 및 두 경계 검색은 ez.algorithm에 있다. stable_sort, unique, binary_search, next/prev_permutation, 극값·위치, sum/product/count/find, 차분·부분합, enumerate, zip, partition, 투 포인터와 슬라이딩 윈도를 대조한다. sum·min·max는 배열 내장이다.",
-    "ez.math": "LCM, 일반 체, 약수 처리, 가우스 소거와 연립식, 올림·내림 나눗셈의 음수 의미를 구분한다.",
-    "ez.poly": "덧셈·뺄셈·곱셈과 합성곱, 역원·평가·보간의 지원 차수와 오차 모델을 정한다.",
+    "ez.math": "최대공약수·최소공배수, 체와 모듈러 연산, 음수 올림·내림 나눗셈을 제공한다. 약수 처리·행렬·가우스 소거를 보완한다.",
+    "ez.poly": "두 소수 법의 NTT와 합성곱을 제공한다. 임의 법, 복소 FFT, 역원·평가·보간의 차수와 오차 모델을 정한다.",
     "ez.geometry": "선·선분·원의 값 타입, 점과 직선 거리, 최근접 점 쌍, 원과 직선 및 두 원의 교점을 보완한다.",
-    "ez.ds": "가중 DSU, 동적 트리, 정렬 집합과 갱신별 지연 합성 규약을 보완한다. 문자 트라이는 ez.string이 담당한다.",
-    "ez.graph": "가중·유향 및 가변 인접 리스트, 다중 시작점 BFS, 오일러 경로·회로와 간선 순회를 보완한다.",
+    "ez.ds": "일반 지연 전파로 합성 규약을 지정할 수 있다. 가중 DSU, 동적 트리, 정렬 집합을 보완한다. 문자 트라이는 ez.string이 담당한다.",
+    "ez.graph": "가중 인접 리스트와 단일 시작점 BFS·다익스트라를 제공한다. 다중 시작점과 오일러 경로·회로를 보완한다.",
     "ez.flow": "호프크로프트–카프와 유량 변형을 작은 모든 매칭·컷 열거와 대조한다.",
     "ez.tree": "가중 LCA, 지름, 루트 재지정, 가상 트리를 확장한다. 트리 DP는 여기서 한 번 센다.",
     "ez.dp": "메모이제이션, 표 계산, 구간·자릿수 DP와 단조 큐 최적화를 보완한다. 일반 자동 최적화는 전제 증명이 필요하다.",
     "ez.string": "토큰 입력과 바이트 접근을 바탕으로 생성·비교·분할·부분 문자열·연결의 인코딩과 복사 비용을 고정한다.",
-    "ez.bit": "64비트 정수 내장 연산을 바탕으로 고정·동적 Bitset과 마스크·부분집합·집합 연산을 확장한다.",
-    "ez.util": "좌표 압축은 ez.algorithm이 담당한다. 범위 도우미, 출력·로깅과 시간 측정을 제출 경로에서 분리한다.",
-    "ez.testing": "ProblemSpec, 경계·난수 생성, 차등·속성 검사, 사용자 판정, 축소, 재생, stress, trace의 기존 CLI를 재사용한다."
+    "ez.bit": "정수 연산과 배열 기반 비트 집합, 마스크·부분집합 도우미를 제공한다. 크기 변경과 다른 저장 형식을 보완한다.",
+    "ez.util": "좌표 압축을 제공한다. 범위 도우미와 출력·로깅, 시간 측정을 제출 경로에서 분리한다.",
+    "ez.testing": "next_seed와 equal_elements를 제공한다. 문제 명세, 경계·난수 생성, 차등·속성 검사, 사용자 판정, 축소와 재생은 기존 CLI를 사용한다."
   },
   "manual_targets": [
     "stack",
@@ -130,7 +130,7 @@
         1
       ],
       "name": "좌표 압축",
-      "module": "ez.algorithm",
+      "module": "ez.util",
       "dependencies": [
         "sort",
         "lower_bound",
@@ -148,10 +148,25 @@
       "boj": [
         18870
       ],
-      "manual": null,
-      "library": null,
-      "verification": null,
-      "benchmark": null
+      "manual": "solutions/boj/18870/library.ez",
+      "library": {
+        "kind": "ez",
+        "api": "compress(a, ranks, keys)",
+        "partial": false,
+        "source": "stdlib/util.ez",
+        "example": null
+      },
+      "verification": {
+        "source": "tests/test_dp_math.py",
+        "result": "모듈 회귀 검사"
+      },
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/18870/library.ez": [
+          "benchmarks/results/ps-silver-gcc.json",
+          "benchmarks/results/ps-silver-clang.json"
+        ]
+      }
     },
     {
       "id": "parametric_search",
@@ -174,13 +189,17 @@
         1654,
         2805
       ],
-      "manual": "examples/m6/binary_search.ez",
+      "manual": "solutions/boj/1654/manual.ez",
       "library": null,
-      "verification": {
-        "source": "tests/test_contracts.py",
-        "result": "단조 0/1 배열 첫 참 위치 확인"
-      },
-      "benchmark": null
+      "verification": null,
+      "benchmark": null,
+      "variant": "조건을 만족하는 최대 길이를 찾는다. 길이가 커질수록 만들 수 있는 조각 수가 줄어드는 문제다.",
+      "runs": {
+        "solutions/boj/1654/manual.ez": [
+          "benchmarks/results/ps-silver-gcc.json",
+          "benchmarks/results/ps-silver-clang.json"
+        ]
+      }
     },
     {
       "id": "fast_input",
@@ -265,8 +284,17 @@
         10430
       ],
       "manual": null,
-      "library": null,
-      "verification": null,
+      "library": {
+        "kind": "ez",
+        "api": "mod_normalize(a, m)",
+        "partial": false,
+        "source": "stdlib/math.ez",
+        "example": null
+      },
+      "verification": {
+        "source": "tests/test_dp_math.py",
+        "result": "모듈 회귀 검사"
+      },
       "benchmark": null
     },
     {
@@ -291,10 +319,26 @@
       "boj": [
         1629
       ],
-      "manual": null,
-      "library": null,
-      "verification": null,
-      "benchmark": null
+      "manual": "solutions/boj/1629/manual.ez",
+      "library": {
+        "kind": "ez",
+        "api": "mod_pow(base, exponent, m) · 1 ≤ m ≤ 3037000500",
+        "partial": false,
+        "source": "stdlib/math.ez",
+        "example": null
+      },
+      "verification": {
+        "source": "tests/test_dp_math.py",
+        "result": "모듈 회귀 검사"
+      },
+      "benchmark": null,
+      "variant": "양의 밑·지수·법을 받는 문제의 범위에서 각 곱을 64비트로 계산한다.",
+      "runs": {
+        "solutions/boj/1629/manual.ez": [
+          "benchmarks/results/ps-silver-gcc.json",
+          "benchmarks/results/ps-silver-clang.json"
+        ]
+      }
     },
     {
       "id": "mod_field",
@@ -348,10 +392,29 @@
         11401,
         13977
       ],
-      "manual": null,
-      "library": null,
-      "verification": null,
-      "benchmark": null
+      "manual": "solutions/boj/13977/manual.ez",
+      "library": {
+        "kind": "ez",
+        "api": "binomial_prime · 소수 법 단건 질의, factorial_mod",
+        "partial": true,
+        "source": "stdlib/math.ez",
+        "example": "solutions/boj/11401/library.ez"
+      },
+      "verification": {
+        "source": "tests/test_dp_math.py",
+        "result": "모듈 회귀 검사"
+      },
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/13977/manual.ez": [
+          "benchmarks/results/ps-platinum_c-gcc.json",
+          "benchmarks/results/ps-platinum_c-clang.json"
+        ],
+        "solutions/boj/11401/library.ez": [
+          "benchmarks/results/ps-all-gcc.json",
+          "benchmarks/results/ps-all-clang.json"
+        ]
+      }
     },
     {
       "id": "lucas",
@@ -573,10 +636,16 @@
       "boj": [
         11444
       ],
-      "manual": null,
+      "manual": "solutions/boj/11444/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/11444/manual.ez": [
+          "benchmarks/results/ps-gold_c-gcc.json",
+          "benchmarks/results/ps-gold_c-clang.json"
+        ]
+      }
     },
     {
       "id": "fibonacci_identities",
@@ -760,11 +829,20 @@
       ],
       "principle": "약수에 대한 누계를 반전한다. 일·항등·단위원 함수 및 약수 개수·약수 합·φ의 관계를 이용한다.",
       "conditions": "1에서의 값과 합성곱 항등원을 구별한다.",
-      "boj": [],
-      "manual": null,
+      "boj": [
+        8464
+      ],
+      "manual": "solutions/boj/8464/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "variant": "제곱 인수의 포함·배제에 쓸 뫼비우스 값을 체로 구한다. 이진 탐색마다 제곱수의 배수 개수를 가중 합산한다.",
+      "runs": {
+        "solutions/boj/8464/manual.ez": [
+          "benchmarks/results/ps-diamond_c-gcc.json",
+          "benchmarks/results/ps-diamond_c-clang.json"
+        ]
+      }
     },
     {
       "id": "coprime_pairs",
@@ -903,11 +981,20 @@
       ],
       "principle": "주어진 약수 정보로 단일 n의 서로소 개수를 계산한다.",
       "conditions": "양의 n에 대해 중복을 제거한 소수 목록이 입력이다. 목록을 구하는 비용은 제외한다.",
-      "boj": [],
-      "manual": null,
+      "boj": [
+        11689
+      ],
+      "manual": "solutions/boj/11689/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "variant": "소인수를 직접 나눠 찾으며 각 소수에 한 번씩 φ 공식을 적용한다. 인수분해를 포함한 시간은 O(√n)이다.",
+      "runs": {
+        "solutions/boj/11689/manual.ez": [
+          "benchmarks/results/ps-gold_c-gcc.json",
+          "benchmarks/results/ps-gold_c-clang.json"
+        ]
+      }
     },
     {
       "id": "matrix_power",
@@ -931,10 +1018,16 @@
       "boj": [
         10830
       ],
-      "manual": null,
+      "manual": "solutions/boj/10830/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/10830/manual.ez": [
+          "benchmarks/results/ps-gold_b-gcc.json",
+          "benchmarks/results/ps-gold_b-clang.json"
+        ]
+      }
     },
     {
       "id": "ntt",
@@ -957,12 +1050,30 @@
       "principle": "유한체의 단위근으로 계수와 표본을 상호 변환한다.",
       "conditions": "2의 거듭제곱 n이 p−1을 나눠야 한다. 역변환 정규화를 검사한다.",
       "boj": [
-        11385
+        11385,
+        1067
       ],
-      "manual": null,
-      "library": null,
+      "manual": "solutions/boj/1067/manual.ez",
+      "library": {
+        "kind": "ez",
+        "api": "ntt(a, p, inverse) · 998244353 또는 1004535809",
+        "partial": false,
+        "source": "stdlib/poly.ez",
+        "example": "solutions/boj/11385/library.ez"
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "variant": "길이를 두 배 이상으로 채워 998244353 법에서 변환한다. 역순 수열과의 합성곱으로 원형 상관의 최댓값을 구한다.",
+      "runs": {
+        "solutions/boj/1067/manual.ez": [
+          "benchmarks/results/ps-poly-gcc.json",
+          "benchmarks/results/ps-poly-clang.json"
+        ],
+        "solutions/boj/11385/library.ez": [
+          "benchmarks/results/ps-poly-gcc.json",
+          "benchmarks/results/ps-poly-clang.json"
+        ]
+      }
     },
     {
       "id": "poly_ntt",
@@ -984,12 +1095,31 @@
       "principle": "필요한 차수까지 0을 채워 점별 곱을 역변환한다.",
       "conditions": "L은 출력 길이 이상의 변환 길이다. 빈 다항식을 먼저 처리한다.",
       "boj": [
-        11385
+        11385,
+        1067,
+        10531,
+        17104
       ],
-      "manual": null,
-      "library": null,
+      "manual": "solutions/boj/1067/manual.ez",
+      "library": {
+        "kind": "ez",
+        "api": "square_mod, convolve_mod · 두 배열을 제자리에서 갱신",
+        "partial": false,
+        "source": "stdlib/poly.ez",
+        "example": "solutions/boj/17104/library.ez"
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/1067/manual.ez": [
+          "benchmarks/results/ps-poly-gcc.json",
+          "benchmarks/results/ps-poly-clang.json"
+        ],
+        "solutions/boj/17104/library.ez": [
+          "benchmarks/results/ps-all-gcc.json",
+          "benchmarks/results/ps-all-clang.json"
+        ]
+      }
     },
     {
       "id": "poly_garner",
@@ -1092,10 +1222,26 @@
       "boj": [
         11758
       ],
-      "manual": null,
-      "library": null,
-      "verification": null,
-      "benchmark": null
+      "manual": "solutions/boj/11758/manual.ez",
+      "library": {
+        "kind": "ez",
+        "api": "dot, cross, ccw",
+        "partial": false,
+        "source": "stdlib/geometry.ez",
+        "example": null
+      },
+      "verification": {
+        "source": "tests/test_string_geometry.py",
+        "result": "모듈 회귀 검사"
+      },
+      "benchmark": null,
+      "variant": "세 점의 좌표 차와 외적으로 CCW 부호를 구한다. 내적은 표준 모듈에서 별도로 검사한다.",
+      "runs": {
+        "solutions/boj/11758/manual.ez": [
+          "benchmarks/results/ps-gold_c-gcc.json",
+          "benchmarks/results/ps-gold_c-clang.json"
+        ]
+      }
     },
     {
       "id": "segment_int",
@@ -1119,10 +1265,25 @@
       "boj": [
         17387
       ],
-      "manual": null,
-      "library": null,
-      "verification": null,
-      "benchmark": null
+      "manual": "solutions/boj/17387/manual.ez",
+      "library": {
+        "kind": "ez",
+        "api": "on_segment, segments_intersect",
+        "partial": false,
+        "source": "stdlib/geometry.ez",
+        "example": null
+      },
+      "verification": {
+        "source": "tests/test_string_geometry.py",
+        "result": "모듈 회귀 검사"
+      },
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/17387/manual.ez": [
+          "benchmarks/results/ps-gold_c-gcc.json",
+          "benchmarks/results/ps-gold_c-clang.json"
+        ]
+      }
     },
     {
       "id": "line_int",
@@ -1147,10 +1308,16 @@
       "boj": [
         20149
       ],
-      "manual": null,
+      "manual": "solutions/boj/20149/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/20149/manual.ez": [
+          "benchmarks/results/ps-platinum_b-gcc.json",
+          "benchmarks/results/ps-platinum_b-clang.json"
+        ]
+      }
     },
     {
       "id": "angle_int",
@@ -1205,10 +1372,30 @@
       "boj": [
         1708
       ],
-      "manual": null,
-      "library": null,
-      "verification": null,
-      "benchmark": null
+      "manual": "solutions/boj/1708/manual.ez",
+      "library": {
+        "kind": "ez",
+        "api": "convex_hull(x, y, out)",
+        "partial": false,
+        "source": "stdlib/geometry.ez",
+        "example": "solutions/boj/1708/library.ez"
+      },
+      "verification": {
+        "source": "tests/test_string_geometry.py",
+        "result": "모듈 회귀 검사"
+      },
+      "benchmark": null,
+      "variant": "문제 좌표 범위에서 정렬 키를 만들고 양쪽 껍질을 직접 쌓는다. 공선인 중간 점은 빼고 꼭짓점 수를 출력한다.",
+      "runs": {
+        "solutions/boj/1708/manual.ez": [
+          "benchmarks/results/ps-platinum_b-gcc.json",
+          "benchmarks/results/ps-platinum_b-clang.json"
+        ],
+        "solutions/boj/1708/library.ez": [
+          "benchmarks/results/ps-all-gcc.json",
+          "benchmarks/results/ps-all-clang.json"
+        ]
+      }
     },
     {
       "id": "area_int",
@@ -1232,10 +1419,16 @@
       "boj": [
         2166
       ],
-      "manual": null,
+      "manual": "solutions/boj/2166/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/2166/manual.ez": [
+          "benchmarks/results/ps-gold_c-gcc.json",
+          "benchmarks/results/ps-gold_c-clang.json"
+        ]
+      }
     },
     {
       "id": "pick",
@@ -1341,10 +1534,16 @@
       "boj": [
         10254
       ],
-      "manual": null,
+      "manual": "solutions/boj/10254/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/10254/manual.ez": [
+          "benchmarks/results/ps-platinum_b-gcc.json",
+          "benchmarks/results/ps-platinum_b-clang.json"
+        ]
+      }
     },
     {
       "id": "point_real",
@@ -1616,7 +1815,7 @@
       "boj": [
         1717
       ],
-      "manual": null,
+      "manual": "solutions/boj/1717/manual.ez",
       "library": {
         "kind": "intrinsic",
         "source": "compiler/ps_runtime.hpp",
@@ -1631,6 +1830,13 @@
       "benchmark": {
         "source": "benchmarks/results/m4-paired-gcc.json",
         "result": "M4 GCC 수기 C++ 대비 중앙값 0.982배"
+      },
+      "variant": "집합을 합치거나 같은 집합인지 판정한다. 음수 크기를 루트에 저장하고 경로를 절반씩 줄인다.",
+      "runs": {
+        "solutions/boj/1717/manual.ez": [
+          "benchmarks/results/ps-gold_a-gcc.json",
+          "benchmarks/results/ps-gold_a-clang.json"
+        ]
       }
     },
     {
@@ -1656,10 +1862,16 @@
       "boj": [
         16911
       ],
-      "manual": null,
+      "manual": "solutions/boj/16911/library.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/16911/library.ez": [
+          "benchmarks/results/ps-diamond_a-gcc.json",
+          "benchmarks/results/ps-diamond_a-clang.json"
+        ]
+      }
     },
     {
       "id": "sparse_table",
@@ -1705,14 +1917,15 @@
       "principle": "최하위 비트에 따른 블록 합을 유지한다. 점 덧셈과 접두·구간 합을 처리한다.",
       "conditions": "ez는 임의 하한과 반열린 구간을 사용한다. 논리 원소와 블록 합이 모두 표현 가능해야 한다.",
       "boj": [
-        2042
+        2042,
+        16975
       ],
-      "manual": null,
+      "manual": "solutions/boj/16975/manual.ez",
       "library": {
         "kind": "intrinsic",
         "source": "compiler/ps_runtime.hpp",
         "api": "fenwick[D] · add, prefix, query",
-        "example": "examples/m4/fenwick.ez",
+        "example": "solutions/boj/16975/library.ez",
         "partial": false
       },
       "verification": {
@@ -1722,6 +1935,17 @@
       "benchmark": {
         "source": "benchmarks/results/m4-paired-gcc.json",
         "result": "M4 GCC 수기 C++ 대비 중앙값 1.051배"
+      },
+      "variant": "차분에 두 번 점 갱신해 닫힌 구간에 더한다. 한 점의 값은 원래 값과 차분 접두 합의 합이다.",
+      "runs": {
+        "solutions/boj/16975/manual.ez": [
+          "benchmarks/results/ps-interval-test-gcc.json",
+          "benchmarks/results/ps-interval-test-clang.json"
+        ],
+        "solutions/boj/16975/library.ez": [
+          "benchmarks/results/ps-interval-test-gcc.json",
+          "benchmarks/results/ps-interval-test-clang.json"
+        ]
       }
     },
     {
@@ -1801,12 +2025,12 @@
         2042,
         10868
       ],
-      "manual": null,
+      "manual": "solutions/boj/2042/manual.ez",
       "library": {
         "kind": "intrinsic",
         "source": "compiler/ps_runtime.hpp",
         "api": "segtree[D] · set, query, using merge",
-        "example": "examples/m4/segtree.ez",
+        "example": "solutions/boj/2042/library.ez",
         "partial": false
       },
       "verification": {
@@ -1816,6 +2040,17 @@
       "benchmark": {
         "source": "benchmarks/results/m4-paired-gcc.json",
         "result": "M4 GCC 수기 C++ 대비 중앙값 1.000배"
+      },
+      "variant": "점 대입과 닫힌 구간 합을 처리한다. 잎은 n부터 놓고 합은 64비트 모듈러 연산으로 유지한다.",
+      "runs": {
+        "solutions/boj/2042/manual.ez": [
+          "benchmarks/results/ps-interval-test-gcc.json",
+          "benchmarks/results/ps-interval-test-clang.json"
+        ],
+        "solutions/boj/2042/library.ez": [
+          "benchmarks/results/ps-interval-test-gcc.json",
+          "benchmarks/results/ps-interval-test-clang.json"
+        ]
       }
     },
     {
@@ -1845,16 +2080,27 @@
       "manual": "solutions/boj/10999/manual.ez",
       "library": {
         "kind": "ez",
+        "api": "lazy_init, lazy_update, lazy_query · 덧셈과 합 mod 2⁶⁴에 lazy_build_wrap, lazy_add_wrap, lazy_sum_wrap",
+        "partial": false,
         "source": "stdlib/ds.ez",
-        "api": "lazy_build_wrap, lazy_add_wrap, lazy_sum_wrap · 덧셈/합 mod 2⁶⁴",
-        "example": "solutions/boj/10999/library.ez",
-        "partial": true
+        "example": "solutions/boj/10999/library.ez"
       },
-      "verification": {
-        "source": "solutions/boj/10999/reference.cpp",
-        "result": "10999 GCC에서 30+2건 대조, 상세 결과는 문제별 기록 참조"
+      "verification": null,
+      "benchmark": {
+        "source": "benchmarks/results/ps-interval-bench-gcc.json",
+        "result": "10999 GCC 4종 비교"
       },
-      "benchmark": null
+      "variant": "닫힌 구간 덧셈·합을 처리한다. 합과 대기 중인 증분은 64비트 순환 연산을 사용한다.",
+      "runs": {
+        "solutions/boj/10999/manual.ez": [
+          "benchmarks/results/ps-interval-test-gcc.json",
+          "benchmarks/results/ps-interval-test-clang.json"
+        ],
+        "solutions/boj/10999/library.ez": [
+          "benchmarks/results/ps-interval-test-gcc.json",
+          "benchmarks/results/ps-interval-test-clang.json"
+        ]
+      }
     },
     {
       "id": "merge_sort_tree",
@@ -1908,10 +2154,16 @@
       "boj": [
         17474
       ],
-      "manual": null,
+      "manual": "solutions/boj/17474/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/17474/manual.ez": [
+          "benchmarks/results/ps-diamond_c-gcc.json",
+          "benchmarks/results/ps-diamond_c-clang.json"
+        ]
+      }
     },
     {
       "id": "persistent_segment_tree",
@@ -1935,12 +2187,20 @@
       "conditions": "순위 탐색에는 차분 빈도가 음이 아니어야 한다. 이전 루트가 바뀌지 않는지 확인한다.",
       "boj": [
         7469,
-        16978
+        16978,
+        13517
       ],
-      "manual": null,
+      "manual": "solutions/boj/13517/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "variant": "정점마다 빈도 트리의 루트를 보관한다. 양 끝점과 LCA, 그 부모의 네 버전으로 경로의 k번째 값을 찾는다.",
+      "runs": {
+        "solutions/boj/13517/manual.ez": [
+          "benchmarks/results/ps-diamond_a-gcc.json",
+          "benchmarks/results/ps-diamond_a-clang.json"
+        ]
+      }
     },
     {
       "id": "li_chao",
@@ -2068,10 +2328,17 @@
       "boj": [
         16903
       ],
-      "manual": null,
+      "manual": "solutions/boj/16903/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "variant": "삽입·삭제와 XOR 최댓값을 처리한다. 임계값 미만 개수는 포함하지 않는다.",
+      "runs": {
+        "solutions/boj/16903/manual.ez": [
+          "benchmarks/results/ps-platinum_c-gcc.json",
+          "benchmarks/results/ps-platinum_c-clang.json"
+        ]
+      }
     },
     {
       "id": "mo",
@@ -2094,12 +2361,19 @@
       "principle": "왼쪽 블록과 오른쪽 끝으로 질의를 재배열하고 양 끝을 이동해 원래 순서에 답을 쓴다.",
       "conditions": "블록 크기 B>0과 상수 시간 추가·제거를 가정한다. 온라인 질의에는 적용하지 않는다.",
       "boj": [
-        13547
+        13547,
+        13548
       ],
-      "manual": null,
+      "manual": "solutions/boj/13548/library.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/13548/library.ez": [
+          "benchmarks/results/ps-platinum_c-gcc.json",
+          "benchmarks/results/ps-platinum_c-clang.json"
+        ]
+      }
     },
     {
       "id": "sqrt_decomposition",
@@ -2149,10 +2423,16 @@
       "boj": [
         16911
       ],
-      "manual": null,
+      "manual": "solutions/boj/16911/library.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/16911/library.ez": [
+          "benchmarks/results/ps-diamond_a-gcc.json",
+          "benchmarks/results/ps-diamond_a-clang.json"
+        ]
+      }
     },
     {
       "id": "cdq",
@@ -2202,12 +2482,20 @@
       "principle": "차수의 접두 합으로 이웃을 연속 배치하고 정점과 원래 간선 번호를 함께 보관한다.",
       "conditions": "방향 그래프는 한 번, 무방향은 양방향으로 넣는다. 가중치는 간선 번호로 읽는다.",
       "boj": [
-        24444
+        24444,
+        2188
       ],
-      "manual": null,
+      "manual": "solutions/boj/2188/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "variant": "한쪽 정점별 구간 시작점과 연속된 목적지 배열을 만든다. 문제의 차수 상한을 이용해 목적지 공간을 미리 잡는다.",
+      "runs": {
+        "solutions/boj/2188/manual.ez": [
+          "benchmarks/results/ps-platinum_a-gcc.json",
+          "benchmarks/results/ps-platinum_a-clang.json"
+        ]
+      }
     },
     {
       "id": "bfs",
@@ -2233,10 +2521,26 @@
         24444,
         2178
       ],
-      "manual": null,
-      "library": null,
-      "verification": null,
-      "benchmark": null
+      "manual": "solutions/boj/2178/manual.ez",
+      "library": {
+        "kind": "ez",
+        "api": "bfs(g, start, dist) · 도달 불가 −1",
+        "partial": false,
+        "source": "stdlib/graph.ez",
+        "example": null
+      },
+      "verification": {
+        "source": "tests/test_graph_library.py",
+        "result": "모듈 회귀 검사"
+      },
+      "benchmark": null,
+      "variant": "격자에서 한 칸씩 이동한 최단 경로의 칸 수를 출력한다. 시작 칸의 거리는 1이다.",
+      "runs": {
+        "solutions/boj/2178/manual.ez": [
+          "benchmarks/results/ps-silver-gcc.json",
+          "benchmarks/results/ps-silver-clang.json"
+        ]
+      }
     },
     {
       "id": "bfs01",
@@ -2291,10 +2595,30 @@
         1753,
         1916
       ],
-      "manual": null,
-      "library": null,
-      "verification": null,
-      "benchmark": null
+      "manual": "solutions/boj/1753/manual.ez",
+      "library": {
+        "kind": "ez",
+        "api": "dijkstra(g, start, dist)",
+        "partial": false,
+        "source": "stdlib/graph.ez",
+        "example": "solutions/boj/1753/library.ez"
+      },
+      "verification": {
+        "source": "tests/test_graph_library.py",
+        "result": "모듈 회귀 검사"
+      },
+      "benchmark": null,
+      "variant": "음수 가중치가 없는 유향 그래프에서 인접 리스트와 최소 힙을 직접 관리한다. 미도달 정점은 INF로 출력한다.",
+      "runs": {
+        "solutions/boj/1753/manual.ez": [
+          "benchmarks/results/ps-gold_a-gcc.json",
+          "benchmarks/results/ps-gold_a-clang.json"
+        ],
+        "solutions/boj/1753/library.ez": [
+          "benchmarks/results/ps-all-gcc.json",
+          "benchmarks/results/ps-all-clang.json"
+        ]
+      }
     },
     {
       "id": "bellman_ford",
@@ -2318,10 +2642,17 @@
       "boj": [
         11657
       ],
-      "manual": null,
+      "manual": "solutions/boj/11657/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "variant": "1번 정점에서 출발해 도달 가능한 간선만 완화한다. 마지막 회차의 변화로 도달 가능한 음수 순환을 판정한다.",
+      "runs": {
+        "solutions/boj/11657/manual.ez": [
+          "benchmarks/results/ps-gold_c-gcc.json",
+          "benchmarks/results/ps-gold_c-clang.json"
+        ]
+      }
     },
     {
       "id": "floyd_warshall",
@@ -2343,10 +2674,17 @@
       "boj": [
         11404
       ],
-      "manual": null,
+      "manual": "solutions/boj/11404/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "variant": "양수 요금의 평행 간선을 최솟값으로 합쳐 도시 쌍별 최저 비용을 구한다. 결측 거리의 표식 두 개도 더할 수 있다.",
+      "runs": {
+        "solutions/boj/11404/manual.ez": [
+          "benchmarks/results/ps-gold_c-gcc.json",
+          "benchmarks/results/ps-gold_c-clang.json"
+        ]
+      }
     },
     {
       "id": "topological_sort",
@@ -2371,10 +2709,16 @@
       "boj": [
         2252
       ],
-      "manual": null,
+      "manual": "solutions/boj/2252/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/2252/manual.ez": [
+          "benchmarks/results/ps-gold_b-gcc.json",
+          "benchmarks/results/ps-gold_b-clang.json"
+        ]
+      }
     },
     {
       "id": "kruskal",
@@ -2399,10 +2743,17 @@
       "boj": [
         1197
       ],
-      "manual": null,
+      "manual": "solutions/boj/1197/library.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "variant": "가중치와 간선 번호를 정수로 묶어 정렬한다. 경로 단축과 크기 병합으로 신장 트리 비용을 구한다.",
+      "runs": {
+        "solutions/boj/1197/library.ez": [
+          "benchmarks/results/ps-gold_a-gcc.json",
+          "benchmarks/results/ps-gold_a-clang.json"
+        ]
+      }
     },
     {
       "id": "prim",
@@ -2456,10 +2807,14 @@
       "boj": [
         2150
       ],
-      "manual": null,
+      "manual": "examples/manual/tarjan.ez",
       "library": null,
-      "verification": null,
-      "benchmark": null
+      "verification": {
+        "source": "tests/boj/platinum_a.py",
+        "result": "2150 형식 · GCC 및 Clang 각 67건"
+      },
+      "benchmark": null,
+      "variant": "발견 시각과 열린 정점으로의 최소 번호를 관리한다. 각 성분의 정점과 성분 목록을 오름차순으로 출력한다."
     },
     {
       "id": "two_sat",
@@ -2483,10 +2838,17 @@
       "boj": [
         11281
       ],
-      "manual": null,
+      "manual": "solutions/boj/11281/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "variant": "함의 그래프에서 강연결 성분을 코사라주로 구한다. 성분 순서로 만족하는 변수 배정 한 개를 복원한다.",
+      "runs": {
+        "solutions/boj/11281/manual.ez": [
+          "benchmarks/results/ps-platinum_a-gcc.json",
+          "benchmarks/results/ps-platinum_a-clang.json"
+        ]
+      }
     },
     {
       "id": "articulation",
@@ -2511,10 +2873,16 @@
       "boj": [
         11266
       ],
-      "manual": null,
+      "manual": "solutions/boj/11266/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/11266/manual.ez": [
+          "benchmarks/results/ps-platinum_a-gcc.json",
+          "benchmarks/results/ps-platinum_a-clang.json"
+        ]
+      }
     },
     {
       "id": "bridge",
@@ -2539,10 +2907,16 @@
       "boj": [
         11400
       ],
-      "manual": null,
+      "manual": "solutions/boj/11400/library.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/11400/library.ez": [
+          "benchmarks/results/ps-platinum_a-gcc.json",
+          "benchmarks/results/ps-platinum_a-clang.json"
+        ]
+      }
     },
     {
       "id": "bcc",
@@ -2593,10 +2967,16 @@
       "boj": [
         2188
       ],
-      "manual": null,
+      "manual": "solutions/boj/2188/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/2188/manual.ez": [
+          "benchmarks/results/ps-platinum_a-gcc.json",
+          "benchmarks/results/ps-platinum_a-clang.json"
+        ]
+      }
     },
     {
       "id": "konig",
@@ -2723,10 +3103,16 @@
       "boj": [
         6086
       ],
-      "manual": null,
+      "manual": "solutions/boj/6086/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/6086/manual.ez": [
+          "benchmarks/results/ps-gold_b-gcc.json",
+          "benchmarks/results/ps-gold_b-clang.json"
+        ]
+      }
     },
     {
       "id": "dinic",
@@ -2750,12 +3136,33 @@
       "principle": "층별 잔여 그래프에서 간선 포인터를 전진시키며 차단 유량을 만든다.",
       "conditions": "서로 다른 원천과 싱크를 쓴다. 경로 깊이와 총량 범위에 유의한다.",
       "boj": [
-        6086
+        6086,
+        17412
       ],
-      "manual": null,
-      "library": null,
-      "verification": null,
-      "benchmark": null
+      "manual": "solutions/boj/17412/manual.ez",
+      "library": {
+        "kind": "ez",
+        "api": "flow_init, flow_add, maxflow · 반복형 디닉",
+        "partial": false,
+        "source": "stdlib/flow.ez",
+        "example": "solutions/boj/17412/library.ez"
+      },
+      "verification": {
+        "source": "tests/test_graph_library.py",
+        "result": "모듈 회귀 검사"
+      },
+      "benchmark": null,
+      "variant": "정점 1에서 2까지 간선을 공유하지 않는 경로의 최대 개수를 구한다. 단위 용량의 잔여 행렬은 O(n²) 공간을 쓴다.",
+      "runs": {
+        "solutions/boj/17412/manual.ez": [
+          "benchmarks/results/ps-platinum_a-gcc.json",
+          "benchmarks/results/ps-platinum_a-clang.json"
+        ],
+        "solutions/boj/17412/library.ez": [
+          "benchmarks/results/ps-all-gcc.json",
+          "benchmarks/results/ps-all-clang.json"
+        ]
+      }
     },
     {
       "id": "minimum_cut",
@@ -2912,10 +3319,17 @@
         11725,
         15681
       ],
-      "manual": null,
+      "manual": "solutions/boj/15681/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "variant": "BFS로 부모와 방문 순서를 정하고 부분 트리 크기를 구한다. 깊이 표는 만들지 않는다.",
+      "runs": {
+        "solutions/boj/15681/manual.ez": [
+          "benchmarks/results/ps-gold_c-gcc.json",
+          "benchmarks/results/ps-gold_c-clang.json"
+        ]
+      }
     },
     {
       "id": "tree_dfs",
@@ -2938,12 +3352,20 @@
       "principle": "부모를 제외한 이웃을 스택에 넣어 부분 트리가 연속인 방문열을 얻는다.",
       "conditions": "트리 전용이다. 일반 그래프에서 부모만 건너뛰면 재방문한다.",
       "boj": [
-        15681
+        15681,
+        11725
       ],
-      "manual": null,
+      "manual": "solutions/boj/11725/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "variant": "부모를 제외하고 명시적 스택으로 순회해 각 정점의 부모를 출력한다.",
+      "runs": {
+        "solutions/boj/11725/manual.ez": [
+          "benchmarks/results/ps-silver-gcc.json",
+          "benchmarks/results/ps-silver-clang.json"
+        ]
+      }
     },
     {
       "id": "tree_dp",
@@ -2968,10 +3390,17 @@
         1949,
         2533
       ],
-      "manual": null,
+      "manual": "solutions/boj/1949/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "variant": "양수 가중치 트리의 독립 집합 최대 합을 구한다. 부모의 선택 여부에 따라 자식의 두 상태를 병합한다.",
+      "runs": {
+        "solutions/boj/1949/manual.ez": [
+          "benchmarks/results/ps-gold_a-gcc.json",
+          "benchmarks/results/ps-gold_a-clang.json"
+        ]
+      }
     },
     {
       "id": "small_to_large",
@@ -3021,10 +3450,30 @@
       "boj": [
         11438
       ],
-      "manual": null,
-      "library": null,
-      "verification": null,
-      "benchmark": null
+      "manual": "solutions/boj/11438/manual.ez",
+      "library": {
+        "kind": "ez",
+        "api": "lca_build, kth_ancestor, lca, tree_distance",
+        "partial": false,
+        "source": "stdlib/tree.ez",
+        "example": "solutions/boj/11438/library.ez"
+      },
+      "verification": {
+        "source": "tests/test_graph_library.py",
+        "result": "모듈 회귀 검사"
+      },
+      "benchmark": null,
+      "variant": "1번 루트의 깊이·조상 표를 구성하고 질의마다 두 정점의 가장 가까운 공통 조상을 출력한다.",
+      "runs": {
+        "solutions/boj/11438/manual.ez": [
+          "benchmarks/results/ps-platinum_a-gcc.json",
+          "benchmarks/results/ps-platinum_a-clang.json"
+        ],
+        "solutions/boj/11438/library.ez": [
+          "benchmarks/results/ps-all-gcc.json",
+          "benchmarks/results/ps-all-clang.json"
+        ]
+      }
     },
     {
       "id": "euler_tree",
@@ -3046,12 +3495,19 @@
       "principle": "전위 방문 번호와 부분 크기로 한 정점 아래를 연속 구간으로 나타낸다.",
       "conditions": "닫힌 끝과 반열린 끝을 혼용하지 않는다. 간선을 모두 쓰는 오일러 경로와 구별한다.",
       "boj": [
-        14268
+        14268,
+        17429
       ],
-      "manual": null,
+      "manual": "solutions/boj/17429/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/17429/manual.ez": [
+          "benchmarks/results/ps-diamond_a-gcc.json",
+          "benchmarks/results/ps-diamond_a-clang.json"
+        ]
+      }
     },
     {
       "id": "hld",
@@ -3077,10 +3533,17 @@
       "boj": [
         13510
       ],
-      "manual": null,
+      "manual": "solutions/boj/13510/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "variant": "간선 값을 더 깊은 정점에 붙여 갱신한다. 경로 최댓값을 찾을 때 공통 조상의 자리는 뺀다.",
+      "runs": {
+        "solutions/boj/13510/manual.ez": [
+          "benchmarks/results/ps-platinum_a-gcc.json",
+          "benchmarks/results/ps-platinum_a-clang.json"
+        ]
+      }
     },
     {
       "id": "centroid",
@@ -3104,10 +3567,17 @@
       "boj": [
         13514
       ],
-      "manual": null,
+      "manual": "solutions/boj/13514/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "variant": "센트로이드 조상과 거리 표를 추가해 색을 바꿀 때 가장 가까운 흰 정점까지 질의한다. 추가 공간은 O(n log n)이다.",
+      "runs": {
+        "solutions/boj/13514/manual.ez": [
+          "benchmarks/results/ps-diamond_a-gcc.json",
+          "benchmarks/results/ps-diamond_a-clang.json"
+        ]
+      }
     },
     {
       "id": "tree_center",
@@ -3280,10 +3750,17 @@
       "boj": [
         2098
       ],
-      "manual": null,
+      "manual": "solutions/boj/2098/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "variant": "방문 집합과 마지막 도시를 상태로 사용하는 순회 DP다. 부분마스크 전체 순회는 사용하지 않는다.",
+      "runs": {
+        "solutions/boj/2098/manual.ez": [
+          "benchmarks/results/ps-gold_a-gcc.json",
+          "benchmarks/results/ps-gold_a-clang.json"
+        ]
+      }
     },
     {
       "id": "lis",
@@ -3305,23 +3782,35 @@
       "principle": "길이별 가장 작은 끝값을 이진 탐색으로 교체하고 최대 길이를 얻는다.",
       "conditions": "같은 값은 길이를 늘리지 않는다. 비감소 버전은 첫 초과 위치를 쓴다.",
       "boj": [
-        12015
+        12015,
+        14003
       ],
-      "manual": null,
+      "manual": "solutions/boj/14003/manual.ez",
       "library": {
-        "kind": "strategy",
-        "source": "compiler/dp.hpp",
-        "api": "엄격 증가 길이 점화식에 using tails",
-        "example": "examples/m8/lis.ez",
-        "partial": false
+        "kind": "ez",
+        "api": "lis_length(a) · 별도 점화식 전략 using tails",
+        "partial": false,
+        "source": "stdlib/dp.ez",
+        "example": "solutions/boj/12015/library.ez"
       },
       "verification": {
-        "source": "tests/test_dp_strategies.py",
-        "result": "M8 수열 3,283개"
+        "source": "tests/test_dp_math.py",
+        "result": "모듈 회귀 검사"
       },
       "benchmark": {
         "source": "benchmarks/results/m8-gcc.json",
-        "result": "M8 GCC n=4,096에서 참조 85.03 → 4.12ms"
+        "result": "M8 GCC tails 전략 n=4,096 참조 85.03 → 4.12ms"
+      },
+      "variant": "같은 값에서 길이를 늘리지 않는 이진 탐색을 작성한다. 길이와 실제 증가 부분 수열 한 개를 출력한다.",
+      "runs": {
+        "solutions/boj/14003/manual.ez": [
+          "benchmarks/results/ps-platinum_b-gcc.json",
+          "benchmarks/results/ps-platinum_b-clang.json"
+        ],
+        "solutions/boj/12015/library.ez": [
+          "benchmarks/results/ps-all-gcc.json",
+          "benchmarks/results/ps-all-clang.json"
+        ]
       }
     },
     {
@@ -3346,10 +3835,25 @@
       "boj": [
         14003
       ],
-      "manual": null,
-      "library": null,
-      "verification": null,
-      "benchmark": null
+      "manual": "solutions/boj/14003/manual.ez",
+      "library": {
+        "kind": "ez",
+        "api": "lis_restore(a, path) · 원본 인덱스 반환",
+        "partial": false,
+        "source": "stdlib/dp.ez",
+        "example": null
+      },
+      "verification": {
+        "source": "tests/test_dp_math.py",
+        "result": "모듈 회귀 검사"
+      },
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/14003/manual.ez": [
+          "benchmarks/results/ps-platinum_b-gcc.json",
+          "benchmarks/results/ps-platinum_b-clang.json"
+        ]
+      }
     },
     {
       "id": "lcs",
@@ -3369,12 +3873,32 @@
       "principle": "두 접두 길이별 답을 만들고 표를 역추적해 공통 수열을 얻는다.",
       "conditions": "수열이 여러 개면 동률 규칙을 정한다. 빈 문자열을 허용한다.",
       "boj": [
-        9252
+        9252,
+        9251
       ],
-      "manual": null,
-      "library": null,
-      "verification": null,
-      "benchmark": null
+      "manual": "solutions/boj/9252/manual.ez",
+      "library": {
+        "kind": "ez",
+        "api": "lcs_length(a, b) · 길이만 반환",
+        "partial": true,
+        "source": "stdlib/dp.ez",
+        "example": "solutions/boj/9251/library.ez"
+      },
+      "verification": {
+        "source": "tests/test_dp_math.py",
+        "result": "모듈 회귀 검사"
+      },
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/9252/manual.ez": [
+          "benchmarks/results/ps-gold_b-gcc.json",
+          "benchmarks/results/ps-gold_b-clang.json"
+        ],
+        "solutions/boj/9251/library.ez": [
+          "benchmarks/results/ps-all-gcc.json",
+          "benchmarks/results/ps-all-clang.json"
+        ]
+      }
     },
     {
       "id": "cht",
@@ -3399,10 +3923,17 @@
       "boj": [
         13263
       ],
-      "manual": null,
+      "manual": "solutions/boj/13263/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "variant": "기울기가 엄격하게 감소하고 질의 좌표가 증가한다. 정수 교체 지점과 앞쪽 포인터로 최종 비용을 구한다.",
+      "runs": {
+        "solutions/boj/13263/manual.ez": [
+          "benchmarks/results/ps-platinum_c-gcc.json",
+          "benchmarks/results/ps-platinum_c-clang.json"
+        ]
+      }
     },
     {
       "id": "knuth",
@@ -3424,10 +3955,16 @@
       "boj": [
         11066
       ],
-      "manual": null,
+      "manual": "solutions/boj/11066/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/11066/manual.ez": [
+          "benchmarks/results/ps-gold_c-gcc.json",
+          "benchmarks/results/ps-gold_c-clang.json"
+        ]
+      }
     },
     {
       "id": "sos",
@@ -3548,12 +4085,29 @@
       "principle": "문자별 간선을 따라가며 마지막 노드에서 단어 종료 횟수를 센다.",
       "conditions": "고정 소문자 알파벳이다. 단순 접두사와 단어를 구별하고 중복 삽입·노드 수를 검사한다.",
       "boj": [
-        14425
+        14425,
+        5052
       ],
-      "manual": null,
-      "library": null,
-      "verification": null,
-      "benchmark": null
+      "manual": "solutions/boj/5052/manual.ez",
+      "library": {
+        "kind": "ez",
+        "api": "trie_size, trie_node, trie_count, trie_insert · 소문자 ASCII",
+        "partial": false,
+        "source": "stdlib/string.ez",
+        "example": null
+      },
+      "verification": {
+        "source": "tests/test_string_geometry.py",
+        "result": "모듈 회귀 검사"
+      },
+      "benchmark": null,
+      "variant": "숫자 열을 삽입하며 기존 번호의 접두사인지 양방향으로 검사한다. 앞자리 0을 보존한다.",
+      "runs": {
+        "solutions/boj/5052/manual.ez": [
+          "benchmarks/results/ps-gold_b-gcc.json",
+          "benchmarks/results/ps-gold_b-clang.json"
+        ]
+      }
     },
     {
       "id": "prefix_function",
@@ -3575,10 +4129,25 @@
       "boj": [
         1305
       ],
-      "manual": null,
-      "library": null,
-      "verification": null,
-      "benchmark": null
+      "manual": "solutions/boj/1305/manual.ez",
+      "library": {
+        "kind": "ez",
+        "api": "prefix_function(pattern, pi)",
+        "partial": false,
+        "source": "stdlib/string.ez",
+        "example": null
+      },
+      "verification": {
+        "source": "tests/test_string_geometry.py",
+        "result": "모듈 회귀 검사"
+      },
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/1305/manual.ez": [
+          "benchmarks/results/ps-platinum_b-gcc.json",
+          "benchmarks/results/ps-platinum_b-clang.json"
+        ]
+      }
     },
     {
       "id": "kmp",
@@ -3602,10 +4171,30 @@
       "boj": [
         1786
       ],
-      "manual": null,
-      "library": null,
-      "verification": null,
-      "benchmark": null
+      "manual": "solutions/boj/1786/manual.ez",
+      "library": {
+        "kind": "ez",
+        "api": "kmp(text, pattern, starts)",
+        "partial": false,
+        "source": "stdlib/string.ez",
+        "example": "solutions/boj/1786/library.ez"
+      },
+      "verification": {
+        "source": "tests/test_string_geometry.py",
+        "result": "모듈 회귀 검사"
+      },
+      "benchmark": null,
+      "variant": "공백이 있는 두 줄에서 패턴의 일치 횟수와 위치를 출력한다. 1부터 시작하며 겹치는 일치도 센다.",
+      "runs": {
+        "solutions/boj/1786/manual.ez": [
+          "benchmarks/results/ps-platinum_b-gcc.json",
+          "benchmarks/results/ps-platinum_b-clang.json"
+        ],
+        "solutions/boj/1786/library.ez": [
+          "benchmarks/results/ps-all-gcc.json",
+          "benchmarks/results/ps-all-clang.json"
+        ]
+      }
     },
     {
       "id": "kmp_variant",
@@ -3656,10 +4245,17 @@
       "boj": [
         9250
       ],
-      "manual": null,
+      "manual": "solutions/boj/9250/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "variant": "소문자 패턴 사전의 실패 전이를 BFS로 완성한다. 각 문자열에 사전 패턴이 하나라도 등장하는지만 판정한다.",
+      "runs": {
+        "solutions/boj/9250/manual.ez": [
+          "benchmarks/results/ps-platinum_b-gcc.json",
+          "benchmarks/results/ps-platinum_b-clang.json"
+        ]
+      }
     },
     {
       "id": "rolling_hash",
@@ -3735,10 +4331,29 @@
       "boj": [
         13275
       ],
-      "manual": null,
-      "library": null,
-      "verification": null,
-      "benchmark": null
+      "manual": "solutions/boj/13275/manual.ez",
+      "library": {
+        "kind": "ez",
+        "api": "manacher(text, radius)",
+        "partial": false,
+        "source": "stdlib/string.ez",
+        "example": "solutions/boj/13275/library.ez"
+      },
+      "verification": {
+        "source": "tests/test_string_geometry.py",
+        "result": "모듈 회귀 검사"
+      },
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/13275/manual.ez": [
+          "benchmarks/results/ps-platinum_b-gcc.json",
+          "benchmarks/results/ps-platinum_b-clang.json"
+        ],
+        "solutions/boj/13275/library.ez": [
+          "benchmarks/results/ps-all-gcc.json",
+          "benchmarks/results/ps-all-clang.json"
+        ]
+      }
     },
     {
       "id": "suffix_array",
@@ -3763,10 +4378,17 @@
       "boj": [
         9248
       ],
-      "manual": null,
+      "manual": "solutions/boj/9248/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "variant": "바이트 접미사의 순위를 두 배씩 늘리며 두 번의 안정 계수 정렬을 한다. O(n log n)에 접미사 배열과 LCP를 출력한다.",
+      "runs": {
+        "solutions/boj/9248/manual.ez": [
+          "benchmarks/results/ps-platinum_b-gcc.json",
+          "benchmarks/results/ps-platinum_b-clang.json"
+        ]
+      }
     },
     {
       "id": "kasai",
@@ -3790,10 +4412,16 @@
       "boj": [
         9248
       ],
-      "manual": null,
+      "manual": "solutions/boj/9248/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/9248/manual.ez": [
+          "benchmarks/results/ps-platinum_b-gcc.json",
+          "benchmarks/results/ps-platinum_b-clang.json"
+        ]
+      }
     },
     {
       "id": "distinct_substrings",
@@ -3817,10 +4445,17 @@
       "boj": [
         11478
       ],
-      "manual": null,
+      "manual": "solutions/boj/11478/library.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "variant": "접미사를 모두 복사해 정렬하고 인접 LCP를 직접 센다. 정렬 포함 최악의 시간은 O(n² log n), 공간은 O(n²)이다.",
+      "runs": {
+        "solutions/boj/11478/library.ez": [
+          "benchmarks/results/ps-silver-gcc.json",
+          "benchmarks/results/ps-silver-clang.json"
+        ]
+      }
     },
     {
       "id": "suffix_automaton",
@@ -3866,10 +4501,17 @@
       "boj": [
         10828
       ],
-      "manual": null,
+      "manual": "solutions/boj/10828/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "variant": "스택 명령을 받아 배열 끝의 원소를 읽거나 뺀다. 명령 수만큼 칸을 확보한다.",
+      "runs": {
+        "solutions/boj/10828/manual.ez": [
+          "benchmarks/results/ps-silver-gcc.json",
+          "benchmarks/results/ps-silver-clang.json"
+        ]
+      }
     },
     {
       "id": "queue",
@@ -3889,10 +4531,26 @@
       "boj": [
         10845
       ],
-      "manual": null,
-      "library": null,
-      "verification": null,
-      "benchmark": null
+      "manual": "solutions/boj/10845/manual.ez",
+      "library": {
+        "kind": "ez",
+        "api": "queue_size, queue_push, queue_front, queue_pop, queue_count · 고정 용량 순환 큐",
+        "partial": false,
+        "source": "stdlib/collections.ez",
+        "example": null
+      },
+      "verification": {
+        "source": "tests/test_graph_library.py",
+        "result": "모듈 회귀 검사"
+      },
+      "benchmark": null,
+      "variant": "명령 수만큼 칸을 잡고 읽기·쓰기 위치를 앞으로만 옮긴다. 빈 큐는 −1을 출력한다.",
+      "runs": {
+        "solutions/boj/10845/manual.ez": [
+          "benchmarks/results/ps-silver-gcc.json",
+          "benchmarks/results/ps-silver-clang.json"
+        ]
+      }
     },
     {
       "id": "deque",
@@ -3912,10 +4570,16 @@
       "boj": [
         10866
       ],
-      "manual": null,
+      "manual": "solutions/boj/10866/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/10866/manual.ez": [
+          "benchmarks/results/ps-silver-gcc.json",
+          "benchmarks/results/ps-silver-clang.json"
+        ]
+      }
     },
     {
       "id": "binary_heap",
@@ -3935,10 +4599,26 @@
       "boj": [
         1927
       ],
-      "manual": null,
-      "library": null,
-      "verification": null,
-      "benchmark": null
+      "manual": "solutions/boj/1927/manual.ez",
+      "library": {
+        "kind": "ez",
+        "api": "heap_size, heap_push, heap_top, heap_priority, heap_pop · 정수 쌍 최소 힙, 삽입식 구축",
+        "partial": true,
+        "source": "stdlib/collections.ez",
+        "example": null
+      },
+      "verification": {
+        "source": "tests/test_graph_library.py",
+        "result": "모듈 회귀 검사"
+      },
+      "benchmark": null,
+      "variant": "양수를 삽입하고 0이 들어오면 최솟값을 꺼낸다. 마지막 원소로 빈 루트를 채워 아래로 내린다.",
+      "runs": {
+        "solutions/boj/1927/manual.ez": [
+          "benchmarks/results/ps-silver-gcc.json",
+          "benchmarks/results/ps-silver-clang.json"
+        ]
+      }
     },
     {
       "id": "priority_queue",
@@ -3960,10 +4640,26 @@
       "boj": [
         11279
       ],
-      "manual": null,
-      "library": null,
-      "verification": null,
-      "benchmark": null
+      "manual": "solutions/boj/11279/manual.ez",
+      "library": {
+        "kind": "ez",
+        "api": "heap_size, heap_push, heap_top, heap_priority, heap_pop · 정수 쌍 최소 힙, 삽입식 구축",
+        "partial": true,
+        "source": "stdlib/collections.ez",
+        "example": null
+      },
+      "verification": {
+        "source": "tests/test_graph_library.py",
+        "result": "모듈 회귀 검사"
+      },
+      "benchmark": null,
+      "variant": "가장 큰 수를 먼저 반환한다. 비교 함수로 우선순위를 정하고 빈 큐에서 꺼내면 0을 출력한다.",
+      "runs": {
+        "solutions/boj/11279/manual.ez": [
+          "benchmarks/results/ps-silver-gcc.json",
+          "benchmarks/results/ps-silver-clang.json"
+        ]
+      }
     },
     {
       "id": "sort",
@@ -3983,21 +4679,34 @@
       "principle": "같은 비교 규칙으로 원소를 순서대로 재배치한다.",
       "conditions": "불안정 정렬에서 같은 키의 순서를 가정하지 않는다.",
       "boj": [
-        2750
+        2750,
+        1920,
+        1517
       ],
-      "manual": null,
+      "manual": "solutions/boj/1517/manual.ez",
       "library": {
         "kind": "ez",
         "source": "stdlib/algorithm.ez",
         "api": "sort(a)",
-        "example": null,
+        "example": "solutions/boj/1920/library.ez",
         "partial": false
       },
       "verification": {
         "source": "tests/test_practice.py",
         "result": "두 프로필 AOT와 IR의 고정 기대값 대조"
       },
-      "benchmark": null
+      "benchmark": null,
+      "variant": "반복형 안정 병합 정렬을 이용해 역전 수를 센다. 보조 배열은 O(n) 공간을 쓴다.",
+      "runs": {
+        "solutions/boj/1517/manual.ez": [
+          "benchmarks/results/ps-platinum_b-gcc.json",
+          "benchmarks/results/ps-platinum_b-clang.json"
+        ],
+        "solutions/boj/1920/library.ez": [
+          "benchmarks/results/ps-silver-gcc.json",
+          "benchmarks/results/ps-silver-clang.json"
+        ]
+      }
     },
     {
       "id": "lower_bound",
@@ -4017,21 +4726,33 @@
       "principle": "키보다 작지 않은 첫 원소의 경계를 찾는다.",
       "conditions": "같은 비교 규칙으로 정렬된 구간에서만 쓴다.",
       "boj": [
-        1920
+        1920,
+        11053
       ],
-      "manual": null,
+      "manual": "solutions/boj/11053/manual.ez",
       "library": {
         "kind": "ez",
         "source": "stdlib/algorithm.ez",
         "api": "lower_bound(a, x)",
-        "example": null,
+        "example": "solutions/boj/1920/library.ez",
         "partial": false
       },
       "verification": {
         "source": "tests/test_practice.py",
         "result": "두 프로필 AOT와 IR의 고정 기대값 대조"
       },
-      "benchmark": null
+      "benchmark": null,
+      "variant": "정렬된 LIS 끝값 중 현재 값 이상인 첫 위치를 찾는다. 해당 원소가 없으면 사용한 길이가 반환 위치다.",
+      "runs": {
+        "solutions/boj/11053/manual.ez": [
+          "benchmarks/results/ps-silver-gcc.json",
+          "benchmarks/results/ps-silver-clang.json"
+        ],
+        "solutions/boj/1920/library.ez": [
+          "benchmarks/results/ps-silver-gcc.json",
+          "benchmarks/results/ps-silver-clang.json"
+        ]
+      }
     },
     {
       "id": "upper_bound",
@@ -4058,11 +4779,17 @@
         "kind": "ez",
         "source": "stdlib/algorithm.ez",
         "api": "upper_bound(a, x)",
-        "example": null,
+        "example": "solutions/boj/10816/library.ez",
         "partial": false
       },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/10816/library.ez": [
+          "benchmarks/results/ps-silver-gcc.json",
+          "benchmarks/results/ps-silver-clang.json"
+        ]
+      }
     },
     {
       "id": "prefix_sum",
@@ -4082,13 +4809,16 @@
       "boj": [
         11659
       ],
-      "manual": "examples/prefix.ez",
+      "manual": "solutions/boj/11659/manual.ez",
       "library": null,
-      "verification": {
-        "source": "tests/test_compiler.py",
-        "result": "각 질의의 직접 합과 대조"
-      },
-      "benchmark": null
+      "verification": null,
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/11659/manual.ez": [
+          "benchmarks/results/ps-silver-gcc.json",
+          "benchmarks/results/ps-silver-clang.json"
+        ]
+      }
     },
     {
       "id": "dfs",
@@ -4109,12 +4839,20 @@
       "principle": "가장 최근 정점의 미방문 이웃으로 깊어지며 선행·종료 순서를 얻는다.",
       "conditions": "재귀와 순서가 같아야 하면 프레임에 다음 간선 위치도 보존한다.",
       "boj": [
-        24479
+        24479,
+        1260
       ],
-      "manual": null,
+      "manual": "solutions/boj/1260/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "variant": "인접 행렬에서 방문 순서를 출력한다. 다음 이웃 위치를 보관하고 작은 번호부터 살핀다. 행렬 비용은 O(n²)다.",
+      "runs": {
+        "solutions/boj/1260/manual.ez": [
+          "benchmarks/results/ps-silver-gcc.json",
+          "benchmarks/results/ps-silver-clang.json"
+        ]
+      }
     },
     {
       "id": "gcd",
@@ -4166,10 +4904,16 @@
         10872
       ],
       "manual": "examples/recursion.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "api": "factorial_mod(n, m) · 나머지 반환",
+        "partial": true,
+        "source": "stdlib/math.ez",
+        "example": null
+      },
       "verification": {
-        "source": "tests/test_functions.py",
-        "result": "재귀 예제 회귀 검사"
+        "source": "tests/test_dp_math.py",
+        "result": "모듈 회귀 검사"
       },
       "benchmark": null
     },
@@ -4189,12 +4933,20 @@
       "principle": "행과 열의 대응 항을 곱해 누적한다.",
       "conditions": "내부 차원과 곱셈·누적 합의 범위를 검사한다.",
       "boj": [
-        2740
+        2740,
+        10830
       ],
-      "manual": null,
+      "manual": "solutions/boj/10830/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "variant": "정사각 행렬 곱을 세 겹 반복문으로 구현한다. 1000으로 나눈 나머지를 유지하며 거듭제곱 결과를 출력한다.",
+      "runs": {
+        "solutions/boj/10830/manual.ez": [
+          "benchmarks/results/ps-gold_b-gcc.json",
+          "benchmarks/results/ps-gold_b-clang.json"
+        ]
+      }
     },
     {
       "id": "fenwick_pair",
@@ -4218,11 +4970,18 @@
       ],
       "manual": "solutions/boj/10999/fenwick.ez",
       "library": null,
-      "verification": {
-        "source": "solutions/boj/10999/reference.cpp",
-        "result": "10999 GCC에서 30+2건 대조, 상세 결과는 문제별 기록 참조"
+      "verification": null,
+      "benchmark": {
+        "source": "benchmarks/results/ps-interval-bench-gcc.json",
+        "result": "10999 GCC 4종 비교"
       },
-      "benchmark": null
+      "variant": "차분과 가중 차분, 큰 값을 낮은 부분과 높은 부분으로 나누는 처리를 직접 작성한다. 단일 트리 연산은 내장 Fenwick을 사용한다.",
+      "runs": {
+        "solutions/boj/10999/fenwick.ez": [
+          "benchmarks/results/ps-interval-test-gcc.json",
+          "benchmarks/results/ps-interval-test-clang.json"
+        ]
+      }
     },
     {
       "id": "lazy_flip",
@@ -4244,10 +5003,16 @@
       "boj": [
         1395
       ],
-      "manual": null,
+      "manual": "solutions/boj/1395/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/1395/manual.ez": [
+          "benchmarks/results/ps-interval-test-gcc.json",
+          "benchmarks/results/ps-interval-test-clang.json"
+        ]
+      }
     },
     {
       "id": "lazy_xor",
@@ -4269,10 +5034,16 @@
       "boj": [
         12844
       ],
-      "manual": null,
+      "manual": "solutions/boj/12844/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/12844/manual.ez": [
+          "benchmarks/results/ps-interval-test-gcc.json",
+          "benchmarks/results/ps-interval-test-clang.json"
+        ]
+      }
     },
     {
       "id": "lazy_affine",
@@ -4294,10 +5065,16 @@
       "boj": [
         13925
       ],
-      "manual": null,
+      "manual": "solutions/boj/13925/manual.ez",
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/13925/manual.ez": [
+          "benchmarks/results/ps-interval-test-gcc.json",
+          "benchmarks/results/ps-interval-test-clang.json"
+        ]
+      }
     },
     {
       "id": "knapsack",
@@ -4317,10 +5094,30 @@
       "boj": [
         12865
       ],
-      "manual": null,
-      "library": null,
-      "verification": null,
-      "benchmark": null
+      "manual": "solutions/boj/12865/manual.ez",
+      "library": {
+        "kind": "ez",
+        "api": "knapsack01(weight, value, capacity)",
+        "partial": false,
+        "source": "stdlib/dp.ez",
+        "example": "solutions/boj/12865/library.ez"
+      },
+      "verification": {
+        "source": "tests/test_dp_math.py",
+        "result": "모듈 회귀 검사"
+      },
+      "benchmark": null,
+      "variant": "각 물건의 무게와 가치를 읽고 용량을 역순으로 순회해 하나씩만 사용한 최대 가치를 구한다.",
+      "runs": {
+        "solutions/boj/12865/manual.ez": [
+          "benchmarks/results/ps-gold_c-gcc.json",
+          "benchmarks/results/ps-gold_c-clang.json"
+        ],
+        "solutions/boj/12865/library.ez": [
+          "benchmarks/results/ps-all-gcc.json",
+          "benchmarks/results/ps-all-clang.json"
+        ]
+      }
     },
     {
       "id": "kadane",
@@ -4340,13 +5137,25 @@
       "boj": [
         1912
       ],
-      "manual": "examples/kadane.ez",
-      "library": null,
-      "verification": {
-        "source": "tests/test_compiler.py",
-        "result": "연속 구간 전수와 대조"
+      "manual": "solutions/boj/1912/manual.ez",
+      "library": {
+        "kind": "ez",
+        "api": "kadane(a)",
+        "partial": false,
+        "source": "stdlib/dp.ez",
+        "example": null
       },
-      "benchmark": null
+      "verification": {
+        "source": "tests/test_dp_math.py",
+        "result": "모듈 회귀 검사"
+      },
+      "benchmark": null,
+      "runs": {
+        "solutions/boj/1912/manual.ez": [
+          "benchmarks/results/ps-silver-gcc.json",
+          "benchmarks/results/ps-silver-clang.json"
+        ]
+      }
     },
     {
       "id": "rolling",
@@ -4396,8 +5205,10 @@
       ],
       "principle": "양 끝의 원소를 교환하며 안으로 좁힌다.",
       "conditions": "빈 배열·홀수 길이·음수 하한에서도 범위를 벗어나면 안 된다.",
-      "boj": [],
-      "manual": null,
+      "boj": [
+        10811
+      ],
+      "manual": "solutions/boj/10811/manual.ez",
       "library": {
         "kind": "ez",
         "source": "stdlib/algorithm.ez",
@@ -4406,7 +5217,14 @@
         "partial": false
       },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "variant": "닫힌 구간의 양 끝 원소를 교환하며 뒤집는다. 길이가 1이면 교환하지 않는다.",
+      "runs": {
+        "solutions/boj/10811/manual.ez": [
+          "benchmarks/results/ps-bronze-gcc.json",
+          "benchmarks/results/ps-bronze-clang.json"
+        ]
+      }
     },
     {
       "id": "bit_ops",

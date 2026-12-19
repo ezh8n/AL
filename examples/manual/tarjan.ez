@@ -1,0 +1,72 @@
+# Tarjan SCC. Each directed edge is visited once.
+read n, m: int
+first: int[n+1] = -1
+to: int[m] = 0
+link: int[m] = 0
+for i in 0..<m:
+    read a, b: int
+    to[i] = b
+    link[i] = first[a]
+    first[a] = i
+
+# frames contains the DFS path. pending also holds unfinished branches.
+frames: int[n] = 0
+pending: int[n] = 0
+stamp: int[n+1] = 0
+low: int[n+1] = 0
+group: int[n+1] = 0
+groups = 0
+used = 0
+timer = 0
+for start in 1..=n:
+    if stamp[start] != 0:
+        continue
+    frames[0] = start
+    depth = 1
+    while depth > 0:
+        u = frames[depth-1]
+        if stamp[u] == 0:
+            timer += 1
+            stamp[u] = timer
+            low[u] = timer
+            pending[used] = u
+            used += 1
+        e = first[u]
+        if e >= 0:
+            first[u] = link[e]
+            v = to[e]
+            if stamp[v] == 0:
+                frames[depth] = v
+                depth += 1
+            else:
+                if group[v] == 0:
+                    minimize low[u], stamp[v]
+            continue
+        if low[u] == stamp[u]:
+            groups += 1
+            while used > 0:
+                used -= 1
+                v = pending[used]
+                group[v] = groups
+                if v == u:
+                    break
+        depth -= 1
+        if depth > 0:
+            parent = frames[depth-1]
+            minimize low[parent], low[u]
+
+# Output in ascending order by component minimum, then by vertex.
+head: int[groups+1] = 0
+next_vertex: int[n+1] = 0
+for i in 0..<n:
+    v = n-i
+    next_vertex[v] = head[group[v]]
+    head[group[v]] = v
+print groups
+for i in 1..=n:
+    if head[group[i]] == i:
+        v = i
+        while v != 0:
+            write v, " "
+            v = next_vertex[v]
+        print -1
