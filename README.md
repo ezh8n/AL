@@ -1,6 +1,6 @@
 # AL · Algorithm Language
 
-알고리즘 문제의 입력 조건, 풀이, 검증, 분석과 제출을 한 작업 흐름으로 연결하는 언어다. 현재는 **Core 0.2.0 개발판**으로, 1차원 도메인 배열을 지원하고 독립 실행할 수 있는 C++20 파일을 생성한다. Rust 기반 AL Studio와 Python 차등 검사 도구가 함께 있다.
+알고리즘 문제의 입력 조건, 풀이, 검증, 분석과 제출을 한 작업 흐름으로 연결하는 언어다. 현재는 **Core 0.3.0 개발판**으로, 문제 입력의 검증·생성, 명목 도메인과 다차원 배열을 지원하고 독립 실행할 수 있는 C++20 파일을 생성한다. Rust 기반 AL Studio와 Python 차등 검사 도구가 함께 있다.
 
 [현재 동작과 미완료 항목](docs/STATUS.md) · [설계 목표](docs/VISION.md) · [로드맵](docs/ROADMAP.md) · [실행 기록](docs/TEST_REPORT.md)
 
@@ -43,7 +43,34 @@ repeat q:
     print p[r]-p[l-1]
 ```
 
-[예제](examples/prefix.al)는 1번부터 시작하는 배열을 읽고 0번 칸을 포함하는 누적합을 별도로 만든다. `int[-k..=k]`도 같은 규칙을 따른다. `problem`, `domain`, `verify`는 이후 단계다. [명세](docs/SPEC.md)와 [문법](docs/GRAMMAR.md)에서 사용 가능한 범위를 확인한다.
+[예제](examples/prefix.al)는 1번부터 시작하는 배열을 읽고 0번 칸을 포함하는 누적합을 별도로 만든다. `int[-k..=k]`도 같은 규칙을 따른다. `problem`과 `domain`은 M2부터 지원한다. `verify`는 M3 계획이다. [명세](docs/SPEC.md)와 [문법](docs/GRAMMAR.md)에서 사용 가능한 범위를 확인한다.
+
+## 한 명세로 입력 검사와 생성
+
+[problem.al](examples/problem.al)에 배열 길이와 원소의 허용 범위를 적었다. 프로젝트 루트에서 다음과 같이 사용한다.
+
+```powershell
+'3 -2 0 2' | .\build\alc.exe validate examples/problem.al --stats
+.\build\alc.exe generate examples/problem.al --boundary --count 5
+.\build\alc.exe generate examples/problem.al --seed 42 --count 10000 | .\build\alc.exe validate examples/problem.al --count 10000
+```
+
+마지막 명령이 성공하면 출력 없이 종료한다. `--stats`는 각 사례의 입력 토큰 수, 배열 원소 수·바이트, 선언 예산을 JSON으로 출력한다. 생성기는 사례마다 한 줄을 쓰며 제출용 실행 파일은 한 사례씩 받는다. 스키마와 별도의 `read`는 섞을 수 없다. [ProblemSpec 문서](docs/PROBLEM_SPEC.md)에서 생성 한도·재현 방법과 잘못된 입력 예시를 확인할 수 있다.
+
+[grid.al](examples/grid.al)은 `int[n,m]`으로 읽은 값을 `int[row,col]`에 옮긴 뒤 행마다 합계를 낸다. `row`와 `col`의 크기가 같아도 `b[j,i]`처럼 두 축을 바꿔 쓰면 컴파일 오류다.
+
+```powershell
+.\build\alc.exe export examples/grid.al --target cpp --release -o build/grid.cpp
+g++ -std=c++20 -O2 build/grid.cpp -o build/grid.exe
+'2 3 1 2 3 -1 -2 4' | .\build\grid.exe
+```
+
+예상 출력은 세 줄에 차례대로 `6`, `1`, `7`이다. Linux에서는 다음과 같이 입력 배치도 확인할 수 있다.
+
+```sh
+build/alc generate examples/grid.al --seed 42 --count 10000 |
+    build/alc validate examples/grid.al --count 10000
+```
 
 ## 함수와 재귀
 
@@ -78,6 +105,11 @@ python tests/test_functions.py --alc build/alc.exe
 python tests/test_optimization.py --alc build/alc.exe
 python tests/test_release.py --alc build/alc.exe
 python tests/test_differential.py --alc build/alc.exe
+python tests/test_problem.py --alc build/alc.exe
+python tests/test_generate.py --alc build/alc.exe
+python tests/test_domains.py --alc build/alc.exe
+python tests/test_dimensions.py --alc build/alc.exe
+python -B benchmarks/m2_portability.py --alc build/alc.exe
 g++ -std=c++20 -O2 tests/test_pipeline.cpp -o build/test_pipeline.exe
 .\build\test_pipeline.exe
 ```

@@ -4,6 +4,8 @@ M1 이후에는 [IR 계약](docs/IR_DESIGN.md), [백엔드](docs/BACKENDS.md), [
 
 AL은 문제 제약을 풀이·검증·분석·제출에 일관되게 적용하는 PS 언어다. 핵심 기능은 설치 이후 오프라인 동작하며 GPT 의존성을 두지 않는다. 데스크톱은 별도 Rust 애플리케이션으로 유지한다.
 
+M2 이후 입력과 배열을 바꿀 때는 [ProblemSpec](docs/PROBLEM_SPEC.md)과 [ADR 0006](docs/adr/0006-problem-domains.md)을 기준으로 한다. 필드·규칙·심벌 ID를 구분한다. 검증기·생성기·IR 평가기·AOT에서 구간 의미를 대조하고, 좌표가 같은 수치 범위여도 선언이 다른 음성 사례를 유지한다. 생성 시드와 표본을 변경하면 재현 근거를 함께 기록한다.
+
 ## 변경을 시작할 때
 
 1. [현황](docs/STATUS.md), [목표](docs/VISION.md), [우선순위와 게이트](docs/ROADMAP.md)를 읽고 관련 코드와 테스트를 확인한다. 일정은 ROADMAP, 지원 문법은 [명세](docs/SPEC.md)·[문법](docs/GRAMMAR.md)·[타입](docs/TYPE_SYSTEM.md), 실행 증거는 [검사 기록](docs/TEST_REPORT.md)이 기준이다.

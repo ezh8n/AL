@@ -18,6 +18,10 @@ AL은 AOT 컴파일 언어다. 백엔드는 프로필이 적용된 구조화 [AL
 
 Release에는 강제 GC, 필수 VM, 가상 호출 기반 숫자 객체, 배열 전체의 숨은 복사, 단언·추적·IDE·JIT가 필요하지 않다. 소유 배열은 연속 저장을 위해 실제 할당한다. 스칼라는 값 전달하며 재귀는 네이티브 스택을 사용한다. 스택 한도에 대한 자동 보장은 없다.
 
+## M2 공통 실행 규칙
+
+제출본과 [IR 평가기](../tests/reference.hpp)가 같은 입력 순서, 값 구간 검사, 배열 좌표와 행 우선 배치를 따른다. 두 프로필 모두 `problem` 사례의 끝을 확인한 후 본문에 진입한다. [검증기](../compiler/problem_io.hpp)는 배열을 할당하지 않고 같은 스키마에 맞는 입력인지 확인한다. 검증 성공은 실제 메모리 확보나 풀이의 성공을 보증하지 않는다.
+
 ## 드라이버와 확장
 
 현재 [Backend::generate](../compiler/al2cpp.hpp)는 읽기 전용 `ir::Program`과 Debug 여부를 받아 단일 소스 문자열을 반환한다. 이 가상 함수의 호출은 컴파일러 안에서만 일어난다. 직접 평가가 필요한 테스트는 [별도 드라이버](../tests/reference.cpp)에서 같은 IR을 받아 입력·출력 스트림을 사용한다.
@@ -26,6 +30,7 @@ Release에는 강제 GC, 필수 VM, 가상 호출 기반 숫자 객체, 배열 �
 
 |CLI|상태와 경계|
 |---|---|
+|`alc validate main.al`, `alc generate main.al`|현재. 명세에서 입력을 검사·생성한다. 실행 파일을 만들지 않는다.|
 |`alc check main.al`|현재. 소스 진단과 타입 검사, 파일 출력 없음|
 |`alc emit main.al`, `alc export main.al --target cpp`|현재. 동일한 AL2CPP와 출력 보호 규칙|
 |`alc build main.al --release`, `alc run main.al`|M3 공통 실행기. 네이티브 빌드와 실행 상태 분리|
