@@ -7,6 +7,8 @@ string compositeType(Type t) {
     const auto &k=info.kind;
     string library;
     if (!info.fields.empty()) library="tuple";
+    else if (k=="Optional") library="optional";
+    else if (k=="Result") library="variant";
     else if (k=="Slice") library="span";
     else if (k=="Map") library="map";
     else if (k=="Set") library="set";
@@ -29,7 +31,8 @@ string compositeType(Type t) {
 }
 static bool stable(const ir::Expr &e) {
     if (e.op==ir::Op::Var) return true;
-    if (e.op==ir::Op::Index || (e.op==ir::Op::Builtin && (e.text=="field" || e.text=="c:field")))
+    if (e.op==ir::Op::Index || (e.op==ir::Op::Builtin && (e.text=="field" || e.text=="c:field" ||
+        e.text=="c:unwrap" || e.text=="c:unwrap_err")))
         return stable(e.args.front());
     return false;
 }
@@ -37,6 +40,13 @@ string collectionExpr(const ir::Expr &e) {
     const auto &args=e.args;
     const string name=e.text.substr(2);
     const string line=to_string(e.span.line);
+    if (name=="none") return type(e.type)+"{}";
+    if (name=="tag") {
+        headers.insert("utility");
+        const string tag=layouts->at(e.type).kind=="Optional" ? "std::in_place" :
+            "std::in_place_index<"+to_string(e.id)+">";
+        return type(e.type)+"{"+tag+", "+expr(args[0])+"}";
+    }
     if (name=="field") {
         headers.insert("tuple");
         return "std::get<"+to_string(e.id)+">("+expr(args[0])+")";
@@ -72,6 +82,23 @@ string collectionExpr(const ir::Expr &e) {
         body+=type(args[i].type)+(i==1 ? " x = " : " y = ")+expr(args[i])+"; ";
     }
     if (name=="clone") return call(body+"return c;",true);
+    if (composite::outcome(k)) {
+        const bool optional=k=="Optional";
+        const string good=optional?"c.has_value()":"c.index()==0";
+        if (name=="is_some" || name=="is_ok") return call(body+"return "+good+";");
+        if (name=="is_none") return call(body+"return !c.has_value();");
+        if (name=="is_err") return call(body+"return c.index()==1;");
+        // Select by alternative index even when the success/error types coincide.
+        const bool error=name=="unwrap_err";
+        string value=optional?"*c":error?"std::get<1>(c)":"std::get<0>(c)";
+        if (name=="unwrap_or") return call(body+"return "+good+" ? "+value+" : x;");
+        if (name!="unwrap" && !error) throw std::logic_error("unknown outcome operation");
+        body+="if (!("+string(error?"c.index()==1":good)+")) "+
+            die(optional?"unwrap of None":error?"unwrap_err of Ok":"unwrap of Err");
+        if (rooted) return call(body+"return ("+value+");",false,true);
+        headers.insert("utility");
+        return call(body+"return std::move("+value+");");
+    }
     if (name=="index") {
         if (composite::map(k)) {
             body+="auto it = c.find(x); if (it == c.end()) "+die("missing map key");

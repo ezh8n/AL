@@ -28,7 +28,8 @@ void matching(const Expr &arg, Type expected) const {
 static int owner(const Expr &x) {
     if (x.op==Op::Var) return x.id;
     if (x.op==Op::Index || (x.op==Op::Builtin && (x.text=="field" ||
-        x.text=="c:field" || x.text=="c:slice"))) return owner(x.args[0]);
+        x.text=="c:field" || x.text=="c:slice" || x.text=="c:unwrap" ||
+        x.text=="c:unwrap_err"))) return owner(x.args[0]);
     return -1;
 }
 void own(const Expr &x) const {
@@ -39,11 +40,33 @@ void own(const Expr &x) const {
 
 Expr constructor(const Token &tok, vector<Expr> a) {
     auto at=tok.span;
+    const auto base=type_syntax::base(tok.text);
+    if (catalog.tag(base) || (base=="Optional" && !catalog.record(base))) {
+        const bool optional=base=="Some" || base=="None" || base=="Optional";
+        const bool none=base=="None" || (base=="Optional" && a.empty());
+        if (a.size()!=(none?0u:1u)) fail(at,"wrong constructor arguments for "+base);
+        auto args=type_syntax::parts(tok.text);
+        if (optional && !none && args.empty())
+            args.push_back(catalog.name(a[0].type,a[0].span));
+        if (args.size()!=(optional?1u:2u))
+            fail(at,optional ? "expected an explicit element type" : "expected success and error types");
+        const string kind=optional?"Optional":"Result";
+        if (catalog.record(kind) || records.contains(kind))
+            fail(at,"the outcome type is shadowed by a user record");
+        auto t=catalog.resolve(type_syntax::join(kind,args),at);
+        int index=base=="Err"?1:0;
+        if (!none) {
+            matching(a[0],catalog.types.at(t).parts[index]);
+            own(a[0]);
+        }
+        return {Op::Builtin,t,at,none?"c:none":"c:tag",index,false,std::move(a)};
+    }
     vector<string> names;
     if (tok.text=="Pair" || tok.text=="Tuple" || catalog.generic(tok.text))
         for (auto &arg:a) names.push_back(catalog.name(arg.type,arg.span));
     auto t=catalog.construct(tok.text,names,at);
     const auto &info=catalog.types.at(t);
+    if (info.kind=="Result") fail(at,"construct a Result with Ok[T,E] or Err[T,E]");
     if (!info.fields.empty()) {
         if (a.size()!=info.parts.size()) fail(at,"wrong field count for "+tok.text);
         for (std::size_t i=0; i<a.size(); ++i) {
@@ -100,6 +123,19 @@ Expr collection(const Token &tok, vector<Expr> a, bool effect) {
         return {Op::Builtin,resultType,at,"c:"+n,-1,false,std::move(a)};
     };
     if (n=="clone" && k!="Slice") return result(t,1);
+    if (composite::outcome(k)) {
+        if (k=="Optional" && (n=="is_some" || n=="is_none")) return result(Type::Bool,1);
+        if (k=="Result" && (n=="is_ok" || n=="is_err")) return result(Type::Bool,1);
+        if (n=="unwrap") return result(key,1);
+        if (k=="Result" && n=="unwrap_err") return result(item,1);
+        if (n=="unwrap_or") {
+            arity(2);
+            matching(a[1],key);
+            if (catalog.owns(key)) fail(at,"use a guarded unwrap and clone for an owned payload");
+            return result(key,2);
+        }
+        fail(at,"unsupported operation '"+n+"' on "+info.name);
+    }
     if (!info.fields.empty()) fail(at,"unknown function '"+n+"'");
     if (n=="len" || ((n=="lo" || n=="end") && seq)) return result(Type::Int,1);
     if (n=="empty") return result(Type::Bool,1);

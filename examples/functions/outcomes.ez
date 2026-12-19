@@ -1,0 +1,19 @@
+fn lookup<T>(rows: Vector<T>, i: int) -> Optional<T>:
+    if i < 0 or i >= len(rows):
+        return None[T]()
+    return Some(rows[i])
+
+fn divide(x: int, y: int) -> Result<int,string>:
+    if y == 0:
+        return Err[int,string]("zero divisor")
+    return Ok[int,string](x/y)
+
+v: Vector<int>
+push_back(v,21)
+print unwrap_or(lookup(v,0),-1), unwrap_or(lookup(v,3),-1)
+for d in 0..=2:
+    answer = divide(42,d)
+    if is_ok(answer):
+        print unwrap(answer)
+    else:
+        print unwrap_err(answer)

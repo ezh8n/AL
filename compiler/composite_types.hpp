@@ -46,7 +46,7 @@ class Catalog {
             }
         } else {
             if (!builtin(k)) fail(at,"unknown type '"+k+"'");
-            std::size_t arity = map(k) || k=="Pair" ? 2 : k=="Bitset" ? 0 : 1;
+            std::size_t arity = map(k) || k=="Pair" || k=="Result" ? 2 : k=="Bitset" ? 0 : 1;
             if (k=="Tuple" ? args.empty() : arity!=args.size())
                 fail(at,"wrong generic argument count for "+k);
             for (auto &arg:args) resolvePart(arg,at);
@@ -64,10 +64,10 @@ class Catalog {
                     info.fields.push_back("_"+std::to_string(j));
             }
         }
-        if (!info.fields.empty()) {
+        if (!info.fields.empty())
             info.ordered=std::all_of(info.parts.begin(),info.parts.end(),[&](Type t){return ordered(t);});
+        if (!info.fields.empty() || outcome(info.kind))
             info.owns=std::any_of(info.parts.begin(),info.parts.end(),[&](Type t){return owns(t);});
-        }
         return info;
     }
   public:
@@ -95,9 +95,15 @@ class Catalog {
         if (isRecord(t)) return simple.at(t);
         fail(at,"unsupported inferred type");
     }
+    // Tags are constructor names, not additional types. User record declarations
+    // keep their original meaning when their spelling happens to coincide.
+    bool tag(const string &k) const {
+        return (k=="Some" || k=="None" || k=="Ok" || k=="Err") &&
+            !declarations.contains(k) && !named.contains(k);
+    }
     bool accepts(const string &s) const {
         const auto k=type_syntax::base(s);
-        return builtin(k) || declarations.contains(k);
+        return builtin(k) || declarations.contains(k) || tag(k);
     }
     bool record(const string &s) const { return declarations.contains(s); }
     bool generic(const string &s) const { return record(s) && !declarations.at(s)->generic.empty(); }

@@ -23,11 +23,12 @@ struct Info {
 using Table = std::map<Type,Info>;
 inline bool map(const std::string &k) { return k=="Map" || k=="HashMap"; }
 inline bool set(const std::string &k) { return k=="Set" || k=="HashSet" || k=="Multiset"; }
+inline bool outcome(const std::string &k) { return k=="Optional" || k=="Result"; }
 inline bool sequence(const std::string &k) {
     return k=="Array" || k=="Vector" || k=="Deque" || k=="Slice" || k=="Bitset";
 }
 inline bool builtin(const std::string &k) {
-    return sequence(k) || map(k) || set(k) || k=="Stack" || k=="Queue" ||
+    return sequence(k) || map(k) || set(k) || outcome(k) || k=="Stack" || k=="Queue" ||
            k=="PriorityQueue" || k=="Pair" || k=="Tuple";
 }
 } // namespace composite
