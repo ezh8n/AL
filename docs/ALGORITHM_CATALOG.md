@@ -186,7 +186,7 @@ GCC와 Clang 링크는 파일 이름·문제 번호·원본 SHA-256을 대조한
 | [구간 반전과 켜진 수](#lazy_flip) | [직접](../solutions/boj/1395/manual.ez) | — | — | 1395/manual.ez [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json) | — |
 | [구간 XOR과 XOR 집계](#lazy_xor) | [직접](../solutions/boj/12844/manual.ez) | — | — | 12844/manual.ez [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json) | — |
 | [모듈러 아핀 갱신과 합](#lazy_affine) | [직접](../solutions/boj/13925/manual.ez) | — | — | 13925/manual.ez [GCC](../benchmarks/results/ps-interval-test-gcc.json) · [Clang](../benchmarks/results/ps-interval-test-clang.json) | — |
-| [0/1 배낭](#knapsack) | [직접](../solutions/boj/12865/manual.ez) | [ez 모듈](../stdlib/dp.ez) [예제](../solutions/boj/12865/library.ez) | knapsack01(weight, value, capacity) | 12865/manual.ez [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json)<br>12865/library.ez [GCC](../benchmarks/results/ps-all-gcc.json) · [Clang](../benchmarks/results/ps-all-clang.json)<br>[모듈 회귀 검사](../tests/test_dp_math.py) | — |
+| [0/1 배낭](#knapsack) | [직접](../solutions/boj/12865/manual.ez) | [ez 모듈](../stdlib/dp.ez) [예제](../solutions/boj/12865/library.ez) | knapsack01(weight, value, capacity) | 12865/manual.ez [GCC](../benchmarks/results/ps-loop-gcc.json) · [Clang](../benchmarks/results/ps-loop-clang.json)<br>12865/library.ez [GCC](../benchmarks/results/ps-loop-gcc.json) · [Clang](../benchmarks/results/ps-loop-clang.json)<br>[모듈 회귀 검사](../tests/test_dp_math.py) | — |
 | [최대 연속 부분 합](#kadane) | [직접](../solutions/boj/1912/manual.ez) | [ez 모듈](../stdlib/dp.ez) | kadane(a) | 1912/manual.ez [GCC](../benchmarks/results/ps-silver-gcc.json) · [Clang](../benchmarks/results/ps-silver-clang.json)<br>[모듈 회귀 검사](../tests/test_dp_math.py) | — |
 | [행 단위 메모리 절약](#rolling) | — | [DP 전략](../compiler/dp.hpp) [예제](../examples/m8/rows.ez) | 직전 행만 필요한 표에 using rolling | [M8 81개 표 크기](../tests/test_dp_strategies.py) | [M8 GCC n=2,048에서 참조 56.80 → 45.98ms](../benchmarks/results/m8-gcc.json) |
 | [순서 뒤집기](#reverse) | [직접](../solutions/boj/10811/manual.ez) | [ez 모듈](../stdlib/algorithm.ez) | reverse(a) | 10811/manual.ez [GCC](../benchmarks/results/ps-bronze-gcc.json) · [Clang](../benchmarks/results/ps-bronze-clang.json) | — |
@@ -1766,7 +1766,7 @@ DFS 간선 스택을 경계에서 잘라 간선 번호 블록을 얻는다. 평�
 
 - 시간 nW · 공간 W
 - 선행 없음 · 필요 기능 배열, 반복
-- BOJ [12865](https://www.acmicpc.net/problem/12865) · 직접 구현 [직접](../solutions/boj/12865/manual.ez) · 제공 기능 [ez 모듈](../stdlib/dp.ez) [예제](../solutions/boj/12865/library.ez) · 검사 [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json) · 측정 —
+- BOJ [12865](https://www.acmicpc.net/problem/12865) · 직접 구현 [직접](../solutions/boj/12865/manual.ez) · 제공 기능 [ez 모듈](../stdlib/dp.ez) [예제](../solutions/boj/12865/library.ez) · 검사 [GCC](../benchmarks/results/ps-loop-gcc.json) · [Clang](../benchmarks/results/ps-loop-clang.json) · 측정 —
 
 <a id="kadane"></a>
 

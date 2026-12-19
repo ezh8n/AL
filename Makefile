@@ -56,6 +56,7 @@ test: build/ezc
 	python3 tests/test_numbers.py --ezc build/ezc --cxx "$(CXX)"
 	python3 tests/test_export.py --ezc build/ezc --cxx "$(CXX)"
 	python3 tests/test_optimization.py --ezc build/ezc --cxx "$(CXX)"
+	python3 -B tests/test_descending.py --ezc build/ezc --cxx "$(CXX)"
 	python3 tests/test_release.py --ezc build/ezc --cxx "$(CXX)"
 	python3 tests/test_differential.py --ezc build/ezc --cxx "$(CXX)"
 	python3 tests/test_problem.py --ezc build/ezc --cxx "$(CXX)"

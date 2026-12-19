@@ -23,37 +23,79 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def sources(row):
+def variant_hashes(row, field):
     if "builds" in row:
-        return {name:row["builds"][Path(name).stem+"-release"]["source_sha256"] for name in row["variants"]}
-    return {v["file"]:v["source_sha256"] for v in row["variants"]}
+        return {name:row["builds"][Path(name).stem+"-release"][field] for name in row["variants"]}
+    return {v["file"]:v[field] for v in row["variants"]}
+
+
+def sources(row):
+    return variant_hashes(row, "source_sha256")
+
+
+def paired_reports(tag):
+    reports = {}
+    for cc in ("gcc","clang"):
+        path = RESULTS/f"ps-{tag}-{cc}.json"
+        rows = reports[cc] = {}
+        for row in read(path)["problems"]:
+            pid = row["id"]
+            if pid in rows or row["accepted_boj"]:
+                raise ValueError(f"{path.name}: duplicate ID or unverifiable online verdict {pid}")
+            rows[pid] = row
+    if reports["gcc"].keys() != reports["clang"].keys():
+        raise ValueError(f"ps-{tag}: toolchains ran different problems")
+    return reports
+
+
+def paired_evidence():
+    original = paired_reports("all")
+    latest = {cc:rows.copy() for cc,rows in original.items()}
+    rebuilt = set()
+    for tag in ("optimized","loop"):
+        reruns = paired_reports(tag)
+        ids = reruns["gcc"].keys()
+        if not ids <= original["gcc"].keys() or (tag == "loop" and 12865 not in ids):
+            raise ValueError(f"ps-{tag}: wrong rerun IDs")
+        for cc in latest:
+            latest[cc].update(reruns[cc])
+        rebuilt.update(ids)
+    return latest, original, rebuilt
 
 
 def evidence(compiler):
-    report = read(RESULTS / f"ps-all-{compiler}.json")
-    out = {}
-    for r in report["problems"]:
-        if r["id"] in out or r["accepted_boj"]:
-            raise ValueError("duplicate ID or unverifiable online verdict")
-        out[r["id"]] = r
-    # Supersede only the programs rebuilt after the timed replay and library change.
-    for row in read(RESULTS/f"ps-optimized-{compiler}.json")["problems"]:
-        if row["id"] not in out or row["accepted_boj"]:
-            raise ValueError("bad rerun ID or verdict")
-        out[row["id"]] = row
-    return out
+    # Also used by boj_exports.py to check every current Release export.
+    latest, _, _ = paired_evidence()
+    return latest[compiler]
+
+
+def measured_results(tag, cc, records):
+    path = RESULTS/f"ps-{tag}-bench-{cc}.json"
+    data = read(path)
+    pid, maximum = {
+        "interval": (10999, dict(n=1000000, changes=10000, queries=10000)),
+        "dp": (12865, dict(n=100, capacity=100000)),
+    }[tag]
+    case = data["cases"][-1]
+    if (data["id"] != pid or data["quick"] is not False or not data["correct"] or
+            not case["correct"] or any(case[k] != v for k,v in maximum.items())):
+        raise ValueError(f"{path.name}: expected a full, correct maximum-size benchmark")
+    hashes = variant_hashes(records[pid], "cpp_sha256")
+    for stem in ("manual","library"):
+        generated = data["builds"][stem+"-release"]["generated"]["sha256"]
+        if generated != hashes[stem+".ez"]:
+            raise ValueError(f"{path.name}: stale Release benchmark for {stem}.ez")
+    return pid, case["results"]
 
 
 def generate():
     data = read(CORPUS/"manifest.json")
     select_boj.validate(data)
-    a,b = evidence("gcc"),evidence("clang")
-    if set(a) != set(b) or set(a) != {x["id"] for x in data["problems"]}:
+    latest,original,rebuilt = paired_evidence()
+    a,b = latest["gcc"],latest["clang"]
+    serial = paired_reports("serial")
+    if set(a) != {x["id"] for x in data["problems"]} or not serial["gcc"].keys() <= a.keys():
         raise ValueError("wrong set of problem numbers")
-    serial = {cc:{x["id"]:x for x in read(RESULTS/f"ps-serial-{cc}.json")["problems"]}
-              for cc in ("gcc","clang")}
-    original = {cc:{x["id"]:x for x in read(RESULTS/f"ps-all-{cc}.json")["problems"]}
-                for cc in serial}
     progress = []
     for p in data["problems"]:
         pid = p["id"]
@@ -84,8 +126,9 @@ def generate():
                 for field in ("time","memory"):
                     if any(not v["within_"+field] for v in runs):
                         warnings.append(f"{cc}/{variant}/{field}")
-            current = serial[cc].get(pid,r) if pid not in (4149,17104,10531,11385) else r
+            current = r if pid in rebuilt else serial[cc].get(pid,r)
             if current is not r and (actual!=sources(current) or current["status"]!="VERIFIED_LOCAL"
+                                     or variant_hashes(current,"cpp_sha256")!=variant_hashes(r,"cpp_sha256")
                                      or current["corpus_sha256"]!=r["corpus_sha256"]):
                 raise ValueError(f"stale replay {pid}")
             for variant,runs in current.get("resources",{}).items():
@@ -111,10 +154,10 @@ def generate():
     scores = []
     for cc in ("gcc","clang"):
         for tag in ("interval","dp"):
-            measurements = read(RESULTS/f"ps-{tag}-bench-{cc}.json")
+            pid,results = measured_results(tag, cc, latest[cc])
             for variant in ("manual-release","library-release"):
-                row = measurements["cases"][-1]["results"][variant]
-                scores.append(dict(id=measurements["id"],compiler=cc,variant=variant,time_ratio=row["time_ratio"],
+                row = results[variant]
+                scores.append(dict(id=pid,compiler=cc,variant=variant,time_ratio=row["time_ratio"],
                     memory_ratio=row["memory_ratio"],passed=max(row["time_ratio"],row["memory_ratio"])<=1.2))
     report = dict(version=1,total=len(progress),verified_local=passed,unresolved=len(progress)-passed,
         accepted_boj=0,manual=sum(p["manual"] for p in progress),library=sum(p["library"] for p in progress),
@@ -141,7 +184,8 @@ def render(prog,cov):
          f"로컬 검증 {cov['verified_local']}/320 · 공식 AC 0 · 직접 {cov['manual']} · 라이브러리 {cov['library']} · 두 방식 {cov['dual']}",
          "", "한도 경고 번호  "+(", ".join(map(str,cov['resource_warnings'])) or "없음"),"",
          "단독 재검사 및 변경본에서 남은 경고  "+(", ".join(map(str,cov["remaining_warnings"])) or "없음"),"",
-         "정답 보고서는 [GCC 후속](../benchmarks/results/ps-optimized-gcc.json)과 [Clang 후속](../benchmarks/results/ps-optimized-clang.json)의 4개 문제를 우선한다. [단독 GCC](../benchmarks/results/ps-serial-gcc.json)와 [단독 Clang](../benchmarks/results/ps-serial-clang.json) 기록은 최초 경고의 원인 구분에 사용한다.","",
+         "최초 전수 결과에 [최적화 후 GCC](../benchmarks/results/ps-optimized-gcc.json)와 [Clang](../benchmarks/results/ps-optimized-clang.json), [반복문 변경 후 GCC](../benchmarks/results/ps-loop-gcc.json)와 [Clang](../benchmarks/results/ps-loop-clang.json)을 차례로 반영한다. 같은 번호는 마지막 검증 결과를 사용한다.",
+         "[단독 GCC](../benchmarks/results/ps-serial-gcc.json)와 [단독 Clang](../benchmarks/results/ps-serial-clang.json) 기록은 이후에 다시 빌드하지 않은 풀이의 한도 경고를 확인하는 데 사용한다.","",
          "| 난이도 또는 분야 | 전체 | 직접 | 라이브러리 | 로컬 검증 |","|---|---:|---:|---:|---:|"]
     for key in ("difficulty","category"):
         for name,x in cov[key].items():

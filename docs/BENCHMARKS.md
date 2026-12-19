@@ -2,7 +2,11 @@
 
 ## 실전 트랙
 
-[10999 및 12865의 반복 비교](PERFORMANCE_PS.md)는 같은 알고리즘의 직접 구현, 모듈 구현, 수기 C++20의 Release·Debug 비용을 구분한다. 두 문제의 최대 입력에서 시간과 메모리 1.2배 목표를 동시에 만족한 비교는 4/8이다. 시간은 4/8, 메모리는 8/8이다. 10999의 두 Fenwick 방식은 알고리즘이 달라 별도 결과로 표시했다. `python tools/benchmark.py --all --ezc build/ezc --cxx g++`로 재측정한다. 간이 모드는 `--quick`이다.
+[10999 및 12865의 반복 비교](PERFORMANCE_PS.md)에서 두 문제의 최대 입력 **8건 모두** Release 실행 시간과 최대 상주 메모리가 같은 도구로 빌드한 수기 C++20의 1.2배 이내였다. 문제별로 직접·모듈 구현을 GCC와 Clang에서 비교했다. 10999는 기존 지연 세그먼트 트리 측정치를 사용했다. Fenwick 트리 두 개를 쓰는 대안은 자료구조가 달라 별도로 표시했다.
+
+12865의 최대 입력 시간비는 [이전 GCC](https://github.com/ezh8n/ez/blob/8c51160042d919e4b838c44e6f28945463b47949/benchmarks/results/ps-dp-bench-gcc.json)와 [이전 Clang](https://github.com/ezh8n/ez/blob/8c51160042d919e4b838c44e6f28945463b47949/benchmarks/results/ps-dp-bench-clang.json)에서 2.579~2.874였고, [감소 반복문 최적화](OPTIMIZATION.md)를 포함한 컴파일러의 재측정에서는 1.095~1.141이었다. 이전 두 문제 합산 목표 달성 건수는 시간 4/8, 메모리 8/8이었다. [검사별 실험](LOOP_CHECKS.md)은 이전 생성 코드의 검사 조합을 분석한 별도 자료로 집계에서 제외했다.
+
+Linux에서 `python3 tools/benchmark.py --all --ezc build/ezc --cxx g++`로 두 문제를 실행한다. Clang은 `--cxx clang++`를 사용한다. `--quick`은 동작 확인용이다.
 
 [전수 정답 검사](TEST_REPORT.md)의 일회성 시간은 동시 컴파일과 입력 공급 영향을 받는다. 최적화 비교에는 반복 중앙값과 MAD를 쓴다. [생산성](PRODUCTIVITY.md)은 코드 길이, 토큰 수와 적용상의 실수를 구분한다.
 

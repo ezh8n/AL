@@ -1,7 +1,7 @@
 {
   "checked": 334,
   "normalized_crlf": 0,
-  "ordered_sha256": "4b173197691cb3e7b6dad31c2e4664b80014b0c07e46ea2875f2c9ae4788b5c0",
-  "ezc_sha256": "c3c8d5b5dfbf2275d7eba9f750a95774032311b08f5fcb8f298ee54531e8fdc4",
+  "ordered_sha256": "30eebd2312290e80898788d9c634adf8428e7039002c3e85d4728f26f3dd7da6",
+  "ezc_sha256": "a7ffc4da584484c680ba793a0d743c7a39796a8e6f48c5f539d97177bd76a7b4",
   "version": "ezc 0.9.0"
 }

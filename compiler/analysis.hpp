@@ -106,6 +106,64 @@ inline void contracts(ir::Program &p) {
     visitBlock(visitBlock, p.main);
 }
 
+// Conditional proof for straight-line descending loops. With a nonnegative
+// invariant lower bound k and zero-based arrays covering the initial i,
+// every executed iteration has 0 <= i-k <= i < end. Its last i-1 is >= -1.
+// The caller must retain the original loop whenever the entry test fails.
+struct DescendingRange {
+    int counter, lower;
+    std::set<int> arrays;
+
+    static bool scalar(const ir::Expr &e) {
+        return e.op == ir::Op::Var && e.type == Type::Int;
+    }
+    bool access(const ir::Expr &e) {
+        using O = ir::Op;
+        if (e.op != O::Index || e.type != Type::Int || e.text != "[]" || e.args.size() != 2)
+            return false;
+        const auto &a = e.args[0], &i = e.args[1];
+        if (a.op != O::Var || a.type != Type::Array)
+            return false;
+        const bool direct = scalar(i) && i.id == counter;
+        const bool offset = i.op == O::Binary && i.text == "-" &&
+            scalar(i.args[0]) && i.args[0].id == counter &&
+            scalar(i.args[1]) && i.args[1].id == lower;
+        if (!direct && !offset)
+            return false;
+        arrays.insert(a.id);
+        return true;
+    }
+    bool value(const ir::Expr &e) {
+        if (e.op == ir::Op::Binary)
+            return value(e.args[0]) && value(e.args[1]);
+        return scalar(e) || e.op == ir::Op::Int || access(e);
+    }
+};
+
+inline std::optional<DescendingRange> descending(const ir::Stmt &s) {
+    using O = ir::Op;
+    using K = ir::Kind;
+    if (s.kind != K::While || s.body.size() < 2)
+        return {};
+    const auto &test = s.args[0];
+    if (test.op != O::Binary || test.text != ">=" ||
+        !DescendingRange::scalar(test.args[0]) || !DescendingRange::scalar(test.args[1]))
+        return {};
+    DescendingRange proof{test.args[0].id, test.args[1].id, {}};
+    const auto &step = s.body.back();
+    if (proof.counter == proof.lower || step.kind != K::Store || step.op != "-=" ||
+        !DescendingRange::scalar(step.args[0]) || step.args[0].id != proof.counter ||
+        step.args[1].op != O::Int || step.args[1].text != "1")
+        return {};
+    // No other scalar writes, calls, resizing, control transfers or observations.
+    for (std::size_t i = 0; i + 1 < s.body.size(); ++i) {
+        const auto &st = s.body[i];
+        if (st.kind != K::Store || !proof.access(st.args[0]) || !proof.value(st.args[1]))
+            return {};
+    }
+    return proof;
+}
+
 using Domains = std::map<int, int>; // read-only induction variable -> array
 inline void inspect(ir::Expr &expr, std::vector<int> &todo, const Domains &domains) {
     if (expr.op == ir::Op::Call)

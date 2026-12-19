@@ -1,5 +1,6 @@
 #pragma once
 #include "ir.hpp"
+#include "analysis.hpp"
 #include "runtime.hpp"
 #include "contracts.hpp"
 #include "trace.hpp"
@@ -18,7 +19,8 @@ struct Backend {
 // A fresh emitter owns every compilation's dependency set and temporary IDs.
 class CppEmitter {
     Runtime runtime;
-    bool checked = true, profile = false;
+    bool checked = true, profile = false, tracing = false;
+    const analysis::DescendingRange *descending = nullptr;
     static string hit(cost::Metric m, const string &n = "1") {
         return "ez_cost::hit(" + to_string(m) + ", " + n + ")";
     }
@@ -138,6 +140,12 @@ class CppEmitter {
         if (e.op == O::Bool)
             return op;
         if (e.op == O::Index) {
+            if (descending) {
+                string index = variable(descending->counter);
+                if (e.args[1].op == O::Binary)
+                    index += " - " + variable(descending->lower);
+                return variable(e.args[0].id) + ".v[" + index + "]";
+            }
             if (e.args.size() > 2) {
                 runtime.use("grid_at");
                 string indices = "{";
@@ -280,6 +288,30 @@ class CppEmitter {
         }
     }
     void loop(const ir::Stmt &s) {
+        if (!checked && !profile && !tracing) {
+            if (auto proof = analysis::descending(s)) {
+                string guard = variable(proof->lower) + " >= 0";
+                for (int id : proof->arrays) {
+                    auto a = variable(id);
+                    guard += " && " + a + ".lo == 0 && " + variable(proof->counter) + " < " + a + ".hi";
+                }
+                emit("if (" + guard + ") {");
+                ++depth;
+                descending = &*proof;
+                emitLoop(s);
+                descending = nullptr;
+                --depth;
+                emit("} else {");
+                ++depth;
+                emitLoop(s);
+                --depth;
+                emit("}");
+                return;
+            }
+        }
+        emitLoop(s);
+    }
+    void emitLoop(const ir::Stmt &s) {
         const auto &body = s.body;
         const bool guarded = !body.empty() && clause(body.front());
         for (const auto &c : body) {
@@ -500,6 +532,10 @@ class CppEmitter {
                 break;
             case K::Store: {
                 auto dest = arg(0), rhs = arg(1);
+                if (descending && s.args[0].op == ir::Op::Var) {
+                    emit("--" + dest + ";", l);
+                    break;
+                }
                 const bool access = s.args[0].op == ir::Op::Index || s.args[0].text == "field";
                 const bool needsRef = access && (s.op != "=" || mayFail(s.args[1]));
                 string pre;
@@ -530,6 +566,7 @@ class CppEmitter {
     string generate(const ir::Program &p, bool debug, const string &foreign = {}, bool measure = false) {
         checked = debug;
         profile = measure;
+        tracing = p.trace;
         // An imported header may define more wrappers than the ez client declares.
         if (foreign.find("IntView") != string::npos) {
             runtime.use("IntView");

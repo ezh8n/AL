@@ -8,7 +8,7 @@
 
 중복 없는 320개 문제의 순수 ez 소스 334개를 독립 C++20으로 내보내 GCC 13.3.0과 Clang 18.1.3으로 각각 빌드했다. 최종 입력 수는 도구 모음별 2,507개이며 이 중 문제 예제 502개다. 같은 문제의 여러 구현은 같은 입력을 공유하므로 입력 개수와 프로세스 실행 횟수는 다르다. 고정 출력 문제인 2557과 25083은 유일한 빈 입력을 확인했다. [독립 생성기·정답기](../tests/boj/)와 [구간 전용 검사](../tests/test_intervals.py)를 사용했다.
 
-[초기 전수 GCC](../benchmarks/results/ps-all-gcc.json)와 [Clang](../benchmarks/results/ps-all-clang.json) 결과를 보존했다. 변경된 풀이와 다항식 모듈을 사용하는 4149, 10531, 11385, 17104에는 [최종 GCC](../benchmarks/results/ps-optimized-gcc.json) 및 [Clang](../benchmarks/results/ps-optimized-clang.json)의 4건을 우선한다. 최종 ezc로 334개를 전부 다시 내보내 양쪽에서 빌드했던 C++ 해시와 일치하는지 확인했다. Windows 표준 출력의 CRLF만 LF로 맞추었다. 알고리즘별 검증은 [직접 구현 목록](MANUAL_IMPLEMENTATION.md)에서 분리해 볼 수 있다. 320건 모두 `VERIFIED_LOCAL`이다. 제출이나 온라인 판정을 수행하지 않았다.
+[초기 전수 GCC](../benchmarks/results/ps-all-gcc.json)와 [Clang](../benchmarks/results/ps-all-clang.json) 결과를 보존했다. 변경된 풀이와 다항식 모듈을 사용하는 4149, 10531, 11385, 17104에는 [최종 GCC](../benchmarks/results/ps-optimized-gcc.json) 및 [Clang](../benchmarks/results/ps-optimized-clang.json)의 4건을 우선한다. 감소 반복문 최적화로 생성 코드가 달라진 12865의 두 풀이에는 [GCC](../benchmarks/results/ps-loop-gcc.json)와 [Clang](../benchmarks/results/ps-loop-clang.json)의 재빌드 및 재실행 결과를 적용했다. 최종 ezc로 334개를 전부 다시 내보내 양쪽에서 빌드했던 C++ 해시와 일치하는지 확인했다. Windows 표준 출력의 CRLF만 LF로 맞추었다. 알고리즘별 검증은 [직접 구현 목록](MANUAL_IMPLEMENTATION.md)에서 분리해 볼 수 있다. 320건 모두 `VERIFIED_LOCAL`이다. 제출이나 온라인 판정을 수행하지 않았다.
 
 | 검사 | 확인한 결과 |
 |---|---|
@@ -16,16 +16,17 @@
 | 언어 회귀 | GCC 및 Clang의 `make test test-cross`를 단계별로 실행했다. [GitHub 양쪽 빌드](https://github.com/ezh8n/ez/actions/runs/50483883026)와 최종 변경분의 별도 검사를 구별한다. |
 | 배열·함수·구조체 | [대여·모듈 검사](../tests/test_practice.py)에서 IR과 네이티브의 Debug·Release 결과, 중복 대여 거부, 정적 함수 특수화, 벡터 축소 중 접근 오류를 확인했다. |
 | M2 지문 | 격자 예제 4개의 코드 차이는 복합 대입의 우변을 먼저 계산하는 임시 변수 하나였다. [원래 지문 검사](../benchmarks/m2_portability.py)는 그 문장 하나를 확인한 후 원래 형태로 비교한다. 배열을 40으로 변경하고 2를 반환하는 호출을 복합 대입 우변에 넣어 IR과 네이티브 모두 42를 확인했다. 36개 내보내기와 난수 및 경계 격자 각 10,000개가 일치했다. |
+| [감소 반복문](../tests/test_descending.py) | Linux GCC·Clang 및 Windows GCC에서 각각 정상 입력 4,003개를 IR·네이티브·Python으로 대조했다. 오류 11건의 위치와 종류, 최적화 제외 조건, 비용 카운터를 확인했다. |
 | 표준 함수 | [구간 작용](../tests/test_lazy_action.py) 4종 × 300회, [그래프](../tests/test_graph_library.py) 51개·트리 10개, [문자열](../tests/test_string_geometry.py) 945쌍·선분 6,561쌍·점 집합 512개, [수학과 DP](../tests/test_dp_math.py) 80개, [순환 합성곱과 역변환](../tests/test_poly.py) 298개를 각각 두 프로필에서 검사했다. |
 | Windows Studio | Rust 51개가 통과했다. 별도 GUI 검사에서 첫 실행, ez/C++ F5, 미저장 변경, 취소, 반례, 제출, 추적 비교, 비용, 대화 재생, 재시작을 확인했다. 자동 완성은 Rust 단위 테스트로 확인했다. 입력→다음 화면 86개 표본의 p50 15.814ms, p95 19.642ms, 최대 21.178ms였다. |
-| 독립 배포 | [격리 시험](../benchmarks/results/ps-distribution.json)에서 시스템 경로만 두고 Full과 Portable을 실행했다. 첫 창 3,987ms, Portable 4,400ms였다. 이후 재설치와 템플릿 복구, 제거 후 프로젝트 보존을 확인했다. 내장 도구로 10999의 세 풀이를 실행해 모두 26과 22를 출력했다. Lite·CLI와 도구 누락 진단도 검사했다. |
+| 독립 배포 | [격리 시험](../benchmarks/results/ps-distribution.json)에서 시스템 경로만 두고 Full과 Portable을 실행했다. 이번 검사에서 첫 창은 2,911ms, Portable은 2,708ms였다. 재설치와 템플릿 복구, 제거 후 프로젝트 보존을 확인했다. 내장 도구로 10999의 세 풀이를 실행해 모두 26과 22를 출력했다. 12865의 두 풀이도 각각 14를 출력했다. Lite·CLI와 도구 누락 진단도 검사했다. |
 
 ### 실패와 재검사
 
 1. 18870의 중복 제거 이후 정렬된 부분의 경계가 깨져 수정했다. [Silver C](../tests/boj/silver_c.py)에서 중복과 압축 순위를 계속 대조한다.
 2. 병렬 전수 실행에서 10문제에 시간 경고가 발생했다. [단일 작업 GCC](../benchmarks/results/ps-serial-gcc.json)와 [Clang](../benchmarks/results/ps-serial-clang.json)에서 8개는 같은 코드로 기준을 통과했다. 4149의 큰 제곱수와 17104의 최대 입력은 단독 실행에서도 경고가 재현됐다. 첫 수정의 [중간 GCC](../benchmarks/results/ps-tuned-gcc.json)에서 17104가 여전히 한도를 넘었다. 두 번째 수정에서 변환 순열과 반복 곱셈을 줄였다. 최종 단독 실행의 17104는 GCC 149.0ms, Clang 118.6ms였다. 검사한 입력에서 시간·메모리 경고가 모두 해소됐다. 모든 적법한 입력이나 다른 하드웨어의 시간 보증은 아니다.
 3. Windows의 C++ 출력과 IR 텍스트 비교는 처음에 줄바꿈 차이로 실패했다. CRLF만 정규화한 후 해시 334개와 Windows 실행 검사가 통과했다. 공백이 의미 있는 유형의 비교는 공백을 유지한다.
-4. 12865 최대 입력의 수기 기준 대비 시간은 2.579~2.874배로 목표 1.2배에 미달했다. 시간과 메모리 목표 동시 달성은 4/8이다. 대회 시간 한도 검증과 수기 C++ 대비 성능은 별도 지표다.
+4. 12865 최대 입력의 수기 기준 대비 시간은 처음에 2.579~2.874배였다. [검사별 비용 측정](LOOP_CHECKS.md) 이후 진입 시점에 인덱스 범위를 증명하는 [조건부 최적화](OPTIMIZATION.md)를 도입했다. 원소의 산술 검사를 유지한 상태에서 재측정한 시간은 1.095~1.141배였다. 두 문제의 최대 입력에서 시간과 메모리 목표 동시 달성은 4/8에서 8/8로 개선됐다. 대회 시간 한도 검증과 수기 C++ 대비 성능은 별도 지표다.
 
 ### 재현
 

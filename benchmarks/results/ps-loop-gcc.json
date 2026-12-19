@@ -1,0 +1,88 @@
+{
+  "version": 2,
+  "revision": "",
+  "version_string": "ezc 0.9.0",
+  "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "checks_sha256": "cd2fc6bc19d1b138f59ade52958970b41b5caed283ef6efab7c71b86460077ab",
+  "ezc_sha256": "a7ffc4da584484c680ba793a0d743c7a39796a8e6f48c5f539d97177bd76a7b4",
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "seed": 32010999,
+  "problems": [
+    {
+      "id": 12865,
+      "seed": 32023864,
+      "variants": [
+        {
+          "translate_ns": 4281756,
+          "compile_ns": 1126719278,
+          "file": "library.ez",
+          "source_sha256": "d346d98ba892084d498bd0575c5f11e419f1608439fbbbabfc6381ec35984f0d",
+          "cpp_sha256": "ba51f20ff2d1ddaec722f1349df0fce9e956ebe72c7450aa1a5d37b6532fe8da",
+          "cpp_bytes": 3732,
+          "binary_bytes": 17752
+        },
+        {
+          "translate_ns": 2913242,
+          "compile_ns": 1139412090,
+          "file": "manual.ez",
+          "source_sha256": "35e032c137b2afc4a13101cd602109a0770d9e3348d44efde459f0c14872a781",
+          "cpp_sha256": "67097115a7a6272926c6ccd127031d957a91de9a4c571872a0bb1be29f1bd8ad",
+          "cpp_bytes": 2823,
+          "binary_bytes": 17648
+        }
+      ],
+      "accepted_boj": false,
+      "generator_sha256": "d814c4abc12495e332505e464a870eae7a74efc070e2bbd573afd06ce4f836a1",
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 4,
+        "limit": 1
+      },
+      "resources": {
+        "library.ez": [
+          {
+            "kind": "boundary",
+            "wall_ns": 1643364,
+            "user_us": 0,
+            "system_us": 0,
+            "peak_bytes": 3764224,
+            "within_time": true,
+            "within_memory": true
+          },
+          {
+            "kind": "limit",
+            "wall_ns": 9034933,
+            "user_us": 8428,
+            "system_us": 0,
+            "peak_bytes": 3977216,
+            "within_time": true,
+            "within_memory": true
+          }
+        ],
+        "manual.ez": [
+          {
+            "kind": "boundary",
+            "wall_ns": 1852262,
+            "user_us": 0,
+            "system_us": 0,
+            "peak_bytes": 3751936,
+            "within_time": true,
+            "within_memory": true
+          },
+          {
+            "kind": "limit",
+            "wall_ns": 9746267,
+            "user_us": 8028,
+            "system_us": 0,
+            "peak_bytes": 4018176,
+            "within_time": true,
+            "within_memory": true
+          }
+        ]
+      },
+      "corpus_sha256": "bd4e220e451651c421eb57c72d673ab8476d48a3627e7b67459069a1dd5b1ba8"
+    }
+  ]
+}

@@ -335,7 +335,7 @@
     }
   },
   "representative_targets": {
-    "passed": 4,
+    "passed": 8,
     "total": 8,
     "results": [
       {
@@ -358,17 +358,17 @@
         "id": 12865,
         "compiler": "gcc",
         "variant": "manual-release",
-        "time_ratio": 2.5793565407906414,
-        "memory_ratio": 1.0170454545454546,
-        "passed": false
+        "time_ratio": 1.1130736039192246,
+        "memory_ratio": 1.017580144777663,
+        "passed": true
       },
       {
         "id": 12865,
         "compiler": "gcc",
         "variant": "library-release",
-        "time_ratio": 2.6018852770777805,
-        "memory_ratio": 1.0025826446280992,
-        "passed": false
+        "time_ratio": 1.1405703735272612,
+        "memory_ratio": 1.016546018614271,
+        "passed": true
       },
       {
         "id": 10999,
@@ -390,17 +390,17 @@
         "id": 12865,
         "compiler": "clang",
         "variant": "manual-release",
-        "time_ratio": 2.874198239723292,
-        "memory_ratio": 1.0040899795501022,
-        "passed": false
+        "time_ratio": 1.1014491256450705,
+        "memory_ratio": 1.0061855670103093,
+        "passed": true
       },
       {
         "id": 12865,
         "compiler": "clang",
         "variant": "library-release",
-        "time_ratio": 2.636621810341698,
-        "memory_ratio": 1.006646216768916,
-        "passed": false
+        "time_ratio": 1.0951163199738037,
+        "memory_ratio": 1.0108247422680412,
+        "passed": true
       }
     ]
   }

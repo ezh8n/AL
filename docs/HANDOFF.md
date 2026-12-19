@@ -2,7 +2,7 @@
 
 ## 실전 트랙 인계 · 2026-12-19
 
-최종 검증 대상은 `ff55041`이다. GCC와 Clang에서 갱신된 평가 순서 회귀를 통과했고 Windows·Linux에서 M2 지문 36개와 격자 20,000개가 일치했다. Windows에서 패키지 설치·갱신·제거, Portable 실행, Lite와 CLI 분리, 내장 도구와 Studio 재시작을 검사했다. [검증 보고서](TEST_REPORT.md)와 [배포 결과](../benchmarks/results/ps-distribution.json)를 확인한다.
+기존 평가 순서 수정의 검증 대상은 `ff55041`이다. GCC와 Clang에서 갱신된 평가 순서 회귀를 통과했고 Windows·Linux에서 M2 지문 36개와 격자 20,000개가 일치했다. Windows에서 패키지 설치·갱신·제거, Portable 실행, Lite와 CLI 분리, 내장 도구와 Studio 재시작을 검사했다. [검증 보고서](TEST_REPORT.md)와 [배포 결과](../benchmarks/results/ps-distribution.json)를 확인한다.
 
 M8 0.9.0 기준선은 `d54a151`이다. 실전 트랙은 Phase 6의 안정화 단계다. M9의 선택형 JIT는 다음 마일스톤으로 남는다. 기존 Windows 일체형 도구 환경을 유지한다.
 
@@ -14,11 +14,14 @@ M8 0.9.0 기준선은 `d54a151`이다. 실전 트랙은 Phase 6의 안정화 단
 | `5804c90`, `854772a`, `151c031`, `f8ec13e` | Platinum과 Diamond를 포함한 320개 최초 검증 |
 | `d0c8e58`, `b626592` | 16모듈과 이중 풀이를 포함한 334개 재빌드 |
 | `9a79325`, `44eef09` | 벡터 성장, 문자열 대여, 다항식 및 제곱수 경계 수정 |
-| `5bb8ac2`, `11bd652` | Studio 탐색, 최종 생성 코드 334개 대조와 진행률 검사 |
+| `5bb8ac2`, `11bd652` | Studio 탐색, 생성 코드 334개 대조와 진행률 검사 |
+| `8c51160`, `0f4e66e` | 초기 전수 검증과 12865의 [루프 검사별 비용 측정](LOOP_CHECKS.md) |
 
 [10개 단위 전체 기록](BOJ_320.md)과 [문제별 JSON](../solutions/progress.json)이 완료 목록이다. 로컬 미해결 0, 공식 채점 미확인 320이다. 최초 병렬 검사에서 시간 경고 10건, 단독 재검사에서 4149와 17104의 재현 가능한 시간 초과를 확인했다. 최적화와 재검사 후 해당 입력에 남은 경고는 0건이다. 18870은 중복 제거 후 정렬된 구간의 길이를 바로잡았다. Windows의 CRLF 비교 실패는 출력 비교 경계에서 정규화했다.
 
-**다음 작업**은 12865의 반복 비용 원인을 분리하는 것이다. 경계 검사와 정수 검사의 생략은 증명을 갖춘 경우에만 허용한다. 이후 [팀 노트 빈 항목](TEAMNOTE_COVERAGE.md)과 [언어 공백](LANGUAGE_GAPS.md)을 해결한다. 새 문제를 더하기 전에 `python -B tools/boj_progress.py --check`와 `python -B tools/boj_exports.py --ezc build/ezc`를 실행한다. [회귀 절차](TEST_REPORT.md)를 참고한다.
+12865의 반복문 비용을 분리하고 [조건부 범위 증명](OPTIMIZATION.md)을 적용했다. 최대 입력에서 [시간·메모리 목표](PERFORMANCE_PS.md)를 두 문제의 8개 비교 모두 충족했다. 유일하게 바뀐 생성 소스는 12865의 두 변형이며 각각 GCC와 Clang에서 다시 빌드하고 검증했다.
+
+**다음 작업**은 [언어 공백](LANGUAGE_GAPS.md) 중 구조체 배열 뷰와 중첩 컨테이너를 확장하고 [팀 노트 빈 항목](TEAMNOTE_COVERAGE.md)을 순서대로 검증하는 것이다. 새 문제를 더하기 전에 `python -B tools/boj_progress.py --check`와 `python -B tools/boj_exports.py --ezc build/ezc`를 실행한다. [회귀 절차](TEST_REPORT.md)를 참고한다.
 
 [현재 상태](STATUS.md) · [검증 기록](TEST_REPORT.md) · [로드맵](ROADMAP.md) · [배포](DISTRIBUTION.md)
 

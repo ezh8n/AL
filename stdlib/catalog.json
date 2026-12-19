@@ -5110,12 +5110,12 @@
       "variant": "각 물건의 무게와 가치를 읽고 용량을 역순으로 순회해 하나씩만 사용한 최대 가치를 구한다.",
       "runs": {
         "solutions/boj/12865/manual.ez": [
-          "benchmarks/results/ps-gold_c-gcc.json",
-          "benchmarks/results/ps-gold_c-clang.json"
+          "benchmarks/results/ps-loop-gcc.json",
+          "benchmarks/results/ps-loop-clang.json"
         ],
         "solutions/boj/12865/library.ez": [
-          "benchmarks/results/ps-all-gcc.json",
-          "benchmarks/results/ps-all-clang.json"
+          "benchmarks/results/ps-loop-gcc.json",
+          "benchmarks/results/ps-loop-clang.json"
         ]
       }
     },
