@@ -75,6 +75,7 @@ inline void run(ir::Program &p, bool optimize) {
         if (reachable.insert(id).second)
             visit(p.functions.at(id).body, todo, optimize, domains);
     }
-    std::erase_if(p.functions, [&](const ir::Function &f) { return !reachable.contains(f.id); });
+    std::erase_if(p.functions,
+                  [&](const ir::Function &f) { return !f.external && !reachable.contains(f.id); });
 }
 } // namespace analysis

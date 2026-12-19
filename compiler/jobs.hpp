@@ -1,6 +1,5 @@
 #pragma once
-#include "pipeline.hpp"
-#include "al2cpp.hpp"
+#include "translation.hpp"
 #include "runner.hpp"
 #ifdef _WIN32
 #include <io.h>
@@ -246,6 +245,7 @@ struct Program {
     vector<string> command;
     std::optional<problem::ProblemSpec> spec;
     bool prebuilt = false;
+    vector<fs::path> headers;
 };
 
 struct Builds {
@@ -289,13 +289,21 @@ struct Builds {
         bool debug = cfg.has("--debug");
         if (ext == ".al") {
             try {
-                std::istringstream input(p.source);
-                auto ir = compile_ir(input, debug, cfg.has("--opt"));
-                code = backend::AL2CPP{}.generate(ir, debug);
-                p.spec = std::move(ir.spec);
+                driver::Translation unit(p.source, path, debug, cfg.has("--opt"));
+                driver::protect(unit.source, cfg.get("-o"));
+                driver::protect(unit.source, cfg.get("--export-cpp"));
+                code = unit.cpp();
+                p.headers = std::move(unit.source.dependencies);
+                p.spec = std::move(unit.program.spec);
             } catch (const Error &e) {
                 throw Failure(role == "candidate" ? "CE" : "TOOL_ERROR", role, e.what());
             }
+        } else if (role == "candidate" && cfg.has("--export-cpp")) {
+            auto source = interop::bundle(p.source, path);
+            driver::protect(source, cfg.get("-o"));
+            driver::protect(source, cfg.get("--export-cpp"));
+            code = std::move(source.cpp);
+            p.headers = std::move(source.dependencies);
         }
         auto cpp = stem.string() + ".cpp";
         write(cpp, code);
@@ -306,7 +314,7 @@ struct Builds {
             compilerVersion = r.out.substr(0, r.out.find_first_of("\r\n"));
         }
         p.command = {cxx, "-std=c++20", debug ? "-O0" : "-O2"};
-        if (ext != ".al")
+        if (ext != ".al" && !(role == "candidate" && cfg.has("--export-cpp")))
             p.command.insert(p.command.end(), {"-iquote", path.parent_path().string()});
         p.command.insert(p.command.end(), {cpp, "-o", p.exe.string()});
         ++count;
@@ -321,14 +329,19 @@ struct Builds {
 };
 
 // A syntax check has no executable artifact and never runs user main().
-inline void checkCpp(const string &code, const string &cxx, const fs::path &includes = {}) {
+inline void checkCpp(const string &code, const string &cxx, const fs::path &includes = {},
+                     bool link = false, bool debug = false) {
     runner::installCancellation();
     Config config;
     config.opt["--cxx"] = cxx;
     Builds build(config);
     auto file = build.work.dir / "check.cpp";
     write(file, code);
-    vector<string> argv = {build.cxx, "-std=c++20", "-fsyntax-only"};
+    vector<string> argv = {build.cxx, "-std=c++20", debug ? "-O0" : "-O2"};
+    if (link)
+        argv.insert(argv.end(), {"-o", (build.work.dir / "check.exe").string()});
+    else
+        argv.push_back("-fsyntax-only");
     if (!includes.empty())
         argv.insert(argv.end(), {"-iquote", includes.string()});
     argv.push_back(file.string());

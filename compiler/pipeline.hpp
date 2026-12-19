@@ -62,6 +62,9 @@ inline ir::Block lower(const hir::Block &block, bool debug) {
         const bool array = s.shape != ast::Shape::None;
         r.axes = s.axes;
         switch (s.kind) {
+        case H::Effect:
+            r.kind = K::Effect;
+            break;
         case H::Domain:
             r.kind = K::Domain;
             break;
@@ -157,8 +160,8 @@ inline ir::Program compile_ir(std::istream &input, bool debug, bool optimize) {
     auto typed = hir::Analyzer().analyze(ast);
     ir::Program program;
     for (const auto &f : typed.functions)
-        program.functions.push_back(
-            {f.id, f.name.text, f.name.span, f.result, f.types, f.params, lowering::lower(f.body, debug)});
+        program.functions.push_back({f.id, f.name.text, f.name.span, f.result, f.types, f.params,
+                                     lowering::lower(f.body, debug), f.external});
     program.main = lowering::lower(typed.main, debug);
     if (typed.spec) {
         program.spec = std::move(typed.spec);

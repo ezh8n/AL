@@ -34,6 +34,7 @@ enum class Kind {
     Break,
     Continue,
     Store,
+    Effect,
     Return
 };
 struct Stmt {
@@ -54,6 +55,7 @@ struct Function {
     vector<Type> types;
     vector<int> params;
     Block body;
+    bool external = false;
 };
 struct Program {
     vector<Function> functions;
@@ -62,6 +64,8 @@ struct Program {
 };
 
 inline string tn(Type t) {
+    if (t == Type::Void)
+        return "void";
     if (t == Type::Domain)
         return "domain";
     return t == Type::Int ? "int" : t == Type::Bool ? "bool" : "int array";
@@ -71,6 +75,12 @@ inline void expect(const Expr &e, Type t) {
         fail(e.span, "expected " + tn(t) + ", got " + tn(e.type));
 }
 inline Type scalar(const string &name) {
+    if (name == "void")
+        return Type::Void;
+    if (name == "int[]")
+        return Type::View;
+    if (name == "mut int[]")
+        return Type::MutView;
     return name == "int" ? Type::Int : Type::Bool;
 }
 
@@ -141,8 +151,25 @@ class Analyzer {
         if (auto it = signatures.find(n); it != signatures.end()) {
             const auto &sig = it->second;
             arity(sig.types.size());
-            for (std::size_t i = 0; i < args.size(); ++i)
-                expect(args[i], sig.types[i]);
+            std::map<int, bool> borrowed;
+            for (std::size_t i = 0; i < args.size(); ++i) {
+                auto type = sig.types[i];
+                auto &a = args[i];
+                if (!isView(type)) {
+                    expect(a, type);
+                    continue;
+                }
+                expect(a, Type::Array);
+                if (arrays.at(a.id).size() != 1)
+                    fail(a.span, "C++ views require a one-dimensional array");
+                bool mut = type == Type::MutView;
+                if (mut && !a.place)
+                    fail(a.span, "mutable view requires writable storage");
+                auto [it, inserted] = borrowed.emplace(a.id, mut);
+                if (!inserted && (mut || it->second))
+                    fail(a.span, "overlapping mutable C++ views");
+                a.type = type;
+            }
             return {Op::Call, sig.result, name.span, n, sig.id, false, std::move(args)};
         }
         const bool extremum = n == "min" || n == "max";
@@ -161,7 +188,7 @@ class Analyzer {
             fail(name.span, "unknown function '" + n + "'");
         return {Op::Builtin, Type::Int, name.span, n, -1, false, std::move(args)};
     }
-    Expr expr(const ast::Expr &x) {
+    Expr expr(const ast::Expr &x, bool effect = false) {
         using ast::Form;
         const auto &token = x.token;
         const auto &s = token.text;
@@ -192,8 +219,12 @@ class Analyzer {
         vector<Expr> a;
         for (const auto &arg : x.args)
             a.push_back(expr(arg));
-        if (x.form == Form::Apply)
-            return apply(token, std::move(a));
+        if (x.form == Form::Apply) {
+            auto call = apply(token, std::move(a));
+            if (call.type == Type::Void && !effect)
+                fail(at, "void call requires its own statement");
+            return call;
+        }
         if (x.form == Form::Index) {
             expect(a[0], Type::Array);
             const auto &axes = arrays.at(a[0].id);
@@ -294,9 +325,13 @@ class Analyzer {
                 }
             }
             for (const auto &arg : x.args)
-                s.args.push_back(expr(arg));
+                s.args.push_back(expr(arg, x.kind == A::Effect));
             auto &a = s.args;
             switch (x.kind) {
+            case A::Effect:
+                expect(a[0], Type::Void);
+                s.kind = Kind::Effect;
+                break;
             case A::Domain:
                 for (auto &v : a)
                     expect(v, Type::Int);
@@ -421,8 +456,12 @@ class Analyzer {
         // Declare every signature before traversing any body, including main.
         for (const auto &f : p.functions) {
             Signature sig{int(signatures.size()), scalar(f.result.text), {}};
-            for (const auto &param : f.params)
-                sig.types.push_back(scalar(param.type.text));
+            for (const auto &param : f.params) {
+                auto type = scalar(param.type.text);
+                if (type == Type::MutView && sig.result != Type::Void)
+                    fail(param.type.span, "mutable C++ views require a void function");
+                sig.types.push_back(type);
+            }
             if (!signatures.emplace(f.name.text, sig).second)
                 fail(f.name.span, "duplicate function '" + f.name.text + "'");
         }
@@ -433,8 +472,9 @@ class Analyzer {
             returnType = fn.result;
             for (std::size_t i = 0; i < f.params.size(); ++i)
                 fn.params.push_back(declare(f.params[i].name, sig.types[i], false));
+            fn.external = f.external;
             fn.body = block(f.body);
-            if (!returns(fn.body))
+            if (!f.external && !returns(fn.body))
                 fail(f.name.span, "not all paths return a value in '" + f.name.text + "'");
             scopes.pop_back();
             returnType.reset();

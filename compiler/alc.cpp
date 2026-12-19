@@ -119,10 +119,18 @@ int main(int argc, char **argv) {
                            fs::canonical(options.input).parent_path());
             return 0;
         }
-        ifstream input(options.input, ios::binary);
-        if (!input)
-            throw Error("cannot open " + options.input);
-        auto program = compile_ir(input, options.debug, options.optimize);
+        if (jobs::isCpp(options.input)) {
+            if (options.generate || options.validate)
+                throw Error("command requires an AL problem block");
+            auto source = interop::bundle(jobs::read(options.input), fs::canonical(options.input));
+            driver::protect(source, options.output);
+            jobs::checkCpp(source.cpp, options.cxx, {}, true, options.debug);
+            write_cpp(options, source.cpp);
+            return 0;
+        }
+        auto raw = jobs::read(options.input);
+        driver::Translation unit(raw, fs::canonical(options.input), options.debug, options.optimize);
+        auto &program = unit.program;
         if (options.validate || options.generate) {
             if (!program.spec)
                 throw Error("command requires a problem block");
@@ -136,8 +144,14 @@ int main(int argc, char **argv) {
                 throw Error("write failed: stdout");
             return 0;
         }
-        if (!options.check)
-            write_cpp(options, backend::AL2CPP{}.generate(program, options.debug));
+        if (!options.check || unit.mixed()) {
+            driver::protect(unit.source, options.output);
+            auto code = unit.cpp();
+            if (unit.mixed())
+                jobs::checkCpp(code, options.cxx, {}, !options.check, options.debug);
+            if (!options.check)
+                write_cpp(options, code);
+        }
         return 0;
     } catch (const exception &e) {
         cerr << e.what() << '\n';

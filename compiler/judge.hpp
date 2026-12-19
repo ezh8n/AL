@@ -31,14 +31,16 @@ struct Judge {
             expected = read(cfg.get("--expected"));
         if (cfg.has("--schema")) {
             schemaText = read(cfg.get("--schema"));
-            std::istringstream src(schemaText);
-            external = compile_ir(src, false, false).spec;
+            driver::Translation schema(schemaText, fs::canonical(cfg.get("--schema")), false, false);
+            schemaText = std::move(schema.source.al);
+            external = std::move(schema.program.spec);
             if (!external)
                 throw Error("--schema requires a problem block");
             spec = &*external;
         } else if (candidate.spec) {
             spec = &*candidate.spec;
-            schemaText = candidate.source;
+            schemaText = candidate.headers.empty() ? candidate.source
+                                                   : interop::extract(candidate.source, candidate.path).al;
         }
         if ((cfg.cmd == "stress" || !shape.empty()) && !spec)
             throw Error("generation and shrinking require a problem block or --schema");

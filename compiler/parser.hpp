@@ -45,6 +45,7 @@ enum class Kind {
     Break,
     Continue,
     Store,
+    Effect,
     Return
 };
 enum class Shape { None, Size, Closed, HalfOpen, Indices };
@@ -67,6 +68,7 @@ struct Function {
     vector<Param> params;
     Token result;
     Block body;
+    bool external = false;
 };
 struct Program {
     vector<Function> functions;
@@ -268,23 +270,40 @@ class Parser {
             fail(ty.span, "expected int or bool");
         return ty;
     }
-    Function function() {
+    Function function(bool external = false) {
         Tokens t{lines[pos++]};
+        if (external) {
+            t.need("extern");
+            t.need("cpp");
+        }
         t.need("fn");
         Function f;
+        f.external = external;
         f.name = name(t);
         t.need("(");
         if (!t.eat(")")) {
             do {
                 auto param = name(t);
                 t.need(":");
-                f.params.push_back({param, scalarType(t)});
+                bool mut = external && t.eat("mut");
+                auto type = scalarType(t);
+                if (external && t.eat("[")) {
+                    if (type.text != "int")
+                        fail(type.span, "only int views supported");
+                    t.need("]");
+                    type.text = mut ? "mut int[]" : "int[]";
+                } else if (mut)
+                    fail(type.span, "mut requires int[]");
+                f.params.push_back({param, type});
             } while (t.eat(","));
             t.need(")");
         }
         t.need("->");
-        f.result = scalarType(t);
-        f.body = child(t);
+        f.result = external && t.at("void") ? t.next() : scalarType(t);
+        if (external)
+            t.end();
+        else
+            f.body = child(t);
         return f;
     }
     static bool startsFunction(const Tokens &t) {
@@ -390,6 +409,10 @@ class Parser {
             s.args.push_back(expr(t));
         } else {
             s.args.push_back(expr(t));
+            if (s.args.front().form == Form::Apply && t.here().kind == TokenKind::Eol) {
+                s.kind = Kind::Effect;
+                return s;
+            }
             s.head = t.next();
             const auto &ass = s.head.text;
             if (ass != "=" && ass != "+=" && ass != "-=" && ass != "*=" && ass != "/=" && ass != "%=")
@@ -411,7 +434,10 @@ class Parser {
         while (pos < lines.size()) {
             if (lines[pos].indent)
                 fail(lines[pos].t.front().span, "unexpected indentation");
-            if (startsFunction(Tokens{lines[pos]}))
+            Tokens t{lines[pos]};
+            if (t.at("extern") && t.here(1).text == "cpp")
+                result.functions.push_back(function(true));
+            else if (startsFunction(t))
                 result.functions.push_back(function());
             else
                 result.main.push_back(statement());

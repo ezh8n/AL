@@ -202,6 +202,7 @@ class Interpreter {
                 return v;
             };
             switch (s.kind) {
+            case Kind::Effect: throw std::logic_error("C++ calls require AL2CPP");
             case Kind::Domain: {
                 I lo=arg(0),hi=arg(1);
                 if(hi<lo) throw Failure{line,"reversed domain"};

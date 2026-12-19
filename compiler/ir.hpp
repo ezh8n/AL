@@ -34,6 +34,7 @@ enum class Kind {
     Break,
     Continue,
     Store,
+    Effect,
     Return
 };
 struct Stmt {
@@ -57,6 +58,7 @@ struct Function {
     std::vector<Type> types;
     std::vector<int> params;
     Block body;
+    bool external = false;
 };
 struct Program {
     std::vector<Function> functions;

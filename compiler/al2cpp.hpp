@@ -41,6 +41,10 @@ class CppEmitter {
         out << '\n';
     }
     string type(Type t) {
+        if (t == Type::Void)
+            return "void";
+        if (isView(t))
+            return runtime.use(t == Type::View ? "IntView" : "MutIntView");
         return t == Type::Bool ? "bool" : runtime.use("I");
     }
     string arith(const string &op, const string &a, const string &b, int line) {
@@ -64,8 +68,12 @@ class CppEmitter {
             }
             return op + "LL";
         }
-        if (e.op == O::Var)
-            return variable(e.id);
+        if (e.op == O::Var) {
+            auto v = variable(e.id);
+            if (isView(e.type))
+                return type(e.type) + "{" + v + ".v, " + v + ".lo}";
+            return v;
+        }
         if (e.op == O::Bool)
             return op;
         if (e.op == O::Index) {
@@ -171,6 +179,9 @@ class CppEmitter {
                 return rule + ".next(" + line + ")";
             };
             switch (s.kind) {
+            case K::Effect:
+                emit(arg(0) + ";", l);
+                break;
             case K::Domain: {
                 auto lo = arg(0), hi = arg(1);
                 emit("const " + runtime.use("Domain") + " " + v + "{" + lo + ", " + hi + ", " + line + "};",
@@ -272,7 +283,7 @@ class CppEmitter {
     }
 
   public:
-    string generate(const ir::Program &p, bool debug) {
+    string generate(const ir::Program &p, bool debug, const string &foreign = {}) {
         checked = debug;
         for (const auto &f : p.functions) {
             string name = "al_fn" + to_string(f.id);
@@ -280,9 +291,27 @@ class CppEmitter {
                 name += "_" + f.name;
             functions.emplace(f.id, std::move(name));
         }
-        for (const auto &f : p.functions)
-            out << signature(f) << ";\n";
         for (const auto &f : p.functions) {
+            if (!f.external) {
+                out << signature(f) << ";\n";
+                continue;
+            }
+            // A typed function pointer rejects parameter and result conversions,
+            // resolves overloads, and never introduces runtime dispatch.
+            string sig = type(f.result) + " (*)(";
+            for (std::size_t i = 0; i < f.types.size(); ++i) {
+                if (i)
+                    sig += ", ";
+                sig += type(f.types[i]);
+            }
+            out << "#line " << f.span.line << " \"AL\"\n"
+                << "constexpr auto " << functions.at(f.id) << " = static_cast<" << sig << ")>(&::" << f.name
+                << ");\n"
+                << "#line 1 \"generated.cpp\"\n";
+        }
+        for (const auto &f : p.functions) {
+            if (f.external)
+                continue;
             out << "\n" << signature(f) << " { // AL:" << f.span.line << "\n";
             block(f.body);
             out << "}\n";
@@ -290,7 +319,7 @@ class CppEmitter {
         out << "\nint main(){\n    std::ios::sync_with_stdio(false); std::cin.tie(nullptr);\n";
         block(p.main);
         out << "    return 0;\n}\n";
-        return runtime.prelude(debug) + out.str();
+        return runtime.prelude(debug) + foreign + out.str();
     }
 };
 
