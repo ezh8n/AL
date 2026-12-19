@@ -135,6 +135,12 @@ struct Recording {
         if (encode() != raw) throw Error("noncanonical dialogue record");
         if (wire.truncated || wire.status != "OK" || verdict == "INCOMPLETE")
             throw Failure("INCOMPLETE", "replay", "the recorded run did not finish");
+        if (wire.judge.exitCode != 0 || wire.judge.status != "OK" ||
+            wire.solution.status != (wire.solution.exitCode == 0 ? "OK" : "RE"))
+            throw Error("contradictory process status in dialogue record");
+        if (verdict == "AC" && std::any_of(wire.messages.begin(), wire.messages.end(),
+                                           [](const auto &m) { return !m.delivered; }))
+            throw Error("accepted dialogue contains undelivered messages");
         // Validate all replies before starting any program. A supplied file
         // cannot feed arbitrary bytes to a solution.
         protocol::Machine state(plan.config);
@@ -204,6 +210,8 @@ struct Outcome {
     void compare(const Recording &saved, const Duplex &current) {
         size_t n = 0;
         int round = 0;
+        const bool complete = current.status == "OK" && current.solution.status == "OK" &&
+                              current.judge.status == "OK" && !current.truncated;
         auto &original = saved.wire.messages;
         for (const auto &m : current.messages) {
             if (m.fromJudge) continue;
@@ -211,7 +219,7 @@ struct Outcome {
             while (n < original.size() && original[n].fromJudge) ++n;
             if (n == original.size() || m.bytes != original[n].bytes) {
                 // A forced stop mid-line is not evidence of a different complete message.
-                if (current.status != "OK" && !m.bytes.ends_with('\n')) return;
+                if (!complete && !m.bytes.ends_with('\n')) return;
                 turn = round;
                 if (n < original.size()) expected = original[n].bytes;
                 actual = m.bytes;
@@ -220,7 +228,7 @@ struct Outcome {
             ++n;
         }
         while (n < original.size() && original[n].fromJudge) ++n;
-        if (!turn && n < original.size() && current.status == "OK" && !current.truncated) {
+        if (!turn && n < original.size() && complete) {
             turn = round + 1;
             expected = original[n].bytes;
         }

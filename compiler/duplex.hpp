@@ -236,8 +236,13 @@ struct IgnorePipe {
 
 struct Session {
     Duplex &log;
+    uint64_t idleMs;
     Clock::time_point start = Clock::now(), lastLine = start;
-    bool lastJudge = false;
+    bool lastJudge = false, missed = false;
+    bool expired(Clock::time_point at) const {
+        return idleMs && uint64_t(std::chrono::duration_cast<std::chrono::milliseconds>(
+                   at - lastLine).count()) >= idleMs;
+    }
     uint64_t now() const {
         return std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - start).count();
     }
@@ -263,7 +268,12 @@ struct Direction {
         }
         framed = end;
         session.lastJudge = fromJudge;
-        if (full) session.lastLine = Clock::now();
+        if (full) {
+            auto at = Clock::now();
+            // A line first observed after the deadline cannot reset it.
+            session.missed |= session.expired(at);
+            session.lastLine = at;
+        }
     }
     bool drain(bool stderrStream) {
         bool &eof = stderrStream ? source.errEof : source.eof;
@@ -326,7 +336,7 @@ inline void start(Child &p, const std::vector<string> &cmd) {
 
 inline void execute(Duplex &log, const std::vector<string> &solutionCmd,
                     const std::vector<string> &judgeCmd, Limits limits, uint64_t idleMs) {
-    Session session{log};
+    Session session{log, idleMs};
     Child solution(limits), judge(limits);
     start(solution, solutionCmd);
     start(judge, judgeCmd);
@@ -362,12 +372,11 @@ inline void execute(Duplex &log, const std::vector<string> &solutionCmd,
             bool solver = !solution.job.result.status.empty();
             log.status = solver ? solution.job.result.status : judge.job.result.status;
             log.reason = solver ? "solution" : "judge";
-        } else if (solution.finished() && judge.finished()) {
-            log.status = "OK";
-        } else if (idleMs && uint64_t(std::chrono::duration_cast<std::chrono::milliseconds>(
-                                   Clock::now() - session.lastLine).count()) >= idleMs) {
+        } else if (session.missed || session.expired(Clock::now())) {
             log.status = "IDLE";
             log.reason = "both";
+        } else if (solution.finished() && judge.finished()) {
+            log.status = "OK";
         }
         if (!log.status.empty()) break;
         progress |= a.forward();

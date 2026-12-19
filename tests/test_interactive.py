@@ -1,4 +1,5 @@
 """Protocol errors, deadlines and explicit strategies over real subprocess pipes."""
+import os
 from test_jobs import Job, ROOT
 
 EX = ROOT / "examples/m7"
@@ -31,6 +32,18 @@ def main(job):
             assert m["delivered"] and m["bytes"] == len(m["text"].encode()) and m["delivery_us"] >= 0
             if i % 2:
                 assert m["at_us"] - messages[i - 1]["at_us"] >= 12000
+        # Reuse one native build within the sweep and restart both peers per case.
+        # On Windows process creation dominates a full sweep. The release
+        # benchmark exercises every state, here we also test early failure.
+        if os.name == "posix":
+            report = job.invoke("AC", "interact", src, "--protocol", name, "--sweep")
+            assert report["builds"] == 1 and report["cases"] == (720 if name == cf else 384)
+        report = job.invoke("PROTOCOL_ERROR", "interact", job.file("empty.ez", "print 999"),
+                            "--protocol", name, "--sweep")
+        assert report["cases"] == 1 and report["builds"] == 1
+        if os.name == "posix":
+            # The reply cannot arrive less than 60 ms after forwarding this query.
+            run("IDLE", src, name, "--delay-ms", 60, "--idle-ms", 60)
         run("IDLE", src, name, "--delay-ms", 1500, "--idle-ms", 250, "--time-ms", 10000)
     w = run("PROTOCOL_ERROR", """repeat 5:
     query cf1167b 1, 1
