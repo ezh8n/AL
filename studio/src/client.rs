@@ -27,7 +27,9 @@ pub struct Sample {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
+    #[serde(rename = "custom_ezc", alias = "compiler")]
     pub compiler: String,
+    #[serde(rename = "custom_cxx", alias = "cxx")]
     pub cxx: String,
     pub debug: bool,
     pub opt: bool,
@@ -53,20 +55,11 @@ pub struct Settings {
 
 impl Default for Settings {
     fn default() -> Self {
-        let name = if cfg!(windows) { "ezc.exe" } else { "ezc" };
-        let adjacent = std::env::current_exe()
-            .ok()
-            .and_then(|p| Some(p.parent()?.join(name)));
-        let path = adjacent.filter(|p| p.is_file()).or_else(|| {
-            let p = std::env::current_dir().ok()?.join("build").join(name);
-            p.is_file().then_some(p)
-        });
         Self {
-            compiler: path
-                .unwrap_or_else(|| name.into())
-                .to_string_lossy()
-                .into_owned(),
-            cxx: "g++".into(),
+            // Store overrides only. The default must survive relocating a
+            // portable installation or upgrading a per-user installation.
+            compiler: String::new(),
+            cxx: String::new(),
             debug: false,
             opt: false,
             exact: false,
@@ -239,6 +232,10 @@ impl Task {
         thread::spawn(move || {
             let result = (|| {
                 let tree = Tree::new()?;
+                if action == Action::Doctor {
+                    job.root = tree.0.clone();
+                    return runner::execute(job, action, flag.clone());
+                }
                 if snapshot.materialize(&tree.0)? != fingerprint {
                     return Err(stale());
                 }
@@ -399,21 +396,55 @@ pub fn read_case(root: &Path, name: &str) -> io::Result<Case> {
     })
 }
 pub fn save_submission(root: &Path, cpp: &str) -> io::Result<PathBuf> {
-    use std::io::Write;
     if cpp.is_empty() {
         return Err(io::Error::other("Export a submission first"));
     }
+    save_export(root, "submission", ".cpp", cpp.as_bytes())
+}
+
+// Called only after Task::poll has checked cancellation and revision.
+pub fn publish_binary(root: &Path, report: &mut Report) {
+    let Some(bytes) = report.binary.take() else {
+        return;
+    };
+    let suffix = if cfg!(windows) { ".exe" } else { "" };
+    match save_export(root, "solution", suffix, &bytes) {
+        Ok(path) => {
+            report.status = format!(
+                "Saved .ez-export/{}",
+                path.file_name().unwrap().to_string_lossy()
+            );
+            report.artifact = Some(path);
+        }
+        Err(e) => *report = failure(e),
+    }
+}
+
+fn save_export(root: &Path, stem: &str, suffix: &str, bytes: &[u8]) -> io::Result<PathBuf> {
+    use std::io::Write;
     let dir = local_dir(root, ".ez-export")?;
     for n in 0..10000 {
         let p = dir.join(if n == 0 {
-            "submission.cpp".into()
+            format!("{stem}{suffix}")
         } else {
-            format!("submission-{n}.cpp")
+            format!("{stem}-{n}{suffix}")
         });
         match fs::OpenOptions::new().write(true).create_new(true).open(&p) {
             Ok(mut f) => {
-                f.write_all(cpp.as_bytes())?;
-                f.sync_all()?;
+                let saved = (|| {
+                    f.write_all(bytes)?;
+                    #[cfg(unix)]
+                    if suffix.is_empty() {
+                        use std::os::unix::fs::PermissionsExt;
+                        f.set_permissions(fs::Permissions::from_mode(0o700))?;
+                    }
+                    f.sync_all()
+                })();
+                if let Err(e) = saved {
+                    drop(f);
+                    let _ = fs::remove_file(&p);
+                    return Err(e);
+                }
                 return Ok(p);
             }
             Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
@@ -510,6 +541,8 @@ mod tests {
         for (action, stop) in [
             (Action::Export, false),
             (Action::Export, true),
+            (Action::Build, false),
+            (Action::Build, true),
             (Action::Interact, false),
             (Action::Interact, true),
         ] {
@@ -524,6 +557,7 @@ mod tests {
             assert!(task.poll(4).is_none());
             tx.send(Ok(Report {
                 cpp: "outdated".into(),
+                binary: Some(vec![1, 2]),
                 recording: Some(crate::analysis::Recording {
                     data: b"unpublished".as_slice().into(),
                     source: "previous.cpp".into(),
@@ -535,6 +569,7 @@ mod tests {
             .unwrap();
             let report = task.poll(4).unwrap();
             assert!(report.cpp.is_empty());
+            assert!(report.binary.is_none());
             assert!(report.recording.is_none());
             assert_eq!(report.verdict, if stop { "CANCELLED" } else { "STALE" });
         }
@@ -546,6 +581,85 @@ mod tests {
         let second = save_submission(&root.0, "second").unwrap();
         assert_ne!(first, second);
         assert_eq!(fs::read_to_string(first).unwrap(), "first");
+        let mut report = Report {
+            binary: Some(vec![1, 2, 3]),
+            ..Default::default()
+        };
+        publish_binary(&root.0, &mut report);
+        let original = report.artifact.take().unwrap();
+        report.binary = Some(vec![4, 5, 6]);
+        publish_binary(&root.0, &mut report);
+        assert_eq!(fs::read(original).unwrap(), vec![1, 2, 3]);
+        assert_eq!(fs::read(report.artifact.unwrap()).unwrap(), vec![4, 5, 6]);
+    }
+    #[test]
+    fn first_open_uses_the_associated_file_without_saving_or_launching_it() {
+        let tmp = Tree::new().unwrap();
+        fs::write(tmp.0.join("main.ez"), "print 0\n").unwrap();
+        let selected = tmp.0.join("연습 문제 Ω.ez");
+        fs::write(&selected, "print 7\n").unwrap();
+        let (ws, cfg, _) = crate::initial_path(Some(selected.clone())).unwrap();
+        assert_eq!(ws.root, tmp.0.canonicalize().unwrap());
+        let tab = ws.active().unwrap();
+        assert_eq!(tab.path, "연습 문제 Ω.ez");
+        assert_eq!(tab.text, "print 7\n");
+        assert!(!tab.dirty() && cfg.compiler.is_empty() && cfg.cxx.is_empty());
+        assert_eq!(fs::read_to_string(selected).unwrap(), "print 7\n");
+        assert_eq!(fs::read_dir(&tmp.0).unwrap().count(), 2);
+    }
+
+    #[test]
+    fn legacy_build_path_is_not_trusted_but_explicit_selection_survives() {
+        let tmp = Tree::new().unwrap();
+        let build = tmp.0.join("build");
+        fs::create_dir(&build).unwrap();
+        for name in ["ezc", "ezc.exe"] {
+            let tool = build.join(name);
+            fs::write(&tool, "not a trusted executable").unwrap();
+            let old = crate::recovered(serde_json::json!({"compiler":tool}));
+            assert!(old.compiler.is_empty());
+            assert_ne!(runner::tool_path(&old.compiler).unwrap(), tool);
+            let selected = Settings {
+                compiler: tool.to_string_lossy().into_owned(),
+                ..old
+            };
+            let explicit = crate::recovered(serde_json::to_value(&selected).unwrap());
+            assert_eq!(runner::tool_path(&explicit.compiler).unwrap(), tool);
+        }
+        let custom = tmp.0.join("custom-driver.exe");
+        fs::write(&custom, "explicit override").unwrap();
+        let old = crate::recovered(serde_json::json!({"compiler":custom}));
+        assert_eq!(runner::tool_path(&old.compiler).unwrap(), custom);
+    }
+
+    #[test]
+    fn defaults_migrate_and_template_creation_preserves_samples() {
+        let legacy = crate::recovered(serde_json::json!({"compiler":"ezc.exe","cxx":"g++"}));
+        assert!(legacy.compiler.is_empty() && legacy.cxx.is_empty());
+        let explicit = Settings {
+            cxx: "g++".into(),
+            ..legacy
+        };
+        let restored = crate::recovered(serde_json::to_value(&explicit).unwrap());
+        assert_eq!(restored.cxx, "g++");
+        let tmp = Tree::new().unwrap();
+        let mut app = crate::Studio::new(crate::open_at(&tmp.0).unwrap(), restored, String::new());
+        app.new_dialog();
+        app.create_file().unwrap();
+        assert_eq!(app.ws.active().unwrap().text, crate::starter("main.ez"));
+        assert!(!tmp.0.join("main.ez").exists());
+        assert_eq!(app.cfg.samples[0].expected.trim(), "15");
+        app.cfg.samples[0].input = "my input".into();
+        app.new_dialog();
+        assert_ne!(app.new_file, "main.ez");
+        app.new_file = "새 파일.cpp".into();
+        app.create_file().unwrap();
+        assert!(app.ws.active().unwrap().text.contains("std::cin"));
+        assert_eq!(app.cfg.samples[0].input, "my input");
+        app.new_dialog();
+        app.use_template = false;
+        app.create_file().unwrap();
+        assert!(app.ws.active().unwrap().text.is_empty());
     }
     #[test]
     fn cases_are_data_only() {

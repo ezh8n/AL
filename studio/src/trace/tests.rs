@@ -323,7 +323,7 @@ fn native_trace_prefix_replay_and_rejoin() {
     let values: Vec<i64> = numbers.map(|s| s.parse().unwrap()).collect();
     assert_eq!(values.len(), n);
     let compiler = fs::canonicalize(env::var_os("EZ_M5_EZC").expect("set EZ_M5_EZC")).unwrap();
-    let cxx = env::var("CXX").unwrap_or_else(|_| "g++".into());
+    let cxx = env::var("CXX").unwrap_or_default();
     let run = |name: &str| {
         let mut cmd = Command::new(&compiler);
         cmd.current_dir(&dir).args([

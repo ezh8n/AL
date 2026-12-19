@@ -3,10 +3,11 @@
 [CmdletBinding()]
 param(
     [switch]$Offline,
+    [switch]$CleanPath,
     [string]$TargetDir,
     [string]$Ezc = 'build\ezc.exe',
     [ValidateRange(1, 3600)]
-    [int]$TimeoutSeconds = 240
+    [int]$TimeoutSeconds = 720
 )
 
 Set-StrictMode -Version Latest
@@ -14,11 +15,12 @@ $ErrorActionPreference = 'Stop'
 if ($env:OS -ne 'Windows_NT') { throw 'The Studio GUI probe requires Windows.' }
 
 function Invoke-StudioProbe {
-    param([string]$Executable, [string]$RunRoot, [switch]$Restart)
+    param([string]$Executable, [string]$RunRoot, [switch]$Restart, [switch]$Fresh)
 
     # Start-Process joins ArgumentList with spaces. Quote the absolute folder explicitly.
     $arguments = @('--gui-test', ('"' + $RunRoot + '"'))
     $logName = 'steps.log'
+    if ($Fresh) { $arguments += '--fresh' }
     if ($Restart) {
         $arguments += '--restart'
         $logName = 'restart.log'
@@ -48,6 +50,34 @@ function Invoke-StudioProbe {
     Write-Output "$logName  $last"
 }
 
+function Test-StudioExecutable {
+    param([string]$RunRoot)
+    $binary = Join-Path $RunRoot 'Practice\.ez-export\solution.exe'
+    if (-not (Test-Path -LiteralPath $binary -PathType Leaf)) {
+        throw 'Missing Studio executable export'
+    }
+    $standalone = Join-Path $RunRoot 'standalone'
+    $null = New-Item -ItemType Directory -Path $standalone -ErrorAction Stop
+    $program = Join-Path $standalone 'solution.exe'
+    Copy-Item -LiteralPath $binary -Destination $program
+    $stdin = Join-Path $standalone 'sample.in'
+    $stdout = Join-Path $standalone 'sample.out'
+    Set-Content -LiteralPath $stdin -Encoding ASCII -Value @('5', '1 2 3 4 5')
+    $process = Start-Process -FilePath $program -WorkingDirectory $standalone -WindowStyle Hidden -PassThru -RedirectStandardInput $stdin -RedirectStandardOutput $stdout
+    try {
+        $null = $process.Handle
+        if (-not $process.WaitForExit(10000)) {
+            Stop-Process -InputObject $process -Force -ErrorAction SilentlyContinue
+            throw 'Exported program did not finish'
+        }
+        if ($process.ExitCode -ne 0) { throw "Exported program failed with $($process.ExitCode)" }
+    } finally {
+        $process.Dispose()
+    }
+    if ((Get-Content -LiteralPath $stdout -Raw).Trim() -cne '15') { throw 'Unexpected sum from exported executable' }
+    Write-Output 'PASS exported executable in a separate directory'
+}
+
 function Show-StudioTimings {
     param([string]$Csv)
     $rows = @(Import-Csv -LiteralPath $Csv -Encoding UTF8)
@@ -74,6 +104,8 @@ function Show-StudioTimings {
 
 $repo = Split-Path -Parent $PSScriptRoot
 $previousCompiler = $env:EZ_M5_EZC
+$previousPath = $env:PATH
+$previousBundled = $env:EZ_GUI_REQUIRE_BUNDLED
 Push-Location -LiteralPath $repo
 try {
     if (-not (Test-Path -LiteralPath $Ezc -PathType Leaf)) { throw "Build ezc first. Missing $Ezc" }
@@ -88,13 +120,27 @@ try {
     $studio = (Get-Item -LiteralPath (Join-Path $target 'release\ez-studio.exe')).FullName
 
     # The probe itself creates this directory and its isolated session on first launch.
-    $runRoot = Join-Path ([IO.Path]::GetTempPath()) ('ez M7 GUI ' + [Guid]::NewGuid().ToString('N'))
+    $runRoot = Join-Path ([IO.Path]::GetTempPath()) ('ez M8 GUI ' + [Guid]::NewGuid().ToString('N'))
     if ($runRoot.StartsWith(($repo + '\'), [StringComparison]::OrdinalIgnoreCase)) {
         throw 'Choose a TEMP directory outside the repository.'
     }
     if (Test-Path -LiteralPath $runRoot) { throw "Run folder already exists: $runRoot" }
     Write-Output "Probe files retained in $runRoot"
     $env:EZ_M5_EZC = $compiler
+    if ($CleanPath) {
+        $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+        $env:EZ_GUI_REQUIRE_BUNDLED = '1'
+    }
+    $fresh = $runRoot + ' fresh ' + [char]0xD55C + [char]0xAE00
+    Write-Output "First-run files retained in $fresh"
+    Invoke-StudioProbe -Executable $studio -RunRoot $fresh -Fresh
+    foreach ($image in @('first-run.png', 'dp-strategy.png')) {
+        if (-not (Test-Path -LiteralPath (Join-Path $fresh $image) -PathType Leaf)) {
+            throw "No rendered frame for $image"
+        }
+    }
+    Get-Content -LiteralPath (Join-Path $fresh 'steps.log') -Encoding UTF8
+    Test-StudioExecutable -RunRoot $fresh
     Invoke-StudioProbe -Executable $studio -RunRoot $runRoot
     foreach ($image in @('comparison.png', 'complexity.png', 'interactive.png')) {
         if (-not (Test-Path -LiteralPath (Join-Path $runRoot $image) -PathType Leaf)) {
@@ -105,6 +151,8 @@ try {
     Show-StudioTimings -Csv (Join-Path $runRoot 'frames.csv')
     Write-Output 'PASS Studio GUI, session restart and edit timing gate'
 } finally {
+    $env:PATH = $previousPath
+    $env:EZ_GUI_REQUIRE_BUNDLED = $previousBundled
     $env:EZ_M5_EZC = $previousCompiler
     Pop-Location
 }

@@ -67,7 +67,11 @@ impl Studio {
                     {
                         self.save();
                     }
-                    if ui.button("Tools").clicked() {
+                    if ui
+                        .button("Tools")
+                        .on_hover_text("Check or select the compiler")
+                        .clicked()
+                    {
                         self.dialog = Some("Toolchain");
                     }
                     ui.separator();
@@ -248,7 +252,7 @@ impl Studio {
                 ui.horizontal(|ui| {
                     label(ui, "WORKSPACE");
                     if ui.small_button("+ New").clicked() {
-                        self.dialog = Some("New file");
+                        self.new_dialog();
                     }
                 });
                 ui.add(
@@ -557,6 +561,29 @@ impl Studio {
         view(ui, "FAILURE & HISTORY", &self.case.details, 170.);
     }
     fn export(&mut self, ui: &mut egui::Ui) {
+        label(ui, "RELEASE  /  EXECUTABLE");
+        if ui
+            .add_enabled(
+                self.task.is_none(),
+                egui::Button::new("Build executable    Ctrl+Shift+B"),
+            )
+            .on_hover_text("Save a new executable in .ez-export without running it")
+            .clicked()
+        {
+            self.start(ui.ctx(), Action::Build, false);
+        }
+        if let Some(path) = &self.result.artifact {
+            let path = native_path(path);
+            ui.add(
+                egui::Label::new(RichText::new(&path).color(MINT))
+                    .wrap()
+                    .selectable(true),
+            );
+            if ui.small_button("Copy path").clicked() {
+                ui.ctx().copy_text(path);
+            }
+        }
+        ui.separator();
         label(ui, "RELEASE  /  C++20");
         if ui
             .add_enabled(
@@ -589,7 +616,7 @@ impl Studio {
                 };
             }
         });
-        if self.result.debug {
+        if self.result.debug && !self.result.cpp.is_empty() {
             ui.colored_label(ALERT, "Debug preview · generate Release to submit");
         }
         if !self.result.cpp.is_empty() {
@@ -600,6 +627,123 @@ impl Studio {
                 ui.available_height().min(480.),
             );
         }
+    }
+    fn toolchain(&mut self, ui: &mut egui::Ui) {
+        let busy = self.task.is_some();
+        let mut changed = false;
+        let mut check = false;
+        ui.label("Leave both fields empty to use the installation defaults.");
+        ui.add_enabled_ui(!busy, |ui| {
+            for (title, value, hint) in [
+                (
+                    "ezc",
+                    &mut self.cfg.compiler,
+                    "Automatic  ·  next to Studio",
+                ),
+                (
+                    "C++20",
+                    &mut self.cfg.cxx,
+                    "Automatic  ·  bundled, then system",
+                ),
+            ] {
+                ui.horizontal(|ui| {
+                    ui.add_sized([64., 24.], egui::Label::new(title));
+                    changed |= ui
+                        .add(
+                            egui::TextEdit::singleline(value)
+                                .hint_text(hint)
+                                .desired_width(f32::INFINITY),
+                        )
+                        .changed();
+                });
+            }
+            ui.small("Use absolute paths for trusted custom compilers.");
+            ui.horizontal_wrapped(|ui| {
+                check = ui.button("Check toolchain").clicked();
+                if ui.button("Restore automatic").clicked() {
+                    self.cfg.compiler.clear();
+                    self.cfg.cxx.clear();
+                    changed = true;
+                    check = true;
+                }
+            });
+        });
+        if changed {
+            self.diagnostics = None;
+            self.changed();
+        }
+        if check {
+            self.start(ui.ctx(), Action::Doctor, false);
+        }
+        ui.separator();
+        if let Some(t) = &self.task {
+            if t.action == Action::Doctor {
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    ui.label("Checking version, compilation and execution…");
+                    if ui.button("Stop").clicked() {
+                        t.cancel();
+                    }
+                });
+            } else {
+                ui.small("Finish or stop the current job before changing compilers.");
+            }
+        } else if let Some(d) = &self.diagnostics {
+            let ready = d.verdict == "OK";
+            ui.horizontal_wrapped(|ui| {
+                ui.colored_label(
+                    if ready { MINT } else { ALERT },
+                    RichText::new(&d.status).strong(),
+                );
+                if let Some(name) = d.json["source"].as_str() {
+                    ui.label(name);
+                }
+            });
+            for field in ["version", "path"] {
+                if let Some(v) = d.json[field].as_str().filter(|s| !s.is_empty()) {
+                    ui.add(egui::Label::new(RichText::new(v).monospace()).truncate())
+                        .on_hover_text(v);
+                }
+            }
+            if let Some(checks) = d.json["checks"].as_object() {
+                ui.horizontal_wrapped(|ui| {
+                    for (key, title) in [
+                        ("version", "Version"),
+                        ("cpp20", "C++20"),
+                        ("int128", "__int128"),
+                        ("run", "Execution"),
+                    ] {
+                        let ok = checks.get(key).and_then(|v| v.as_bool()) == Some(true);
+                        ui.colored_label(
+                            if ok { MINT } else { ALERT },
+                            format!("{}  {title}", if ok { "✓" } else { "–" }),
+                        );
+                    }
+                });
+            }
+            if !ready {
+                egui::ScrollArea::vertical().max_height(110.).show(ui, |ui| {
+                    if !d.stderr.is_empty() { ui.label(&d.stderr); }
+                    ui.small("Restore automatic selection. If files are missing, rerun the Full installer or extract the complete portable archive.");
+                });
+            }
+        } else {
+            ui.small("Check the compiler without building your project.");
+        }
+        ui.separator();
+        if ui
+            .add_enabled(
+                !busy,
+                egui::Checkbox::new(&mut self.cfg.opt, "Enable safe IR optimizations"),
+            )
+            .changed()
+        {
+            self.changed();
+        }
+        ui.small("Use trusted local code and compilers only.");
+        ui.label("Ctrl+P  Folder   ·   Ctrl+N  New   ·   Ctrl+Tab  Switch   ·   Ctrl+B  Sidebar");
+        ui.label("F8  Diagnostic   ·   Ctrl+PgUp / PgDn  Code pages   ·   Esc  Cancel");
+        ui.label("F10  Trace   ·   F11  First difference   ·   Space  Play or pause");
     }
     pub fn popup(&mut self, ctx: &egui::Context) {
         let Some(name) = self.dialog else { return };
@@ -615,8 +759,33 @@ impl Studio {
                     } else {
                         "Relative path including .ez, .cpp or .hpp"
                     });
-                    let path = if open { &mut self.folder } else { &mut self.new_file };
-                    let field = ui.add(egui::TextEdit::singleline(path).desired_width(f32::INFINITY));
+                    if !open {
+                        ui.horizontal(|ui| {
+                            for (ext, title) in [("ez", "ez"), ("cpp", "C++20")] {
+                                let p = Path::new(&self.new_file);
+                                let selected =
+                                    self.use_template && p.extension().is_some_and(|x| x == ext);
+                                if ui.selectable_label(selected, title).clicked() {
+                                    self.new_file =
+                                        p.with_extension(ext).to_string_lossy().into_owned();
+                                    self.use_template = true;
+                                }
+                            }
+                            if ui.selectable_label(!self.use_template, "Blank").clicked() {
+                                self.use_template = false;
+                            }
+                        });
+                        if self.use_template && runnable(&self.new_file) {
+                            ui.small("Starter program   ·   Read integers and print their sum");
+                        }
+                    }
+                    let path = if open {
+                        &mut self.folder
+                    } else {
+                        &mut self.new_file
+                    };
+                    let field =
+                        ui.add(egui::TextEdit::singleline(path).desired_width(f32::INFINITY));
                     if !field.has_focus() && !field.lost_focus() {
                         field.request_focus();
                     }
@@ -626,10 +795,7 @@ impl Studio {
                         let result = if open {
                             self.switch_project()
                         } else {
-                            self.ws.create(&self.new_file, String::new()).map(|_| {
-                                self.changed();
-                                self.edit.reset();
-                            })
+                            self.create_file()
                         };
                         match result {
                             Ok(()) => close = true,
@@ -638,22 +804,19 @@ impl Studio {
                     }
                     ui.small(&self.note);
                 }
-                "Toolchain" => {
-                    let mut changed = field(ui, "ezc", &mut self.cfg.compiler);
-                    changed |= field(ui, "C++20", &mut self.cfg.cxx);
-                    changed |= ui.checkbox(&mut self.cfg.opt, "Enable safe IR optimizations").changed();
-                    if changed { self.changed(); }
-                    ui.small("Use trusted local code and compilers only.");
-                    ui.label("Ctrl+P  Folder   ·   Ctrl+N  New   ·   Ctrl+Tab  Switch   ·   Ctrl+B  Sidebar");
-                    ui.label("F8  Diagnostic   ·   Ctrl+PgUp / PgDn  Code pages   ·   Esc  Cancel");
-                    ui.label("F10  Trace   ·   F11  First difference   ·   Space  Play or pause");
-                }
+                "Toolchain" => self.toolchain(ui),
                 "Run history" => {
-                    for msg in self.logs.iter().rev().take(12) { ui.monospace(msg); }
+                    for msg in self.logs.iter().rev().take(12) {
+                        ui.monospace(msg);
+                    }
                 }
                 "Engine report" => {
                     let text = serde_json::to_string_pretty(&self.result.json).unwrap_or_default();
-                    let title = if self.result.timeline.is_some() { "TRACE SUMMARY" } else { "CLI JSON" };
+                    let title = if self.result.timeline.is_some() {
+                        "TRACE SUMMARY"
+                    } else {
+                        "CLI JSON"
+                    };
                     view(ui, title, &text, 420.);
                 }
                 "Exit without recovery?" => {
@@ -666,7 +829,9 @@ impl Studio {
                 }
                 _ => {
                     ui.label("Discard changes to this tab?");
-                    if let Some(tab) = self.ws.active() { ui.monospace(&tab.path); }
+                    if let Some(tab) = self.ws.active() {
+                        ui.monospace(&tab.path);
+                    }
                     if ui.button("Discard edits").clicked() {
                         let result = if name == "Discard tab?" {
                             self.ws.close(self.ws.selected, true)
@@ -685,7 +850,9 @@ impl Studio {
                     ui.small(&self.note);
                 }
             }
-            if ui.button("Close    Esc").clicked() { close = true; }
+            if ui.button("Close    Esc").clicked() {
+                close = true;
+            }
         });
         if close {
             self.dialog = None;

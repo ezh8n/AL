@@ -70,10 +70,21 @@ pub struct Metric {
 }
 
 #[derive(Debug, Clone, Deserialize)]
+pub struct Decision {
+    pub name: String,
+    pub line: u32,
+    pub requested: String,
+    pub selected: String,
+    pub reason: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
 pub struct Profile {
     version: u32,
     pub metrics: Vec<Metric>,
     pub assumptions: Vec<String>,
+    #[serde(default)]
+    pub dp: Vec<Decision>,
     #[serde(skip)]
     pub static_only: bool,
 }
@@ -84,6 +95,9 @@ impl Profile {
         let mut names = BTreeSet::new();
         if p.version != 1
             || p.metrics.is_empty()
+            || p.dp.iter().any(|d| {
+                d.line == 0 || d.name.is_empty() || d.requested.is_empty() || d.selected.is_empty()
+            })
             || p.metrics.iter().any(|m| {
                 m.name.trim().is_empty()
                     || !names.insert(&m.name)
@@ -161,6 +175,24 @@ impl Interaction {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn profile_retains_the_compilers_dp_choice_and_explanation() {
+        let mut report = json!({
+            "version":1, "assumptions":[],
+            "metrics":[{"name":"iterations","upper":null,"actual":null}]
+        });
+        assert!(Profile::decode(&report, true).unwrap().dp.is_empty());
+        report["dp"] = json!([{"name":"d","line":3,"requested":"tails",
+                               "selected":"reference","reason":"strategy does not match recurrence"}]);
+        let profile = Profile::decode(&report, true).unwrap();
+        let d = &profile.dp[0];
+        assert_eq!(d.requested, "tails");
+        assert_eq!(d.selected, "reference");
+        assert_eq!(d.reason, "strategy does not match recurrence");
+        report["dp"][0]["line"] = json!(0);
+        assert!(Profile::decode(&report, true).is_err());
+    }
 
     #[test]
     fn distinguishes_zero_unknown_and_unmeasured() {

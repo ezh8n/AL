@@ -1,13 +1,26 @@
 # ez Studio 사용법과 설계
 
-[ez Studio](../studio/src/main.rs)는 한 폴더에서 ez와 C++20 풀이, 팀 헤더, 샘플과 반례를 관리한다. M5에서 Rust와 eframe/egui로 편집기와 실행 화면을 구현했고, M6에서 두 ez 풀이의 관측값과 계약 검사 결과를 비교하는 **Trace**를 추가했다. M7에서는 **Complexity**로 연산 횟수를 분석하고 **Interactive**로 로컬 채점기와 대화하는 풀이를 검사한다. 판정은 [공통 CLI](EXECUTION.md)인 `ezc`에 맡긴다. 폴더를 열 때 프로그램을 빌드하거나 실행하지 않는다. 실행할 때는 신뢰하는 로컬 코드와 도구만 사용한다.
+[ez Studio](../studio/src/main.rs) 0.9.0은 한 폴더에서 ez와 C++20 풀이, 팀 헤더, 샘플과 반례를 관리한다. **Trace**에서 두 풀이를 비교하고 **Complexity**에서 비용과 DP 전략을 확인한다. **Interactive**는 로컬 채점기와 대화하는 풀이를 검사한다. Rust와 eframe/egui로 만든 편집기가 [공통 CLI](EXECUTION.md)인 `ezc`에 빌드와 판정을 맡긴다. 폴더나 파일을 여는 것만으로 코드를 실행하지 않는다. 실행할 때는 신뢰하는 로컬 코드와 도구만 사용한다.
 
 ## 첫 실행
 
-1. Windows 배포 폴더에 정적으로 링크한 `ezc.exe`와 `ez-studio.exe`를 나란히 둔다. 풀이를 빌드할 때는 별도의 C++20 컴파일러가 필요하다. [도구 탐색과 설치 범위](CPP_INTEGRATION.md)를 확인한다.
-2. `ez-studio.exe`를 실행한다. 저장한 세션이 없는 첫 실행에서는 **Practice** 폴더에 [누적합 예제](../examples/prefix.ez)를 미저장 `main.ez` 탭으로 준비한다. **Samples**에서 **F5**를 누르면 예제 입력과 기대 출력 `6`, `14`, `4`를 비교한다. 도구를 찾지 못하면 **Tools**에서 **ezc**와 **C++20**의 실행 파일 경로를 각각 지정한다.
-3. **Ctrl+P**로 로컬 폴더 또는 소스 파일 경로를 입력하고 **Enter**를 누른다. 배포 폴더의 PowerShell에서도 `.\ez-studio.exe "C:\연습 문제"` 또는 `.\ez-studio.exe "C:\연습 문제\main.ez"`처럼 경로 하나를 줄 수 있다. 파일을 지정하면 그 파일의 상위 폴더가 작업 공간이다. 하위 폴더 여러 곳을 함께 쓰려면 공통 상위 폴더를 연다.
-4. 왼쪽 **Project Files**에서 파일을 열고 **Open Editors**에서 탭을 전환한다. 실행 가능한 소스는 `.ez`, `.cpp`, `.cc`, `.cxx`다. ez의 이전 확장자를 인식하거나 자동 변환하지 않는다. 헤더·입출력·텍스트 파일도 편집할 수 있다.
+1. Windows에서 **Full Installer**로 설치한 뒤 시작 메뉴에서 **ez Studio**를 연다. **Full Portable**을 받았다면 전체 압축을 풀고 `ez-studio.exe`를 실행한다. 두 [Full 배포판](DISTRIBUTION.md)에는 C++20 도구가 들어 있어 설치 후 인터넷이나 추가 개발 환경이 필요 없다.
+2. 파일이나 저장된 세션이 없는 첫 실행에는 **Practice** 폴더의 미저장 `main.ez` 탭에 [합계 예제](../templates/main.ez)가 열린다. **F5**를 누르면 **Samples**의 [기본 입력](../templates/sample.in)으로 정수 1부터 5까지 더한다. 아래 **Output**에서 `15`와 판정 `AC`를 확인한다. 코드를 고친 뒤 저장 전에도 **F5**를 쓸 수 있다.
+3. **Ctrl+N** 또는 **+ New**를 누르고 **ez**, **C++20**, **Blank** 중 하나를 고른다. 작업 공간 기준 파일 이름을 입력하고 **Create**를 누른다. 소스 확장자에 맞는 [ez](../templates/main.ez)·[C++20](../templates/main.cpp) 합계 템플릿을 제공한다. **Blank**로 시작하거나 헤더를 만들면 빈 탭이 열린다. 기존 샘플 입력과 기대값은 유지한다. 비어 있는 미비교 샘플에만 기본 예제를 넣는다.
+4. **Ctrl+P**로 로컬 폴더나 파일 경로를 입력하고 **Enter**를 누른다. 설치 중 `.ez` 연결을 선택했다면 탐색기에서도 파일을 열 수 있다. 명령줄에서는 `.\ez-studio.exe "C:\연습 문제\main.ez"`처럼 경로 하나를 전달한다. 파일을 지정하면 그 상위 폴더가 작업 공간이며 지정한 파일의 탭을 선택한다. 팀 헤더를 여러 하위 폴더에 두면 공통 상위 폴더를 연다.
+5. 왼쪽 **Project Files**에서 파일을 열고 **Open Editors**에서 탭을 전환한다. 실행 가능한 소스는 `.ez`, `.cpp`, `.cc`, `.cxx`다. 헤더·입출력·텍스트 파일도 편집할 수 있다. 배포판의 [예제](../examples)를 수정하거나 내보낼 때에는 원하는 폴더를 쓰기 가능한 곳에 복사한다.
+
+Windows의 기본 연습 폴더는 `%LOCALAPPDATA%\EZ Studio\Practice`다. 첫 예제와 새 파일 템플릿은 앱에 포함되어 있다. **Ctrl+S**를 누를 때까지 새 탭은 초안으로 유지되므로 읽기 전용 설치 폴더에도 파일을 쓸 필요가 없다.
+
+## 도구 확인과 복구
+
+**Tools → Check toolchain**은 작업 스레드에서 `ezc doctor --json`을 실행한다. 프로젝트의 코드를 사용하지 않고 작은 검사 프로그램으로 컴파일러 버전, C++20, `__int128`, 링크와 실행을 확인한다. 성공하면 **Toolchain ready**와 선택한 컴파일러의 경로·버전이 표시된다.
+
+- 두 입력란을 비워 두면 Studio 옆의 `ezc.exe`가 [공통 탐색 규칙](TOOLCHAIN.md)에 따라 내장 LLVM-MinGW(`bundled`)를 선택한다. 내장 도구가 없는 Lite 환경에서는 시스템 도구(`system`)를 찾는다. 기본 설치에는 경로 설정이 필요 없다.
+- 다른 도구를 사용하려면 **C++20**에 신뢰하는 컴파일러의 절대 경로를 입력한다. 이 값(`explicit`)이 내장 도구보다 우선한다. **ezc**를 직접 지정할 때도 절대 경로를 사용한다. Studio는 시스템 PATH를 바꾸지 않는다.
+- **Restore automatic**은 두 경로를 비우고 자동 탐색을 다시 검사한다. Full 설치 파일이나 DLL이 손상되었다면 오류에 표시된 항목을 확인하고 설치 프로그램을 다시 실행한다. Portable은 전체 압축을 새 폴더에 푼다. `ez-studio.exe`만 따로 복사하면 빌드 도구를 찾을 수 없다.
+
+0.8 이하의 설정에는 자동으로 찾은 `build/ezc.exe`와 사용자가 직접 선택한 같은 경로를 구별하는 정보가 없다. 업그레이드할 때 이 위치의 이전 설정과 기존 기본값 `g++`는 자동 탐색으로 되돌린다. 해당 경로를 계속 사용하려면 **Tools**에서 다시 선택한다. 0.9.0부터 명시적으로 입력한 경로는 별도로 저장한다.
 
 ## 키보드와 화면
 
@@ -28,6 +41,7 @@
 |Ctrl+Shift+I|**Interactive**에서 현재 풀이와 설정으로 로컬 채점 시작|
 |Ctrl+Shift+L|**Interactive**에서 마지막 대화 기록과 현재 풀이로 재생|
 |Ctrl+Shift+E|현재 풀이에서 Release C++20 제출본 생성|
+|Ctrl+Shift+B|현재 풀이를 Release 실행 파일로 내보내기|
 |Esc|열린 대화상자가 있으면 닫고, 없으면 실행 중인 작업을 취소|
 
 가운데 [편집기](../studio/src/editor.rs)는 UTF-8 텍스트를 160행 단위로 표시한다. 긴 파일은 **Prev**·**Next**로도 이동한다. 선택과 편집은 현재 페이지 기준이다. F8은 C++ 컴파일러의 모든 경로·행·열을 해석하거나 헤더 탭으로 자동 이동하지 않는다.
@@ -87,6 +101,10 @@
 
 정적 분석과 샘플 측정은 모두 `.ez`에만 지원한다. **Tools**의 IR 최적화 설정은 두 작업에 함께 적용한다. 상단 **Debug**와 샘플의 기대 출력은 비용 분석에 쓰지 않는다. 측정과 아래 대화형 실행의 시간·메모리 설정은 **Editor → Verify**에서 조절한다.
 
+### DP 전략 확인
+
+[lis.ez](../examples/m8/lis.ez)를 열고 **Complexity → Static only**를 누른다. **DP strategy**에서 선언 이름 `d`, 소스 행, 요청한 전략(**Requested**)과 실제 선택한 전략(**Selected**), 판단 근거를 볼 수 있다. 이 예제는 엄격히 증가하는 부분 수열의 길이를 구하며 `tails`를 사용한다. [입력](../examples/m8/lis.in)으로 **Measure sample**을 실행하면 해당 전략의 실측값도 함께 확인할 수 있다. 적용 근거가 부족하면 컴파일러가 기준 전개인 `reference`를 선택할 수 있으므로 선언의 요청과 실제 선택을 함께 살핀다. DP 선언이 없는 풀이에서는 이 카드가 생략된다.
+
 ## Interactive로 로컬 채점기와 대화하기
 
 [Interactive 화면](../studio/src/explorer.rs)은 활성 탭의 `.ez`, `.cpp`, `.cc`, `.cxx` 풀이를 지원한다. **Run judge** 또는 **Ctrl+Shift+I**를 누르면 풀이와 로컬 채점기를 실행한다. 입력은 채점기와 주고받는 메시지로 정해진다. **Samples**의 입력과 기대 출력은 사용하지 않는다.
@@ -125,6 +143,8 @@ Studio는 작업 중 임시 폴더에서 기록 파일을 주고받고 현재 �
 
 **C++ → Generate**는 Debug 선택과 무관하게 `ezc export --target cpp --release`를 요청한다. ez 샘플 실행에서도 해당 프로필의 C++을 미리 볼 수 있다. 독립 C++은 명시적으로 내보내야 로컬 헤더를 펼친다. 작업이 끝나고 현재 Release 결과가 있으면 **Copy C++** 또는 **Save .cpp**를 쓴다. 저장 위치는 `.ez-export/submission.cpp`이며 기존 파일이 있으면 번호를 붙인다. 제출본 생성만으로 정답이나 온라인 제출이 확인되지는 않는다. [단일 파일 규칙](CPP_INTEGRATION.md)을 따른다.
 
+**C++ → Build executable** 또는 **Ctrl+Shift+B**로 현재 ez 또는 C++ 풀이의 Release 실행 파일을 만든다. 입력을 넣거나 자동 실행하지 않는다. 작업 도중 취소되거나 원본·설정이 바뀌면 결과를 폐기한다. Windows에서는 작업 공간의 `.ez-export/solution.exe`에 저장하고 기존 파일이 있으면 번호를 붙인다. **Copy path**로 위치를 복사할 수 있다. Studio가 내보낼 수 있는 실행 파일은 최대 128 MiB다. 내장 도구는 정적 링크를 요청하며 사용자 지정 컴파일러와 추가 외부 라이브러리를 쓰면 별도 DLL이 필요할 수 있다.
+
 ## 검증과 다음 단계
 
 Windows에서 저장소 루트에 `build/ezc.exe`를 준비하고 잠금 파일에 맞는 Rust 의존성을 미리 받아 두면 다음 방식으로 화면 없는 검사를 실행할 수 있다.
@@ -133,13 +153,15 @@ Windows에서 저장소 루트에 `build/ezc.exe`를 준비하고 잠금 파일�
 cargo check --workspace --locked --offline
 cargo test --workspace --locked --offline
 $env:EZ_M5_EZC = (Resolve-Path 'build/ezc.exe').Path
-$env:CXX = 'g++'
+cargo test --workspace --locked --offline -- --ignored native_starters_doctor_and_executable
 cargo test --workspace --locked --offline -- --ignored native_engine_sample_and_export
 cargo test --workspace --locked --offline -- --ignored native_trace_prefix_replay_and_rejoin
 cargo test --workspace --locked --offline -- --ignored native_profile_and_interaction_replay
 ```
 
-[Windows GUI 검사](../benchmarks/m5_gui.ps1)는 `.\benchmarks\m5_gui.ps1 -Ezc build\ezc.exe -Offline`으로 실행한다. 임시 폴더의 `comparison.png`, `complexity.png`, `interactive.png`에서 각각 첫 관측 차이, 샘플 비용, 대화 기록을 확인한다. 실행 단계는 `steps.log`, 재시작 결과는 `restart.log`에 기록된다.
+[Windows GUI 검사](../benchmarks/m5_gui.ps1)는 `.\benchmarks\m5_gui.ps1 -Ezc build\ezc.exe -Offline`으로 실행한다. **Full** 배포판의 `ezc.exe`를 지정할 때 `-CleanPath`를 더하면 검사 앱 빌드가 끝난 뒤 PATH에 Windows 시스템 폴더만 남기고 내장 도구 선택을 확인한다. 검사가 끝나면 이전 PATH를 복구한다. `-TargetDir`에는 GUI 검사용 별도 Cargo 출력 폴더를 지정할 수 있다. 각 실행은 새 임시 폴더와 세션을 쓴다.
+
+첫 실행 검사는 기본 ez의 F5, 새 C++20 템플릿, 실행 파일을 별도 폴더로 복사한 뒤 합계 재확인, 도구 진단, DP 전략을 다룬다. 첫 실행 화면과 DP 전략은 `first-run.png`, `dp-strategy.png`에 남는다. 기존 회귀 검사의 `comparison.png`, `complexity.png`, `interactive.png`에서 각각 첫 관측 차이, 샘플 비용, 대화 기록을 확인한다. 실행 단계는 각 폴더의 `steps.log`, 재시작 결과는 `restart.log`에 기록된다. 검사 기능을 켜고 별도로 빌드한 Studio와 지정한 `ezc`의 연동을 확인하는 절차다. 개발 도구 설치 이력이 없는 Windows 검증과 실제 배포본 설치 검증은 별도로 수행한다.
 
 실제 창에서는 한글·공백 경로, 두 언어의 키보드 편집과 실행, 반례 축소와 재시작, 빌드 중 변경·취소, 도구 누락과 쓰기 실패를 별도로 점검한다. `EZ_STUDIO_TIMINGS`에 새 CSV 경로를 주면 편집 입력에서 다음 프레임 진입까지의 시간과 작업 중 여부를 기록한다. 물리 키 입력부터 모니터에 픽셀이 나타날 때까지의 전체 지연과 구분한다. 측정 조건과 결과는 [검사 기록](TEST_REPORT.md), 통과 기준은 [로드맵](ROADMAP.md)을 따른다.
 

@@ -3,6 +3,9 @@
 //! sending any system-wide keyboard commands.
 use super::*;
 use egui::{Event, RawInput};
+use std::sync::OnceLock;
+
+static BOOT: OnceLock<Instant> = OnceLock::new();
 
 pub struct Probe {
     dir: PathBuf,
@@ -16,6 +19,7 @@ pub fn setup() -> io::Result<Option<(Workspace, Settings, String)>> {
     if std::env::args().nth(1).as_deref() != Some("--gui-test") {
         return Ok(None);
     }
+    BOOT.get_or_init(Instant::now);
     let dir = test_root()?;
     let project = dir.join("한글 workspace");
     let state = dir.join("session.json");
@@ -25,6 +29,18 @@ pub fn setup() -> io::Result<Option<(Workspace, Settings, String)>> {
         "EZ_STUDIO_TIMINGS",
         dir.join(if restart { "restart.csv" } else { "frames.csv" }),
     );
+    if std::env::args().nth(3).as_deref() == Some("--fresh") {
+        fs::create_dir(&dir)?;
+        let (ws, mut cfg, note) = initial_path(None)?;
+        assert!(cfg.compiler.is_empty() && cfg.cxx.is_empty());
+        // The test-only renderer may live in a different Cargo target from
+        // the packaged ezc. Keep C++ discovery fully automatic.
+        let compiler = std::env::var("EZ_M5_EZC").map_err(|_| io::Error::other("Set EZ_M5_EZC"))?;
+        if runner::tool_path("")? != Path::new(&compiler) {
+            cfg.compiler = compiler;
+        }
+        return Ok(Some((ws, cfg, note)));
+    }
     if restart {
         let (ws, cfg, note) = initial_from_session()?;
         let (selected, prefs) = load_project(&project.join("main.ez"), Settings::default())?;
@@ -156,10 +172,10 @@ impl Probe {
         if std::env::args().nth(1).as_deref() != Some("--gui-test") {
             return None;
         }
-        let phase = if std::env::args().nth(3).as_deref() == Some("--restart") {
-            80
-        } else {
-            0
+        let phase = match std::env::args().nth(3).as_deref() {
+            Some("--fresh") => 60,
+            Some("--restart") => 80,
+            _ => 0,
         };
         Some(Self {
             dir: test_root().ok()?,
@@ -172,7 +188,7 @@ impl Probe {
     }
     // Only the synthetic workspace is captured, never the user's desktop.
     pub fn capture_frame(&self, ctx: &egui::Context) {
-        if matches!(self.phase, 31 | 39 | 42) {
+        if matches!(self.phase, 31 | 39 | 42 | 62 | 69) {
             ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(Default::default()));
         }
     }
@@ -217,14 +233,18 @@ impl Probe {
         self.record(verdict)
     }
     pub fn input(&mut self, app: &mut Studio, ctx: &egui::Context, raw: &mut RawInput) {
-        assert!(
-            self.started.elapsed() < Duration::from_secs(210),
-            "GUI regression timed out"
-        );
+        // m5_gui.ps1 owns the whole-probe timeout, including compiler launches.
+        // The frame latency gate is independent of total job duration.
         if self.phase == 99 {
             return;
         }
         ctx.request_repaint_after(Duration::from_millis(15));
+        if self.phase == 60 && ctx.cumulative_frame_nr() > 0 && self.events.is_empty() {
+            self.record(&format!(
+                "probe_setup_to_second_frame_us={}",
+                BOOT.get().unwrap().elapsed().as_micros()
+            ));
+        }
         if ctx.cumulative_frame_nr() < 8 {
             return;
         }
@@ -523,6 +543,94 @@ impl Probe {
             45 => {
                 assert!(app.ws.active().unwrap().dirty());
                 assert!(app.case.reduced.contains("-1"));
+                self.record("PASS");
+                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                self.phase = 99;
+                return;
+            }
+            60 => {
+                let tab = app.ws.active().unwrap();
+                assert!(tab.dirty() && tab.path == "main.ez");
+                assert_eq!(tab.text, starter("main.ez"));
+                assert!(!app.ws.root.join("main.ez").exists());
+                assert!(app.dialog.is_none() && app.cfg.cxx.is_empty());
+                self.started = Instant::now();
+                key(raw, Key::F5, none);
+            }
+            61 => {
+                self.expect(app, "AC");
+                assert_eq!(app.result.stdout.trim(), "15");
+                self.record(&format!(
+                    "First ez F5 · sum=15 · elapsed_us={} run_us={} peak_bytes={}",
+                    self.started.elapsed().as_micros(),
+                    app.result.json["wall_us"],
+                    app.result.json["peak_bytes"]
+                ));
+            }
+            62 => {
+                if !self.screenshot(raw, "first-run.png") {
+                    return;
+                }
+                key(raw, Key::N, ctrl);
+            }
+            63 => {
+                assert_eq!(app.dialog, Some("New file"));
+                app.new_file = "example sum.cpp".into();
+                key(raw, Key::Enter, none);
+            }
+            64 => {
+                let tab = app.ws.active().unwrap();
+                assert!(tab.dirty() && tab.path == "example sum.cpp");
+                assert_eq!(tab.text, starter("example sum.cpp"));
+                key(raw, Key::F5, none);
+            }
+            65 => {
+                self.expect(app, "AC");
+                assert_eq!(app.result.stdout.trim(), "15");
+                self.record("Unsaved C++20 template · F5 · sum=15");
+                key(raw, Key::B, ctrl | Modifiers::SHIFT);
+            }
+            66 => {
+                self.expect(app, "OK");
+                assert!(app.result.artifact.as_ref().is_some_and(|p| p.is_file()));
+                self.record("Exported executable from current buffer");
+                app.dialog = Some("Toolchain");
+                app.start(ctx, Action::Doctor, false);
+            }
+            67 => {
+                let d = app.diagnostics.as_ref().expect("doctor returned no report");
+                if d.verdict != "OK" {
+                    self.record(&format!("Doctor failed · {} · {}", d.status, d.stderr));
+                    panic!("Doctor failed");
+                }
+                let source = d.json["source"].as_str().unwrap();
+                self.record(&format!("Doctor source={source}"));
+                if std::env::var_os("EZ_GUI_REQUIRE_BUNDLED").is_some() {
+                    assert_eq!(source, "bundled");
+                }
+                assert!(!app.ws.root.join("main.ez").exists());
+                assert!(!app.ws.root.join("example sum.cpp").exists());
+                app.dialog = None;
+                app.ws
+                    .create("lis.ez", include_str!("../../examples/m8/lis.ez").into())
+                    .unwrap();
+                app.changed();
+                app.start(ctx, Action::StaticProfile, false);
+            }
+            68 => {
+                self.expect(app, "OK");
+                let profile = app.result.profile.as_ref().unwrap();
+                assert!(profile.static_only && app.view == View::Complexity);
+                let decision = profile.dp.first().expect("Missing DP decision");
+                assert_eq!(decision.requested, "tails");
+                assert_eq!(decision.selected, "tails");
+                assert!(!decision.reason.is_empty());
+                self.record("DP strategy · static profile · tails");
+            }
+            69 => {
+                if !self.screenshot(raw, "dp-strategy.png") {
+                    return;
+                }
                 self.record("PASS");
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                 self.phase = 99;

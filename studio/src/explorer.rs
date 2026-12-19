@@ -28,6 +28,29 @@ fn bound_label(metric: &Metric) -> RichText {
 }
 
 fn metrics(ui: &mut egui::Ui, profile: &Profile, show_zero: &mut bool) {
+    if !profile.dp.is_empty() {
+        ui.strong("DP strategy");
+        card().show(ui, |ui| {
+            ui.set_min_width(ui.available_width());
+            for (i, decision) in profile.dp.iter().enumerate() {
+                if i != 0 {
+                    ui.separator();
+                }
+                ui.horizontal_wrapped(|ui| {
+                    ui.monospace(&decision.name);
+                    ui.small(format!("Line {}", decision.line));
+                    ui.separator();
+                    ui.colored_label(BLUE, format!("Requested   {}", decision.requested));
+                    let changed = decision.requested != decision.selected;
+                    ui.colored_label(
+                        if changed { ALERT } else { MINT },
+                        format!("Selected   {}", decision.selected),
+                    );
+                });
+                ui.label(&decision.reason);
+            }
+        });
+    }
     let unknown = profile.metrics.iter().filter(|m| m.upper.is_none()).count();
     let zero = |m: &Metric| m.upper == Some(0) && m.actual.unwrap_or_default() == 0;
     let zeros = profile.metrics.iter().filter(|m| zero(m)).count();

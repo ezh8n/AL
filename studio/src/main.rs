@@ -44,6 +44,7 @@ struct Studio {
     cfg: Settings,
     edit: editor::Editor,
     result: Report,
+    diagnostics: Option<Report>,
     revision: u64,
     task: Option<Task>,
     trace_panel: timeline::Panel,
@@ -58,6 +59,7 @@ struct Studio {
     scan: Option<Receiver<io::Result<Scan>>>,
     folder: String,
     new_file: String,
+    use_template: bool,
     dialog: Option<&'static str>,
     note: String,
     case: client::Case,
@@ -76,6 +78,22 @@ fn runnable(p: &str) -> bool {
         Path::new(p).extension().and_then(|s| s.to_str()),
         Some("ez" | "cpp" | "cc" | "cxx")
     )
+}
+
+fn starter(path: &str) -> &'static str {
+    match Path::new(path).extension().and_then(|e| e.to_str()) {
+        Some("ez") => include_str!("../../templates/main.ez"),
+        Some("cpp" | "cc" | "cxx") => include_str!("../../templates/main.cpp"),
+        _ => "",
+    }
+}
+
+fn starter_sample() -> client::Sample {
+    client::Sample {
+        input: include_str!("../../templates/sample.in").replace("\r\n", "\n"),
+        expected: include_str!("../../templates/sample.out").replace("\r\n", "\n"),
+        compare: true,
+    }
 }
 fn open_at(p: &Path) -> io::Result<Workspace> {
     let mut ws = Workspace::open(if p.is_file() {
@@ -97,7 +115,31 @@ fn open_at(p: &Path) -> io::Result<Workspace> {
 }
 
 fn recovered(settings: serde_json::Value) -> Settings {
+    let old_tools = settings.get("custom_ezc").is_none();
     let mut cfg: Settings = serde_json::from_value(settings).unwrap_or_default();
+    if old_tools {
+        // Old versions persisted automatic choices as paths. In particular,
+        // the old working-directory fallback could point into a project.
+        let old = Path::new(&cfg.compiler);
+        let old_build = old
+            .parent()
+            .and_then(Path::file_name)
+            .and_then(|s| s.to_str())
+            .is_some_and(|s| s.eq_ignore_ascii_case("build"));
+        if matches!(cfg.compiler.as_str(), "ezc.exe" | "ezc")
+            || runner::tool_path("").is_ok_and(|p| p == old)
+            || (old
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .is_some_and(|s| s.eq_ignore_ascii_case("ezc"))
+                && (old_build || !old.is_file() || old.with_file_name("ez-studio.exe").is_file()))
+        {
+            cfg.compiler.clear();
+        }
+        if cfg.cxx == "g++" {
+            cfg.cxx.clear();
+        }
+    }
     if cfg.samples.is_empty() {
         cfg.samples.push(Default::default());
     }
@@ -134,7 +176,10 @@ fn initial() -> io::Result<(Workspace, Settings, String)> {
     if let Some(test) = probe::setup()? {
         return Ok(test);
     }
-    let supplied = std::env::args_os().nth(1).map(PathBuf::from);
+    initial_path(std::env::args_os().nth(1).map(PathBuf::from))
+}
+
+fn initial_path(supplied: Option<PathBuf>) -> io::Result<(Workspace, Settings, String)> {
     let mut note = "Ready  ·  Local trusted projects only".to_owned();
     if let Some(p) = &supplied {
         match load_project(p, Settings::default()) {
@@ -161,15 +206,12 @@ fn initial() -> io::Result<(Workspace, Settings, String)> {
         return Ok((ws, recovered(settings), note));
     }
     let mut ws = open_at(&path)?;
-    if ws.tabs.is_empty() {
-        ws.create("main.ez", include_str!("../../examples/prefix.ez").into())?;
-    }
     let mut cfg = Settings::default();
-    cfg.samples = vec![client::Sample {
-        input: "5 3\n1 2 3 4 5\n1 3\n2 5\n4 4\n".into(),
-        compare: true,
-        expected: "6\n14\n4\n".into(),
-    }];
+    if ws.tabs.is_empty() {
+        ws.create("main.ez", starter("main.ez").into())?;
+        cfg.samples = vec![starter_sample()];
+        note = "Press F5 to run the example  ·  Expected sum 15".into();
+    }
     Ok((ws, cfg, note))
 }
 
@@ -178,12 +220,14 @@ impl Studio {
         let mut app = Self {
             folder: native_path(&ws.root),
             new_file: "main.ez".into(),
+            use_template: true,
             cases: client::cases(&ws.root),
             ws,
             cfg,
             case: Default::default(),
             edit: Default::default(),
             result: Default::default(),
+            diagnostics: None,
             task: None,
             trace_panel: Default::default(),
             view: View::Editor,
@@ -226,6 +270,7 @@ impl Studio {
         let (ws, cfg) = load_project(Path::new(&self.folder), defaults)?;
         self.ws = ws;
         self.cfg = cfg;
+        self.diagnostics = None;
         self.trace_panel = Default::default();
         self.view = View::Editor;
         self.last_recording = None;
@@ -265,6 +310,43 @@ impl Studio {
             Err(e) => self.note = e.to_string(),
         }
     }
+    fn new_dialog(&mut self) {
+        self.use_template = true;
+        self.new_file = (1..)
+            .map(|n| {
+                if n == 1 {
+                    "main.ez".to_owned()
+                } else {
+                    format!("main{n}.ez")
+                }
+            })
+            .find(|name| {
+                !self.ws.files.contains(name) && !self.ws.tabs.iter().any(|b| &b.path == name)
+            })
+            .unwrap();
+        self.dialog = Some("New file");
+    }
+    fn create_file(&mut self) -> io::Result<()> {
+        let body = if self.use_template {
+            starter(&self.new_file)
+        } else {
+            ""
+        };
+        self.ws.create(&self.new_file, body.into())?;
+        let sample = &mut self.cfg.samples[self.cfg.selected];
+        if !body.is_empty()
+            && !sample.compare
+            && sample.input.is_empty()
+            && sample.expected.is_empty()
+        {
+            *sample = starter_sample();
+        }
+        self.view = View::Editor;
+        self.cfg.tab = 0;
+        self.changed();
+        self.edit.reset();
+        Ok(())
+    }
     fn save(&mut self) {
         match self.ws.save(self.ws.selected).and_then(|_| self.persist()) {
             Ok(()) => self.note = "Saved".into(),
@@ -282,6 +364,23 @@ impl Studio {
     }
     fn start(&mut self, ctx: &egui::Context, action: Action, all: bool) {
         if self.task.is_some() {
+            return;
+        }
+        if action == Action::Doctor {
+            self.diagnostics = None;
+            self.task = Some(Task::start(
+                ctx,
+                self.revision,
+                action,
+                workspace::Snapshot {
+                    root: self.ws.root.clone(),
+                    buffers: Vec::new(),
+                },
+                self.ws.fingerprint,
+                self.cfg.job("", &self.ws.root),
+                None,
+            ));
+            self.note = "Checking toolchain…".into();
             return;
         }
         if self.ws.tabs.iter().any(|b| b.conflict) {
@@ -348,7 +447,7 @@ impl Studio {
             Action::Sample => 0,
             Action::Verify | Action::Stress => 1,
             Action::Replay => 2,
-            Action::Export => 3,
+            Action::Export | Action::Build => 3,
             _ => self.cfg.tab,
         };
     }
@@ -387,6 +486,15 @@ impl Studio {
         }
         if let Some(t) = &self.task {
             if let Some(mut r) = t.poll(self.revision) {
+                if t.action == Action::Doctor {
+                    self.task = None;
+                    self.note = r.status.clone();
+                    self.diagnostics = Some(r);
+                    return;
+                }
+                if t.action == Action::Build {
+                    client::publish_binary(&self.ws.root, &mut r);
+                }
                 // Only a current job can publish a new recording. Keep the
                 // previous one across edits or failed attempts to compile.
                 if t.action == Action::Interact && r.interaction.is_some() {
@@ -441,6 +549,7 @@ impl Studio {
         let shift = c | Modifiers::SHIFT;
         // Match Ctrl+Shift+P before the less specific Ctrl+P.
         for (button, action) in [
+            (Key::B, Action::Build),
             (Key::P, Action::Profile),
             (Key::I, Action::Interact),
             (Key::L, Action::ReplayInteraction),
@@ -456,7 +565,7 @@ impl Studio {
             self.dialog = Some("Open workspace");
         }
         if key(c, Key::N) {
-            self.dialog = Some("New file");
+            self.new_dialog();
         }
         if key(c, Key::B) {
             self.show_files = !self.show_files;

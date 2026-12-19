@@ -29,6 +29,8 @@ pub enum Action {
     StaticProfile,
     Interact,
     ReplayInteraction,
+    Doctor,
+    Build,
 }
 
 impl Action {
@@ -44,6 +46,8 @@ impl Action {
             Self::StaticProfile => "static profile",
             Self::Interact => "interact",
             Self::ReplayInteraction => "interaction replay",
+            Self::Doctor => "doctor",
+            Self::Build => "build",
         }
     }
 }
@@ -85,8 +89,8 @@ impl Default for Job {
             source: "main.ez".into(),
             input: String::new(),
             expected: None,
-            compiler: "ezc".into(),
-            cxx: "g++".into(),
+            compiler: String::new(),
+            cxx: String::new(),
             oracle: None,
             checker: None,
             schema: None,
@@ -123,57 +127,62 @@ pub struct Report {
     pub profile: Option<Profile>,
     pub interaction: Option<Box<Interaction>>,
     pub recording: Option<Recording>,
+    pub binary: Option<Vec<u8>>,
+    pub artifact: Option<PathBuf>,
 }
 
 fn invalid(msg: impl Into<String>) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidInput, msg.into())
 }
 
-fn tool_path(name: &str) -> io::Result<PathBuf> {
+// Never search the project, working directory or PATH for ezc. An empty
+// setting follows the installation, including when a portable folder moves.
+pub(crate) fn tool_path(name: &str) -> io::Result<PathBuf> {
     if name.trim().is_empty() {
-        return Err(invalid("Missing tool name"));
+        return Ok(std::env::current_exe()?.with_file_name(if cfg!(windows) {
+            "ezc.exe"
+        } else {
+            "ezc"
+        }));
     }
-    let path = PathBuf::from(name);
-    if path.is_absolute() || path.components().count() == 1 {
-        Ok(path)
-    } else {
-        Ok(std::env::current_dir()?.join(path))
+    let path = PathBuf::from(name.trim());
+    if !path.is_absolute() {
+        return Err(invalid(
+            "Enter an absolute ezc path or restore automatic selection in Tools",
+        ));
     }
+    Ok(path)
 }
 
-// Discover a standard MSYS2 installation only for the default driver.
-// Keep the environment local to this job and its native children.
+// All selection, including the bundled toolchain and system fallback, is
+// handled by the same driver as 'ezc doctor'. No process-wide PATH changes.
 pub(crate) fn configure_cxx(cmd: &mut Command, name: &str) -> io::Result<()> {
-    let path = tool_path(name)?;
-    #[cfg(windows)]
-    let path = {
-        let env_path = std::env::var_os("PATH").unwrap_or_default();
-        let dirs: Vec<_> = std::env::split_paths(&env_path)
-            .filter(|p| p.is_absolute())
-            .collect();
-        let tool = if name == "g++" {
-            dirs.iter()
-                .map(|dir| dir.join("g++.exe"))
-                .chain([
-                    PathBuf::from(r"C:\msys64\mingw64\bin\g++.exe"),
-                    PathBuf::from(r"C:\msys64\ucrt64\bin\g++.exe"),
-                ])
-                .find(|p| p.is_file())
-                .unwrap_or(path)
-        } else {
-            path
-        };
-        if let Some(dir) = tool.parent().filter(|p| p.is_absolute()) {
-            let new_path = std::env::join_paths(
-                std::iter::once(dir.to_path_buf()).chain(std::env::split_paths(&env_path)),
-            )
-            .map_err(io::Error::other)?;
-            cmd.env("PATH", new_path);
-        }
-        tool
-    };
-    cmd.arg("--cxx").arg(path);
+    if !name.trim().is_empty() {
+        cmd.arg("--cxx").arg(name.trim());
+    }
     Ok(())
+}
+
+// ezc already excludes its working directory and source tree. Studio runs
+// in a snapshot, so the original workspace also needs to be excluded.
+fn compiler_command(j: &Job) -> io::Result<Command> {
+    let mut cmd = Command::new(tool_path(&j.compiler)?);
+    if let (Some(project), Some(path)) = (j.cases.parent(), std::env::var_os("PATH")) {
+        if project.is_absolute() && project.parent().is_some() {
+            let project = project
+                .canonicalize()
+                .unwrap_or_else(|_| project.to_owned());
+            let outside = std::env::split_paths(&path).filter(|p| {
+                p.is_absolute() && p.canonicalize().is_ok_and(|dir| !dir.starts_with(&project))
+            });
+            cmd.env(
+                "PATH",
+                std::env::join_paths(outside).map_err(io::Error::other)?,
+            );
+        }
+    }
+    cmd.current_dir(&j.root);
+    Ok(cmd)
 }
 
 fn source_path(root: &Path, path: &Path, schema: bool) -> io::Result<()> {
@@ -413,18 +422,28 @@ fn interactive_args(cmd: &mut Command, j: &Job, scratch: &Scratch, replay: bool)
 }
 
 fn request(j: &Job, action: Action, scratch: &Scratch) -> io::Result<Request> {
+    if action == Action::Doctor {
+        let mut cmd = compiler_command(j)?;
+        cmd.args(["doctor", "--json"]);
+        configure_cxx(&mut cmd, &j.cxx)?;
+        return Ok(Request {
+            cmd,
+            save: None,
+            compare: false,
+            preview: false,
+        });
+    }
     let profile = matches!(action, Action::Profile | Action::StaticProfile);
     let dialogue = matches!(action, Action::Interact | Action::ReplayInteraction);
     source_path(&j.root, &j.source, action == Action::Trace || profile)?;
-    let mut cmd = Command::new(tool_path(&j.compiler)?);
-    cmd.current_dir(&j.root)
-        .arg(match action {
-            Action::Sample => "run",
-            Action::StaticProfile => "profile",
-            Action::ReplayInteraction => "interact",
-            _ => action.label(),
-        })
-        .arg(&j.source);
+    let mut cmd = compiler_command(j)?;
+    cmd.arg(match action {
+        Action::Sample => "run",
+        Action::StaticProfile => "profile",
+        Action::ReplayInteraction => "interact",
+        _ => action.label(),
+    })
+    .arg(&j.source);
     if action == Action::StaticProfile {
         cmd.args(["--static", "--json"]);
         if j.opt {
@@ -438,11 +457,13 @@ fn request(j: &Job, action: Action, scratch: &Scratch) -> io::Result<Request> {
         });
     }
     if action != Action::Trace && !profile && !dialogue {
-        cmd.arg(if action != Action::Export && j.debug {
-            "--debug"
-        } else {
-            "--release"
-        });
+        cmd.arg(
+            if !matches!(action, Action::Build | Action::Export) && j.debug {
+                "--debug"
+            } else {
+                "--release"
+            },
+        );
     }
     configure_cxx(&mut cmd, &j.cxx)?;
     if j.opt {
@@ -456,6 +477,15 @@ fn request(j: &Job, action: Action, scratch: &Scratch) -> io::Result<Request> {
             save: None,
             compare: false,
             preview: true,
+        });
+    }
+    if action == Action::Build {
+        cmd.args(["--json", "-o"]).arg(scratch.arg("program.exe"));
+        return Ok(Request {
+            cmd,
+            save: None,
+            compare: false,
+            preview: false,
         });
     }
     cmd.args(["--json", "--output-bytes", "1048576"]);
@@ -566,6 +596,45 @@ fn decode(bytes: &[u8], exit: Option<i32>, action: Action, compare: bool) -> io:
         )
     };
     let json: Value = serde_json::from_slice(bytes).map_err(|e| invalid_data(e.to_string()))?;
+    if action == Action::Doctor {
+        let ok = match (json["ok"].as_bool(), exit) {
+            (Some(true), Some(0)) => true,
+            (Some(false), Some(2)) => false,
+            _ => return Err(invalid_data("inconsistent doctor result".into())),
+        };
+        if ok
+            && (!matches!(
+                json["source"].as_str(),
+                Some("explicit" | "bundled" | "system")
+            ) || ["path", "version"]
+                .iter()
+                .any(|&k| json[k].as_str().is_none_or(str::is_empty))
+                || ["version", "cpp20", "int128", "run"]
+                    .iter()
+                    .any(|&k| json["checks"][k] != true))
+        {
+            return Err(invalid_data("missing toolchain checks".into()));
+        }
+        return Ok(Report {
+            status: if ok {
+                "Toolchain ready"
+            } else {
+                "Toolchain needs attention"
+            }
+            .into(),
+            verdict: if ok { "OK" } else { "TOOL_ERROR" }.into(),
+            stderr: if ok {
+                String::new()
+            } else {
+                json["message"]
+                    .as_str()
+                    .unwrap_or("Compiler check failed")
+                    .into()
+            },
+            json,
+            ..Default::default()
+        });
+    }
     let reply = Reply::deserialize(&json).map_err(|e| invalid_data(e.to_string()))?;
     let verdict = reply.verdict.as_str();
     let valid = match (verdict, exit) {
@@ -618,6 +687,8 @@ pub fn execute(j: Job, action: Action, cancel: Arc<AtomicBool>) -> io::Result<Re
     let debug = match action {
         Action::Trace => true,
         Action::Export
+        | Action::Build
+        | Action::Doctor
         | Action::Profile
         | Action::StaticProfile
         | Action::Interact
@@ -634,6 +705,12 @@ pub fn execute(j: Job, action: Action, cancel: Arc<AtomicBool>) -> io::Result<Re
         compare,
         preview,
     } = request(&j, action, &scratch)?;
+    if !Path::new(cmd.get_program()).is_file() {
+        return Err(invalid(format!(
+            "Missing ezc at {}. Open Tools to restore automatic selection, reinstall ez Studio or extract the full portable archive.",
+            Path::new(cmd.get_program()).display()
+        )));
+    }
     let Some(output) = process::run(cmd, &scratch.0, &cancel)? else {
         return Ok(cancelled(action, debug));
     };
@@ -668,6 +745,17 @@ pub fn execute(j: Job, action: Action, cancel: Arc<AtomicBool>) -> io::Result<Re
     }
     if action == Action::Replay {
         report.directory = j.case;
+    }
+    if action == Action::Build && report.verdict == "OK" {
+        let binary = scratch.0.join("program.exe");
+        if !fs::symlink_metadata(&binary)?.is_file() {
+            return Err(invalid("Compiler returned an invalid executable"));
+        }
+        let bytes = process::read_limited(&binary, 128 * 1024 * 1024)?;
+        if bytes.is_empty() {
+            return Err(invalid("Compiler returned an empty executable"));
+        }
+        report.binary = Some(bytes);
     }
     if matches!(action, Action::Profile | Action::StaticProfile)
         && (report.verdict == "OK" || !report.json["profile"].is_null())
@@ -752,6 +840,77 @@ mod tests {
             .get_args()
             .map(|a| a.to_string_lossy().into_owned())
             .collect()
+    }
+
+    #[test]
+    fn automatic_tool_selection_preserves_only_explicit_overrides() {
+        let (_temp, mut j) = fixture();
+        let scratch = Scratch::create(&j.root).unwrap();
+        assert_eq!(
+            tool_path("").unwrap().parent(),
+            std::env::current_exe().unwrap().parent()
+        );
+        for bad in ["ezc", "build/ezc.exe", "./ezc", "../ezc"] {
+            assert!(tool_path(bad).is_err());
+        }
+        assert_eq!(args(&j, Action::Doctor, &scratch), ["doctor", "--json"]);
+        for action in [
+            Action::Sample,
+            Action::Build,
+            Action::Trace,
+            Action::Profile,
+            Action::Interact,
+        ] {
+            let argv = args(&j, action, &scratch);
+            assert!(!argv.iter().any(|a| a == "--cxx"));
+        }
+        j.cxx = j
+            .root
+            .join("한글 및 공백/cxx.exe")
+            .to_string_lossy()
+            .into_owned();
+        for action in [Action::Sample, Action::Build, Action::Doctor] {
+            let argv = args(&j, action, &scratch);
+            assert!(argv
+                .windows(2)
+                .any(|pair| pair == ["--cxx", j.cxx.as_str()]));
+        }
+        let argv = args(&j, Action::Build, &scratch);
+        assert_eq!(&argv[..3], ["build", "main.ez", "--release"]);
+        assert!(argv.iter().any(|a| a == "--json"));
+        assert!(argv
+            .windows(2)
+            .any(|pair| pair[0] == "-o" && pair[1].ends_with("program.exe")));
+        assert!(!argv.iter().any(|a| matches!(
+            a.as_str(),
+            "--input" | "--expected" | "--debug" | "--export-cpp"
+        )));
+    }
+
+    #[test]
+    fn doctor_requires_successful_compilation_and_runtime() {
+        let mut result = serde_json::json!({
+            "ok":true, "source":"bundled", "path":"sample/clang++.exe",
+            "version":"test driver", "message":"ready",
+            "checks":{"version":true,"cpp20":true,"int128":true,"run":true}
+        });
+        let parse = |json: &Value, exit| {
+            decode(
+                json.to_string().as_bytes(),
+                Some(exit),
+                Action::Doctor,
+                false,
+            )
+        };
+        assert_eq!(parse(&result, 0).unwrap().verdict, "OK");
+        assert!(parse(&result, 2).is_err());
+        result["checks"]["run"] = false.into();
+        assert!(parse(&result, 0).is_err());
+        result["ok"] = false.into();
+        result["message"] = "missing runtime".into();
+        let failure = parse(&result, 2).unwrap();
+        assert_eq!(failure.verdict, "TOOL_ERROR");
+        assert_eq!(failure.stderr, "missing runtime");
     }
 
     #[test]
@@ -892,7 +1051,7 @@ mod tests {
         ] {
             assert!(argv.windows(2).any(|a| a == pair));
         }
-        for flag in ["--json", "--input", "--opt", "--cxx"] {
+        for flag in ["--json", "--input", "--opt"] {
             assert!(argv.iter().any(|a| a == flag));
         }
         assert!(!argv.iter().any(|a| matches!(
@@ -1092,11 +1251,50 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "set EZ_M5_EZC to an absolute ezc path with automatic toolchain discovery"]
+    fn native_starters_doctor_and_executable() {
+        let (_temp, mut j) = fixture();
+        j.compiler = std::env::var("EZ_M5_EZC").expect("set EZ_M5_EZC");
+        let run = |j: &Job, action| execute(j.clone(), action, Arc::default()).unwrap();
+        let doctor = run(&j, Action::Doctor);
+        assert_eq!(doctor.verdict, "OK", "{doctor:?}");
+        let sample = crate::starter_sample();
+        j.input = sample.input;
+        j.expected = Some(sample.expected);
+        for source in ["main.ez", "example sum.cpp"] {
+            j.source = source.into();
+            fs::write(j.root.join(source), crate::starter(source)).unwrap();
+            let result = run(&j, Action::Sample);
+            assert_eq!(result.verdict, "AC", "{result:?}");
+            assert_eq!(result.stdout.trim(), "15");
+        }
+        let mut binary = run(&j, Action::Build);
+        assert_eq!(binary.verdict, "OK", "{}", binary.stderr);
+        crate::client::publish_binary(&j.root, &mut binary);
+        let path = binary.artifact.unwrap();
+        let mut child = Command::new(&path)
+            .current_dir(path.parent().unwrap())
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .spawn()
+            .unwrap();
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(j.input.as_bytes())
+            .unwrap();
+        let output = child.wait_with_output().unwrap();
+        assert!(output.status.success());
+        assert_eq!(String::from_utf8(output.stdout).unwrap().trim(), "15");
+    }
+
+    #[test]
     #[ignore = "set EZ_M5_EZC to the ezc executable and optionally CXX"]
     fn native_profile_and_interaction_replay() {
         let (_temp, mut job) = fixture();
         job.compiler = std::env::var("EZ_M5_EZC").expect("set EZ_M5_EZC");
-        job.cxx = std::env::var("CXX").unwrap_or_else(|_| "g++".into());
+        job.cxx = std::env::var("CXX").unwrap_or_default();
         let run = |j: &Job, action| execute(j.clone(), action, Arc::default()).unwrap();
         fs::write(
             job.root.join("main.ez"),
@@ -1143,7 +1341,7 @@ mod tests {
     fn native_engine_sample_and_export() {
         let (_temp, mut j) = fixture();
         j.compiler = std::env::var("EZ_M5_EZC").expect("set EZ_M5_EZC");
-        j.cxx = std::env::var("CXX").unwrap_or_else(|_| "g++".into());
+        j.cxx = std::env::var("CXX").unwrap_or_default();
         let run = |j: &Job, action| execute(j.clone(), action, Arc::default()).unwrap();
         let ac = run(&j, Action::Sample);
         assert_eq!(ac.verdict, "AC", "{ac:?}");
