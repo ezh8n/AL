@@ -24,8 +24,8 @@ class Runtime {
         const bool structure = has("DSU") || has("Fenwick") || has("SegTree");
         const bool array = has("Arr") || has("Grid");
         const bool neg = has("neg") || has("ab");
-        const bool add = has("add") || has("sum");
-        const bool sub = has("sub") || neg;
+        const bool add = has("Fenwick") || has("add") || has("sum");
+        const bool sub = has("Fenwick") || has("sub") || neg;
         const bool fit = has("closed_end");
         const bool checked_div = has("divi") || has("rem");
         const bool limits = has("limits") || fit || checked_div || structure || array || has("gcd");

@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 ROOT=Path(__file__).resolve().parents[1]
-STAGES=["dsu"]
+STAGES=["dsu","fenwick"]
 
 
 def execute(cmd, data="", status=0):
@@ -117,6 +117,72 @@ def dsu(c):
         ("print prefix(d,1)","unsupported operation")]:
         c.bad(decl+tail,diagnostic)
 
+
+
+def sums(c,stage):
+    bit=stage=="fenwick"
+    cls="Fenwick" if bit else "SegTree"
+    update="add" if bit else "set"
+    rng=random.Random(533)
+    cases=[]
+    for n in (0,1,2,3,4,7,16,27):
+        initial=[rng.randint(-100,100) for _ in range(n)]
+        values=initial.copy()
+        changes=[]
+        answers=[]
+        def ask(i,j):
+            changes.append(f"2 {i-2} {j-2}")
+            answers.append(str(sum(values[i:j])))
+        def change(i,x):
+            changes.append(f"0 {i-2} {x}")
+            if bit:
+                values[i]+=x
+            else:
+                values[i]=x
+        def every():
+            for i in range(n+1):
+                for j in range(i,n+1):
+                    ask(i,j)
+                if bit:
+                    changes.append(f"1 {i-2} 0")
+                    answers.append(str(sum(values[:i])))
+        every()
+        if 0<n<=4:
+            for i,x in product(range(n),range(-2,3)):
+                change(i,x)
+                every()
+        for _ in range(450):
+            if n and rng.randrange(2):
+                change(rng.randrange(n),rng.randint(-1000,1000))
+            else:
+                ask(*sorted([rng.randrange(n+1),rng.randrange(n+1)]))
+        c.ops+=len(changes)
+        cases.append((f"{n} {len(changes)}\n"+" ".join(map(str,initial))+"\n"+"\n".join(changes),"\n".join(answers)))
+    cases.extend([("2 1 3 4 2 -1 -2",None),("2 1 3 4 2 -3 -2",None),
+                  ("2 1 3 4 2 -2 1",None),("2 1 3 4 0 0 1",None),
+                  ("2 0 9223372036854775807 1","native error"),
+                  ("2 1 9223372036854775807 0 0 -1 1","native error")])
+    if bit:
+        cases.append(("2 1 -1 9223372036854775807 0 -1 1",None))
+    c.compare(fixture(stage),[cls],cases)
+    c.compare(f"read n: int\na: int[2]=5\nf: {stage}[1..=n] = a\n{update}(f,1,3)\nprint query(f,1,3),a[1]",
+              [cls],[("2","13 5" if bit else "8 5"),("1",None)])
+    decl=f"domain D = 1..=2\ndomain V = 1..=2\nf: {stage}[D]\n"
+    for tail,msg in [
+        ("query(f,1,3)","expected void"),
+        (f"{update}(f,1,3)","expected index"),
+        (f"{update}(f,index(V,1),3)","expected index"),
+        (f"{update}(f,index(D,1),true)","expected int"),
+        ("print query(f,index(V,1),2)","expected index"),
+        ("x=f","cannot copy"),
+        (f"a: int[V]=0\nb: {stage}[D]=a","mismatched initial"),
+        (f"a: int[2,2]=0\nb: {stage}[D]=a","one-dimensional"),
+        (f"b: {stage}[D]=5","expected int array")]:
+        c.bad(decl+tail,msg)
+
+
+def fenwick(c):
+    sums(c,"fenwick")
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()

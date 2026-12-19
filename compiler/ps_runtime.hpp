@@ -61,6 +61,46 @@ public:
     }
 };
 )AL";
+    if (bit) code+=R"AL(struct Fenwick : private PSStorage {
+    Fenwick(I a, I b, int line) : PSStorage(a,b,line) { allocate(count()+1,0,line); }
+    Fenwick(I a, I b, int line, const std::vector<I> &initial) : PSStorage(a,b,line) {
+        if (initial.size()!=count()) die(line,"initial length mismatch");
+        allocate(count()+1,0,line);
+        for (std::size_t i=1; i<v.size(); ++i) {
+            v[i]=al::add(v[i],initial[i-1],line);
+            const auto p=i+(i & -i);
+            if (p<v.size()) v[p]=al::add(v[p],v[i],line);
+        }
+    }
+    void add(I pos, I delta, int line) {
+        const auto first=point(pos,line)+1;
+        // For even i, cancellation within the block can hide a point overflow.
+        // Recover the new point in wide precision before changing any cells.
+        if (!(first&1)) {
+            __int128 value=static_cast<__int128>(v[first])+delta;
+            const auto before=first&(first-1);
+            for (auto i=first-1; i>before; i&=i-1) value-=v[i];
+            if (value<std::numeric_limits<I>::min() || value>std::numeric_limits<I>::max())
+                die(line,"integer overflow");
+        }
+        for (auto i=first; i<v.size(); i+=i & -i)
+            v[i]=al::add(v[i],delta,line);
+    }
+    I prefix(I end, int line) const {
+        range(lo,end,line);
+        I sum=0;
+        for (auto i=static_cast<std::size_t>(end-lo); i; i&=i-1)
+            sum=al::add(sum,v[i],line);
+        return sum;
+    }
+    I query(I a, I b, int line) const {
+        range(a,b,line);
+        if (a==b) return 0;
+        I left=prefix(a,line);
+        return al::sub(prefix(b,line),left,line);
+    }
+};
+)AL";
     return code;
 }
 } // namespace backend

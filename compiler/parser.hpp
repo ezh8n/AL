@@ -398,12 +398,14 @@ class Parser {
             t.need(":");
             auto ty = t.next();
             s.type = ty.text;
-            if (s.type == "dsu") {
+            if (s.type == "dsu" || s.type == "fenwick") {
                 s.kind = Kind::Structure;
                 t.need("[");
                 domain(t, s, true);
                 s.dimensions.push_back(s.shape);
                 t.need("]");
+                if (s.type != "dsu" && t.eat("="))
+                    s.args.push_back(expr(t));
                 t.end();
                 return s;
             }

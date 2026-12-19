@@ -172,6 +172,19 @@ class Analyzer {
                     result = Type::Void;
                 if (n == "same")
                     result = Type::Bool;
+            } else if (ty == Type::Fenwick && n == "add") {
+                arity(3);
+                requireCoordinate(args[1], axis);
+                expect(args[2], Type::Int);
+                result = Type::Void;
+            } else if (ty == Type::Fenwick && (n == "prefix" || n == "query")) {
+                arity(n == "query" ? 3 : 2);
+                // A half-open end may be one past the last nominal point.
+                for (size_t i = 1; i < args.size(); ++i) {
+                    expect(args[i], Type::Int);
+                    if (args[i].coordinate >= 0)
+                        requireCoordinate(args[i], axis);
+                }
             } else
                 fail(name.span, "unsupported operation '" + n + "' on " + tn(ty));
             return {Op::Builtin, result, name.span, n, -1, false, std::move(args), coordinate};
@@ -309,6 +322,8 @@ class Analyzer {
             }
             s.axes.push_back(id);
         }
+        if (x.kind == ast::Kind::Structure && i < raw.size())
+            s.args.push_back(std::move(raw.at(i)));
         if (x.kind == ast::Kind::Decl) {
             expect(raw.at(i), Type::Int);
             s.args.push_back(std::move(raw.at(i)));
@@ -362,7 +377,16 @@ class Analyzer {
                 resolveAxes(x, s);
                 s.kind = Kind::Structure;
                 s.op = x.type;
-                auto ty = Type::DSU;
+                auto ty = x.type == "dsu" ? Type::DSU : Type::Fenwick;
+                if (a.size() == 3) {
+                    const auto &initial = a.at(2);
+                    expect(initial, Type::Array);
+                    const auto &source = arrays.at(initial.id);
+                    if (source.size() != 1)
+                        fail(initial.span, "initial values require a one-dimensional array");
+                    if (source.front() >= 0 && s.axes.front() >= 0 && source.front() != s.axes.front())
+                        fail(initial.span, "mismatched initial array domain");
+                }
                 s.id = declare(x.names.front(), ty, false);
                 arrays.emplace(s.id, s.axes);
                 break;

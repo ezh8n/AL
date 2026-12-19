@@ -185,9 +185,10 @@ class CppEmitter {
             };
             switch (s.kind) {
             case K::Structure: {
-                auto container = runtime.use("DSU");
+                auto container = runtime.use(s.op == "dsu" ? "DSU" : "Fenwick");
                 auto lo = arg(0), hi = arg(1);
-                emit(container + " " + v + "{" + lo + ", " + hi + ", " + line + "};", l);
+                string initial = s.args.size() > 2 ? ", " + arg(2) + ".v" : "";
+                emit(container + " " + v + "{" + lo + ", " + hi + ", " + line + initial + "};", l);
                 break;
             }
             case K::Effect:
