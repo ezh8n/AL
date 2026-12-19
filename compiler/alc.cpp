@@ -14,75 +14,8 @@
 #include <vector>
 using namespace std;
 
-struct Error : runtime_error {
-    using runtime_error::runtime_error;
-};
-[[noreturn]] void fail(int line, const string &msg) {
-    throw Error("AL:" + to_string(line) + ": " + msg);
-}
-struct Line {
-    int no, indent;
-    vector<string> t;
-};
-vector<Line> lex(istream &in) {
-    vector<Line> ls;
-    string s;
-    int no = 0;
-    while (getline(in, s)) {
-        ++no;
-        if (!s.empty() && s.back() == '\r')
-            s.pop_back();
-        int p = 0;
-        while (p < (int)s.size() && s[p] == ' ')
-            ++p;
-        if (p < (int)s.size() && s[p] == '\t')
-            fail(no, "use spaces, not tabs, for indentation");
-        Line l{no, p, {}};
-        while (p < (int)s.size()) {
-            unsigned char c = s[p];
-            if (c == '#')
-                break;
-            if (isspace(c)) {
-                ++p;
-                continue;
-            }
-            if (isalpha(c) || c == '_') {
-                int b = p++;
-                while (p < (int)s.size() && (isalnum((unsigned char)s[p]) || s[p] == '_'))
-                    ++p;
-                l.t.push_back(s.substr(b, p - b));
-                continue;
-            }
-            if (isdigit(c)) {
-                int b = p++;
-                while (p < (int)s.size() && isdigit((unsigned char)s[p]))
-                    ++p;
-                l.t.push_back(s.substr(b, p - b));
-                continue;
-            }
-            bool found = false;
-            for (string op :
-                 {"..=", "..<", "==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "%=", "&&", "||"})
-                if (s.compare(p, op.size(), op) == 0) {
-                    l.t.push_back(op);
-                    p += op.size();
-                    found = true;
-                    break;
-                }
-            if (found)
-                continue;
-            if (string("+-*/%()[]<>=!,:;").find(c) != string::npos) {
-                l.t.push_back(string(1, c));
-                ++p;
-                continue;
-            }
-            fail(no, "unexpected character '" + string(1, c) + "'");
-        }
-        if (!l.t.empty())
-            ls.push_back(move(l));
-    }
-    return ls;
-}
+#include "source.hpp"
+[[noreturn]] static void fail(int line,const string& msg){fail(Span{line,1},msg);}
 enum class Type { Int, Bool, Array };
 string tn(Type t) {
     return t == Type::Int ? "int" : t == Type::Bool ? "bool" : "int array";
@@ -98,36 +31,6 @@ struct Sym {
     bool mut;
 };
 struct Compiler;
-struct Tokens {
-    const Line &l;
-    size_t p = 0;
-    string peek() const {
-        return p < l.t.size() ? l.t[p] : "";
-    }
-    bool at(const string &s) const {
-        return peek() == s;
-    }
-    bool eat(const string &s) {
-        if (at(s)) {
-            ++p;
-            return true;
-        }
-        return false;
-    }
-    string take() {
-        if (p == l.t.size())
-            fail(l.no, "unexpected end of line");
-        return l.t[p++];
-    }
-    void need(const string &s) {
-        if (!eat(s))
-            fail(l.no, "expected '" + s + "', got '" + peek() + "'");
-    }
-    void end() {
-        if (p < l.t.size())
-            fail(l.no, "unexpected token '" + peek() + "'");
-    }
-};
 struct Compiler {
     vector<Line> ls;
     size_t pos = 0;
@@ -136,7 +39,7 @@ struct Compiler {
     ostringstream out;
     bool debug;
     backend::Runtime runtime;
-    Compiler(vector<Line> x, bool d) : ls(move(x)), debug(d) {}
+    Compiler(vector<Line> x, bool d) : ls(std::move(x)), debug(d) {}
     string fresh() {
         return "al_v" + to_string(++uid);
     }
@@ -171,7 +74,7 @@ struct Compiler {
     string name(Tokens &t) {
         string x = t.take();
         if (!ident(x) || reserved(x))
-            fail(t.l.no, "expected a variable name, got '" + x + "'");
+            fail(t.l.t[t.p-1].span, "expected a variable name, got '" + x + "'");
         return x;
     }
     Sym *lookup(const string &x) {
@@ -281,7 +184,7 @@ struct Compiler {
                 auto v = stoll(x);
                 e = {Type::Int, to_string(v) + "LL"};
             } catch (...) {
-                fail(l, "integer literal outside int64 range");
+                fail(t.l.t[t.p-1].span, "integer literal outside int64 range");
             }
         } else if (ident(x)) {
             if (t.eat("("))
@@ -289,7 +192,7 @@ struct Compiler {
             else {
                 auto s = lookup(x);
                 if (!s)
-                    fail(l, "unknown variable '" + x + "'");
+                    fail(t.l.t[t.p-1].span, "unknown variable '" + x + "'");
                 e = {s->t, s->c, s->mut};
             }
         } else
@@ -387,7 +290,7 @@ struct Compiler {
         while (pos < ls.size() && ls[pos].indent == indent)
             stmt();
         if (pos < ls.size() && ls[pos].indent > indent)
-            fail(ls[pos].no, "unexpected indentation");
+            fail(ls[pos].t.front().span, "unexpected indentation");
     }
     void stmt() {
         const Line &ln = ls[pos++];
@@ -396,9 +299,9 @@ struct Compiler {
         string op = t.peek();
         if (t.eat("read")) {
             runtime.use("read");
-            vector<string> names;
+            vector<string> names; vector<Span> spans;
             do {
-                names.push_back(name(t));
+                spans.push_back(t.here().span); names.push_back(name(t));
             } while (t.eat(","));
             t.need(":");
             t.need("int");
@@ -415,6 +318,7 @@ struct Compiler {
             } else {
                 t.end();
                 for (auto &n : names) {
+ if(scopes.back().count(n)) fail(spans[&n-names.data()],"duplicate declaration '"+n+"'");
                     auto s = declare(n, Type::Int, l);
                     emit("al::I " + s.c + "=al::read(" + to_string(l) + ");", l);
                 }
@@ -465,7 +369,7 @@ struct Compiler {
             if (op == "while")
                 --loops;
             emit("}");
-            if (op == "if" && pos < ls.size() && ls[pos].indent == ln.indent && ls[pos].t[0] == "else") {
+            if (op == "if" && pos < ls.size() && ls[pos].indent == ln.indent && ls[pos].t[0].text == "else") {
                 const Line &el = ls[pos++];
                 Tokens et{el};
                 et.need("else");
@@ -550,7 +454,7 @@ struct Compiler {
                  l);
             return;
         }
-        if (ln.t.size() >= 2 && ln.t[1] == ":") {
+        if (ln.t.size() >= 2 && ln.t[1].text == ":") {
             string n = name(t);
             t.need(":");
             string ty = t.take();
@@ -578,7 +482,7 @@ struct Compiler {
             }
             return;
         }
-        if (ln.t.size() >= 2 && ln.t[1] == "=" && ident(ln.t[0]) && !lookup(ln.t[0])) {
+        if (ln.t.size() >= 2 && ln.t[1].text == "=" && ident(ln.t[0].text) && !lookup(ln.t[0].text)) {
             string n = name(t);
             t.need("=");
             auto v = expr(t);
@@ -611,10 +515,10 @@ struct Compiler {
     string compile() {
         if (!ls.empty()) {
             if (ls[0].indent != 0)
-                fail(ls[0].no, "top-level statement must not be indented");
+                fail(ls[0].t.front().span, "top-level statement must not be indented");
             block(0);
             if (pos != ls.size())
-                fail(ls[pos].no, "invalid indentation");
+                fail(ls[pos].t.front().span, "invalid indentation");
         }
         return runtime.prelude(debug) +
                "\nint main(){\n    std::ios::sync_with_stdio(false); std::cin.tie(nullptr);\n" + out.str() +
@@ -683,7 +587,7 @@ int main(int argc, char **argv) {
             return 0;
         }
         const auto options = parse_options(argc, argv);
-        ifstream input(options.input);
+        ifstream input(options.input, ios::binary);
         if (!input)
             throw Error("cannot open " + options.input);
         Compiler compiler(lex(input), options.debug);
