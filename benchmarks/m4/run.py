@@ -1,4 +1,4 @@
-"""M4 Linux comparison: independent C++ builds, a read-only STL bridge and three structures."""
+"""M4 Linux comparison: independent C++ builds, mutable and const STL views and three structures."""
 import argparse
 from bisect import bisect_left
 import hashlib
@@ -15,7 +15,7 @@ import tempfile
 import time
 
 HERE = Path(__file__).resolve().parent
-STAGES = ("standalone", "mixed", "dsu", "fenwick", "segtree")
+STAGES = ("standalone", "block", "mixed", "dsu", "fenwick", "segtree")
 FLAGS = ["-std=c++20", "-O2"]
 SEED = 20261219
 
@@ -70,11 +70,12 @@ def sum_answers(n, q, rng, fenwick):
 
 
 def workload(stage, quick):
-    n = 97 if quick else (250_000 if stage == "standalone" else 100_003)
-    q = 0 if stage == "standalone" else (256 if quick else 400_000)
+    sorting = stage in ("block", "standalone")
+    n = 97 if quick else (250_000 if sorting else 100_003)
+    q = 0 if sorting else (256 if quick else 400_000)
     rng = sequence(SEED)
     text = f"{n} {q} {SEED}\n"
-    if stage == "standalone":
+    if sorting:
         a = [next(rng) % 2001 - 1000 for _ in range(n)]
         text = f"{n}\n" + " ".join(map(str, a)) + "\n"
         answers = [sum(i * x for i, x in enumerate(sorted(a), 1))]
@@ -101,7 +102,7 @@ def build(stage, variant, alc, cxx, work):
     folder = work / variant
     folder.mkdir()
     direct = variant == "manual" or stage == "standalone"
-    source = stage + (".cpp" if direct else ".al")
+    source = ("standalone" if stage == "block" else stage) + ".cpp" if direct else stage + ".al"
     files = [source]
     if stage == "mixed" and not direct:
         files.append("lookup.hpp")
