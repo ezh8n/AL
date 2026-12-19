@@ -214,14 +214,18 @@ class Analyzer {
                 }
                 expect(a, Type::Array);
                 if (arrays.at(a.id).size() != 1)
-                    fail(a.span, "C++ views require a one-dimensional array");
+                    fail(a.span, sig.external ? "C++ views require a one-dimensional array" :
+                                                "views require a one-dimensional array");
+                if (!sig.external && arrays.at(a.id).front() != -1)
+                    fail(a.span, "cannot erase a nominal index domain at a function boundary");
                 bool mut = type == Type::MutView;
                 if (mut && !a.place)
                     fail(a.span, "mutable view requires writable storage");
                 auto [it, inserted] = borrowed.emplace(a.id, mut);
                 if (!inserted && (mut || it->second))
-                    fail(a.span, "overlapping mutable C++ views");
-                a.type = type;
+                    fail(a.span, sig.external ? "overlapping mutable C++ views" : "overlapping mutable views");
+                if (sig.external)
+                    a.type = type;
             }
             return {Op::Call, sig.result, name.span, n, sig.id, false, std::move(args)};
         }
@@ -231,6 +235,14 @@ class Analyzer {
             expect(args[0], Type::Array);
             if ((n == "lo" || n == "end") && arrays.at(args[0].id).size() != 1)
                 fail(name.span, n + " requires a one-dimensional array");
+        } else if (n == "bit_and" || n == "bit_or" || n == "bit_xor" || n == "bit_not" ||
+                   n == "popcount" || n == "bit_width" || n == "countl_zero" || n == "countr_zero" ||
+                   n == "lowbit" || n == "shl" || n == "shr" || n == "wrapping_add" ||
+                   n == "wrapping_sub" || n == "wrapping_mul") {
+            arity(n == "bit_not" || n == "popcount" || n == "bit_width" || n == "countl_zero" ||
+                  n == "countr_zero" || n == "lowbit" ? 1 : 2);
+            for (const auto &arg : args)
+                expect(arg, Type::Int);
         } else if (n == "abs" || n == "gcd" || extremum) {
             arity(n == "abs" ? 1 : 2);
             for (auto &arg : args)
@@ -750,7 +762,7 @@ class Analyzer {
             Signature sig{int(signatures.size()), scalar(f.result.text), {}, f.external};
             for (const auto &param : f.params) {
                 auto type = scalar(param.type.text);
-                if (type == Type::MutView && sig.result != Type::Void)
+                if (f.external && type == Type::MutView && sig.result != Type::Void)
                     fail(param.type.span, "mutable C++ views require a void function");
                 sig.types.push_back(type);
             }
@@ -762,11 +774,17 @@ class Analyzer {
             Function fn{sig.id, f.name, sig.result, sig.types, {}, {}};
             scopes.emplace_back();
             returnType = fn.result;
-            for (std::size_t i = 0; i < f.params.size(); ++i)
-                fn.params.push_back(declare(f.params[i].name, sig.types[i], false));
+            for (std::size_t i = 0; i < f.params.size(); ++i) {
+                const auto type = sig.types[i];
+                const bool view = !f.external && isView(type);
+                int id = declare(f.params[i].name, view ? Type::Array : type, view && type == Type::MutView);
+                if (view)
+                    arrays[id] = {-1};
+                fn.params.push_back(id);
+            }
             fn.external = f.external;
             fn.body = block(f.body);
-            if (!f.external && !returns(fn.body))
+            if (!f.external && sig.result != Type::Void && !returns(fn.body))
                 fail(f.name.span, "not all paths return a value in '" + f.name.text + "'");
             scopes.pop_back();
             returnType.reset();

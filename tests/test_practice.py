@@ -1,0 +1,71 @@
+"""Native and independent IR checks for pure ez modules and array borrowing."""
+import subprocess
+from test_jobs import Job, ROOT
+
+
+def main(job):
+    sub = job.path / 'mine'
+    sub.mkdir()
+    job.file('mine/double.ez', """fn _scale(i: int) -> int:
+    return i*2
+fn twice(x: int) -> int:
+    return _scale(x)
+""")
+    job.file('mine/rec.ez', """from mine.double import twice as dbl
+fn bump(a: mut int[], i: int) -> void:
+    if i < end(a):
+        a[i] = dbl(a[i])+1
+        bump(a,i+1)
+fn lookup(a: int[], i: int) -> int:
+    return a[i]
+""")
+    src = job.file('main.ez', """import mine.rec
+import mine.rec
+from mine.double import twice as scale
+import ez.algorithm
+import ez.ds
+read a: int[-2..<3]
+bump(a,-1)
+sort(a)
+print lookup(a,-2), lower_bound(a,3), sum(a), scale(2)
+print bit_xor(1,3), wrapping_mul(9223372036854775807,2), popcount(-1), shr(-1,63)
+print wrapping_add(9223372036854775807,1), wrapping_sub(-9223372036854775808,1)
+print bit_and(3,5), bit_or(3,5), bit_not(0), shl(1,63), bit_width(8), countl_zero(0), countr_zero(0), lowbit(12)
+""")
+    ref = job.path / 'reference.exe'
+    subprocess.run([job.cxx, '-std=c++20', '-O0', ROOT/'tests/reference.cpp', '-o', ref], check=True)
+    input_data = b'5 -1 1 2 3'
+    expected = ['-1 -1 19 4', '2 -2 64 1', '-9223372036854775808 9223372036854775807',
+                '1 7 -1 -9223372036854775808 4 64 64 4']
+    for mode in ('--release', '--debug'):
+        out = job.invoke('OK','run',src,mode,'--opt',data=input_data)
+        assert out['stdout'].splitlines() == expected, out
+        actual = subprocess.check_output([ref,src,mode],input=input_data)
+        assert actual.decode().splitlines() == expected
+    code = subprocess.check_output([job.ezc, 'emit',src,'--release']).decode()
+    assert 'const ez::Arr&' in code and 'ez::Arr&' in code and 'wrapping_add' in code
+    assert 'mine/' not in code and 'std::span' not in code
+    job.file('mine/loop.ez','import mine.loop\n')
+    for bad, msg in [
+        ('import mine.loop\n','cyclic'),
+        ('from mine.double import _scale\n','public'),
+        ('import ez.missing\n','unknown standard'),
+        ('import mine.rec\na: int[2,2] = 0\nbump(a,0)','one-dimensional'),
+        ('import mine.rec\nfn f(a: int[]) -> void:\n    bump(a,0)','writable'),
+        ('fn f(a: int[]) -> void:\n    a[0] = 1','mutable'),
+        ('fn f(a: int[], b: mut int[]) -> int:\n    return a[0]\na: int[2] = 0\nprint f(a,a)','overlapping'),
+        ('import mine.rec\ndomain D = 1..=2\na: int[D] = 1\nbump(a,1)','nominal'),
+        ('import mine.rec\nfn bump() -> int:\n    return 1','duplicate')]:
+        err = subprocess.run([job.ezc,'check',job.file('bad.ez',bad)],capture_output=True)
+        assert err.returncode and msg in err.stderr.decode(), (bad, err)
+    for value in (-1,64):
+        job.invoke('RE','run',job.file('bad.ez',f'print shl(1,{value})'))
+    print("PASS pure modules, recursive loans, IR, bits, wrapping, negative cases")
+
+
+if __name__ == '__main__':
+    j = Job()
+    try:
+        main(j)
+    finally:
+        j.temp.cleanup()

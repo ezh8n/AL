@@ -79,7 +79,7 @@ inline std::vector<Line> lex(std::istream &in) {
                         break;
                     }
                 }
-                if (p == start + 1 && std::string("+-*/%()[]<>=!,:;").find(c) == std::string::npos) {
+                if (p == start + 1 && std::string("+-*/%()[]<>=!,:;.").find(c) == std::string::npos) {
                     char hex[5];
                     std::snprintf(hex, sizeof hex, "%02X", unsigned(c));
                     fail(span(start, 1), "unexpected byte 0x" + std::string(hex));

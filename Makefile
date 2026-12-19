@@ -6,6 +6,8 @@ build/ezc: compiler/ezc.cpp $(wildcard compiler/*.hpp)
 	mkdir -p build
 	$(CXX) $(CXXFLAGS) $< -o $@
 test: build/ezc
+	python3 tools/embed_stdlib.py --check
+	python3 tests/test_practice.py --ezc build/ezc --cxx "$(CXX)"
 	python3 tests/test_dp_reference.py --ezc build/ezc --cxx "$(CXX)"
 	python3 tests/test_dp_strategies.py --ezc build/ezc --cxx "$(CXX)"
 	python3 tests/test_toolchain.py --ezc build/ezc --cxx "$(CXX)"

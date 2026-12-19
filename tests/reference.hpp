@@ -1,4 +1,5 @@
 #pragma once
+#include <bit>
 
 // Test oracle for resolved, unoptimized ez. No C++ emitter or generated
 // runtime helpers are used here. The resolver already guaranteed types.
@@ -94,6 +95,11 @@ struct Structure {
 struct Frame {
     std::map<int, I> scalar;
     std::map<int, Array> arrays;
+    std::map<int, Array *> views;
+    Array &array(int id) {
+        auto it = views.find(id);
+        return it == views.end() ? arrays.at(id) : *it->second;
+    }
     std::map<int,std::pair<I,I>> domains;
     std::map<int, Structure> structures;
 };
@@ -118,7 +124,7 @@ class Interpreter {
     I &place(const Expr &e, Frame &f) {
         if (e.op == Op::Var) return f.scalar.at(e.id);
         if (e.op != Op::Index) throw std::logic_error("expected location");
-        auto &a = f.arrays.at(e.args.at(0).id);
+        auto &a = f.array(e.args.at(0).id);
         std::vector<I> i;
         for (std::size_t k=1; k<e.args.size(); ++k)
             i.push_back(eval(e.args[k], f));
@@ -128,6 +134,7 @@ class Interpreter {
 
     I call(const ir::Function &fn, Frame &local) {
         auto flow = block(fn.body, local);
+        if (fn.result == Type::Void) return 0;
         if (flow.state != Flow::Return) throw std::logic_error("missing return");
         return flow.value;
     }
@@ -189,7 +196,7 @@ class Interpreter {
             return value;
         }
         if (arg.type == Type::Array) {
-            const auto &a = f.arrays.at(arg.id);
+            const auto &a = f.array(arg.id);
             if (name == "lo") return a.lo.front();
             if (name == "end") return a.end.front();
             if (name == "len") return static_cast<I>(a.cells.size());
@@ -204,8 +211,25 @@ class Interpreter {
         }
         I a = eval(arg, f);
         if (name == "closed_end") return binary("+", a, 1, line);
+        const auto u = static_cast<std::uint64_t>(a);
+        if (name == "bit_not") return ~u;
+        if (name == "popcount") return std::popcount(u);
+        if (name == "countl_zero") return std::countl_zero(u);
+        if (name == "countr_zero") return std::countr_zero(u);
+        if (name == "bit_width") return std::bit_width(u);
+        if (name == "lowbit") return u & -u;
         if (name == "abs") return a < 0 ? binary("-", 0, a, line) : a;
         I b = eval(e.args.at(1), f);
+        if (name == "bit_xor") return a ^ b;
+        if (name == "bit_and") return a & b;
+        if (name == "bit_or") return a | b;
+        if (name == "wrapping_add") return u + b;
+        if (name == "wrapping_sub") return u - b;
+        if (name == "wrapping_mul") return u * b;
+        if (name == "shl" || name == "shr") {
+            if (b < 0 || b >= 64) throw Failure{line,"invalid shift"};
+            return name == "shl" ? u << b : u >> b;
+        }
         if (name == "gcd") {
             if (a < 0) a = binary("-", 0, a, line);
             if (b < 0) b = binary("-", 0, b, line);
@@ -244,8 +268,12 @@ class Interpreter {
         case Op::Call: {
             const auto &fn = *functions.at(e.id);
             Frame local;
-            for (std::size_t i = 0; i < fn.params.size(); ++i)
-                local.scalar[fn.params[i]] = eval(e.args.at(i), f);
+            for (std::size_t i = 0; i < fn.params.size(); ++i) {
+                if (isView(fn.types.at(i)))
+                    local.views[fn.params[i]] = &f.array(e.args.at(i).id);
+                else
+                    local.scalar[fn.params[i]] = eval(e.args.at(i), f);
+            }
             return call(fn, local);
         }
         }
@@ -285,7 +313,7 @@ class Interpreter {
                 if (width > 1000000) throw std::logic_error("fixture exceeds reference structure budget");
                 Structure data{lo, end, s.identity, s.merge, {}};
                 if (s.args.size() == 3) {
-                    const auto &a = f.arrays.at(s.args.at(2).id);
+                    const auto &a = f.array(s.args.at(2).id);
                     if (a.cells.size() != width) throw Failure{line, "initial length mismatch"};
                     I i = lo;
                     for (const auto &[index, value] : a.cells) data.cells.emplace(i++, value);

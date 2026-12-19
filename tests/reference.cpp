@@ -10,7 +10,7 @@ int main(int argc, char **argv) {
         std::ifstream source(argv[1], std::ios::binary);
         if (!source) throw std::runtime_error("cannot read fixture");
         bool debug = std::string(argv[2]) == "--debug";
-        auto program = compile_ir(source, debug, false);
+        auto program = compile_ir(source, debug, false, false, argv[1]);
         reference::Interpreter(std::cin, std::cout, debug).run(program);
         return 0;
     } catch (const reference::Failure &e) {

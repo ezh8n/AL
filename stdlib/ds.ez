@@ -1,0 +1,40 @@
+# Range sums modulo 2^64. v=1, tree and tags are distinct zero-filled arrays.
+# Every interval is [l,r). Allocate at least 4*n+4 cells for each work array.
+fn lazy_build_wrap(a: int[], t: mut int[], v: int, l: int, r: int) -> int:
+    if l == r:
+        return 0
+    if r-l == 1:
+        t[v] = a[l]
+    else:
+        mid = l + (r-l)/2
+        left = lazy_build_wrap(a,t,2*v,l,mid)
+        right = lazy_build_wrap(a,t,2*v+1,mid,r)
+        t[v] = wrapping_add(left,right)
+    return t[v]
+
+fn lazy_add_wrap(t: mut int[], z: mut int[], v: int, l: int, r: int, ql: int, qr: int, delta: int) -> int:
+    if r <= l:
+        return 0
+    if ql >= qr or qr <= l or r <= ql:
+        return t[v]
+    if ql <= l and r <= qr:
+        z[v] = wrapping_add(z[v],delta)
+        t[v] = wrapping_add(t[v],wrapping_mul(r-l,delta))
+    else:
+        mid = l + (r-l)/2
+        left = lazy_add_wrap(t,z,2*v,l,mid,ql,qr,delta)
+        right = lazy_add_wrap(t,z,2*v+1,mid,r,ql,qr,delta)
+        t[v] = wrapping_add(wrapping_add(left,right),wrapping_mul(r-l,z[v]))
+    return t[v]
+
+# A tag stays at its node. Queries never write to either array.
+fn lazy_sum_wrap(t: int[], z: int[], v: int, l: int, r: int, ql: int, qr: int) -> int:
+    if r <= l or ql >= qr or qr <= l or r <= ql:
+        return 0
+    if ql <= l and r <= qr:
+        return t[v]
+    mid = l + (r-l)/2
+    left = lazy_sum_wrap(t,z,2*v,l,mid,ql,qr)
+    right = lazy_sum_wrap(t,z,2*v+1,mid,r,ql,qr)
+    count = min(r,qr)-max(l,ql)
+    return wrapping_add(wrapping_add(left,right),wrapping_mul(count,z[v]))

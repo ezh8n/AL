@@ -30,6 +30,8 @@ inline Metric operation(const ir::Expr &x) {
     if (x.op == O::Binary && n != "&&" && n != "||")
         return x.type == Type::Bool ? Comparisons : Arithmetic;
     if (x.op != O::Builtin) return Count;
+    if (n.starts_with("wrapping_") || n.starts_with("bit_") || n == "popcount" || n == "lowbit" ||
+        n == "countl_zero" || n == "countr_zero" || n == "shl" || n == "shr") return Arithmetic;
     if ((n == "min" || n == "max") && x.args.size() == 2) return Comparisons;
     if (x.args.empty() || !isStructure(x.args.front().type)) return Count;
     if (n == "find") return Find;

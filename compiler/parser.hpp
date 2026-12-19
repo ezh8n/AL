@@ -292,9 +292,9 @@ class Parser {
             do {
                 auto param = name(t);
                 t.need(":");
-                bool mut = external && t.eat("mut");
+                bool mut = t.eat("mut");
                 auto type = scalarType(t);
-                if (external && t.eat("[")) {
+                if ((external || t.here(1).text == "]") && t.eat("[")) {
                     if (type.text != "int")
                         fail(type.span, "only int views supported");
                     t.need("]");
@@ -306,7 +306,7 @@ class Parser {
             t.need(")");
         }
         t.need("->");
-        f.result = external && t.at("void") ? t.next() : scalarType(t);
+        f.result = t.at("void") ? t.next() : scalarType(t);
         if (external)
             t.end();
         else

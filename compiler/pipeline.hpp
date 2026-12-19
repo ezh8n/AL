@@ -1,4 +1,5 @@
 #pragma once
+#include "modules.hpp"
 #include "ir.hpp"
 #include "analysis.hpp"
 #include "sema.hpp"
@@ -168,9 +169,11 @@ inline ir::Block inputs(const problem::ProblemSpec &p) {
 }
 } // namespace lowering
 
-inline ir::Program compile_ir(std::istream &input, bool debug, bool optimize, bool trace = false) {
+inline ir::Program compile_ir(std::istream &input, bool debug, bool optimize, bool trace = false,
+                              const std::filesystem::path &origin = {},
+                              std::vector<std::filesystem::path> *dependencies = nullptr) {
     auto lines = lex(input);
-    auto ast = ast::Parser(lines).parse();
+    auto ast = modules::Loader(origin, dependencies).read(lines);
     auto typed = hir::Analyzer().analyze(ast);
     ir::Program program;
     program.trace = trace;

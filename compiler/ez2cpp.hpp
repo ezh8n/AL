@@ -28,7 +28,16 @@ class CppEmitter {
         for (std::size_t i = 0; i < f.params.size(); ++i) {
             if (i)
                 text += ", ";
-            text += type(f.types[i]) + " " + variable(f.params[i]);
+            const auto t = f.types[i];
+            if (isView(t)) {
+                if (t == Type::View) {
+                    runtime.use("readonly");
+                    text += "const ";
+                }
+                text += runtime.use("Arr") + "& ";
+            } else
+                text += type(t) + " ";
+            text += variable(f.params[i]);
         }
         return text + ")";
     }
@@ -429,6 +438,12 @@ class CppEmitter {
                     auto ref = fresh();
                     pre = "auto& " + ref + " = " + dest + "; ";
                     dest = ref;
+                }
+                // Complete effects on the RHS before reading an aliased destination.
+                if (s.op != "=" && mayFail(s.args[1]) && s.args[0].op == ir::Op::Index) {
+                    const auto val = fresh();
+                    pre += "auto " + val + " = " + rhs + "; ";
+                    rhs = val;
                 }
                 if (s.op == "maximize" || s.op == "minimize") {
                     runtime.use("algorithm");
