@@ -1,0 +1,204 @@
+import ez.graph
+import ez.collections
+
+# The i-th outgoing list is ids[offset[i]..<offset[i+1]].
+# Keep insertion order within a row and the original edge numbers.
+fn csr_build(g: int[], offset: mut int[], ids: mut int[]) -> void:
+    n = vertices(g)
+    tail = edge_count(g)
+    offset[n+1] = tail
+    for i in 0..<n:
+        u = n-i
+        e = first_edge(g,u)
+        while e != 0:
+            tail -= 1
+            ids[tail] = e
+            e = next_edge(g,e)
+        offset[u] = tail
+
+fn topological_sort(g: int[], order: mut int[]) -> int:
+    n = vertices(g)
+    degree: int[n+1] = 0
+    for e in 1..=edge_count(g):
+        v = edge_to(g,e)
+        degree[v] += 1
+    count = 0
+    for u in 1..=n:
+        if degree[u] == 0:
+            order[count] = u
+            count += 1
+    first = 0
+    while first < count:
+        e = first_edge(g,order[first])
+        first += 1
+        while e != 0:
+            v = edge_to(g,e)
+            degree[v] -= 1
+            if degree[v] == 0:
+                order[count] = v
+                count += 1
+            e = next_edge(g,e)
+    return count
+
+# A vertex is finalized on first removal. Each arc can cause one push.
+fn bfs01(g: int[], start: int, dist: mut int[]) -> void:
+    n = vertices(g)
+    m = edge_count(g)
+    deque: int[2*m+1] = 0
+    for u in 1..=n:
+        dist[u] = -1
+    done: int[n+1] = 0
+    first = m
+    stop = first+1
+    deque[first] = start
+    dist[start] = 0
+    while first < stop:
+        u = deque[first]
+        first += 1
+        if done[u] != 0:
+            continue
+        done[u] = 1
+        e = first_edge(g,u)
+        while e != 0:
+            v = edge_to(g,e)
+            w = edge_weight(g,e)
+            assert w == 0 or w == 1
+            candidate = dist[u]+w
+            if dist[v] < 0 or candidate < dist[v]:
+                dist[v] = candidate
+                if w == 0:
+                    first -= 1
+                    deque[first] = v
+                else:
+                    deque[stop] = v
+                    stop += 1
+            e = next_edge(g,e)
+
+# A false result signals a reachable negative cycle. Unreachable cells use
+# a separate flag, so zero and negative distances remain unambiguous.
+fn bellman_ford(g: int[], start: int, dist: mut int[], reached: mut int[]) -> bool:
+    n = vertices(g)
+    for u in 1..=n:
+        dist[u] = 0
+        reached[u] = 0
+    reached[start] = 1
+    repeat n:
+        changed = false
+        for u in 1..=n:
+            if reached[u] == 0:
+                continue
+            e = first_edge(g,u)
+            while e != 0:
+                v = edge_to(g,e)
+                candidate = dist[u]+edge_weight(g,e)
+                if reached[v] == 0 or candidate < dist[v]:
+                    reached[v] = 1
+                    dist[v] = candidate
+                    changed = true
+                e = next_edge(g,e)
+        if not changed:
+            return true
+    return false
+
+# (i,j) uses i*(n+1)+j. False means a negative cycle anywhere.
+fn floyd_warshall(g: int[], dist: mut int[], reached: mut int[]) -> bool:
+    n = vertices(g)
+    stride = n+1
+    for u in 1..=n:
+        row = stride*u
+        for v in 1..=n:
+            dist[row+v] = 0
+            reached[row+v] = 0
+        reached[row+u] = 1
+        e = first_edge(g,u)
+        while e != 0:
+            k = row+edge_to(g,e)
+            w = edge_weight(g,e)
+            if reached[k] == 0 or w < dist[k]:
+                reached[k] = 1
+                dist[k] = w
+            e = next_edge(g,e)
+    for k in 1..=n:
+        base = k*stride
+        if dist[base+k] < 0:
+            return false
+        for i in 1..=n:
+            row = i*stride
+            if reached[row+k] != 0:
+                for j in 1..=n:
+                    if reached[base+j] != 0:
+                        candidate = dist[row+k]+dist[base+j]
+                        if reached[row+j] == 0 or candidate < dist[row+j]:
+                            reached[row+j] = 1
+                            dist[row+j] = candidate
+    return true
+
+# For both MST routines, g contains each edge in both directions with
+# equal weights. Return a forest's cost and write one arc ID per link.
+fn prim_forest(g: int[], chosen: mut int[]) -> int:
+    n = vertices(g)
+    used: int[n+1] = 0
+    h: int[heap_size(edge_count(g))] = 0
+    total = 0
+    chosen[0] = 0
+    for root in 1..=n:
+        if used[root] != 0:
+            continue
+        u = root
+        while true:
+            used[u] = 1
+            e = first_edge(g,u)
+            while e != 0:
+                if used[edge_to(g,e)] == 0:
+                    heap_push(h,edge_weight(g,e),e)
+                e = next_edge(g,e)
+            while heap_count(h) > 0:
+                e = heap_pop(h)
+                u = edge_to(g,e)
+                if used[u] == 0:
+                    chosen[0] += 1
+                    chosen[chosen[0]] = e
+                    total += edge_weight(g,e)
+                    break
+            if used[u] != 0:
+                break
+    return total
+
+fn _root(parent: mut int[], start: int) -> int:
+    u = start
+    while parent[u] >= 0:
+        if parent[parent[u]] >= 0:
+            parent[u] = parent[parent[u]]
+        u = parent[u]
+    return u
+
+fn kruskal_forest(g: int[], chosen: mut int[]) -> int:
+    n = vertices(g)
+    m = edge_count(g)
+    parent: int[n+1] = -1
+    source: int[m+1] = 0
+    h: int[heap_size(m)] = 0
+    for u in 1..=n:
+        e = first_edge(g,u)
+        while e != 0:
+            if u < edge_to(g,e):
+                source[e] = u
+                heap_push(h,edge_weight(g,e),e)
+            e = next_edge(g,e)
+    total = 0
+    chosen[0] = 0
+    while heap_count(h) > 0:
+        e = heap_pop(h)
+        a = _root(parent,source[e])
+        b = _root(parent,edge_to(g,e))
+        if a != b:
+            if parent[a] > parent[b]:
+                swap = a
+                a = b
+                b = swap
+            parent[a] += parent[b]
+            parent[b] = a
+            chosen[0] += 1
+            chosen[chosen[0]] = e
+            total += edge_weight(g,e)
+    return total

@@ -27,7 +27,7 @@
 | [벨만–포드](ALGORITHM_CATALOG.md#bellman_ford) | [manual.ez](../solutions/boj/11657/manual.ez) | [11657](https://www.acmicpc.net/problem/11657) | 1번 정점에서 출발해 도달 가능한 간선만 완화한다. 마지막 회차의 변화로 도달 가능한 음수 순환을 판정한다. | 11657/manual.ez [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json) |
 | [플로이드–워셜](ALGORITHM_CATALOG.md#floyd_warshall) | [manual.ez](../solutions/boj/11404/manual.ez) | [11404](https://www.acmicpc.net/problem/11404) | 양수 요금의 평행 간선을 최솟값으로 합쳐 도시 쌍별 최저 비용을 구한다. 결측 거리의 표식 두 개도 더할 수 있다. | 11404/manual.ez [GCC](../benchmarks/results/ps-gold_c-gcc.json) · [Clang](../benchmarks/results/ps-gold_c-clang.json) |
 | [크루스칼](ALGORITHM_CATALOG.md#kruskal) | [library.ez](../solutions/boj/1197/library.ez) | [1197](https://www.acmicpc.net/problem/1197) | 가중치와 간선 번호를 정수로 묶어 정렬한다. 경로 단축과 크기 병합으로 신장 트리 비용을 구한다. | 1197/library.ez [GCC](../benchmarks/results/ps-gold_a-gcc.json) · [Clang](../benchmarks/results/ps-gold_a-clang.json) |
-| [타잔 강연결 성분](ALGORITHM_CATALOG.md#scc) | [tarjan.ez](../examples/manual/tarjan.ez) | [2150](https://www.acmicpc.net/problem/2150) | 발견 시각과 열린 정점으로의 최소 번호를 관리한다. 각 성분의 정점과 성분 목록을 오름차순으로 출력한다. | [2150 형식 · GCC 및 Clang 각 67건](../tests/boj/platinum_a.py) |
+| [타잔 강연결 성분](ALGORITHM_CATALOG.md#scc) | [tarjan.ez](../examples/manual/tarjan.ez) | [2150](https://www.acmicpc.net/problem/2150) | 두 차례 DFS로 원래 그래프와 전치 그래프를 훑고 성분을 정렬해 출력한다. 이 직접 풀이는 코사라주이며, 타잔은 ez.components에 있다. | [2150 형식 · GCC 및 Clang 각 67건](../tests/boj/platinum_a.py) |
 | [디닉 최대 유량](ALGORITHM_CATALOG.md#dinic) | [manual.ez](../solutions/boj/17412/manual.ez) | [17412](https://www.acmicpc.net/problem/17412) | 정점 1에서 2까지 간선을 공유하지 않는 경로의 최대 개수를 구한다. 단위 용량의 잔여 행렬은 O(n²) 공간을 쓴다. | 17412/manual.ez [GCC](../benchmarks/results/ps-platinum_a-gcc.json) · [Clang](../benchmarks/results/ps-platinum_a-clang.json) |
 | [이진 리프팅·최소 공통 조상](ALGORITHM_CATALOG.md#lca) | [manual.ez](../solutions/boj/11438/manual.ez) | [11438](https://www.acmicpc.net/problem/11438) | 1번 루트의 깊이·조상 표를 구성하고 질의마다 두 정점의 가장 가까운 공통 조상을 출력한다. | 11438/manual.ez [GCC](../benchmarks/results/ps-platinum_a-gcc.json) · [Clang](../benchmarks/results/ps-platinum_a-clang.json) |
 | [무거운 경로 분할 HLD](ALGORITHM_CATALOG.md#hld) | [manual.ez](../solutions/boj/13510/manual.ez) | [13510](https://www.acmicpc.net/problem/13510) | 간선 값을 더 깊은 정점에 붙여 갱신한다. 경로 최댓값을 찾을 때 공통 조상의 자리는 뺀다. | 13510/manual.ez [GCC](../benchmarks/results/ps-platinum_a-gcc.json) · [Clang](../benchmarks/results/ps-platinum_a-clang.json) |
@@ -50,8 +50,6 @@
 | 문제 | 직접 구현 | 표준 기능을 쓴 풀이 |
 |---|---|---|
 | 1708 | [정수 볼록 껍질](../solutions/boj/1708/manual.ez) | [convex_hull(x, y, out)](../solutions/boj/1708/library.ez) |
-| 16975 | [Fenwick Tree](../solutions/boj/16975/manual.ez) | [fenwick[D] · add, prefix, query](../solutions/boj/16975/library.ez) |
-| 2042 | [반복형 세그먼트 트리](../solutions/boj/2042/manual.ez) | [segtree[D] · set, query, using merge](../solutions/boj/2042/library.ez) |
 | 10999 | [지연 전파 세그먼트 트리](../solutions/boj/10999/manual.ez) | [lazy_init, lazy_update, lazy_query · 덧셈과 합 mod 2⁶⁴에 lazy_build_wrap, lazy_add_wrap, lazy_sum_wrap](../solutions/boj/10999/library.ez) |
 | 1753 | [다익스트라](../solutions/boj/1753/manual.ez) | [dijkstra(g, start, dist)](../solutions/boj/1753/library.ez) |
 | 17412 | [디닉 최대 유량](../solutions/boj/17412/manual.ez) | [flow_init, flow_add, maxflow · 반복형 디닉](../solutions/boj/17412/library.ez) |

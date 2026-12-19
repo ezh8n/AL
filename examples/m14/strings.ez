@@ -1,0 +1,55 @@
+import ez.textindex
+import ez.automata
+import ez.string
+
+# Sequences are lowercase ASCII byte values, including the empty sequence.
+read cases: int
+repeat cases:
+    read n, m: int
+    read text: int[-3..<n-3]
+    read pattern: int[2..<m+2]
+    z: int[n] = -1
+    sa: int[n] = -1
+    lcp: int[n] = -1
+    z_function(text,z)
+    suffix_array(text,sa)
+    kasai(text,sa,lcp)
+    for i in 0..<n:
+        write z[i], " ", sa[i], " ", lcp[i], " "
+    write distinct_substrings(lcp), " "
+    result: int[1..=n+1] = -1
+    t: int[trie_size(n+m+1)] = 0
+    id1 = trie_insert(t,text)
+    id2 = trie_insert(t,pattern)
+    write trie_count(t,text), " "
+    pi: int[m] = -1
+    written = prefix_function(pattern,pi)
+    for i in indices(pi):
+        write pi[i], " "
+    matches = kmp(text,pattern,result)
+    write matches, " "
+    for i in 1..=matches:
+        write result[i], " "
+    radius: int[2*n+1] = -1
+    write manacher(text,radius), " "
+    count = shifted_kmp(text,pattern,result)
+    write count, " "
+    for i in 1..=count:
+        write result[i], " "
+    ac: int[aho_size(2*m+1)] = -1
+    aho_init(ac)
+    if m > 0:
+        last: int[1] = pattern[m+1]
+        aho_insert(ac,last)
+        aho_insert(ac,pattern)
+        aho_insert(ac,pattern)
+    aho_build(ac)
+    write aho_matches(ac,text), " "
+    sam: int[sam_size(n)] = -1
+    sam_build(sam,text)
+    write sam_distinct(sam), " ", sam_count(sam,pattern), " "
+    length = lcs_restore(text,pattern,result)
+    write length, " "
+    for i in 1..=length:
+        write result[i], " "
+    print ""

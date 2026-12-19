@@ -1,0 +1,33 @@
+import ez.graph
+import ez.matching
+
+# Edge pairs use global IDs, with left endpoints numbered from 1.
+read cases: int
+repeat cases:
+    read left, right, m: int
+    n = left+right
+    g: int[graph_size(n,m)] = 0
+    graph_init(g,n)
+    repeat m:
+        read a, b: int
+        add_edge(g,a,b,1)
+    mate: int[n+1] = -1
+    cover: int[n+1] = -1
+    chosen: int[n+1] = -1
+    write bipartite_match(g,left,mate), " "
+    minimum_cover(g,left,mate,cover)
+    for v in 1..=n:
+        write mate[v], " ", cover[v], " "
+    write hall_test(g,left,cover), " "
+    for u in 1..=left:
+        write cover[u], " "
+    count = minimum_edge_cover(g,left,mate,chosen)
+    write count, " "
+    if count > 0:
+        for i in 0..<count:
+            write chosen[i], " "
+    # Relabel arcs as an upper triangular DAG using disjoint ranges.
+    write dag_path_cover(g,chosen), " "
+    for u in 1..=n:
+        write chosen[u], " "
+    print ""

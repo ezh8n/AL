@@ -1,0 +1,29 @@
+import ez.dp
+import ez.algorithm
+import ez.util
+
+read cases: int
+repeat cases:
+    read n, k: int
+    read a: int[n]
+    path: int[n] = 0
+    keys: int[n] = 0
+    write compress(a,path,keys), " "
+    for i in indices(path):
+        write path[i], " "
+    write lis_length(a), " "
+    length = lis_restore(a,path)
+    write length, " "
+    for i in 0..<length:
+        write path[i], " "
+    if n > 0:
+        write kadane(a), " "
+    for i in indices(keys):
+        keys[i] = abs(a[i])
+    write knapsack01(keys,a,k), " "
+    sort(a)
+    write lower_bound(a,k), " ", upper_bound(a,k), " "
+    reverse(a)
+    for i in indices(a):
+        write a[i], " "
+    print ""

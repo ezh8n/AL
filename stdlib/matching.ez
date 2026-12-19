@@ -1,0 +1,129 @@
+import ez.graph
+
+# Only left-to-right arcs. Left vertices are 1..left, right vertices
+# left+1..n. mate[v] is symmetric, and 0 denotes an exposed vertex.
+fn bipartite_match(g: int[], left: int, mate: mut int[]) -> int:
+    n = vertices(g)
+    assert left >= 0 and left <= n
+    for u in 1..=n:
+        mate[u] = 0
+    pred: int[n+1] = 0
+    queue: int[left] = 0
+    count = 0
+    for start in 1..=left:
+        for v in left+1..=n:
+            pred[v] = 0
+        first = 0
+        used = 1
+        queue[0] = start
+        found = 0
+        while first < used and found == 0:
+            u = queue[first]
+            first += 1
+            e = first_edge(g,u)
+            while e != 0:
+                v = edge_to(g,e)
+                assert v > left
+                if pred[v] == 0:
+                    pred[v] = u
+                    if mate[v] == 0:
+                        found = v
+                        break
+                    queue[used] = mate[v]
+                    used += 1
+                e = next_edge(g,e)
+        if found != 0:
+            count += 1
+            while found != 0:
+                u = pred[found]
+                previous = mate[u]
+                mate[u] = found
+                mate[found] = u
+                found = previous
+    return count
+
+# Complement the reached left side and retain the reached right side.
+# The result is a minimum vertex cover. Its complement is independent.
+fn minimum_cover(g: int[], left: int, mate: int[], cover: mut int[]) -> void:
+    n = vertices(g)
+    q: int[left] = 0
+    used = 0
+    for v in 1..=n:
+        cover[v] = 0
+        if v <= left:
+            if mate[v] == 0:
+                q[used] = v
+                used += 1
+            else:
+                cover[v] = 1
+    first = 0
+    while first < used:
+        u = q[first]
+        first += 1
+        e = first_edge(g,u)
+        while e != 0:
+            v = edge_to(g,e)
+            if mate[u] != v and cover[v] == 0:
+                cover[v] = 1
+                other = mate[v]
+                assert other > 0
+                cover[other] = 0
+                q[used] = other
+                used += 1
+            e = next_edge(g,e)
+
+# On failure, witness marks a left subset with fewer neighbors than members.
+fn hall_test(g: int[], left: int, witness: mut int[]) -> bool:
+    n = vertices(g)
+    mate: int[n+1] = 0
+    k = bipartite_match(g,left,mate)
+    cover: int[n+1] = 0
+    minimum_cover(g,left,mate,cover)
+    for u in 1..=left:
+        witness[u] = 1-cover[u]
+    return k == left
+
+# Return the number of edges in a minimum edge cover, or -1 for an isolate.
+# Parallel choices collapse to a single original arc ID per matched pair.
+fn minimum_edge_cover(g: int[], left: int, mate: int[], chosen: mut int[]) -> int:
+    n = vertices(g)
+    first: int[n+1] = 0
+    count = 0
+    for u in 1..=left:
+        e = first_edge(g,u)
+        while e != 0:
+            v = edge_to(g,e)
+            if mate[u] == v and first[u] == 0:
+                chosen[count] = e
+                count += 1
+                first[u] = e
+                first[v] = e
+            if mate[v] == 0:
+                first[v] = e
+            if mate[u] == 0:
+                first[u] = e
+            e = next_edge(g,e)
+    for v in 1..=n:
+        if first[v] == 0:
+            return -1
+        if mate[v] == 0:
+            chosen[count] = first[v]
+            count += 1
+    return count
+
+# Precondition: g is acyclic. Prefix a transitive closure yourself if
+# counting chains of the reachability relation instead of paths in g.
+fn dag_path_cover(g: int[], successor: mut int[]) -> int:
+    n = vertices(g)
+    split: int[graph_size(2*n,edge_count(g))] = 0
+    graph_init(split,2*n)
+    for u in 1..=n:
+        e = first_edge(g,u)
+        while e != 0:
+            add_edge(split,u,n+edge_to(g,e),0)
+            e = next_edge(g,e)
+    mate: int[2*n+1] = 0
+    k = bipartite_match(split,n,mate)
+    for u in 1..=n:
+        successor[u] = max(0,mate[u]-n)
+    return n-k

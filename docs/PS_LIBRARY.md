@@ -1,6 +1,6 @@
 # 문제 풀이용 표준 라이브러리
 
-[표준 모듈 원본](../stdlib/) 16개 파일에 공개된 순수 ez 함수 93개를 정리했다. 각 절의 선언은 함수 본문 없이 원본 순서대로 실었다. `_`로 시작하는 내부 함수는 외부에 공개되지 않는다. [알고리즘 목록](ALGORITHM_CATALOG.md)에는 별도의 개발 계획도 들어 있다. 여기서는 현재 호출할 수 있는 함수와 제약만 설명한다.
+[표준 모듈 원본](../stdlib/) 31개 파일에 순수 ez 공개 함수가 213개 있다. 이 문서의 기본 16개 모듈과 [M14 추가 모듈의 예제·전제·검증](M14_LIBRARY.md)을 함께 참고한다. `_`로 시작하는 내부 함수는 외부에 공개되지 않는다. [알고리즘별 공개 API](ALGORITHM_CATALOG.md)와 [팀 노트 139항목의 단계별 상태](TEAMNOTE_COVERAGE.md)를 구분해 확인할 수 있다.
 
 | 필요한 작업 | 모듈 |
 |---|---|
@@ -9,6 +9,10 @@
 | 최단 거리, 트리 조상, 최대 유량 | [graph](#ezgraph) · [tree](#eztree) · [flow](#ezflow) |
 | 정수 계산, 합성곱, 동적 계획법 | [math](#ezmath) · [poly](#ezpoly) · [dp](#ezdp) |
 | 문자열 검색, 정수 기하, 테스트 보조 | [string](#ezstring) · [geometry](#ezgeometry) · [testing](#eztesting) |
+| 순열·단조성·그래프 계약 | [contracts](M14_LIBRARY.md#contracts) |
+| 성분, 최단 거리, 매칭, 컷과 트리 분해 | [paths, components, matching, networks, rooted](M14_LIBRARY.md#graphs) |
+| 연결성·구간 질의, 수열의 접미사, 오토마톤, 다각형 | [connect, ranges, textindex, automata, polygon](M14_LIBRARY.md#structures) |
+| 조합·행렬·게임, 분할점과 직선 최적화 | [comb, matrix, games, optimization](M14_LIBRARY.md#tools) |
 
 ## 호출과 비용을 읽는 법
 

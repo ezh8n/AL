@@ -33,7 +33,8 @@ template 0.1 0.2 0.3 0.4 0.5 1.0 1.1 1.2 1.2.1 1.2.2 1.2.3
 FIRST = {s: p for p, line in enumerate(HEADINGS, 1) for s in line.split()}
 CONTINUES = set("1.2.3 1.7 2A.5 2B.8 3.3.1 3.4.3 3.5 3.5.2 4.1 4.6 4.9.1 5.4 6.5 7.5".split())
 KINDS = {"ez": "ez 모듈", "intrinsic": "내장", "strategy": "DP 전략"}
-MODULES = "core io collections algorithm math poly geometry ds graph flow tree dp string bit util testing".split()
+STAGES = ("NOT_STARTED", "DESIGNED", "PARTIAL", "IMPLEMENTED", "TESTED", "VERIFIED")
+M14 = ("benchmarks/results/m14-gcc.json", "benchmarks/results/m14-clang.json")
 
 
 def require(condition, message):
@@ -47,6 +48,95 @@ def pairs(items):
         require(key not in result, f"duplicate key: {key}")
         result[key] = value
     return result
+
+
+def digest(path):
+    return hashlib.sha256((ROOT / path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+@lru_cache(maxsize=None)
+def native_batch(group):
+    """Validate the input, both profiles and all local source dependencies."""
+    require(re.fullmatch("[a-z]+", group), group)
+    example = f"examples/m14/{group}.ez"
+    oracle = f"tests/m14/{group}.py"
+    evidence(group, example, pure=True)
+    evidence(group, oracle)
+    source = (ROOT / example).read_text(encoding="utf8")
+    modules = {}
+
+    def walk(text):
+        for name in re.findall(r"(?m)^(?:from|import) ez\.([a-z]+)", text):
+            if name not in modules:
+                path = f"stdlib/{name}.ez"
+                evidence(group, path, pure=True)
+                modules[name] = digest(path)
+                walk((ROOT / path).read_text(encoding="utf8"))
+    walk(source)
+    paired = []
+    for compiler,path in zip(("gcc", "clang"), M14):
+        data = json.loads((ROOT / path).read_text(encoding="utf8"), object_pairs_hook=pairs)
+        require(data["version"] == 1 and data["harness_sha256"] == digest("tests/test_m14.py")
+                and data["launcher_sha256"] == digest("benchmarks/measure.cpp")
+                and ("clang" in data["compiler"].lower()) == (compiler == "clang"), path)
+        row = data["groups"][group]
+        require(row["modules"] == modules and row["oracle_sha256"] == digest(oracle)
+                and row["example_sha256"] == digest(example), f"{path}: stale {group} inputs")
+        counts = row["cases"]
+        require(min(counts["random"], counts["boundary"]) > 0, f"{path}: tests {group}")
+        profiles = row["profiles"]
+        require(set(profiles) == {"debug", "release"} and
+                all(p["wall_ns"] > 0 and p["peak_bytes"] > 0 for p in profiles.values()) and
+                profiles["debug"]["stdout_sha256"] == profiles["release"]["stdout_sha256"],
+                f"{path}: profiles {group}")
+        paired.append((data["seed"], counts, row["input_sha256"], profiles["release"]["stdout_sha256"],
+                       profiles["release"]["cpp_sha256"], profiles["debug"]["cpp_sha256"]))
+    require(paired[0] == paired[1], f"{group}: inconsistent GCC and Clang batches")
+    return source
+
+
+def measured_problem(entry):
+    """Count only an application of this library, never a manual solution."""
+    example = entry["library"]["example"]
+    if not example or not example.startswith("solutions/boj/"):
+        return False
+    pid = int(example.split("/")[2])
+    for path in entry["runs"][example]:
+        row = report(path)[pid]
+        if not all(row["cases"].get(kind) for kind in ("sample","random","limit")):
+            return False
+        if not any(r["kind"] == "limit" and r["wall_ns"] > 0 and r["peak_bytes"] > 0
+                   for r in row.get("resources", {}).get(Path(example).name, [])):
+            return False
+    return True
+
+
+def stage(entry):
+    key = entry["id"]
+    lib = entry["library"]
+    if entry.get("reference_only"):
+        require(not (lib or entry["manual"] or entry.get("batch")), f"{key}: reference only")
+        return "NOT_STARTED"
+    if not lib or lib["kind"] != "ez" or lib["partial"]:
+        require("batch" not in entry, f"{key}: incomplete implementation")
+        return "PARTIAL" if lib or entry["manual"] else "DESIGNED"
+    source = (ROOT / lib["source"]).read_text(encoding="utf8")
+    names = set(re.findall(r"(?m)^fn ([a-z][a-z0-9_]*)[<(]", source))
+    advertised = names.intersection(re.findall(r"[A-Za-z_0-9]+", lib["api"]))
+    require(advertised, f"{key}: missing public implementation")
+    if not entry.get("batch"):
+        return "IMPLEMENTED"
+    group = entry["batch"]
+    usage = native_batch(group)
+    require(entry["module"] == "ez." + Path(lib["source"]).stem and
+            any(re.search(rf"\b{f}(?:\[\w+\])?\(", usage) for f in advertised),
+            f"{key}: no call in {group}")
+    if measured_problem(entry):
+        app = (ROOT / lib["example"]).read_text(encoding="utf8")
+        require(entry["module"] in app and any(re.search(rf"\b{f}\(", app) for f in advertised),
+                f"{key}: not used by {lib['example']}")
+        return "VERIFIED"
+    return "TESTED"
 
 
 def evidence(name, source, pure=False):
@@ -93,8 +183,11 @@ def check_run(name, source, paths):
 
 def load_catalog(path=DEFAULT):
     data = json.loads(Path(path).read_text(encoding="utf8"), object_pairs_hook=pairs)
-    require(data["version"] == 1 and data["pages"] == len(HEADINGS), "catalog version or page count")
-    require(set(data["modules"]) == set(data["roadmap"]) == {"ez." + m for m in MODULES}, "modules")
+    require(data["version"] in (1,2) and data["pages"] == len(HEADINGS), "catalog version or page count")
+    modules = {"ez." + path.stem for path in (ROOT/"stdlib").glob("*.ez")}
+    require(set(data["modules"]) == set(data["roadmap"]) <= modules, "modules")
+    if data["version"] == 2:
+        require(set(data["modules"]) == modules, "uncatalogued module")
     manifest = json.loads((ROOT / "solutions/manifest.json").read_text(encoding="utf8"))
     selected = {p["id"] for p in manifest["problems"]}
     graph, pages = {}, set()
@@ -115,12 +208,16 @@ def load_catalog(path=DEFAULT):
         if a["manual"] is not None:
             evidence(key, a["manual"], pure=True)
         lib = a["library"]
-        if lib is not None:
-            require(lib["kind"] in KINDS and lib["api"] and type(lib["partial"]) is bool, key)
-            evidence(key, lib["source"], lib["kind"] == "ez")
-            if lib["example"] is not None:
-                evidence(key, lib["example"], pure=True)
-        examples = {a["manual"], lib["example"] if lib else None} - {None}
+        examples = {a["manual"]} - {None}
+        for implementation in (lib, a.get("previous_api")):
+            if implementation is None:
+                continue
+            require(implementation["kind"] in KINDS and implementation["api"]
+                    and type(implementation["partial"]) is bool, key)
+            evidence(key, implementation["source"], implementation["kind"] == "ez")
+            if implementation["example"] is not None:
+                evidence(key, implementation["example"], pure=True)
+                examples.add(implementation["example"])
         runs = a.get("runs", {})
         for source in examples:
             if source.startswith("solutions/boj/"):
@@ -137,6 +234,10 @@ def load_catalog(path=DEFAULT):
                 require((a["manual"] or lib) and proof["result"], f"{key}: {field}")
                 evidence(key, proof["source"])
         require(not a["benchmark"] or a["verification"] or runs, f"{key}: benchmark without check")
+        if data["version"] == 2:
+            expected_stage = stage(a)
+            require(a["status"] == expected_stage, f"{key}: expected {expected_stage}")
+    require(sum(a["teamnote"] is not None for a in data["algorithms"]) == 139, "team note count")
     expected = set(FIRST.items()) | {(s, FIRST[s] + 1) for s in CONTINUES}
     require(pages == expected, f"wrong section pages: {pages ^ expected}")
     for key, dependencies in graph.items():
@@ -155,11 +256,17 @@ def totals(items):
     libraries = [a["library"] for a in items if a["library"]]
     return dict(total=len(items),
                 manual=sum(bool(a["manual"]) for a in items),
-                library=sum(not lib["partial"] and lib["kind"] != "strategy" for lib in libraries),
+                library=sum(not lib["partial"] and lib["kind"] == "ez" for lib in libraries),
                 partial=sum(lib["partial"] for lib in libraries),
                 strategy=sum(lib["kind"] == "strategy" for lib in libraries),
-                verified=sum(bool(a["verification"] or a.get("runs")) for a in items),
-                measured=sum(bool(a["benchmark"]) for a in items))
+                tested=sum(a.get("status") in ("TESTED","VERIFIED") for a in items),
+                verified=sum(a.get("status") == "VERIFIED" for a in items),
+                measured=sum(bool(a["benchmark"] or a.get("batch")) for a in items))
+
+
+def stages(items):
+    counts = Counter(a["status"] for a in items)
+    return {status:counts[status] for status in STAGES}
 
 
 def summary(data):
@@ -167,8 +274,9 @@ def summary(data):
     note = [a for a in all_rows if a["teamnote"]]
     manual = {a["id"] for a in all_rows if a["manual"]}
     goals = data["manual_targets"]
-    return dict(version=1, pages=data["pages"], headings=len(FIRST)-1, total=len(all_rows),
+    return dict(version=data["version"], pages=data["pages"], headings=len(FIRST)-1, total=len(all_rows),
                 teamnote=totals(note), all=totals(all_rows),
+                stages=dict(teamnote=stages(note), all=stages(all_rows)) if data["version"] == 2 else {},
                 manual_targets=dict(total=len(goals), completed=sum(
                     bool(manual.intersection(goal.split("/"))) for goal in goals)),
                 modules={mod: totals([a for a in all_rows if a["module"] == mod])
@@ -208,6 +316,8 @@ def checks(a, manual=False):
     proof = a["verification"]
     if proof and (not manual or not items):
         items.append(link(proof["source"], proof["result"]))
+    if a.get("batch") and not manual:
+        items.append(link("tests/m14/" + a["batch"] + ".py", "독립 대조"))
     return "<br>".join(items) or "—"
 
 
@@ -225,12 +335,15 @@ def coverage(a):
     status = " · ".join(link(p, c) for p, c in zip(checked, ("GCC", "Clang")))
     if not status and proof:
         status = link(proof["source"], "검사")
+    if a.get("batch"):
+        status = link("tests/m14/" + a["batch"] + ".py", "독립 대조")
     return [manual, implementation, status or "—",
-            link(a["benchmark"]["source"], "측정") if a["benchmark"] else "—"]
+            link(a["benchmark"]["source"], "측정") if a["benchmark"] else
+            "[묶음](M14_LIBRARY.md#measurements)" if a.get("batch") else "—"]
 
 
 def stats(out, series):
-    header = ["범위", "항목", "직접", "라이브러리", "일부", "전략", "검사", "측정"]
+    header = ["범위", "항목", "직접", "순수 API", "일부", "전략", "대조", "실전 검증", "측정"]
     table(out, header, ([name] + list(t.values()) for name, t in series))
 
 
@@ -254,8 +367,24 @@ def render_note(data):
             "남기고 전체 분모에 포함한다. [기능별 원리와 의존성](ALGORITHM_CATALOG.md)과 "
             "[직접 구현 목표](MANUAL_IMPLEMENTATION.md)는 별도 표에서 볼 수 있다.", ""]
     stats(out, [("팀 노트", n)])
+    out += ["## 6단계 판정", "",
+            "각 행에는 가장 높은 한 단계만 부여한다. 아래 표의 합은 139다. "
+            "직접 풀이와 기존 내장 기능은 별도 근거로 보존한다. "
+            "지역 실행 결과로 공식 AC나 모든 입력의 정확성을 추정하지 않는다.", ""]
+    definitions = (
+        "서지 정보만 남겼으며 구현 작업을 시작하지 않았다.",
+        "원리와 적용 조건을 정리했지만 실행 가능한 구현이 등록되지 않았다.",
+        "문제별 직접 풀이, 내장 기능, 전략 또는 제한된 부분 API까지 있다.",
+        "명시한 범위의 순수 ez 공개 함수와 사용 예제가 있다. 새 두 컴파일러 대조는 미등록이다.",
+        "공개 함수를 쓰는 경계·난수 입력에 독립 정답이나 증명서를 대조했다. GCC와 Clang에서 Debug·Release가 일치했다.",
+        "TESTED 조건과 함께 이 API를 쓴 문제 풀이의 예제·난수·한계 검사가 양쪽에서 성공했다. 한계 실행 시간과 최대 RSS도 기록했다.",
+    )
+    table(out, ["상태", "항목 수", "기준"], ([s, stages(note)[s], d] for s,d in zip(STAGES,definitions)))
+    out += ["순수 API는 IMPLEMENTED 이상, 대조는 TESTED 이상이다. 실전 검증은 VERIFIED다. "
+            "측정에는 [여러 함수를 함께 실행한 배치](M14_LIBRARY.md#measurements)가 포함된다. "
+            "일부는 API 범위가 제한된 행을 가리킨다. 개별 성능 목표 충족률과 구별한다.", ""]
     out += [f"직접 작성한 예제의 비율은 {n['manual']}/{n['total']} "
-            f"({100*n['manual']/n['total']:.1f}%), 범위를 갖춘 라이브러리 항목은 "
+            f"({100*n['manual']/n['total']:.1f}%), 범위를 갖춘 순수 ez 라이브러리 항목은 "
             f"{n['library']}/{n['total']} ({100*n['library']/n['total']:.1f}%)다. "
             "기본 연산과 확장 연산을 따로 센다. 조회·점 갱신이 있다고 순위 검색까지 인정하지 않는다.", "",
             "## 페이지별 범위", ""]
@@ -277,8 +406,8 @@ def render_note(data):
     for chapter, name in chapters.items():
         out.extend([f"### {chapter} {name}", ""])
         rows = [a for a in note if a["teamnote"].split(".")[0] == chapter]
-        table(out, ["절 · 쪽", "항목", "모듈", "직접", "제공 기능", "검사", "측정", "BOJ"],
-              ([section(a), f"[{a['name']}](ALGORITHM_CATALOG.md#{a['id']})", a["module"],
+        table(out, ["절 · 쪽", "항목", "상태", "모듈", "직접", "제공 기능", "검사", "측정", "BOJ"],
+              ([section(a), f"[{a['name']}](ALGORITHM_CATALOG.md#{a['id']})", a["status"], a["module"],
                 *coverage(a), problem_links(a)] for a in rows))
     out += ["## 원문을 옮기기 전에 확인할 경계", "",
             "아래는 독립적으로 계산한 작은 사례다. 원문 C++의 실행 결과를 보고한 것은 아니다.", "",
@@ -310,7 +439,7 @@ def render_catalog(data):
             "## 지원 범위를 읽는 법", "",
             "모듈은 책임을 나눈 설계 단위다. ‘ez 모듈’로 표시된 API에만 해당 import를 사용한다. "
             "‘내장’은 컴파일러가 제공한다. ‘전략’은 명세에 맞는 점화식에서만 선택한다. "
-            "라이브러리 수에는 범위를 갖춘 내장과 ez 모듈을 합치며 일부 지원과 전략은 따로 센다. "
+            "순수 API는 공개 ez 모듈에서 구현한 기능을 센다. [6단계 판정](TEAMNOTE_COVERAGE.md#6단계-판정)을 참고한다. "
             "ez.ds의 [사용자 정의 지연 전파](../examples/library/ds/lazy_action.ez)는 병합·적용·합성을 "
             "함수로 받는다. 특정 태그의 법칙을 각 호출자가 검증해야 한다.", "",
             "직접은 알고리즘 본체를 작성한 순수 ez 파일이다. 미등록은 작성 불가를 뜻하지 않는다. "
@@ -350,11 +479,11 @@ def render_catalog(data):
             "M4는 같은 부하에서의 수기 C++과 비교했다. M8은 각각 참조 전개와 선택 전략을 비교했다. "
             "10999는 직접 지연 전파, 라이브러리, 두 Fenwick 응용과 수기 C++을 비교했다.", "",
             "GCC와 Clang 링크는 파일 이름·문제 번호·원본 SHA-256을 대조한 로컬 검사다. "
-            "표의 검사 건수는 같은 행에 근거가 하나 이상 있는 항목 수다. 예제의 적용 범위와 "
+            "대조는 두 도구의 경계·무작위 검사가 모두 확인된 행을 센다. 예제의 적용 범위와 "
             "표준 모듈의 지원 범위는 다를 수 있다. 등록한 보고서의 컴파일러와 입력에만 적용된다.", ""]
     table(out, ["항목", "직접", "구현·사용 예제", "제공 API", "검사 근거", "측정 근거"],
           ([f"[{a['name']}](#{a['id']})", *coverage(a)[:2], a["library"]["api"] if a["library"] else "—",
-            checks(a), link(a["benchmark"]["source"], a["benchmark"]["result"]) if a["benchmark"] else "—"]
+            checks(a), link(a["benchmark"]["source"], a["benchmark"]["result"]) if a["benchmark"] else coverage(a)[3]]
            for a in rows if a["library"] or a["manual"]))
     out += ["## 항목별 계약", "",
             "각 행의 입력·출력과 경계가 기본 시험 조건이다. "
@@ -370,6 +499,11 @@ def render_catalog(data):
             out += [f'<a id="{a["id"]}"></a>', "",
                     f"#### {a['name']} · {section(a)}", "",
                     f"{a['principle']} {a['conditions']}", "",
+                    f"- 상태 {a['status']}",
+                    *([f"- 이전 API {link(a['previous_api']['source'], a['previous_api']['api'])} "
+                       f"· {link(a['previous_api']['example'], '예제')}"] if a.get("previous_api") else []),
+                    *([f"- 대조 예제 {link('examples/m14/'+a['batch']+'.ez', a['batch'])} "
+                       f"· {link('tests/m14/'+a['batch']+'.py', '독립 정답기')}"] if a.get("batch") else []),
                     *([f"직접 구현 범위 · {a['variant']}", ""] if a.get("variant") else []),
                     f"- 시간 {a['time']} · 공간 {a['space']}",
                     f"- 선행 {deps} · 필요 기능 {', '.join(a['requires'])}",

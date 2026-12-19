@@ -1,0 +1,30 @@
+import ez.games
+import ez.graph
+
+read cases: int
+repeat cases:
+    read n, k: int
+    read piles: int[1..=n]
+    write nim_win(piles), " ", misere_nim_win(piles), " ", bounded_nim_win(piles,k), " "
+    write moore_nim_win(piles,k), " ", stair_nim_win(piles), " "
+    read a: int[shl(1,n)]
+    subset_sums(a,false)
+    for i in indices(a):
+        write a[i], " "
+    subset_sums(a,true)
+    for i in indices(a):
+        write a[i], " "
+    read cost: int[n*n]
+    write tour_cost(cost,n), " "
+    g: int[graph_size(n,n*n)] = 0
+    graph_init(g,n)
+    for u in 1..=n:
+        for v in u+1..=n:
+            if cost[(u-1)*n+v-1]%2 == 1:
+                add_edge(g,u,v,0)
+    values: int[n+1] = -1
+    write grundy_values(g,values), " "
+    for u in 1..=n:
+        write values[u], " "
+    add_edge(g,n,n,0)
+    print grundy_values(g,values)

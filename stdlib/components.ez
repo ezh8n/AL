@@ -1,0 +1,159 @@
+import ez.graph
+
+# Iterative Tarjan. Pop components in reverse topological order, starting at 1.
+fn strong_components(g: int[], group: mut int[]) -> int:
+    n = vertices(g)
+    stamp: int[n+1] = 0
+    low: int[n+1] = 0
+    cursor: int[n+1] = 0
+    path: int[n+1] = 0
+    active: int[n] = 0
+    for u in 1..=n:
+        group[u] = 0
+    tick = 0
+    count = 0
+    used = 0
+    for root in 1..=n:
+        if stamp[root] != 0:
+            continue
+        depth = 1
+        path[depth] = root
+        while depth > 0:
+            u = path[depth]
+            if stamp[u] == 0:
+                tick += 1
+                stamp[u] = tick
+                low[u] = tick
+                active[used] = u
+                used += 1
+                cursor[u] = first_edge(g,u)
+            e = cursor[u]
+            if e != 0:
+                cursor[u] = next_edge(g,e)
+                v = edge_to(g,e)
+                if stamp[v] == 0:
+                    depth += 1
+                    path[depth] = v
+                else:
+                    if group[v] == 0:
+                        low[u] = min(low[u],stamp[v])
+                continue
+            if low[u] == stamp[u]:
+                count += 1
+                while true:
+                    used -= 1
+                    v = active[used]
+                    group[v] = count
+                    if v == u:
+                        break
+            depth -= 1
+            if depth > 0:
+                p = path[depth]
+                low[p] = min(low[p],low[u])
+    return count
+
+fn _literal(x: int, n: int) -> int:
+    assert x != 0 and x >= -n and x <= n
+    if x < 0:
+        return -2*x-1
+    return 2*x
+
+# Paired signed literals, e.g. (1,-3) means x1 or not x3.
+fn two_sat(n: int, left: int[], right: int[], assignment: mut int[]) -> bool:
+    assert len(left) == len(right) and n >= 0
+    if n == 0:
+        return len(left) == 0
+    g: int[graph_size(2*n,2*len(left))] = 0
+    graph_init(g,2*n)
+    for i in 0..<len(left):
+        a = left[lo(left)+i]
+        b = right[lo(right)+i]
+        add_edge(g,_literal(-a,n),_literal(b,n),0)
+        add_edge(g,_literal(-b,n),_literal(a,n),0)
+    group: int[2*n+1] = 0
+    count = strong_components(g,group)
+    for i in 1..=n:
+        if group[2*i] == group[2*i-1]:
+            return false
+        assignment[i] = 0
+        if group[2*i] < group[2*i-1]:
+            assignment[i] = 1
+    return true
+
+# add_undirected stores edge i as arcs 2i-1 and 2i. Skip only the parent
+# edge, not all arcs towards its source. Each self-loop forms its own block.
+fn biconnected(g: int[], cut: mut int[], bridge: mut int[], block: mut int[]) -> int:
+    n = vertices(g)
+    m = edge_count(g)/2
+    assert 2*m == edge_count(g)
+    stamp: int[n+1] = 0
+    low: int[n+1] = 0
+    cursor: int[n+1] = 0
+    incoming: int[n+1] = 0
+    path: int[n+1] = 0
+    edges: int[m] = 0
+    for u in 1..=n:
+        cut[u] = 0
+    for i in 1..=m:
+        bridge[i] = 0
+        block[i] = 0
+    count = 0
+    tick = 0
+    for root in 1..=n:
+        if stamp[root] != 0:
+            continue
+        depth = 1
+        path[1] = root
+        children = 0
+        used = 0
+        while depth > 0:
+            u = path[depth]
+            if stamp[u] == 0:
+                tick += 1
+                stamp[u] = tick
+                low[u] = tick
+                cursor[u] = first_edge(g,u)
+            e = cursor[u]
+            if e != 0:
+                cursor[u] = next_edge(g,e)
+                link = (e+1)/2
+                v = edge_to(g,e)
+                if link == incoming[u]:
+                    continue
+                if v == u:
+                    if block[link] == 0:
+                        count += 1
+                        block[link] = count
+                    continue
+                if stamp[v] < stamp[u]:
+                    edges[used] = link
+                    used += 1
+                    if stamp[v] == 0:
+                        incoming[v] = link
+                        if depth == 1:
+                            children += 1
+                        depth += 1
+                        path[depth] = v
+                    else:
+                        low[u] = min(low[u],stamp[v])
+                continue
+            depth -= 1
+            if depth == 0:
+                if children > 1:
+                    cut[root] = 1
+                break
+            p = path[depth]
+            low[p] = min(low[p],low[u])
+            if low[u] > stamp[p]:
+                bridge[incoming[u]] = 1
+            if low[u] >= stamp[p]:
+                if depth > 1:
+                    cut[p] = 1
+                count += 1
+                while true:
+                    used -= 1
+                    link = edges[used]
+                    block[link] = count
+                    if link == incoming[u]:
+                        break
+    return count

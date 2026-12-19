@@ -1,0 +1,29 @@
+import ez.polygon
+import ez.geometry
+
+# Mark convex CCW polygons with 1. Mark all other simple polygons with 0.
+read cases: int
+repeat cases:
+    read convex, n: int
+    read x: int[n]
+    read y: int[n]
+    read px, py, ax, ay, bx, by, cx, cy, dx, dy: int
+    ratio: int[2] = 0
+    unique = line_parameter(ax,ay,bx,by,cx,cy,dx,dy,ratio)
+    write unique, " ", ratio[0], " ", ratio[1], " "
+    order: int[n] = -1
+    write dot(ax,ay,bx,by), " ", cross(ax,ay,bx,by), " ", ccw(ax,ay,bx,by,cx,cy), " "
+    write segments_intersect(ax,ay,bx,by,cx,cy,dx,dy), " "
+    size = convex_hull(x,y,order)
+    write size, " "
+    for i in 0..<size:
+        write order[i], " "
+    polar_order(x,y,order)
+    for i in indices(order):
+        write order[i], " "
+    write signed_area2(x,y), " ", polygon_location(x,y,px,py), " "
+    if n >= 3:
+        write lattice_boundary(x,y), " ", lattice_interior(x,y), " "
+    if convex != 0:
+        write convex_location(x,y,px,py), " ", diameter2(x,y), " "
+    print ""

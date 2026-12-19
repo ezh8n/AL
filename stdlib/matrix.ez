@@ -1,0 +1,37 @@
+from ez.math import mod_normalize
+
+# Exact modular product, row-major rectangular storage. Reduce each term
+# before addition. Any signed int input, modulus at most two billion.
+fn matrix_product(a: int[], b: int[], out: mut int[], rows: int, inner: int, cols: int, m: int) -> void:
+    assert 0 < m and m <= 2000000000
+    assert len(a) == rows*inner and len(b) == inner*cols and len(out) == rows*cols
+    for i in 0..<rows:
+        for j in 0..<cols:
+            total = 0
+            for k in 0..<inner:
+                x = mod_normalize(a[i*inner+k],m)
+                y = mod_normalize(b[k*cols+j],m)
+                total = (total+x*y)%m
+            out[i*cols+j] = total
+
+fn matrix_power(a: int[], n: int, exponent: int, m: int, out: mut int[]) -> void:
+    assert exponent >= 0 and m >= 1 and m <= 2000000000 and n >= 0
+    assert len(a) == n*n and len(out) == n*n
+    base: int[n*n] = 0
+    temp: int[n*n] = 0
+    for i in indices(base):
+        base[i] = a[i]
+        out[i] = 0
+    for i in 0..<n:
+        out[i*n+i] = 1%m
+    e = exponent
+    while e > 0:
+        if e%2 == 1:
+            matrix_product(out,base,temp,n,n,n,m)
+            for i in indices(temp):
+                out[i] = temp[i]
+        e /= 2
+        if e > 0:
+            matrix_product(base,base,temp,n,n,n,m)
+            for i in indices(temp):
+                base[i] = temp[i]

@@ -161,27 +161,47 @@
     }
   },
   "algorithms": {
-    "version": 1,
+    "version": 2,
     "pages": 15,
     "headings": 115,
     "total": 161,
     "teamnote": {
       "total": 139,
       "manual": 61,
-      "library": 22,
-      "partial": 4,
+      "library": 94,
+      "partial": 2,
       "strategy": 0,
-      "verified": 63,
-      "measured": 6
+      "tested": 92,
+      "verified": 7,
+      "measured": 93
     },
     "all": {
       "total": 161,
       "manual": 79,
-      "library": 31,
-      "partial": 7,
+      "library": 102,
+      "partial": 5,
       "strategy": 1,
-      "verified": 85,
-      "measured": 8
+      "tested": 99,
+      "verified": 8,
+      "measured": 102
+    },
+    "stages": {
+      "teamnote": {
+        "NOT_STARTED": 2,
+        "DESIGNED": 34,
+        "PARTIAL": 9,
+        "IMPLEMENTED": 2,
+        "TESTED": 85,
+        "VERIFIED": 7
+      },
+      "all": {
+        "NOT_STARTED": 2,
+        "DESIGNED": 34,
+        "PARTIAL": 23,
+        "IMPLEMENTED": 3,
+        "TESTED": 91,
+        "VERIFIED": 8
+      }
     },
     "manual_targets": {
       "total": 30,
@@ -194,6 +214,7 @@
         "library": 0,
         "partial": 1,
         "strategy": 0,
+        "tested": 0,
         "verified": 0,
         "measured": 0
       },
@@ -203,7 +224,8 @@
         "library": 0,
         "partial": 1,
         "strategy": 0,
-        "verified": 1,
+        "tested": 0,
+        "verified": 0,
         "measured": 1
       },
       "ez.collections": {
@@ -212,26 +234,29 @@
         "library": 1,
         "partial": 2,
         "strategy": 0,
-        "verified": 5,
+        "tested": 0,
+        "verified": 0,
         "measured": 0
       },
       "ez.algorithm": {
-        "total": 6,
-        "manual": 5,
+        "total": 5,
+        "manual": 4,
         "library": 4,
         "partial": 0,
         "strategy": 0,
-        "verified": 6,
-        "measured": 0
+        "tested": 4,
+        "verified": 0,
+        "measured": 4
       },
       "ez.math": {
-        "total": 30,
-        "manual": 8,
-        "library": 3,
-        "partial": 2,
+        "total": 18,
+        "manual": 4,
+        "library": 2,
+        "partial": 1,
         "strategy": 0,
-        "verified": 10,
-        "measured": 0
+        "tested": 2,
+        "verified": 0,
+        "measured": 2
       },
       "ez.poly": {
         "total": 5,
@@ -239,79 +264,88 @@
         "library": 2,
         "partial": 0,
         "strategy": 0,
-        "verified": 2,
+        "tested": 0,
+        "verified": 0,
         "measured": 0
       },
       "ez.geometry": {
-        "total": 19,
-        "manual": 6,
+        "total": 12,
+        "manual": 3,
         "library": 3,
         "partial": 0,
         "strategy": 0,
-        "verified": 6,
-        "measured": 0
+        "tested": 3,
+        "verified": 1,
+        "measured": 3
       },
       "ez.ds": {
-        "total": 24,
-        "manual": 14,
-        "library": 4,
+        "total": 14,
+        "manual": 9,
+        "library": 1,
         "partial": 0,
         "strategy": 0,
-        "verified": 14,
-        "measured": 5
+        "tested": 1,
+        "verified": 0,
+        "measured": 2
       },
       "ez.graph": {
-        "total": 15,
-        "manual": 12,
+        "total": 3,
+        "manual": 3,
         "library": 2,
         "partial": 0,
         "strategy": 0,
-        "verified": 12,
-        "measured": 0
-      },
-      "ez.flow": {
-        "total": 12,
-        "manual": 3,
-        "library": 1,
-        "partial": 0,
-        "strategy": 0,
-        "verified": 3,
-        "measured": 0
-      },
-      "ez.tree": {
-        "total": 13,
-        "manual": 7,
-        "library": 1,
-        "partial": 0,
-        "strategy": 0,
-        "verified": 7,
-        "measured": 0
-      },
-      "ez.dp": {
-        "total": 14,
-        "manual": 8,
-        "library": 4,
-        "partial": 1,
-        "strategy": 1,
-        "verified": 9,
+        "tested": 2,
+        "verified": 1,
         "measured": 2
       },
+      "ez.flow": {
+        "total": 1,
+        "manual": 1,
+        "library": 1,
+        "partial": 0,
+        "strategy": 0,
+        "tested": 1,
+        "verified": 1,
+        "measured": 1
+      },
+      "ez.tree": {
+        "total": 6,
+        "manual": 2,
+        "library": 1,
+        "partial": 0,
+        "strategy": 0,
+        "tested": 1,
+        "verified": 1,
+        "measured": 1
+      },
+      "ez.dp": {
+        "total": 5,
+        "manual": 4,
+        "library": 4,
+        "partial": 0,
+        "strategy": 1,
+        "tested": 4,
+        "verified": 2,
+        "measured": 5
+      },
       "ez.string": {
-        "total": 12,
-        "manual": 8,
+        "total": 5,
+        "manual": 4,
         "library": 4,
         "partial": 0,
         "strategy": 0,
-        "verified": 8,
-        "measured": 0
+        "tested": 4,
+        "verified": 2,
+        "measured": 4
       },
       "ez.bit": {
         "total": 1,
         "manual": 0,
-        "library": 1,
+        "library": 0,
         "partial": 0,
         "strategy": 0,
-        "verified": 1,
+        "tested": 0,
+        "verified": 0,
         "measured": 0
       },
       "ez.util": {
@@ -320,8 +354,9 @@
         "library": 1,
         "partial": 0,
         "strategy": 0,
-        "verified": 1,
-        "measured": 0
+        "tested": 1,
+        "verified": 0,
+        "measured": 1
       },
       "ez.testing": {
         "total": 0,
@@ -329,8 +364,159 @@
         "library": 0,
         "partial": 0,
         "strategy": 0,
+        "tested": 0,
         "verified": 0,
         "measured": 0
+      },
+      "ez.automata": {
+        "total": 2,
+        "manual": 1,
+        "library": 2,
+        "partial": 0,
+        "strategy": 0,
+        "tested": 2,
+        "verified": 0,
+        "measured": 2
+      },
+      "ez.comb": {
+        "total": 10,
+        "manual": 2,
+        "library": 10,
+        "partial": 0,
+        "strategy": 0,
+        "tested": 10,
+        "verified": 0,
+        "measured": 10
+      },
+      "ez.components": {
+        "total": 5,
+        "manual": 4,
+        "library": 5,
+        "partial": 0,
+        "strategy": 0,
+        "tested": 5,
+        "verified": 0,
+        "measured": 5
+      },
+      "ez.connect": {
+        "total": 3,
+        "manual": 3,
+        "library": 3,
+        "partial": 0,
+        "strategy": 0,
+        "tested": 3,
+        "verified": 0,
+        "measured": 3
+      },
+      "ez.contracts": {
+        "total": 0,
+        "manual": 0,
+        "library": 0,
+        "partial": 0,
+        "strategy": 0,
+        "tested": 0,
+        "verified": 0,
+        "measured": 0
+      },
+      "ez.games": {
+        "total": 5,
+        "manual": 1,
+        "library": 5,
+        "partial": 0,
+        "strategy": 0,
+        "tested": 5,
+        "verified": 0,
+        "measured": 5
+      },
+      "ez.matching": {
+        "total": 5,
+        "manual": 1,
+        "library": 5,
+        "partial": 0,
+        "strategy": 0,
+        "tested": 5,
+        "verified": 0,
+        "measured": 5
+      },
+      "ez.matrix": {
+        "total": 2,
+        "manual": 2,
+        "library": 2,
+        "partial": 0,
+        "strategy": 0,
+        "tested": 2,
+        "verified": 0,
+        "measured": 2
+      },
+      "ez.networks": {
+        "total": 6,
+        "manual": 1,
+        "library": 6,
+        "partial": 0,
+        "strategy": 0,
+        "tested": 6,
+        "verified": 0,
+        "measured": 6
+      },
+      "ez.optimization": {
+        "total": 5,
+        "manual": 3,
+        "library": 5,
+        "partial": 0,
+        "strategy": 0,
+        "tested": 5,
+        "verified": 0,
+        "measured": 5
+      },
+      "ez.paths": {
+        "total": 7,
+        "manual": 5,
+        "library": 7,
+        "partial": 0,
+        "strategy": 0,
+        "tested": 7,
+        "verified": 0,
+        "measured": 7
+      },
+      "ez.polygon": {
+        "total": 7,
+        "manual": 3,
+        "library": 7,
+        "partial": 0,
+        "strategy": 0,
+        "tested": 7,
+        "verified": 0,
+        "measured": 7
+      },
+      "ez.ranges": {
+        "total": 6,
+        "manual": 2,
+        "library": 6,
+        "partial": 0,
+        "strategy": 0,
+        "tested": 6,
+        "verified": 0,
+        "measured": 6
+      },
+      "ez.rooted": {
+        "total": 7,
+        "manual": 5,
+        "library": 7,
+        "partial": 0,
+        "strategy": 0,
+        "tested": 7,
+        "verified": 0,
+        "measured": 7
+      },
+      "ez.textindex": {
+        "total": 6,
+        "manual": 4,
+        "library": 6,
+        "partial": 0,
+        "strategy": 0,
+        "tested": 6,
+        "verified": 0,
+        "measured": 6
       }
     }
   },

@@ -1,0 +1,105 @@
+from ez.paths import topological_sort
+from ez.graph import vertices, first_edge, next_edge, edge_to
+
+# Return false on a cyclic game graph. Terminal positions have value zero.
+fn grundy_values(g: int[], value: mut int[]) -> bool:
+    n = vertices(g)
+    order: int[n] = 0
+    if topological_sort(g,order) != n:
+        return false
+    seen: int[n+1] = 0
+    for step in 1..=n:
+        u = order[n-step]
+        e = first_edge(g,u)
+        while e != 0:
+            seen[value[edge_to(g,e)]] = step
+            e = next_edge(g,e)
+        mex = 0
+        while seen[mex] == step:
+            mex += 1
+        value[u] = mex
+    return true
+
+fn nim_win(piles: int[]) -> bool:
+    total = 0
+    for i in indices(piles):
+        assert piles[i] >= 0
+        total = bit_xor(total,piles[i])
+    return total != 0
+
+fn misere_nim_win(piles: int[]) -> bool:
+    ones = 0
+    for i in indices(piles):
+        if piles[i] > 1:
+            return nim_win(piles)
+        ones += piles[i]
+    return ones%2 == 0
+
+fn bounded_nim_win(piles: int[], bound: int) -> bool:
+    assert bound >= 1
+    if bound == 9223372036854775807:
+        return nim_win(piles)
+    total = 0
+    for i in indices(piles):
+        total = bit_xor(total,piles[i]%(bound+1))
+    return total != 0
+
+# Moore's game: choose between 1 and k different piles per move.
+fn moore_nim_win(piles: int[], k: int) -> bool:
+    assert k >= 1
+    width = min(k,len(piles))+1
+    for bit in 0..<63:
+        count = 0
+        for i in indices(piles):
+            if bit_and(piles[i],shl(1,bit)) != 0:
+                count += 1
+        if count%width != 0:
+            return true
+    return false
+
+# The first array entry is step 1. Tokens sent to step 0 leave the game.
+fn stair_nim_win(piles: int[]) -> bool:
+    total = 0
+    for i in indices(piles):
+        if (i-lo(piles))%2 == 0:
+            total = bit_xor(total,piles[i])
+    return total != 0
+
+# Zeta transform over submasks and its additive inverse.
+fn subset_sums(a: mut int[], inverse: bool) -> void:
+    n = len(a)
+    assert n > 0 and lo(a) == 0 and bit_and(n,n-1) == 0
+    width = 1
+    while width < n:
+        for i in indices(a):
+            if bit_and(i,width) != 0:
+                if inverse:
+                    a[i] -= a[i-width]
+                else:
+                    a[i] += a[i-width]
+        width *= 2
+
+# State = subset and last vertex. cost[i*n+j] is a complete directed
+# graph with nonnegative edge weights. Fix vertex 0 as the first vertex.
+fn tour_cost(cost: int[], n: int) -> int:
+    assert n >= 1 and n < 63 and len(cost) == n*n
+    if n == 1:
+        return 0
+    states = shl(1,n)
+    best: int[states*n] = -1
+    best[n] = 0
+    for mask in 1..<states:
+        for u in 0..<n:
+            previous = best[mask*n+u]
+            if previous >= 0:
+                for v in 1..<n:
+                    bit = shl(1,v)
+                    if bit_and(mask,bit) == 0:
+                        slot = (mask+bit)*n+v
+                        candidate = previous+cost[u*n+v]
+                        if best[slot] < 0 or best[slot] > candidate:
+                            best[slot] = candidate
+    answer = 9223372036854775807
+    for u in 1..<n:
+        minimize answer, best[(states-1)*n+u]+cost[u*n]
+    return answer

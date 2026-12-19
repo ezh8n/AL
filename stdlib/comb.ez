@@ -1,0 +1,135 @@
+from ez.math import mod_pow
+
+# A zero-based table for a caller-supplied prime p, prepared through n < p.
+fn choose_size(n: int) -> int:
+    return 4+2*n
+
+fn choose_build(table: mut int[], n: int, p: int) -> void:
+    assert n >= 0 and n < p and p >= 2 and p <= 2000000000
+    assert lo(table) == 0 and len(table) >= choose_size(n)
+    table[0] = n
+    table[1] = p
+    table[2] = 1
+    for i in 1..=n:
+        table[2+2*i] = table[2*i]*i%p
+    table[3+2*n] = mod_pow(table[2+2*n],p-2,p)
+    assert table[2+2*n]*table[3+2*n]%p == 1
+    for j in 0..<n:
+        i = n-j
+        table[1+2*i] = table[3+2*i]*i%p
+
+fn choose(table: int[], n: int, k: int) -> int:
+    assert n >= 0 and n <= table[0]
+    if k < 0 or k > n:
+        return 0
+    p = table[1]
+    return table[2+2*n]*table[3+2*k]%p*table[3+2*(n-k)]%p
+
+fn lucas(table: int[], n: int, k: int) -> int:
+    p = table[1]
+    assert table[0] == p-1 and n >= 0
+    if k < 0 or k > n:
+        return 0
+    a = n
+    b = k
+    result = 1
+    while b > 0:
+        result = result*choose(table,a%p,b%p)%p
+        a /= p
+        b /= p
+    return result
+
+# Weak ballot paths allow ties. Reflection avoids any modular division.
+fn ballot(table: int[], wins: int, losses: int) -> int:
+    assert wins >= 0 and losses >= 0
+    if losses > wins:
+        return 0
+    n = wins+losses
+    return (choose(table,n,losses)+table[1]-choose(table,n,losses-1))%table[1]
+
+fn catalan(table: int[], n: int) -> int:
+    return ballot(table,n,n)
+
+fn vandermonde(table: int[], a: int, b: int, k: int) -> int:
+    return choose(table,a+b,k)
+
+fn hockey_stick(table: int[], n: int, k: int) -> int:
+    assert n >= 0 and k >= 0
+    return choose(table,n+1,k+1)
+
+fn binomial_square_sum(table: int[], n: int) -> int:
+    return choose(table,2*n,n)
+
+# The following recurrences work for composite moduli as well.
+fn derangements(n: int, m: int) -> int:
+    assert n >= 0 and m >= 1 and m <= 2000000000
+    a = 1%m
+    b = 0
+    if n == 0:
+        return a
+    for i in 1..<n:
+        next = (i%m)*((a+b)%m)%m
+        a = b
+        b = next
+    return b
+
+fn involutions(n: int, m: int) -> int:
+    assert n >= 0 and m >= 1 and m <= 2000000000
+    a = 1%m
+    b = a
+    for i in 1..<n:
+        next = (b+(i%m)*a)%m
+        a = b
+        b = next
+    return b
+
+# Fill the first k+1 entries of row n. In descending order the previous
+# row's entries j and j-1 are still intact.
+fn _stirling(n: int, m: int, row: mut int[], cycles: bool) -> void:
+    assert n >= 0 and m >= 1 and m <= 2000000000 and len(row) > 0
+    first = lo(row)
+    for i in indices(row):
+        row[i] = 0
+    row[first] = 1%m
+    for i in 0..<n:
+        width = min(i+1,len(row)-1)
+        for step in 0..<width:
+            j = width-step
+            factor = j
+            if cycles:
+                factor = i
+            row[first+j] = (row[first+j-1]+(factor%m)*row[first+j])%m
+        row[first] = 0
+
+fn stirling_cycles(n: int, m: int, row: mut int[]) -> void:
+    _stirling(n,m,row,true)
+
+fn stirling_sets(n: int, m: int, row: mut int[]) -> void:
+    _stirling(n,m,row,false)
+
+fn bell_number(n: int, m: int) -> int:
+    row: int[n+1] = 0
+    stirling_sets(n,m,row)
+    result = 0
+    for i in indices(row):
+        result = (result+row[i])%m
+    return result
+
+fn fibonacci(n: int, m: int) -> int:
+    assert n >= 0 and m >= 1 and m <= 2000000000
+    a = 0
+    b = 1%m
+    bit = 1
+    while bit <= n/2:
+        bit *= 2
+    while bit > 0:
+        c = a*((2*b+m-a)%m)%m
+        d = (a*a+b*b)%m
+        if n/bit%2 == 0:
+            a = c
+            b = d
+        else:
+            a = d
+            b = (c+d)%m
+        bit /= 2
+    return a

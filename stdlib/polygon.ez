@@ -1,0 +1,148 @@
+from ez.geometry import ccw, cross, dot, on_segment
+
+# Intersection of two infinite lines. For a unique point, return true
+# and write [numerator, positive denominator] for A+t*(B-A).
+fn line_parameter(ax: int, ay: int, bx: int, by: int, cx: int, cy: int, dx: int, dy: int, ratio: mut int[]) -> bool:
+    denominator = cross(bx-ax,by-ay,dx-cx,dy-cy)
+    if denominator == 0:
+        return false
+    numerator = cross(cx-ax,cy-ay,dx-cx,dy-cy)
+    if denominator < 0:
+        denominator = -denominator
+        numerator = -numerator
+    factor = gcd(numerator,denominator)
+    ratio[0] = numerator/factor
+    ratio[1] = denominator/factor
+    return true
+
+fn _half(x: int, y: int) -> int:
+    if x == 0 and y == 0:
+        return 0
+    if y > 0 or (y == 0 and x > 0):
+        return 1
+    return 2
+
+fn _before(x: int[], y: int[], i: int, j: int) -> bool:
+    a = _half(x[i],y[i])
+    b = _half(x[j],y[j])
+    if a != b:
+        return a < b
+    turn = ccw(0,0,x[i],y[i],x[j],y[j])
+    if turn != 0:
+        return turn > 0
+    return dot(x[i],y[i],x[i],y[i]) < dot(x[j],y[j],x[j],y[j])
+
+# Zero vectors precede the positive x axis. Break same-angle ties by
+# squared length, then preserve the input order of identical vectors.
+fn polar_order(x: int[], y: int[], order: mut int[]) -> void:
+    n = len(x)
+    tmp: int[n] = 0
+    for i in 0..<n:
+        order[i] = i
+    w = 1
+    while w < n:
+        start = 0
+        while start < n:
+            mid = min(start+w,n)
+            stop = min(mid+w,n)
+            i = start
+            j = mid
+            for k in start..<stop:
+                if i < mid and (j == stop or not _before(x,y,order[j],order[i])):
+                    tmp[k] = order[i]
+                    i += 1
+                else:
+                    tmp[k] = order[j]
+                    j += 1
+            start = stop
+        for i in indices(tmp):
+            order[i] = tmp[i]
+        w *= 2
+
+fn signed_area2(x: int[], y: int[]) -> int:
+    total = 0
+    n = len(x)
+    j = n-1
+    for i in 0..<n:
+        total += cross(x[j],y[j],x[i],y[i])
+        j = i
+    return total
+
+fn lattice_boundary(x: int[], y: int[]) -> int:
+    n = len(x)
+    j = n-1
+    total = 0
+    for i in 0..<n:
+        total += gcd(x[i]-x[j],y[i]-y[j])
+        j = i
+    return total
+
+fn lattice_interior(x: int[], y: int[]) -> int:
+    area = abs(signed_area2(x,y))
+    assert area > 0
+    return (area-lattice_boundary(x,y))/2+1
+
+# Both inclusion routines return -1 outside, 0 on the boundary, 1 inside.
+fn polygon_location(x: int[], y: int[], px: int, py: int) -> int:
+    answer = -1
+    n = len(x)
+    j = n-1
+    for i in 0..<n:
+        if on_segment(x[j],y[j],x[i],y[i],px,py):
+            return 0
+        if (y[j] > py) != (y[i] > py):
+            turn = ccw(x[j],y[j],x[i],y[i],px,py)
+            if (turn > 0) == (y[i] > y[j]):
+                answer = -answer
+        j = i
+    return answer
+
+# Strictly convex CCW chain without a repeated closing vertex.
+fn convex_location(x: int[], y: int[], px: int, py: int) -> int:
+    n = len(x)
+    if n < 3:
+        return polygon_location(x,y,px,py)
+    l = 1
+    r = n-1
+    left = ccw(x[0],y[0],x[l],y[l],px,py)
+    right = ccw(x[0],y[0],x[r],y[r],px,py)
+    if left < 0 or right > 0:
+        return -1
+    if left == 0 or right == 0:
+        if on_segment(x[0],y[0],x[l],y[l],px,py) or on_segment(x[0],y[0],x[r],y[r],px,py):
+            return 0
+        return -1
+    while r-l > 1:
+        mid = (l+r)/2
+        if ccw(x[0],y[0],x[mid],y[mid],px,py) >= 0:
+            l = mid
+        else:
+            r = mid
+    return ccw(x[l],y[l],x[r],y[r],px,py)
+
+fn _distance2(x: int[], y: int[], a: int, b: int) -> int:
+    dx = x[a]-x[b]
+    dy = y[a]-y[b]
+    return dx*dx+dy*dy
+
+fn _height(x: int[], y: int[], a: int, b: int, p: int) -> int:
+    return cross(x[b]-x[a],y[b]-y[a],x[p]-x[a],y[p]-y[a])
+
+fn diameter2(x: int[], y: int[]) -> int:
+    n = len(x)
+    if n < 2:
+        return 0
+    if n == 2:
+        return _distance2(x,y,0,1)
+    far = 1
+    best = 0
+    for i in 0..<n:
+        j = (i+1)%n
+        while _height(x,y,i,j,(far+1)%n) > _height(x,y,i,j,far):
+            far = (far+1)%n
+        maximize best, _distance2(x,y,i,far)
+        maximize best, _distance2(x,y,j,far)
+        if _height(x,y,i,j,(far+1)%n) == _height(x,y,i,j,far):
+            maximize best, _distance2(x,y,i,(far+1)%n)
+            maximize best, _distance2(x,y,j,(far+1)%n)
+    return best

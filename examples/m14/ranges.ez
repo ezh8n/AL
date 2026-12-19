@@ -1,0 +1,68 @@
+import ez.ranges
+import ez.connect
+import ez.ds
+
+# n nonnegative frequencies, q events. Static queries refer to the initial
+# data. At time t, update a point, then query both sums and connectivity.
+read cases: int
+repeat cases:
+    read n, q, width: int
+    read a: int[n]
+    sparse: int[sparse_size(n)] = 0
+    index: int[merge_index_size(n)] = 0
+    blocks: int[(n+width-1)/width] = 0
+    tree: int[n+1] = 0
+    segment: int[2*n] = 0
+    sparse_build(sparse,a)
+    merge_index_build(index,a)
+    blocks_build(a,width,blocks)
+    sum_build(segment,a)
+    lazy: int[4*n+4] = 0
+    pending: int[4*n+4] = 0
+    if n > 0:
+        initial = lazy_build_wrap(a,lazy,1,0,n)
+    for i in indices(a):
+        frequency_add(tree,i,a[i])
+    parent: int[n] = 0
+    dsu_reset(parent)
+    saved: int[n] = -1
+    history: int[2*n+1] = 0
+    u: int[q] = 0
+    v: int[q] = 0
+    begin: int[q] = 0
+    stop: int[q] = 0
+    x: int[q] = 0
+    y: int[q] = 0
+    out: int[q] = -1
+    for t in indices(x):
+        read l, r, pos, value, rank, key: int
+        read start, dest, on, off, p, z: int
+        u[t] = start
+        v[t] = dest
+        begin[t] = on
+        stop[t] = off
+        x[t] = p
+        y[t] = z
+        if l < r:
+            write sparse_min(sparse,l,r), " "
+        write merge_count_less(index,l,r,key), " "
+        frequency_add(tree,pos,value-a[pos])
+        updated = lazy_add_wrap(lazy,pending,1,0,n,pos,pos+1,value-a[pos])
+        if l < r:
+            write lazy_sum_wrap(lazy,pending,1,0,n,l,r), " "
+        blocks_set(a,width,blocks,pos,value)
+        sum_set(segment,pos,value)
+        write blocks_sum(a,width,blocks,l,r), " ", frequency_sum(tree,l,r), " "
+        write sum_query(segment,l,r), " ", frequency_select(tree,rank), " "
+        write dsu_merge(parent,u[t],v[t]), " ", dsu_count(parent,x[t]), " "
+        depth = history[0]
+        first_merge = rollback_merge(saved,history,u[t],v[t])
+        repeated = rollback_merge(saved,history,u[t],v[t])
+        write first_merge, " ", repeated, " ", history[0]-depth, " "
+        rollback_to(saved,history,depth)
+        write rollback_root(saved,u[t]) == rollback_root(saved,v[t]), " "
+        committed = rollback_merge(saved,history,u[t],v[t])
+    offline_connected(n,u,v,begin,stop,x,y,out)
+    for t in indices(out):
+        write out[t], " "
+    print ""

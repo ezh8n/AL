@@ -1,0 +1,173 @@
+# Earliest true position, or the exclusive stop if no value qualifies.
+# Use floor division even when the midpoint lies below zero.
+fn first_true<Predicate>(first: int, stop: int, data: int[]) -> int:
+    assert first <= stop
+    l = first
+    r = stop
+    while l < r:
+        mid = 0
+        if l < 0 and r >= 0:
+            total = l+r
+            mid = total/2
+            if total < 0 and total%2 != 0:
+                mid -= 1
+        else:
+            mid = l+(r-l)/2
+        if Predicate(data,mid):
+            r = mid
+        else:
+            l = mid+1
+    return l
+
+# Lower envelope, slopes in nonincreasing order. Sizes and intercepts
+# are signed int values. Determinants use mul_le for wide products.
+fn hull_space(capacity: int) -> int:
+    return 1+2*capacity
+
+fn hull_add(h: mut int[], slope: int, intercept: int) -> void:
+    used = h[0]
+    assert used == 0 or slope <= h[2*used-1]
+    if used > 0 and slope == h[2*used-1]:
+        if intercept >= h[2*used]:
+            used = -1
+        else:
+            used -= 1
+    if used >= 0:
+        while used >= 2:
+            a = h[2*used-3]
+            b = h[2*used-2]
+            c = h[2*used-1]
+            d = h[2*used]
+            if not mul_le(intercept-d,a-c,d-b,c-slope):
+                break
+            used -= 1
+        h[2*used+1] = slope
+        h[2*used+2] = intercept
+        h[0] = used+1
+
+fn hull_min(h: int[], x: int) -> int:
+    assert h[0] > 0
+    l = 1
+    r = h[0]
+    while l < r:
+        mid = l+(r-l)/2
+        if h[2*mid-1]*x+h[2*mid] <= h[2*mid+1]*x+h[2*mid+2]:
+            r = mid
+        else:
+            l = mid+1
+    return h[2*l-1]*x+h[2*l]
+
+# Dense Li Chao tree over integer coordinates [0,width). Use a zeroed buffer.
+fn lichao_space(width: int) -> int:
+    assert width >= 1
+    return 12*width+3
+
+fn lichao_add(tree: mut int[], slope: int, intercept: int) -> void:
+    a = slope
+    b = intercept
+    l = 0
+    r = (len(tree)-3)/12
+    node = 1
+    while l < r:
+        i = node*3
+        if tree[i] == 0:
+            tree[i] = 1
+            tree[i+1] = a
+            tree[i+2] = b
+            break
+        m = l+(r-l)/2
+        c = tree[i+1]
+        d = tree[i+2]
+        left = a*l+b < c*l+d
+        middle = a*m+b < c*m+d
+        if middle:
+            tree[i+1] = a
+            tree[i+2] = b
+            a = c
+            b = d
+        if left != middle:
+            r = m
+            node *= 2
+        else:
+            l = m+1
+            node = 2*node+1
+
+fn lichao_min(tree: int[], x: int) -> int:
+    l = 0
+    r = (len(tree)-3)/12
+    assert 0 <= x and x < r and tree[3] != 0
+    node = 1
+    answer = 9223372036854775807
+    while l < r and tree[node*3] != 0:
+        minimize answer, tree[node*3+1]*x+tree[node*3+2]
+        m = l+(r-l)/2
+        if x == m:
+            break
+        if x < m:
+            r = m
+            node *= 2
+        else:
+            l = m+1
+            node = 2*node+1
+    return answer
+
+# Minimize adjacent merge cost. The nonnegative interval sum satisfies
+# the quadrangle inequality and is monotone under interval inclusion.
+fn adjacent_merge_cost(weights: int[]) -> int:
+    n = len(weights)
+    if n < 2:
+        return 0
+    cost: int[n*n] = 0
+    split: int[n*n] = 0
+    prefix: int[n+1] = 0
+    for i in 0..<n:
+        assert weights[lo(weights)+i] >= 0
+        prefix[i+1] = prefix[i]+weights[lo(weights)+i]
+        split[i*n+i] = i
+    for width in 1..<n:
+        for i in 0..<n-width:
+            j = i+width
+            start = split[i*n+j-1]
+            stop = min(j-1,split[(i+1)*n+j])
+            best = 9223372036854775807
+            for k in start..=stop:
+                value = cost[i*n+k]+cost[(k+1)*n+j]
+                if value < best or k == start:
+                    best = value
+                    split[i*n+j] = k
+            cost[i*n+j] = best+(prefix[j+1]-prefix[i])
+    return cost[n-1]
+
+# Minimize sum of squared block sums with exactly k nonempty contiguous
+# blocks. Nonnegative weights imply monotone leftmost split positions.
+fn _fill(prefix: int[], prev: int[], next: mut int[], first: int, stop: int, low: int, high: int) -> void:
+    if first < stop:
+        mid = first+(stop-first)/2
+        best = 9223372036854775807
+        opt = low
+        for i in low..=min(mid-1,high):
+            block = prefix[mid]-prefix[i]
+            candidate = prev[i]+block*block
+            if candidate < best:
+                best = candidate
+                opt = i
+        next[mid] = best
+        _fill(prefix,prev,next,first,mid,low,opt)
+        _fill(prefix,prev,next,mid+1,stop,opt,high)
+
+fn partition_squares(a: int[], k: int) -> int:
+    n = len(a)
+    assert k >= 1 and k <= n
+    prefix: int[n+1] = 0
+    prev: int[n+1] = 0
+    next: int[n+1] = 0
+    for i in 1..=n:
+        x = a[lo(a)+(i-1)]
+        assert x >= 0
+        prefix[i] = prefix[i-1]+x
+        prev[i] = prefix[i]*prefix[i]
+    for step in 2..=k:
+        _fill(prefix,prev,next,step,n+1,step-1,n-1)
+        for i in step..=n:
+            prev[i] = next[i]
+    return prev[n]

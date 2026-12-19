@@ -1,0 +1,24 @@
+import ez.comb
+import ez.math
+
+# n <= 50. The first table covers 2*n+1. The second covers a small prime.
+read cases: int
+repeat cases:
+    read n, k, m, p, target: int
+    table: int[choose_size(2*n+1)] = 0
+    choose_build(table,2*n+1,103)
+    digits: int[choose_size(p-1)] = 0
+    choose_build(digits,p-1,p)
+    write choose(table,n,k), " ", lucas(digits,n,k), " "
+    write mod_normalize(k,m), " ", mod_pow(k,target,m), " "
+    write ballot(table,n,n/2), " ", catalan(table,n), " "
+    write vandermonde(table,n,n/2,k), " ", hockey_stick(table,n,max(k,0)), " "
+    write binomial_square_sum(table,n), " ", derangements(n,m), " ", involutions(n,m), " "
+    row: int[-1..<n] = -1
+    stirling_cycles(n,m,row)
+    for i in indices(row):
+        write row[i], " "
+    stirling_sets(n,m,row)
+    for i in indices(row):
+        write row[i], " "
+    print bell_number(n,m), fibonacci(target,m)

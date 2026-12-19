@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "pages": 15,
   "modules": {
     "ez.core": "스칼라 타입, 범위, 도메인·좌표와 변환",
@@ -17,7 +17,22 @@
     "ez.string": "문자열 표현·검색·색인과 패턴",
     "ez.bit": "비트 폭과 집합 연산",
     "ez.util": "재현 가능한 보조 함수와 진단",
-    "ez.testing": "명세·시드·독립 판정·축소·재생·추적"
+    "ez.testing": "명세·시드·독립 판정·축소·재생·추적",
+    "ez.automata": "소문자 패턴 사전과 접미 오토마톤",
+    "ez.comb": "조합 수열과 소수 법 이항표",
+    "ez.components": "강연결·이중연결 성분과 2-SAT",
+    "ez.connect": "서로소 집합과 시점별 연결성",
+    "ez.contracts": "배열·정수·그래프의 실행 전제 검사",
+    "ez.games": "부분집합 변환과 유한 게임",
+    "ez.matching": "이분 매칭과 덮개 복원",
+    "ez.matrix": "나머지 행렬 연산",
+    "ez.networks": "증강 경로와 컷 응용",
+    "ez.optimization": "최적 분할·직선·단조 탐색",
+    "ez.paths": "그래프 저장·거리·신장 숲·순서",
+    "ez.polygon": "정수 다각형과 직선",
+    "ez.ranges": "한 구간의 최솟값·개수·합",
+    "ez.rooted": "루트 트리 탐색·분해·부호화",
+    "ez.textindex": "수열의 접미사와 일치 구간"
   },
   "roadmap": {
     "ez.core": "정수·불리언·범위와 명목 좌표를 지원한다. clamp, swap_at과 비교 함수를 받는 choose를 제공한다. Pair, Tuple, Optional과 일반 형 변환을 보완한다.",
@@ -35,7 +50,22 @@
     "ez.string": "토큰 입력과 바이트 접근을 바탕으로 생성·비교·분할·부분 문자열·연결의 인코딩과 복사 비용을 고정한다.",
     "ez.bit": "정수 연산과 배열 기반 비트 집합, 마스크·부분집합 도우미를 제공한다. 크기 변경과 다른 저장 형식을 보완한다.",
     "ez.util": "좌표 압축을 제공한다. 범위 도우미와 출력·로깅, 시간 측정을 제출 경로에서 분리한다.",
-    "ez.testing": "next_seed와 equal_elements를 제공한다. 문제 명세, 경계·난수 생성, 차등·속성 검사, 사용자 판정, 축소와 재생은 기존 CLI를 사용한다."
+    "ez.testing": "next_seed와 equal_elements를 제공한다. 문제 명세, 경계·난수 생성, 차등·속성 검사, 사용자 판정, 축소와 재생은 기존 CLI를 사용한다.",
+    "ez.automata": "빈 패턴과 중복 패턴의 규칙을 구분한다.",
+    "ez.comb": "소수 법과 표 크기는 호출자가 보장한다.",
+    "ez.components": "명시적 스택과 정·역 간선 번호를 사용한다.",
+    "ez.connect": "기록을 남길 때는 경로 압축을 쓰지 않는다.",
+    "ez.contracts": "검사한 호출의 결과만 판정한다.",
+    "ez.games": "님 규칙과 유한 비순환 게임을 나눠 계산한다.",
+    "ez.matching": "DAG의 직접 간선과 도달 관계를 구분한다.",
+    "ez.matrix": "평면 배열과 명시한 차원을 사용한다.",
+    "ez.networks": "잔여 그래프의 소유자와 용량·비용의 상계를 확인한다.",
+    "ez.optimization": "음이 아닌 가중치와 기울기 순서 등 개별 전제를 확인한다.",
+    "ez.paths": "부호 있는 거리와 미도달 여부를 분리한다.",
+    "ez.polygon": "정수 차, 내적·외적과 누계가 표현 가능한 범위를 구분한다.",
+    "ez.ranges": "정적 질의와 갱신 가능한 표를 구분한다.",
+    "ez.rooted": "연결된 무방향 트리와 번호 규칙을 전제로 한다.",
+    "ez.textindex": "입력의 논리 좌표와 0부터 세는 위치를 구분한다."
   },
   "manual_targets": [
     "stack",
@@ -98,7 +128,8 @@
         "partial": true
       },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "PARTIAL"
     },
     {
       "id": "random",
@@ -121,7 +152,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "compression",
@@ -154,7 +186,7 @@
         "api": "compress(a, ranks, keys)",
         "partial": false,
         "source": "stdlib/util.ez",
-        "example": null
+        "example": "examples/m14/sequence.ez"
       },
       "verification": {
         "source": "tests/test_dp_math.py",
@@ -166,7 +198,9 @@
           "benchmarks/results/ps-silver-gcc.json",
           "benchmarks/results/ps-silver-clang.json"
         ]
-      }
+      },
+      "batch": "sequence",
+      "status": "TESTED"
     },
     {
       "id": "parametric_search",
@@ -175,7 +209,7 @@
         1
       ],
       "name": "파라메트릭 서치",
-      "module": "ez.algorithm",
+      "module": "ez.optimization",
       "dependencies": [],
       "time": "P log U",
       "space": "1",
@@ -190,7 +224,13 @@
         2805
       ],
       "manual": "solutions/boj/1654/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/optimization.ez",
+        "api": "first_true",
+        "example": "examples/m14/optimal.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "variant": "조건을 만족하는 최대 길이를 찾는다. 길이가 커질수록 만들 수 있는 조각 수가 줄어드는 문제다.",
@@ -199,7 +239,9 @@
           "benchmarks/results/ps-silver-gcc.json",
           "benchmarks/results/ps-silver-clang.json"
         ]
-      }
+      },
+      "batch": "optimal",
+      "status": "TESTED"
     },
     {
       "id": "fast_input",
@@ -226,7 +268,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "interactive",
@@ -261,7 +304,8 @@
       "benchmark": {
         "source": "benchmarks/results/m7-gcc.json",
         "result": "전달 시간 측정, 수기 비교 없음"
-      }
+      },
+      "status": "PARTIAL"
     },
     {
       "id": "mod_normalize",
@@ -289,13 +333,15 @@
         "api": "mod_normalize(a, m)",
         "partial": false,
         "source": "stdlib/math.ez",
-        "example": null
+        "example": "examples/m14/counting.ez"
       },
       "verification": {
         "source": "tests/test_dp_math.py",
         "result": "모듈 회귀 검사"
       },
-      "benchmark": null
+      "benchmark": null,
+      "batch": "counting",
+      "status": "TESTED"
     },
     {
       "id": "mod_pow",
@@ -325,7 +371,7 @@
         "api": "mod_pow(base, exponent, m) · 1 ≤ m ≤ 3037000500",
         "partial": false,
         "source": "stdlib/math.ez",
-        "example": null
+        "example": "examples/m14/counting.ez"
       },
       "verification": {
         "source": "tests/test_dp_math.py",
@@ -338,7 +384,9 @@
           "benchmarks/results/ps-silver-gcc.json",
           "benchmarks/results/ps-silver-clang.json"
         ]
-      }
+      },
+      "batch": "counting",
+      "status": "TESTED"
     },
     {
       "id": "mod_field",
@@ -367,7 +415,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "binomial",
@@ -376,7 +425,7 @@
         1
       ],
       "name": "팩토리얼·이항계수",
-      "module": "ez.math",
+      "module": "ez.comb",
       "dependencies": [
         "mod_field"
       ],
@@ -395,10 +444,10 @@
       "manual": "solutions/boj/13977/manual.ez",
       "library": {
         "kind": "ez",
-        "api": "binomial_prime · 소수 법 단건 질의, factorial_mod",
-        "partial": true,
-        "source": "stdlib/math.ez",
-        "example": "solutions/boj/11401/library.ez"
+        "source": "stdlib/comb.ez",
+        "api": "choose_size, choose_build, choose",
+        "example": "examples/m14/counting.ez",
+        "partial": false
       },
       "verification": {
         "source": "tests/test_dp_math.py",
@@ -414,7 +463,16 @@
           "benchmarks/results/ps-all-gcc.json",
           "benchmarks/results/ps-all-clang.json"
         ]
-      }
+      },
+      "previous_api": {
+        "kind": "ez",
+        "api": "binomial_prime · 소수 법 단건 질의, factorial_mod",
+        "partial": true,
+        "source": "stdlib/math.ez",
+        "example": "solutions/boj/11401/library.ez"
+      },
+      "batch": "counting",
+      "status": "TESTED"
     },
     {
       "id": "lucas",
@@ -423,7 +481,7 @@
         1
       ],
       "name": "뤼카 정리",
-      "module": "ez.math",
+      "module": "ez.comb",
       "dependencies": [
         "binomial"
       ],
@@ -439,9 +497,17 @@
         11402
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/comb.ez",
+        "api": "lucas",
+        "example": "examples/m14/counting.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "counting",
+      "status": "TESTED"
     },
     {
       "id": "catalan",
@@ -450,7 +516,7 @@
         1
       ],
       "name": "카탈랑 수",
-      "module": "ez.math",
+      "module": "ez.comb",
       "dependencies": [
         "binomial"
       ],
@@ -466,9 +532,17 @@
         10422
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/comb.ez",
+        "api": "catalan",
+        "example": "examples/m14/counting.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "counting",
+      "status": "TESTED"
     },
     {
       "id": "ballot",
@@ -477,7 +551,7 @@
         1
       ],
       "name": "투표 경로",
-      "module": "ez.math",
+      "module": "ez.comb",
       "dependencies": [
         "binomial"
       ],
@@ -491,9 +565,17 @@
       "conditions": "n≥k, 동점 허용 기준이다. 엄격한 우위 조건과 구분한다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/comb.ez",
+        "api": "ballot",
+        "example": "examples/m14/counting.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "counting",
+      "status": "TESTED"
     },
     {
       "id": "derangement",
@@ -502,7 +584,7 @@
         1
       ],
       "name": "완전 순열",
-      "module": "ez.math",
+      "module": "ez.comb",
       "dependencies": [],
       "time": "n",
       "space": "1",
@@ -516,9 +598,17 @@
         1947
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/comb.ez",
+        "api": "derangements",
+        "example": "examples/m14/counting.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "counting",
+      "status": "TESTED"
     },
     {
       "id": "involution",
@@ -527,7 +617,7 @@
         1
       ],
       "name": "대합 순열",
-      "module": "ez.math",
+      "module": "ez.comb",
       "dependencies": [],
       "time": "n",
       "space": "1",
@@ -539,9 +629,17 @@
       "conditions": "크기 0과 1의 답은 모두 1이다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/comb.ez",
+        "api": "involutions",
+        "example": "examples/m14/counting.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "counting",
+      "status": "TESTED"
     },
     {
       "id": "stirling2",
@@ -550,10 +648,10 @@
         1
       ],
       "name": "제2종 스털링 수와 벨 수",
-      "module": "ez.math",
+      "module": "ez.comb",
       "dependencies": [],
-      "time": "nk",
-      "space": "k",
+      "time": "n(1+k)+k",
+      "space": "k+1",
       "requires": [
         "배열",
         "정수"
@@ -562,9 +660,17 @@
       "conditions": "비어 있지 않은 무순서 블록이다. k=n까지 계산해야 벨 수가 된다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/comb.ez",
+        "api": "stirling_sets, bell_number",
+        "example": "examples/m14/counting.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "counting",
+      "status": "TESTED"
     },
     {
       "id": "stirling1",
@@ -573,10 +679,10 @@
         2
       ],
       "name": "제1종 스털링 수",
-      "module": "ez.math",
+      "module": "ez.comb",
       "dependencies": [],
-      "time": "nk",
-      "space": "k",
+      "time": "n(1+k)+k",
+      "space": "k+1",
       "requires": [
         "배열",
         "정수"
@@ -585,9 +691,17 @@
       "conditions": "부호 없는 정의를 사용한다. 빈 순열은 사이클 0개다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/comb.ez",
+        "api": "stirling_cycles",
+        "example": "examples/m14/counting.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "counting",
+      "status": "TESTED"
     },
     {
       "id": "binomial_sums",
@@ -596,7 +710,7 @@
         2
       ],
       "name": "방데르몽드·하키 스틱·이항 제곱합",
-      "module": "ez.math",
+      "module": "ez.comb",
       "dependencies": [
         "binomial"
       ],
@@ -610,9 +724,17 @@
       "conditions": "허용되는 선택 수와 합의 양 끝을 확인한다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/comb.ez",
+        "api": "vandermonde, hockey_stick, binomial_square_sum",
+        "example": "examples/m14/counting.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "counting",
+      "status": "TESTED"
     },
     {
       "id": "fibonacci",
@@ -621,7 +743,7 @@
         2
       ],
       "name": "피보나치 빠른 배가",
-      "module": "ez.math",
+      "module": "ez.comb",
       "dependencies": [
         "mod_field"
       ],
@@ -637,7 +759,13 @@
         11444
       ],
       "manual": "solutions/boj/11444/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/comb.ez",
+        "api": "fibonacci",
+        "example": "examples/m14/counting.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "runs": {
@@ -645,7 +773,9 @@
           "benchmarks/results/ps-gold_c-gcc.json",
           "benchmarks/results/ps-gold_c-clang.json"
         ]
-      }
+      },
+      "batch": "counting",
+      "status": "TESTED"
     },
     {
       "id": "fibonacci_identities",
@@ -674,7 +804,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "extended_gcd",
@@ -701,7 +832,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "mod_inverse",
@@ -729,7 +861,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "crt",
@@ -758,7 +891,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "floor_sum",
@@ -783,7 +917,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "linear_sieve",
@@ -808,7 +943,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "mobius",
@@ -842,7 +978,8 @@
           "benchmarks/results/ps-diamond_c-gcc.json",
           "benchmarks/results/ps-diamond_c-clang.json"
         ]
-      }
+      },
+      "status": "PARTIAL"
     },
     {
       "id": "coprime_pairs",
@@ -868,7 +1005,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "quotient_blocks",
@@ -891,7 +1029,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "dujiao",
@@ -918,7 +1057,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "miller_rabin",
@@ -940,7 +1080,9 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "reference_only": true,
+      "status": "NOT_STARTED"
     },
     {
       "id": "pollard_rho",
@@ -962,7 +1104,9 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "reference_only": true,
+      "status": "NOT_STARTED"
     },
     {
       "id": "totient_single",
@@ -994,7 +1138,8 @@
           "benchmarks/results/ps-gold_c-gcc.json",
           "benchmarks/results/ps-gold_c-clang.json"
         ]
-      }
+      },
+      "status": "PARTIAL"
     },
     {
       "id": "matrix_power",
@@ -1003,7 +1148,7 @@
         2
       ],
       "name": "정방행렬 거듭제곱",
-      "module": "ez.math",
+      "module": "ez.matrix",
       "dependencies": [
         "matrix"
       ],
@@ -1014,12 +1159,18 @@
         "넓은곱"
       ],
       "principle": "단위행렬에서 시작해 지수에 따라 같은 행렬의 제곱을 곱한다.",
-      "conditions": "지수 0, 곱의 순서, 차원, 항등원과 덧셈의 범위를 검사한다.",
+      "conditions": "법 m은 1 이상 2,000,000,000 이하다. 지수 0은 단위행렬을 m으로 나눈 값이다.",
       "boj": [
         10830
       ],
       "manual": "solutions/boj/10830/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/matrix.ez",
+        "api": "matrix_power",
+        "example": "examples/m14/optimal.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "runs": {
@@ -1027,7 +1178,9 @@
           "benchmarks/results/ps-gold_b-gcc.json",
           "benchmarks/results/ps-gold_b-clang.json"
         ]
-      }
+      },
+      "batch": "optimal",
+      "status": "TESTED"
     },
     {
       "id": "ntt",
@@ -1073,7 +1226,8 @@
           "benchmarks/results/ps-poly-gcc.json",
           "benchmarks/results/ps-poly-clang.json"
         ]
-      }
+      },
+      "status": "IMPLEMENTED"
     },
     {
       "id": "poly_ntt",
@@ -1119,7 +1273,8 @@
           "benchmarks/results/ps-all-gcc.json",
           "benchmarks/results/ps-all-clang.json"
         ]
-      }
+      },
+      "status": "IMPLEMENTED"
     },
     {
       "id": "poly_garner",
@@ -1145,7 +1300,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "fft",
@@ -1171,7 +1327,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "poly_fft",
@@ -1200,7 +1357,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "point_int",
@@ -1228,7 +1386,7 @@
         "api": "dot, cross, ccw",
         "partial": false,
         "source": "stdlib/geometry.ez",
-        "example": null
+        "example": "examples/m14/polygon.ez"
       },
       "verification": {
         "source": "tests/test_string_geometry.py",
@@ -1241,7 +1399,9 @@
           "benchmarks/results/ps-gold_c-gcc.json",
           "benchmarks/results/ps-gold_c-clang.json"
         ]
-      }
+      },
+      "batch": "polygon",
+      "status": "TESTED"
     },
     {
       "id": "segment_int",
@@ -1271,7 +1431,7 @@
         "api": "on_segment, segments_intersect",
         "partial": false,
         "source": "stdlib/geometry.ez",
-        "example": null
+        "example": "examples/m14/polygon.ez"
       },
       "verification": {
         "source": "tests/test_string_geometry.py",
@@ -1283,7 +1443,9 @@
           "benchmarks/results/ps-gold_c-gcc.json",
           "benchmarks/results/ps-gold_c-clang.json"
         ]
-      }
+      },
+      "batch": "polygon",
+      "status": "TESTED"
     },
     {
       "id": "line_int",
@@ -1292,7 +1454,7 @@
         3
       ],
       "name": "직선 교점의 유리 매개변수",
-      "module": "ez.geometry",
+      "module": "ez.polygon",
       "dependencies": [
         "point_int"
       ],
@@ -1304,12 +1466,18 @@
         "선택값"
       ],
       "principle": "외적 비를 양의 분모와 분자로 반환한다.",
-      "conditions": "평행·일치는 단일 교점이 없다. 두 선분에 속하는지는 각각 확인한다.",
+      "conditions": "평행·일치는 유일한 교점이 없다. 외적과 분모 부호 변경이 int에 들어야 한다.",
       "boj": [
         20149
       ],
       "manual": "solutions/boj/20149/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/polygon.ez",
+        "api": "line_parameter",
+        "example": "examples/m14/polygon.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "runs": {
@@ -1317,7 +1485,9 @@
           "benchmarks/results/ps-platinum_b-gcc.json",
           "benchmarks/results/ps-platinum_b-clang.json"
         ]
-      }
+      },
+      "batch": "polygon",
+      "status": "TESTED"
     },
     {
       "id": "angle_int",
@@ -1326,13 +1496,13 @@
         3
       ],
       "name": "정수 극각 정렬",
-      "module": "ez.geometry",
+      "module": "ez.polygon",
       "dependencies": [
         "point_int",
         "sort"
       ],
       "time": "n log n",
-      "space": "정렬 제외 1",
+      "space": "n",
       "requires": [
         "점",
         "넓은곱",
@@ -1342,9 +1512,17 @@
       "conditions": "같은 광선 위 점과 영벡터에도 비교 순서가 일관돼야 한다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/polygon.ez",
+        "api": "polar_order",
+        "example": "examples/m14/polygon.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "polygon",
+      "status": "TESTED"
     },
     {
       "id": "hull_int",
@@ -1395,7 +1573,9 @@
           "benchmarks/results/ps-all-gcc.json",
           "benchmarks/results/ps-all-clang.json"
         ]
-      }
+      },
+      "batch": "polygon",
+      "status": "VERIFIED"
     },
     {
       "id": "area_int",
@@ -1404,7 +1584,7 @@
         4
       ],
       "name": "정수 신발끈 넓이",
-      "module": "ez.geometry",
+      "module": "ez.polygon",
       "dependencies": [
         "point_int"
       ],
@@ -1420,7 +1600,13 @@
         2166
       ],
       "manual": "solutions/boj/2166/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/polygon.ez",
+        "api": "signed_area2",
+        "example": "examples/m14/polygon.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "runs": {
@@ -1428,7 +1614,9 @@
           "benchmarks/results/ps-gold_c-gcc.json",
           "benchmarks/results/ps-gold_c-clang.json"
         ]
-      }
+      },
+      "batch": "polygon",
+      "status": "TESTED"
     },
     {
       "id": "pick",
@@ -1437,7 +1625,7 @@
         4
       ],
       "name": "픽의 정리",
-      "module": "ez.geometry",
+      "module": "ez.polygon",
       "dependencies": [
         "area_int",
         "gcd"
@@ -1452,9 +1640,17 @@
       "conditions": "단순 격자 다각형에서 2I=2A−B+2를 쓴다. 구멍이 없어야 한다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/polygon.ez",
+        "api": "lattice_boundary, lattice_interior",
+        "example": "examples/m14/polygon.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "polygon",
+      "status": "TESTED"
     },
     {
       "id": "polygon_int",
@@ -1463,7 +1659,7 @@
         4
       ],
       "name": "정수 다각형 포함",
-      "module": "ez.geometry",
+      "module": "ez.polygon",
       "dependencies": [
         "segment_int"
       ],
@@ -1479,9 +1675,17 @@
         1688
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/polygon.ez",
+        "api": "polygon_location",
+        "example": "examples/m14/polygon.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "polygon",
+      "status": "TESTED"
     },
     {
       "id": "convex_contains",
@@ -1490,7 +1694,7 @@
         4
       ],
       "name": "볼록 다각형 포함",
-      "module": "ez.geometry",
+      "module": "ez.polygon",
       "dependencies": [
         "parametric_search",
         "point_int",
@@ -1508,9 +1712,17 @@
         20670
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/polygon.ez",
+        "api": "convex_location",
+        "example": "examples/m14/polygon.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "polygon",
+      "status": "TESTED"
     },
     {
       "id": "calipers",
@@ -1519,7 +1731,7 @@
         4
       ],
       "name": "회전하는 캘리퍼스·지름",
-      "module": "ez.geometry",
+      "module": "ez.polygon",
       "dependencies": [
         "hull_int"
       ],
@@ -1530,12 +1742,18 @@
         "넓은곱"
       ],
       "principle": "평행 지지선의 접점을 전진시키며 최대 제곱거리를 찾는다.",
-      "conditions": "빈 점 집합, 한 점, 일직선, 같은 넓이에서의 두 후보를 확인한다.",
+      "conditions": "반시계 엄격 볼록 껍질에서 평행 변의 양 끝을 검사한다. 공선은 두 끝점으로 압축한다. 거리 제곱과 외적이 int여야 한다.",
       "boj": [
         10254
       ],
       "manual": "solutions/boj/10254/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/polygon.ez",
+        "api": "diameter2",
+        "example": "examples/m14/polygon.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "runs": {
@@ -1543,7 +1761,9 @@
           "benchmarks/results/ps-platinum_b-gcc.json",
           "benchmarks/results/ps-platinum_b-clang.json"
         ]
-      }
+      },
+      "batch": "polygon",
+      "status": "TESTED"
     },
     {
       "id": "point_real",
@@ -1569,7 +1789,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "segment_real",
@@ -1597,7 +1818,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "line_real",
@@ -1625,7 +1847,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "angle_real",
@@ -1652,7 +1875,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "hull_real",
@@ -1681,7 +1905,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "area_real",
@@ -1709,7 +1934,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "polygon_cut",
@@ -1735,7 +1961,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "half_plane",
@@ -1764,7 +1991,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "min_circle",
@@ -1793,7 +2021,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "dsu",
@@ -1802,7 +2031,7 @@
         5
       ],
       "name": "DSU",
-      "module": "ez.ds",
+      "module": "ez.connect",
       "dependencies": [],
       "time": "구축 n, 연산 상각 α(n)",
       "space": "n",
@@ -1817,10 +2046,10 @@
       ],
       "manual": "solutions/boj/1717/manual.ez",
       "library": {
-        "kind": "intrinsic",
-        "source": "compiler/ps_runtime.hpp",
-        "api": "dsu[D] · unite, same, find, size",
-        "example": "examples/m4/dsu.ez",
+        "kind": "ez",
+        "source": "stdlib/connect.ez",
+        "api": "dsu_reset, dsu_merge, dsu_find, dsu_count",
+        "example": "examples/m14/ranges.ez",
         "partial": false
       },
       "verification": {
@@ -1837,7 +2066,16 @@
           "benchmarks/results/ps-gold_a-gcc.json",
           "benchmarks/results/ps-gold_a-clang.json"
         ]
-      }
+      },
+      "previous_api": {
+        "kind": "intrinsic",
+        "source": "compiler/ps_runtime.hpp",
+        "api": "dsu[D] · unite, same, find, size",
+        "example": "examples/m4/dsu.ez",
+        "partial": false
+      },
+      "batch": "ranges",
+      "status": "TESTED"
     },
     {
       "id": "rollback_dsu",
@@ -1846,7 +2084,7 @@
         5
       ],
       "name": "롤백 DSU",
-      "module": "ez.ds",
+      "module": "ez.connect",
       "dependencies": [
         "dsu",
         "stack"
@@ -1863,7 +2101,13 @@
         16911
       ],
       "manual": "solutions/boj/16911/library.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/connect.ez",
+        "api": "rollback_root, rollback_merge, rollback_to",
+        "example": "examples/m14/ranges.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "runs": {
@@ -1871,7 +2115,9 @@
           "benchmarks/results/ps-diamond_a-gcc.json",
           "benchmarks/results/ps-diamond_a-clang.json"
         ]
-      }
+      },
+      "batch": "ranges",
+      "status": "TESTED"
     },
     {
       "id": "sparse_table",
@@ -1880,7 +2126,7 @@
         5
       ],
       "name": "희소 테이블",
-      "module": "ez.ds",
+      "module": "ez.ranges",
       "dependencies": [],
       "time": "구축 n log n, 질의 1",
       "space": "n log n",
@@ -1895,9 +2141,17 @@
         10868
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/ranges.ez",
+        "api": "sparse_size, sparse_build, sparse_min",
+        "example": "examples/m14/ranges.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "ranges",
+      "status": "TESTED"
     },
     {
       "id": "fenwick",
@@ -1906,9 +2160,9 @@
         5
       ],
       "name": "Fenwick Tree",
-      "module": "ez.ds",
+      "module": "ez.ranges",
       "dependencies": [],
-      "time": "구축 n, 연산 log n",
+      "time": "영 초기화 n, 점 추가와 구간 합 log(n+1)",
       "space": "n",
       "requires": [
         "배열",
@@ -1922,10 +2176,10 @@
       ],
       "manual": "solutions/boj/16975/manual.ez",
       "library": {
-        "kind": "intrinsic",
-        "source": "compiler/ps_runtime.hpp",
-        "api": "fenwick[D] · add, prefix, query",
-        "example": "solutions/boj/16975/library.ez",
+        "kind": "ez",
+        "source": "stdlib/ranges.ez",
+        "api": "frequency_add, frequency_prefix, frequency_sum",
+        "example": "examples/m14/ranges.ez",
         "partial": false
       },
       "verification": {
@@ -1946,7 +2200,16 @@
           "benchmarks/results/ps-interval-test-gcc.json",
           "benchmarks/results/ps-interval-test-clang.json"
         ]
-      }
+      },
+      "previous_api": {
+        "kind": "intrinsic",
+        "source": "compiler/ps_runtime.hpp",
+        "api": "fenwick[D] · add, prefix, query",
+        "example": "solutions/boj/16975/library.ez",
+        "partial": false
+      },
+      "batch": "ranges",
+      "status": "TESTED"
     },
     {
       "id": "fenwick_kth",
@@ -1955,7 +2218,7 @@
         5
       ],
       "name": "Fenwick 누적 순위 탐색",
-      "module": "ez.ds",
+      "module": "ez.ranges",
       "dependencies": [
         "fenwick"
       ],
@@ -1971,9 +2234,17 @@
         2243
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/ranges.ez",
+        "api": "frequency_select",
+        "example": "examples/m14/ranges.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "ranges",
+      "status": "TESTED"
     },
     {
       "id": "fenwick_2d",
@@ -2002,7 +2273,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "segment_tree",
@@ -2011,7 +2283,7 @@
         6
       ],
       "name": "반복형 세그먼트 트리",
-      "module": "ez.ds",
+      "module": "ez.ranges",
       "dependencies": [],
       "time": "구축 n, 연산 log n",
       "space": "n",
@@ -2019,18 +2291,18 @@
         "배열",
         "결합함수"
       ],
-      "principle": "점 대입 뒤 조상을 갱신하고 왼쪽과 오른쪽 누계를 순서대로 결합한다.",
-      "conditions": "결합법칙과 양쪽 항등원이 필요하다. 교환법칙은 요구하지 않는다. 빈 질의는 항등원이다.",
+      "principle": "점 대입 뒤 조상의 합을 갱신하고 구간의 좌우 경계에서 선택한 노드들의 합을 구한다.",
+      "conditions": "순수 모듈은 덧셈, 항등원 0을 쓴다. 사용자 결합 규칙은 내장 세그먼트 트리에서 지정한다.",
       "boj": [
         2042,
         10868
       ],
       "manual": "solutions/boj/2042/manual.ez",
       "library": {
-        "kind": "intrinsic",
-        "source": "compiler/ps_runtime.hpp",
-        "api": "segtree[D] · set, query, using merge",
-        "example": "solutions/boj/2042/library.ez",
+        "kind": "ez",
+        "source": "stdlib/ranges.ez",
+        "api": "sum_build, sum_set, sum_query · 덧셈",
+        "example": "examples/m14/ranges.ez",
         "partial": false
       },
       "verification": {
@@ -2051,7 +2323,16 @@
           "benchmarks/results/ps-interval-test-gcc.json",
           "benchmarks/results/ps-interval-test-clang.json"
         ]
-      }
+      },
+      "previous_api": {
+        "kind": "intrinsic",
+        "source": "compiler/ps_runtime.hpp",
+        "api": "segtree[D] · set, query, using merge",
+        "example": "solutions/boj/2042/library.ez",
+        "partial": false
+      },
+      "batch": "ranges",
+      "status": "TESTED"
     },
     {
       "id": "lazy_segment_tree",
@@ -2100,7 +2381,9 @@
           "benchmarks/results/ps-interval-test-gcc.json",
           "benchmarks/results/ps-interval-test-clang.json"
         ]
-      }
+      },
+      "batch": "ranges",
+      "status": "TESTED"
     },
     {
       "id": "merge_sort_tree",
@@ -2109,7 +2392,7 @@
         6
       ],
       "name": "머지 소트 트리",
-      "module": "ez.ds",
+      "module": "ez.ranges",
       "dependencies": [
         "segment_tree",
         "lower_bound"
@@ -2126,9 +2409,17 @@
         13537
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/ranges.ez",
+        "api": "merge_index_size, merge_index_build, merge_count_less",
+        "example": "examples/m14/ranges.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "ranges",
+      "status": "TESTED"
     },
     {
       "id": "segment_beats",
@@ -2163,7 +2454,8 @@
           "benchmarks/results/ps-diamond_c-gcc.json",
           "benchmarks/results/ps-diamond_c-clang.json"
         ]
-      }
+      },
+      "status": "PARTIAL"
     },
     {
       "id": "persistent_segment_tree",
@@ -2200,7 +2492,8 @@
           "benchmarks/results/ps-diamond_a-gcc.json",
           "benchmarks/results/ps-diamond_a-clang.json"
         ]
-      }
+      },
+      "status": "PARTIAL"
     },
     {
       "id": "li_chao",
@@ -2209,25 +2502,33 @@
         7
       ],
       "name": "리차오 트리",
-      "module": "ez.ds",
+      "module": "ez.optimization",
       "dependencies": [
         "segment_tree"
       ],
-      "time": "직선 삽입·질의 log U",
-      "space": "q",
+      "time": "구축 U, 삽입·질의 log(U+1)",
+      "space": "U",
       "requires": [
         "노드풀",
         "넓은곱"
       ],
       "principle": "중점에서 작은 직선을 남기고 역전 가능한 쪽만 분기해 최솟값을 구한다.",
-      "conditions": "고정 정수 정의역이다. 빈 집합과 평행선을 처리하고 기울기 곱의 범위를 검사한다.",
+      "conditions": "0 이상 U 미만 정수 좌표를 모두 저장할 수 있어야 한다. 한 개 이상 삽입하고 질의하며 직선 평가가 int에 들어야 한다.",
       "boj": [
         12795
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/optimization.ez",
+        "api": "lichao_space, lichao_add, lichao_min",
+        "example": "examples/m14/optimal.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "optimal",
+      "status": "TESTED"
     },
     {
       "id": "splay",
@@ -2252,7 +2553,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "treap",
@@ -2278,7 +2580,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "link_cut",
@@ -2306,7 +2609,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "xor_trie",
@@ -2338,7 +2642,8 @@
           "benchmarks/results/ps-platinum_c-gcc.json",
           "benchmarks/results/ps-platinum_c-clang.json"
         ]
-      }
+      },
+      "status": "PARTIAL"
     },
     {
       "id": "mo",
@@ -2373,7 +2678,8 @@
           "benchmarks/results/ps-platinum_c-gcc.json",
           "benchmarks/results/ps-platinum_c-clang.json"
         ]
-      }
+      },
+      "status": "PARTIAL"
     },
     {
       "id": "sqrt_decomposition",
@@ -2382,7 +2688,7 @@
         9
       ],
       "name": "제곱근 분할",
-      "module": "ez.ds",
+      "module": "ez.ranges",
       "dependencies": [],
       "time": "질의 B+n/B",
       "space": "n",
@@ -2396,9 +2702,17 @@
         14504
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/ranges.ez",
+        "api": "blocks_build, blocks_sum, blocks_set",
+        "example": "examples/m14/ranges.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "ranges",
+      "status": "TESTED"
     },
     {
       "id": "offline_connectivity",
@@ -2407,13 +2721,13 @@
         9
       ],
       "name": "오프라인 동적 연결성",
-      "module": "ez.ds",
+      "module": "ez.connect",
       "dependencies": [
         "rollback_dsu",
         "segment_tree"
       ],
-      "time": "T+m log T log n",
-      "space": "n+T+m log T",
+      "time": "n+T+(m log(T+1)+T) log(n+1)",
+      "space": "n+T+m log(T+1)",
       "requires": [
         "중첩배열",
         "재귀"
@@ -2424,7 +2738,13 @@
         16911
       ],
       "manual": "solutions/boj/16911/library.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/connect.ez",
+        "api": "offline_connected",
+        "example": "examples/m14/ranges.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "runs": {
@@ -2432,7 +2752,9 @@
           "benchmarks/results/ps-diamond_a-gcc.json",
           "benchmarks/results/ps-diamond_a-clang.json"
         ]
-      }
+      },
+      "batch": "ranges",
+      "status": "TESTED"
     },
     {
       "id": "cdq",
@@ -2460,7 +2782,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "csr",
@@ -2470,7 +2793,7 @@
         10
       ],
       "name": "압축 인접 배열 CSR",
-      "module": "ez.graph",
+      "module": "ez.paths",
       "dependencies": [],
       "time": "구축 n+m, 열거 차수",
       "space": "n+m",
@@ -2486,7 +2809,13 @@
         2188
       ],
       "manual": "solutions/boj/2188/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/paths.ez",
+        "api": "csr_build",
+        "example": "examples/m14/graph.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "variant": "한쪽 정점별 구간 시작점과 연속된 목적지 배열을 만든다. 문제의 차수 상한을 이용해 목적지 공간을 미리 잡는다.",
@@ -2495,7 +2824,9 @@
           "benchmarks/results/ps-platinum_a-gcc.json",
           "benchmarks/results/ps-platinum_a-clang.json"
         ]
-      }
+      },
+      "batch": "graph",
+      "status": "TESTED"
     },
     {
       "id": "bfs",
@@ -2527,7 +2858,7 @@
         "api": "bfs(g, start, dist) · 도달 불가 −1",
         "partial": false,
         "source": "stdlib/graph.ez",
-        "example": null
+        "example": "examples/m14/graph.ez"
       },
       "verification": {
         "source": "tests/test_graph_library.py",
@@ -2540,7 +2871,9 @@
           "benchmarks/results/ps-silver-gcc.json",
           "benchmarks/results/ps-silver-clang.json"
         ]
-      }
+      },
+      "batch": "graph",
+      "status": "TESTED"
     },
     {
       "id": "bfs01",
@@ -2549,7 +2882,7 @@
         10
       ],
       "name": "0-1 BFS",
-      "module": "ez.graph",
+      "module": "ez.paths",
       "dependencies": [
         "csr",
         "deque"
@@ -2566,9 +2899,17 @@
         13549
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/paths.ez",
+        "api": "bfs01",
+        "example": "examples/m14/graph.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "graph",
+      "status": "TESTED"
     },
     {
       "id": "dijkstra",
@@ -2618,7 +2959,9 @@
           "benchmarks/results/ps-all-gcc.json",
           "benchmarks/results/ps-all-clang.json"
         ]
-      }
+      },
+      "batch": "graph",
+      "status": "VERIFIED"
     },
     {
       "id": "bellman_ford",
@@ -2627,7 +2970,7 @@
         10
       ],
       "name": "벨만–포드",
-      "module": "ez.graph",
+      "module": "ez.paths",
       "dependencies": [
         "csr"
       ],
@@ -2643,7 +2986,13 @@
         11657
       ],
       "manual": "solutions/boj/11657/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/paths.ez",
+        "api": "bellman_ford",
+        "example": "examples/m14/graph.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "variant": "1번 정점에서 출발해 도달 가능한 간선만 완화한다. 마지막 회차의 변화로 도달 가능한 음수 순환을 판정한다.",
@@ -2652,7 +3001,9 @@
           "benchmarks/results/ps-gold_c-gcc.json",
           "benchmarks/results/ps-gold_c-clang.json"
         ]
-      }
+      },
+      "batch": "graph",
+      "status": "TESTED"
     },
     {
       "id": "floyd_warshall",
@@ -2661,7 +3012,7 @@
         10
       ],
       "name": "플로이드–워셜",
-      "module": "ez.graph",
+      "module": "ez.paths",
       "dependencies": [],
       "time": "n³",
       "space": "n²",
@@ -2675,7 +3026,13 @@
         11404
       ],
       "manual": "solutions/boj/11404/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/paths.ez",
+        "api": "floyd_warshall",
+        "example": "examples/m14/graph.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "variant": "양수 요금의 평행 간선을 최솟값으로 합쳐 도시 쌍별 최저 비용을 구한다. 결측 거리의 표식 두 개도 더할 수 있다.",
@@ -2684,7 +3041,9 @@
           "benchmarks/results/ps-gold_c-gcc.json",
           "benchmarks/results/ps-gold_c-clang.json"
         ]
-      }
+      },
+      "batch": "graph",
+      "status": "TESTED"
     },
     {
       "id": "topological_sort",
@@ -2693,7 +3052,7 @@
         10
       ],
       "name": "칸 위상 정렬",
-      "module": "ez.graph",
+      "module": "ez.paths",
       "dependencies": [
         "csr",
         "queue"
@@ -2705,12 +3064,18 @@
         "간선ID"
       ],
       "principle": "남은 진입차수가 0인 정점을 꺼내 순서를 얻는다.",
-      "conditions": "방향 그래프에서 출력 길이가 정점 수보다 작으면 순환이다. 빈 그래프와 구분한다.",
+      "conditions": "정점 1..n인 ez.graph를 받는다. 출력한 정점 수가 n보다 작으면 순환이다. 간선이 없는 그래프를 허용한다.",
       "boj": [
         2252
       ],
       "manual": "solutions/boj/2252/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/paths.ez",
+        "api": "topological_sort",
+        "example": "examples/m14/graph.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "runs": {
@@ -2718,7 +3083,9 @@
           "benchmarks/results/ps-gold_b-gcc.json",
           "benchmarks/results/ps-gold_b-clang.json"
         ]
-      }
+      },
+      "batch": "graph",
+      "status": "TESTED"
     },
     {
       "id": "kruskal",
@@ -2727,7 +3094,7 @@
         10
       ],
       "name": "크루스칼",
-      "module": "ez.graph",
+      "module": "ez.paths",
       "dependencies": [
         "dsu",
         "sort"
@@ -2744,7 +3111,13 @@
         1197
       ],
       "manual": "solutions/boj/1197/library.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/paths.ez",
+        "api": "kruskal_forest",
+        "example": "examples/m14/graph.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "variant": "가중치와 간선 번호를 정수로 묶어 정렬한다. 경로 단축과 크기 병합으로 신장 트리 비용을 구한다.",
@@ -2753,7 +3126,9 @@
           "benchmarks/results/ps-gold_a-gcc.json",
           "benchmarks/results/ps-gold_a-clang.json"
         ]
-      }
+      },
+      "batch": "graph",
+      "status": "TESTED"
     },
     {
       "id": "prim",
@@ -2762,7 +3137,7 @@
         10
       ],
       "name": "프림",
-      "module": "ez.graph",
+      "module": "ez.paths",
       "dependencies": [
         "csr",
         "priority_queue"
@@ -2779,9 +3154,17 @@
         1197
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/paths.ez",
+        "api": "prim_forest",
+        "example": "examples/m14/graph.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "graph",
+      "status": "TESTED"
     },
     {
       "id": "scc",
@@ -2791,7 +3174,7 @@
         11
       ],
       "name": "타잔 강연결 성분",
-      "module": "ez.graph",
+      "module": "ez.components",
       "dependencies": [
         "csr",
         "stack"
@@ -2803,18 +3186,26 @@
         "간선ID"
       ],
       "principle": "반복형 DFS에서 방문 순서와 아직 닫히지 않은 정점의 도달 번호로 성분을 만든다.",
-      "conditions": "완료된 성분으로 향한 간선은 무시한다. 성분 번호 방향은 구현 의존적이다.",
+      "conditions": "완료된 성분으로 향한 간선은 제외한다. 간선의 양 끝점이 다른 성분이면 출발 성분 번호가 더 크다.",
       "boj": [
         2150
       ],
       "manual": "examples/manual/tarjan.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/components.ez",
+        "api": "strong_components",
+        "example": "examples/m14/graph.ez",
+        "partial": false
+      },
       "verification": {
         "source": "tests/boj/platinum_a.py",
         "result": "2150 형식 · GCC 및 Clang 각 67건"
       },
       "benchmark": null,
-      "variant": "발견 시각과 열린 정점으로의 최소 번호를 관리한다. 각 성분의 정점과 성분 목록을 오름차순으로 출력한다."
+      "variant": "두 차례 DFS로 원래 그래프와 전치 그래프를 훑고 성분을 정렬해 출력한다. 이 직접 풀이는 코사라주이며, 타잔은 ez.components에 있다.",
+      "batch": "graph",
+      "status": "TESTED"
     },
     {
       "id": "two_sat",
@@ -2823,7 +3214,7 @@
         11
       ],
       "name": "2-SAT",
-      "module": "ez.graph",
+      "module": "ez.components",
       "dependencies": [
         "scc"
       ],
@@ -2839,7 +3230,13 @@
         11281
       ],
       "manual": "solutions/boj/11281/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/components.ez",
+        "api": "two_sat",
+        "example": "examples/m14/graph.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "variant": "함의 그래프에서 강연결 성분을 코사라주로 구한다. 성분 순서로 만족하는 변수 배정 한 개를 복원한다.",
@@ -2848,7 +3245,9 @@
           "benchmarks/results/ps-platinum_a-gcc.json",
           "benchmarks/results/ps-platinum_a-clang.json"
         ]
-      }
+      },
+      "batch": "graph",
+      "status": "TESTED"
     },
     {
       "id": "articulation",
@@ -2857,7 +3256,7 @@
         11
       ],
       "name": "단절점",
-      "module": "ez.graph",
+      "module": "ez.components",
       "dependencies": [
         "csr",
         "dfs"
@@ -2874,7 +3273,13 @@
         11266
       ],
       "manual": "solutions/boj/11266/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/components.ez",
+        "api": "biconnected · cut",
+        "example": "examples/m14/graph.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "runs": {
@@ -2882,7 +3287,9 @@
           "benchmarks/results/ps-platinum_a-gcc.json",
           "benchmarks/results/ps-platinum_a-clang.json"
         ]
-      }
+      },
+      "batch": "graph",
+      "status": "TESTED"
     },
     {
       "id": "bridge",
@@ -2891,7 +3298,7 @@
         11
       ],
       "name": "단절선",
-      "module": "ez.graph",
+      "module": "ez.components",
       "dependencies": [
         "csr",
         "dfs"
@@ -2908,7 +3315,13 @@
         11400
       ],
       "manual": "solutions/boj/11400/library.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/components.ez",
+        "api": "biconnected · bridge",
+        "example": "examples/m14/graph.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "runs": {
@@ -2916,7 +3329,9 @@
           "benchmarks/results/ps-platinum_a-gcc.json",
           "benchmarks/results/ps-platinum_a-clang.json"
         ]
-      }
+      },
+      "batch": "graph",
+      "status": "TESTED"
     },
     {
       "id": "bcc",
@@ -2925,7 +3340,7 @@
         11
       ],
       "name": "정점 이중연결 성분",
-      "module": "ez.graph",
+      "module": "ez.components",
       "dependencies": [
         "articulation",
         "stack"
@@ -2940,9 +3355,17 @@
       "conditions": "평행 간선과 단절선 블록, 고립점 및 자기 루프의 출력 규약을 명시한다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/components.ez",
+        "api": "biconnected · block",
+        "example": "examples/m14/graph.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "graph",
+      "status": "TESTED"
     },
     {
       "id": "bipartite_matching",
@@ -2951,12 +3374,12 @@
         11
       ],
       "name": "이분 그래프 증강 경로 매칭",
-      "module": "ez.flow",
+      "module": "ez.matching",
       "dependencies": [
         "csr",
         "dfs"
       ],
-      "time": "L(m+R)",
+      "time": "L+R+L(m+R)",
       "space": "L+R",
       "requires": [
         "배열",
@@ -2968,7 +3391,13 @@
         2188
       ],
       "manual": "solutions/boj/2188/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/matching.ez",
+        "api": "bipartite_match",
+        "example": "examples/m14/matching.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "runs": {
@@ -2976,7 +3405,9 @@
           "benchmarks/results/ps-platinum_a-gcc.json",
           "benchmarks/results/ps-platinum_a-clang.json"
         ]
-      }
+      },
+      "batch": "matching",
+      "status": "TESTED"
     },
     {
       "id": "konig",
@@ -2985,7 +3416,7 @@
         11
       ],
       "name": "쾨니그 정리와 최소 정점 덮개",
-      "module": "ez.flow",
+      "module": "ez.matching",
       "dependencies": [
         "bipartite_matching"
       ],
@@ -3001,9 +3432,17 @@
         2051
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/matching.ez",
+        "api": "minimum_cover",
+        "example": "examples/m14/matching.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "matching",
+      "status": "TESTED"
     },
     {
       "id": "matching_duals",
@@ -3012,7 +3451,7 @@
         11
       ],
       "name": "최대 독립 집합·최소 간선 덮개",
-      "module": "ez.flow",
+      "module": "ez.matching",
       "dependencies": [
         "konig"
       ],
@@ -3026,9 +3465,17 @@
       "conditions": "이분 그래프다. 최소 간선 덮개는 고립점이 없을 때만 존재한다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/matching.ez",
+        "api": "minimum_cover 의 여집합, minimum_edge_cover",
+        "example": "examples/m14/matching.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "matching",
+      "status": "TESTED"
     },
     {
       "id": "dag_path_cover",
@@ -3037,7 +3484,7 @@
         11
       ],
       "name": "DAG 최소 경로 덮개·딜워스 정리",
-      "module": "ez.flow",
+      "module": "ez.matching",
       "dependencies": [
         "bipartite_matching",
         "topological_sort"
@@ -3052,9 +3499,17 @@
       "conditions": "서로소 경로와 도달 관계를 쓰는 사슬 덮개를 구분한다. 추이 폐쇄 비용은 별도다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/matching.ez",
+        "api": "dag_path_cover",
+        "example": "examples/m14/matching.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "matching",
+      "status": "TESTED"
     },
     {
       "id": "hall",
@@ -3063,7 +3518,7 @@
         11
       ],
       "name": "홀의 정리",
-      "module": "ez.flow",
+      "module": "ez.matching",
       "dependencies": [
         "bipartite_matching"
       ],
@@ -3077,9 +3532,17 @@
       "conditions": "전체 이웃 수만 비교하면 부족하다. 왼쪽 포화와 양쪽 완전 매칭을 구분한다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/matching.ez",
+        "api": "hall_test",
+        "example": "examples/m14/matching.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "matching",
+      "status": "TESTED"
     },
     {
       "id": "edmonds_karp",
@@ -3088,7 +3551,7 @@
         11
       ],
       "name": "에드몬드–카프 최대 유량",
-      "module": "ez.flow",
+      "module": "ez.networks",
       "dependencies": [
         "queue"
       ],
@@ -3104,7 +3567,13 @@
         6086
       ],
       "manual": "solutions/boj/6086/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/networks.ez",
+        "api": "edmonds_karp",
+        "example": "examples/m14/networks.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "runs": {
@@ -3112,7 +3581,9 @@
           "benchmarks/results/ps-gold_b-gcc.json",
           "benchmarks/results/ps-gold_b-clang.json"
         ]
-      }
+      },
+      "batch": "networks",
+      "status": "TESTED"
     },
     {
       "id": "dinic",
@@ -3162,7 +3633,9 @@
           "benchmarks/results/ps-all-gcc.json",
           "benchmarks/results/ps-all-clang.json"
         ]
-      }
+      },
+      "batch": "networks",
+      "status": "VERIFIED"
     },
     {
       "id": "minimum_cut",
@@ -3171,7 +3644,7 @@
         12
       ],
       "name": "최소 컷 복원",
-      "module": "ez.flow",
+      "module": "ez.networks",
       "dependencies": [
         "dinic"
       ],
@@ -3187,9 +3660,17 @@
         13161
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/networks.ez",
+        "api": "minimum_cut",
+        "example": "examples/m14/networks.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "networks",
+      "status": "TESTED"
     },
     {
       "id": "mcmf",
@@ -3198,25 +3679,33 @@
         12
       ],
       "name": "최소 비용 최대 유량",
-      "module": "ez.flow",
+      "module": "ez.networks",
       "dependencies": [
         "queue"
       ],
-      "time": "정수 유량 F에 대해 O((F+1)n(n+m))",
+      "time": "(F+1)n(n+m), F는 정수 유량",
       "space": "n+m",
       "requires": [
         "배열",
         "가변인자"
       ],
-      "principle": "잔여 그래프 최단 비용 경로를 큐 기반 완화로 찾아 병목까지 흘린다.",
+      "principle": "잔여 그래프의 최저 비용 경로를 벨만–포드로 구하고 병목까지 흘린다.",
       "conditions": "음수 비용 순환이 없어야 한다. 역비용의 부호, 비용×유량과 덧셈을 검사한다.",
       "boj": [
         11405
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/networks.ez",
+        "api": "mincost_maxflow",
+        "example": "examples/m14/networks.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "networks",
+      "status": "TESTED"
     },
     {
       "id": "cut_model",
@@ -3225,7 +3714,7 @@
         12
       ],
       "name": "이진 선택 비용의 컷 모델링",
-      "module": "ez.flow",
+      "module": "ez.networks",
       "dependencies": [
         "minimum_cut"
       ],
@@ -3241,9 +3730,17 @@
         13161
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/networks.ez",
+        "api": "binary_cut",
+        "example": "examples/m14/networks.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "networks",
+      "status": "TESTED"
     },
     {
       "id": "max_closure",
@@ -3252,7 +3749,7 @@
         12
       ],
       "name": "최대 가중 폐포",
-      "module": "ez.flow",
+      "module": "ez.networks",
       "dependencies": [
         "minimum_cut"
       ],
@@ -3266,9 +3763,17 @@
       "conditions": "강제 선택의 용량은 유한한 손실 합보다 커야 한다. 모순과 넘침을 검출한다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/networks.ez",
+        "api": "maximum_closure",
+        "example": "examples/m14/networks.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "networks",
+      "status": "TESTED"
     },
     {
       "id": "lower_flow",
@@ -3277,7 +3782,7 @@
         12
       ],
       "name": "하한 유량·순환·최소 및 최대 유량",
-      "module": "ez.flow",
+      "module": "ez.networks",
       "dependencies": [
         "dinic"
       ],
@@ -3291,9 +3796,17 @@
       "conditions": "0≤하한≤상한이다. 수지를 전부 채워야 하며 보조 역간선도 제거한다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/networks.ez",
+        "api": "bounded_flow",
+        "example": "examples/m14/networks.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "networks",
+      "status": "TESTED"
     },
     {
       "id": "tree_bfs",
@@ -3302,7 +3815,7 @@
         12
       ],
       "name": "루트 트리 BFS와 부모·깊이·부분 크기",
-      "module": "ez.tree",
+      "module": "ez.rooted",
       "dependencies": [
         "csr",
         "queue"
@@ -3320,7 +3833,13 @@
         15681
       ],
       "manual": "solutions/boj/15681/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/rooted.ez",
+        "api": "tree_bfs",
+        "example": "examples/m14/trees.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "variant": "BFS로 부모와 방문 순서를 정하고 부분 트리 크기를 구한다. 깊이 표는 만들지 않는다.",
@@ -3329,7 +3848,9 @@
           "benchmarks/results/ps-gold_c-gcc.json",
           "benchmarks/results/ps-gold_c-clang.json"
         ]
-      }
+      },
+      "batch": "trees",
+      "status": "TESTED"
     },
     {
       "id": "tree_dfs",
@@ -3338,7 +3859,7 @@
         12
       ],
       "name": "트리 DFS 전위 순회",
-      "module": "ez.tree",
+      "module": "ez.rooted",
       "dependencies": [
         "csr",
         "stack"
@@ -3356,7 +3877,13 @@
         11725
       ],
       "manual": "solutions/boj/11725/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/rooted.ez",
+        "api": "tree_dfs",
+        "example": "examples/m14/trees.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "variant": "부모를 제외하고 명시적 스택으로 순회해 각 정점의 부모를 출력한다.",
@@ -3365,7 +3892,9 @@
           "benchmarks/results/ps-silver-gcc.json",
           "benchmarks/results/ps-silver-clang.json"
         ]
-      }
+      },
+      "batch": "trees",
+      "status": "TESTED"
     },
     {
       "id": "tree_dp",
@@ -3374,7 +3903,7 @@
         12
       ],
       "name": "트리 DP",
-      "module": "ez.tree",
+      "module": "ez.rooted",
       "dependencies": [
         "tree_bfs"
       ],
@@ -3384,14 +3913,20 @@
         "배열",
         "간선ID"
       ],
-      "principle": "자식부터 정해지는 값을 방문 역순으로 부모에 합친다.",
-      "conditions": "루트 초기화, 잎의 기본값, 자식 병합의 실제 비용을 명시한다.",
+      "principle": "처음 루트의 거리 합에서 자식 쪽으로 내려갈 때 그 자식의 부분 트리 크기만큼 빼고 나머지 정점 수만큼 더한다.",
+      "conditions": "무향 트리에서 모든 간선의 길이를 1로 센다. 최대 독립 집합의 직접 풀이와 별개의 점화식이다.",
       "boj": [
         1949,
         2533
       ],
       "manual": "solutions/boj/1949/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/rooted.ez",
+        "api": "distance_sums · 거리 합 재지정",
+        "example": "examples/m14/trees.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "variant": "양수 가중치 트리의 독립 집합 최대 합을 구한다. 부모의 선택 여부에 따라 자식의 두 상태를 병합한다.",
@@ -3400,7 +3935,9 @@
           "benchmarks/results/ps-gold_a-gcc.json",
           "benchmarks/results/ps-gold_a-clang.json"
         ]
-      }
+      },
+      "batch": "trees",
+      "status": "TESTED"
     },
     {
       "id": "small_to_large",
@@ -3426,7 +3963,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "lca",
@@ -3473,7 +4011,9 @@
           "benchmarks/results/ps-all-gcc.json",
           "benchmarks/results/ps-all-clang.json"
         ]
-      }
+      },
+      "batch": "trees",
+      "status": "VERIFIED"
     },
     {
       "id": "euler_tree",
@@ -3482,7 +4022,7 @@
         12
       ],
       "name": "오일러 순회로 부분 트리 평탄화",
-      "module": "ez.tree",
+      "module": "ez.rooted",
       "dependencies": [
         "tree_dfs"
       ],
@@ -3499,7 +4039,13 @@
         17429
       ],
       "manual": "solutions/boj/17429/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/rooted.ez",
+        "api": "tree_dfs · enter, leave",
+        "example": "examples/m14/trees.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "runs": {
@@ -3507,7 +4053,9 @@
           "benchmarks/results/ps-diamond_a-gcc.json",
           "benchmarks/results/ps-diamond_a-clang.json"
         ]
-      }
+      },
+      "batch": "trees",
+      "status": "TESTED"
     },
     {
       "id": "hld",
@@ -3517,24 +4065,30 @@
         13
       ],
       "name": "무거운 경로 분할 HLD",
-      "module": "ez.tree",
+      "module": "ez.rooted",
       "dependencies": [
         "tree_bfs",
         "segment_tree"
       ],
-      "time": "구축 n, 경로 분해 log n, 구간 질의 합계 log² n",
+      "time": "구축 n, 공통 조상 질의 log n",
       "space": "n",
       "requires": [
         "배열",
         "간선ID"
       ],
-      "principle": "큰 자식을 같은 사슬에 넣고 경로를 여러 구간으로 분해한다. 간선은 깊은 정점에 둔다.",
-      "conditions": "간선 질의에서는 최소 공통 조상을 제외한다. 비가환 연산은 경로 방향을 보존한다.",
+      "principle": "무거운 자식과 같은 사슬에 정점을 배치한다. 루트 경로에서 가벼운 간선은 로그 개 이하이다.",
+      "conditions": "가장 큰 자식의 위치를 연속 배치한다. 부모와 사슬 머리로 LCA를 찾는다. 구간 자료구조는 호출자가 결합한다.",
       "boj": [
         13510
       ],
       "manual": "solutions/boj/13510/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/rooted.ez",
+        "api": "heavy_light, chain_lca",
+        "example": "examples/m14/trees.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "variant": "간선 값을 더 깊은 정점에 붙여 갱신한다. 경로 최댓값을 찾을 때 공통 조상의 자리는 뺀다.",
@@ -3543,7 +4097,9 @@
           "benchmarks/results/ps-platinum_a-gcc.json",
           "benchmarks/results/ps-platinum_a-clang.json"
         ]
-      }
+      },
+      "batch": "trees",
+      "status": "TESTED"
     },
     {
       "id": "centroid",
@@ -3577,7 +4133,8 @@
           "benchmarks/results/ps-diamond_a-gcc.json",
           "benchmarks/results/ps-diamond_a-clang.json"
         ]
-      }
+      },
+      "status": "PARTIAL"
     },
     {
       "id": "tree_center",
@@ -3586,7 +4143,7 @@
         13
       ],
       "name": "트리 중심",
-      "module": "ez.tree",
+      "module": "ez.rooted",
       "dependencies": [
         "csr"
       ],
@@ -3600,9 +4157,17 @@
       "conditions": "무가중치 트리다. 센트로이드와 일반적으로 다르다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/rooted.ez",
+        "api": "tree_centers",
+        "example": "examples/m14/trees.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "trees",
+      "status": "TESTED"
     },
     {
       "id": "tree_isomorphism",
@@ -3629,7 +4194,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "prufer",
@@ -3638,23 +4204,31 @@
         13
       ],
       "name": "케일리 공식과 프뤼퍼 수열",
-      "module": "ez.tree",
+      "module": "ez.rooted",
       "dependencies": [
         "priority_queue"
       ],
-      "time": "힙으로 부호화 n log n",
+      "time": "부호화·복호화 n log n",
       "space": "n",
       "requires": [
         "배열",
         "간선ID"
       ],
       "principle": "라벨 트리를 n−2개 이웃 번호로 바꾸고 출현 수로 차수를 구한다. 전체 수는 n^(n−2)이다.",
-      "conditions": "n≥2다. 루트 지정까지 세면 n을 곱한다. 차수별 개수는 다항계수다.",
+      "conditions": "정점이 둘 이상이다. 항상 가장 작은 잎을 꺼내며 정점이 둘이면 수열이 빈다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/rooted.ez",
+        "api": "prufer_encode, prufer_decode",
+        "example": "examples/m14/trees.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "trees",
+      "status": "TESTED"
     },
     {
       "id": "forest_counts",
@@ -3677,7 +4251,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "matrix_tree",
@@ -3702,7 +4277,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "divide_dp",
@@ -3711,7 +4287,7 @@
         13
       ],
       "name": "분할 정복 DP 최적화",
-      "module": "ez.dp",
+      "module": "ez.optimization",
       "dependencies": [],
       "time": "행당 n log n",
       "space": "n",
@@ -3721,14 +4297,22 @@
         "배열"
       ],
       "principle": "가운데 상태의 최적 분할점을 구하고 자식의 후보 범위를 제한한다.",
-      "conditions": "최적 인덱스가 단조이고 비용 계산이 상수 시간이어야 한다. 동률의 선택을 고정한다.",
+      "conditions": "음이 아닌 가중치를 비지 않은 k개 구간으로 나눈다. 각 구간 합의 제곱을 더한 값을 최소화한다.",
       "boj": [
         13261
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/optimization.ez",
+        "api": "partition_squares · 구간 합 제곱",
+        "example": "examples/m14/optimal.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "optimal",
+      "status": "TESTED"
     },
     {
       "id": "bitmask_dp",
@@ -3737,21 +4321,27 @@
         13
       ],
       "name": "비트마스크 DP·부분마스크 순회",
-      "module": "ez.dp",
+      "module": "ez.games",
       "dependencies": [],
-      "time": "끝점 전이 n²2ⁿ, 모든 부분마스크 쌍 3ⁿ",
+      "time": "n²2ⁿ",
       "space": "n2ⁿ",
       "requires": [
         "배열",
         "비트"
       ],
       "principle": "선택 집합과 마지막 원소로 상태를 만들거나 포함된 집합들을 열거한다.",
-      "conditions": "빈 부분집합을 포함할지 명시한다. 시프트 폭과 상태 수의 곱을 검사한다.",
+      "conditions": "정점 0에서 출발하고 되돌아오는 음이 아닌 완전 방향 그래프를 다룬다. 부분마스크 열거는 ez.bit에 있다.",
       "boj": [
         2098
       ],
       "manual": "solutions/boj/2098/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/games.ez",
+        "api": "tour_cost · 완전 방향 그래프 순회",
+        "example": "examples/m14/games.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "variant": "방문 집합과 마지막 도시를 상태로 사용하는 순회 DP다. 부분마스크 전체 순회는 사용하지 않는다.",
@@ -3760,7 +4350,9 @@
           "benchmarks/results/ps-gold_a-gcc.json",
           "benchmarks/results/ps-gold_a-clang.json"
         ]
-      }
+      },
+      "batch": "games",
+      "status": "TESTED"
     },
     {
       "id": "lis",
@@ -3811,7 +4403,9 @@
           "benchmarks/results/ps-all-gcc.json",
           "benchmarks/results/ps-all-clang.json"
         ]
-      }
+      },
+      "batch": "sequence",
+      "status": "VERIFIED"
     },
     {
       "id": "lis_restore",
@@ -3841,7 +4435,7 @@
         "api": "lis_restore(a, path) · 원본 인덱스 반환",
         "partial": false,
         "source": "stdlib/dp.ez",
-        "example": null
+        "example": "examples/m14/sequence.ez"
       },
       "verification": {
         "source": "tests/test_dp_math.py",
@@ -3853,7 +4447,9 @@
           "benchmarks/results/ps-platinum_b-gcc.json",
           "benchmarks/results/ps-platinum_b-clang.json"
         ]
-      }
+      },
+      "batch": "sequence",
+      "status": "TESTED"
     },
     {
       "id": "lcs",
@@ -3862,7 +4458,7 @@
         13
       ],
       "name": "최장 공통 부분 수열과 복원",
-      "module": "ez.dp",
+      "module": "ez.textindex",
       "dependencies": [],
       "time": "nm",
       "space": "nm",
@@ -3871,7 +4467,7 @@
         "다차원배열"
       ],
       "principle": "두 접두 길이별 답을 만들고 표를 역추적해 공통 수열을 얻는다.",
-      "conditions": "수열이 여러 개면 동률 규칙을 정한다. 빈 문자열을 허용한다.",
+      "conditions": "동률에서는 첫 번째 수열의 마지막 원소부터 버린다. 결과가 비어도 된다.",
       "boj": [
         9252,
         9251
@@ -3879,10 +4475,10 @@
       "manual": "solutions/boj/9252/manual.ez",
       "library": {
         "kind": "ez",
-        "api": "lcs_length(a, b) · 길이만 반환",
-        "partial": true,
-        "source": "stdlib/dp.ez",
-        "example": "solutions/boj/9251/library.ez"
+        "source": "stdlib/textindex.ez",
+        "api": "lcs_restore",
+        "example": "examples/m14/strings.ez",
+        "partial": false
       },
       "verification": {
         "source": "tests/test_dp_math.py",
@@ -3898,7 +4494,16 @@
           "benchmarks/results/ps-all-gcc.json",
           "benchmarks/results/ps-all-clang.json"
         ]
-      }
+      },
+      "previous_api": {
+        "kind": "ez",
+        "api": "lcs_length(a, b) · 길이만 반환",
+        "partial": true,
+        "source": "stdlib/dp.ez",
+        "example": "solutions/boj/9251/library.ez"
+      },
+      "batch": "strings",
+      "status": "TESTED"
     },
     {
       "id": "cht",
@@ -3908,7 +4513,7 @@
         14
       ],
       "name": "볼록 껍질 트릭",
-      "module": "ez.dp",
+      "module": "ez.optimization",
       "dependencies": [
         "parametric_search"
       ],
@@ -3919,12 +4524,18 @@
         "넓은곱"
       ],
       "principle": "더는 최솟값을 낼 수 없는 중간 직선을 빼고 x별 최적 직선을 이진 탐색한다.",
-      "conditions": "기울기 감소 순서다. 같은 기울기는 더 싼 절편만 남긴다. 차와 곱을 모두 넓혀 계산한다.",
+      "conditions": "기울기를 내림차순으로 넣고 같은 기울기에서는 더 싼 절편을 유지한다. 차와 직선 평가값은 int여야 하며 교차점 비교의 곱만 넓게 계산한다.",
       "boj": [
         13263
       ],
       "manual": "solutions/boj/13263/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/optimization.ez",
+        "api": "hull_space, hull_add, hull_min",
+        "example": "examples/m14/optimal.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "variant": "기울기가 엄격하게 감소하고 질의 좌표가 증가한다. 정수 교체 지점과 앞쪽 포인터로 최종 비용을 구한다.",
@@ -3933,7 +4544,9 @@
           "benchmarks/results/ps-platinum_c-gcc.json",
           "benchmarks/results/ps-platinum_c-clang.json"
         ]
-      }
+      },
+      "batch": "optimal",
+      "status": "TESTED"
     },
     {
       "id": "knuth",
@@ -3942,7 +4555,7 @@
         14
       ],
       "name": "크누스 최적화",
-      "module": "ez.dp",
+      "module": "ez.optimization",
       "dependencies": [],
       "time": "n²",
       "space": "n²",
@@ -3951,12 +4564,18 @@
         "비용함수"
       ],
       "principle": "인접 구간의 최적 분할점으로 현재 구간의 후보 범위를 양쪽에서 줄인다.",
-      "conditions": "분할점의 양방향 단조성과 상수 시간 구간 비용이 필요하다. 음수 비용으로 일반화하지 않는다.",
+      "conditions": "인접 파일 병합 등 합칠 때의 비용이 음이 아닌 가중치의 구간 합인 경우를 다룬다.",
       "boj": [
         11066
       ],
       "manual": "solutions/boj/11066/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/optimization.ez",
+        "api": "adjacent_merge_cost · 인접 병합",
+        "example": "examples/m14/optimal.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "runs": {
@@ -3964,7 +4583,9 @@
           "benchmarks/results/ps-gold_c-gcc.json",
           "benchmarks/results/ps-gold_c-clang.json"
         ]
-      }
+      },
+      "batch": "optimal",
+      "status": "TESTED"
     },
     {
       "id": "sos",
@@ -3973,7 +4594,7 @@
         14
       ],
       "name": "부분집합 합 SOS DP와 역변환",
-      "module": "ez.dp",
+      "module": "ez.games",
       "dependencies": [],
       "time": "n2ⁿ",
       "space": "2ⁿ",
@@ -3985,9 +4606,17 @@
       "conditions": "표 길이는 정확히 2ⁿ이다. 역연산 존재와 누적 범위를 확인한다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/games.ez",
+        "api": "subset_sums",
+        "example": "examples/m14/games.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "games",
+      "status": "TESTED"
     },
     {
       "id": "grundy",
@@ -3996,7 +4625,7 @@
         14
       ],
       "name": "스프라그–그런디",
-      "module": "ez.dp",
+      "module": "ez.games",
       "dependencies": [],
       "time": "도달 상태·전이 수 n+m",
       "space": "n+m",
@@ -4010,9 +4639,17 @@
         16877
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/games.ez",
+        "api": "grundy_values",
+        "example": "examples/m14/games.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "games",
+      "status": "TESTED"
     },
     {
       "id": "nim",
@@ -4021,7 +4658,7 @@
         14
       ],
       "name": "님·미제르 님·한 번에 최대 k개",
-      "module": "ez.dp",
+      "module": "ez.games",
       "dependencies": [
         "grundy"
       ],
@@ -4038,9 +4675,17 @@
         11694
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/games.ez",
+        "api": "nim_win, misere_nim_win, bounded_nim_win",
+        "example": "examples/m14/games.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "games",
+      "status": "TESTED"
     },
     {
       "id": "nim_variants",
@@ -4049,7 +4694,7 @@
         14
       ],
       "name": "최대 k더미 동시 변경·계단 님",
-      "module": "ez.dp",
+      "module": "ez.games",
       "dependencies": [
         "grundy"
       ],
@@ -4063,9 +4708,17 @@
       "conditions": "동시 선택과 한 더미의 제거 상한은 다른 규칙이다. 계단은 0번을 소멸점으로 둔다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/games.ez",
+        "api": "moore_nim_win, stair_nim_win",
+        "example": "examples/m14/games.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "games",
+      "status": "TESTED"
     },
     {
       "id": "trie",
@@ -4094,7 +4747,7 @@
         "api": "trie_size, trie_node, trie_count, trie_insert · 소문자 ASCII",
         "partial": false,
         "source": "stdlib/string.ez",
-        "example": null
+        "example": "examples/m14/strings.ez"
       },
       "verification": {
         "source": "tests/test_string_geometry.py",
@@ -4107,7 +4760,9 @@
           "benchmarks/results/ps-gold_b-gcc.json",
           "benchmarks/results/ps-gold_b-clang.json"
         ]
-      }
+      },
+      "batch": "strings",
+      "status": "TESTED"
     },
     {
       "id": "prefix_function",
@@ -4135,7 +4790,7 @@
         "api": "prefix_function(pattern, pi)",
         "partial": false,
         "source": "stdlib/string.ez",
-        "example": null
+        "example": "examples/m14/strings.ez"
       },
       "verification": {
         "source": "tests/test_string_geometry.py",
@@ -4147,7 +4802,9 @@
           "benchmarks/results/ps-platinum_b-gcc.json",
           "benchmarks/results/ps-platinum_b-clang.json"
         ]
-      }
+      },
+      "batch": "strings",
+      "status": "TESTED"
     },
     {
       "id": "kmp",
@@ -4194,7 +4851,9 @@
           "benchmarks/results/ps-all-gcc.json",
           "benchmarks/results/ps-all-clang.json"
         ]
-      }
+      },
+      "batch": "strings",
+      "status": "VERIFIED"
     },
     {
       "id": "kmp_variant",
@@ -4203,7 +4862,7 @@
         14
       ],
       "name": "비교 규칙을 바꾼 KMP",
-      "module": "ez.string",
+      "module": "ez.textindex",
       "dependencies": [
         "kmp"
       ],
@@ -4213,13 +4872,21 @@
         "문자열",
         "비교"
       ],
-      "principle": "패턴 내부와 본문 비교에 호환되는 새 일치 관계를 적용한다.",
-      "conditions": "비교가 접두사 재사용을 보존해야 한다. 임의의 와일드카드 비교로 바꾸면 실패할 수 있다.",
+      "principle": "각 기호에 같은 정수 상수를 더한 일치를 인접 차 수열의 정확한 KMP로 바꾼다.",
+      "conditions": "인접 차가 int에 들어야 한다. 길이 1은 모든 위치, 길이 0은 모든 경계에 대응한다.",
       "boj": [],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/textindex.ez",
+        "api": "shifted_kmp · 상수 이동",
+        "example": "examples/m14/strings.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "strings",
+      "status": "TESTED"
     },
     {
       "id": "aho_corasick",
@@ -4228,7 +4895,7 @@
         14
       ],
       "name": "아호–코라식",
-      "module": "ez.string",
+      "module": "ez.automata",
       "dependencies": [
         "trie",
         "queue"
@@ -4246,7 +4913,13 @@
         9250
       ],
       "manual": "solutions/boj/9250/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/automata.ez",
+        "api": "aho_init, aho_insert, aho_build, aho_matches",
+        "example": "examples/m14/strings.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "variant": "소문자 패턴 사전의 실패 전이를 BFS로 완성한다. 각 문자열에 사전 패턴이 하나라도 등장하는지만 판정한다.",
@@ -4255,7 +4928,9 @@
           "benchmarks/results/ps-platinum_b-gcc.json",
           "benchmarks/results/ps-platinum_b-clang.json"
         ]
-      }
+      },
+      "batch": "strings",
+      "status": "TESTED"
     },
     {
       "id": "rolling_hash",
@@ -4283,7 +4958,8 @@
       "manual": null,
       "library": null,
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "status": "DESIGNED"
     },
     {
       "id": "z_function",
@@ -4292,7 +4968,7 @@
         14
       ],
       "name": "Z 함수",
-      "module": "ez.string",
+      "module": "ez.textindex",
       "dependencies": [],
       "time": "n",
       "space": "n",
@@ -4306,9 +4982,17 @@
         13713
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/textindex.ez",
+        "api": "z_function",
+        "example": "examples/m14/strings.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "strings",
+      "status": "TESTED"
     },
     {
       "id": "manacher",
@@ -4353,7 +5037,9 @@
           "benchmarks/results/ps-all-gcc.json",
           "benchmarks/results/ps-all-clang.json"
         ]
-      }
+      },
+      "batch": "strings",
+      "status": "VERIFIED"
     },
     {
       "id": "suffix_array",
@@ -4362,24 +5048,30 @@
         15
       ],
       "name": "접미사 배열",
-      "module": "ez.string",
+      "module": "ez.textindex",
       "dependencies": [
         "sort"
       ],
-      "time": "n log² n",
+      "time": "n log(n+1)",
       "space": "n",
       "requires": [
         "문자열",
         "배열",
         "비교"
       ],
-      "principle": "두 구간의 순위 쌍으로 접두 길이를 배가하며 접미사를 사전순 정렬한다.",
-      "conditions": "비교 정렬 기준이다. 문자열 밖의 순위와 최솟값 바이트를 구별한다.",
+      "principle": "정수 심벌을 압축하고, 폭을 두 배씩 늘리며 두 순위를 안정적인 두 번의 계수 정렬로 갱신한다.",
+      "conditions": "빈 수열도 허용한다. 시작점은 0 기준이며 수열 바깥 순위 0은 모든 실제 순위보다 작다.",
       "boj": [
         9248
       ],
       "manual": "solutions/boj/9248/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/textindex.ez",
+        "api": "suffix_array",
+        "example": "examples/m14/strings.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "variant": "바이트 접미사의 순위를 두 배씩 늘리며 두 번의 안정 계수 정렬을 한다. O(n log n)에 접미사 배열과 LCP를 출력한다.",
@@ -4388,7 +5080,9 @@
           "benchmarks/results/ps-platinum_b-gcc.json",
           "benchmarks/results/ps-platinum_b-clang.json"
         ]
-      }
+      },
+      "batch": "strings",
+      "status": "TESTED"
     },
     {
       "id": "kasai",
@@ -4397,7 +5091,7 @@
         15
       ],
       "name": "카사이 LCP 배열",
-      "module": "ez.string",
+      "module": "ez.textindex",
       "dependencies": [
         "suffix_array"
       ],
@@ -4413,7 +5107,13 @@
         9248
       ],
       "manual": "solutions/boj/9248/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/textindex.ez",
+        "api": "kasai",
+        "example": "examples/m14/strings.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "runs": {
@@ -4421,7 +5121,9 @@
           "benchmarks/results/ps-platinum_b-gcc.json",
           "benchmarks/results/ps-platinum_b-clang.json"
         ]
-      }
+      },
+      "batch": "strings",
+      "status": "TESTED"
     },
     {
       "id": "distinct_substrings",
@@ -4430,7 +5132,7 @@
         15
       ],
       "name": "서로 다른 부분 문자열 수",
-      "module": "ez.string",
+      "module": "ez.textindex",
       "dependencies": [
         "kasai"
       ],
@@ -4446,7 +5148,13 @@
         11478
       ],
       "manual": "solutions/boj/11478/library.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/textindex.ez",
+        "api": "distinct_substrings",
+        "example": "examples/m14/strings.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "variant": "접미사를 모두 복사해 정렬하고 인접 LCP를 직접 센다. 정렬 포함 최악의 시간은 O(n² log n), 공간은 O(n²)이다.",
@@ -4455,7 +5163,9 @@
           "benchmarks/results/ps-silver-gcc.json",
           "benchmarks/results/ps-silver-clang.json"
         ]
-      }
+      },
+      "batch": "strings",
+      "status": "TESTED"
     },
     {
       "id": "suffix_automaton",
@@ -4464,9 +5174,9 @@
         15
       ],
       "name": "접미사 오토마톤",
-      "module": "ez.string",
+      "module": "ez.automata",
       "dependencies": [],
-      "time": "구축·횟수 정렬 n log n, 검색 m",
+      "time": "고정 알파벳에서 구축 n, 검색 m",
       "space": "σN",
       "requires": [
         "문자열",
@@ -4474,14 +5184,22 @@
         "정렬"
       ],
       "principle": "상태 분할과 접미 링크로 부분 문자열을 표현한다. 긴 상태부터 출현 수를 합치고 길이 차로 종류를 센다.",
-      "conditions": "고정 소문자 집합에 대한 비교 정렬 기준이다. 복제 상태의 초기 횟수는 0이다.",
+      "conditions": "소문자 ASCII에서 길이별 버킷으로 횟수를 합친다. 복제 상태의 초기 횟수는 0이다.",
       "boj": [
         11478
       ],
       "manual": null,
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/automata.ez",
+        "api": "sam_size, sam_build, sam_count, sam_distinct",
+        "example": "examples/m14/strings.ez",
+        "partial": false
+      },
       "verification": null,
-      "benchmark": null
+      "benchmark": null,
+      "batch": "strings",
+      "status": "TESTED"
     },
     {
       "id": "stack",
@@ -4511,7 +5229,8 @@
           "benchmarks/results/ps-silver-gcc.json",
           "benchmarks/results/ps-silver-clang.json"
         ]
-      }
+      },
+      "status": "PARTIAL"
     },
     {
       "id": "queue",
@@ -4550,7 +5269,8 @@
           "benchmarks/results/ps-silver-gcc.json",
           "benchmarks/results/ps-silver-clang.json"
         ]
-      }
+      },
+      "status": "IMPLEMENTED"
     },
     {
       "id": "deque",
@@ -4579,7 +5299,8 @@
           "benchmarks/results/ps-silver-gcc.json",
           "benchmarks/results/ps-silver-clang.json"
         ]
-      }
+      },
+      "status": "PARTIAL"
     },
     {
       "id": "binary_heap",
@@ -4618,7 +5339,8 @@
           "benchmarks/results/ps-silver-gcc.json",
           "benchmarks/results/ps-silver-clang.json"
         ]
-      }
+      },
+      "status": "PARTIAL"
     },
     {
       "id": "priority_queue",
@@ -4659,7 +5381,8 @@
           "benchmarks/results/ps-silver-gcc.json",
           "benchmarks/results/ps-silver-clang.json"
         ]
-      }
+      },
+      "status": "PARTIAL"
     },
     {
       "id": "sort",
@@ -4706,7 +5429,9 @@
           "benchmarks/results/ps-silver-gcc.json",
           "benchmarks/results/ps-silver-clang.json"
         ]
-      }
+      },
+      "batch": "sequence",
+      "status": "TESTED"
     },
     {
       "id": "lower_bound",
@@ -4752,7 +5477,9 @@
           "benchmarks/results/ps-silver-gcc.json",
           "benchmarks/results/ps-silver-clang.json"
         ]
-      }
+      },
+      "batch": "sequence",
+      "status": "TESTED"
     },
     {
       "id": "upper_bound",
@@ -4789,7 +5516,9 @@
           "benchmarks/results/ps-silver-gcc.json",
           "benchmarks/results/ps-silver-clang.json"
         ]
-      }
+      },
+      "batch": "sequence",
+      "status": "TESTED"
     },
     {
       "id": "prefix_sum",
@@ -4818,7 +5547,8 @@
           "benchmarks/results/ps-silver-gcc.json",
           "benchmarks/results/ps-silver-clang.json"
         ]
-      }
+      },
+      "status": "PARTIAL"
     },
     {
       "id": "dfs",
@@ -4852,7 +5582,8 @@
           "benchmarks/results/ps-silver-gcc.json",
           "benchmarks/results/ps-silver-clang.json"
         ]
-      }
+      },
+      "status": "PARTIAL"
     },
     {
       "id": "gcd",
@@ -4883,7 +5614,8 @@
         "source": "tests/test_compiler.py",
         "result": "Python math.gcd 대조"
       },
-      "benchmark": null
+      "benchmark": null,
+      "status": "PARTIAL"
     },
     {
       "id": "factorial",
@@ -4915,14 +5647,15 @@
         "source": "tests/test_dp_math.py",
         "result": "모듈 회귀 검사"
       },
-      "benchmark": null
+      "benchmark": null,
+      "status": "PARTIAL"
     },
     {
       "id": "matrix",
       "teamnote": null,
       "pages": [],
       "name": "행렬과 행렬 곱",
-      "module": "ez.math",
+      "module": "ez.matrix",
       "dependencies": [],
       "time": "n×k와 k×m의 곱 nkm",
       "space": "결과 nm",
@@ -4931,13 +5664,19 @@
         "정수"
       ],
       "principle": "행과 열의 대응 항을 곱해 누적한다.",
-      "conditions": "내부 차원과 곱셈·누적 합의 범위를 검사한다.",
+      "conditions": "행 우선으로 저장하고 법 m은 1 이상 2,000,000,000 이하다.",
       "boj": [
         2740,
         10830
       ],
       "manual": "solutions/boj/10830/manual.ez",
-      "library": null,
+      "library": {
+        "kind": "ez",
+        "source": "stdlib/matrix.ez",
+        "api": "matrix_product",
+        "example": "examples/m14/optimal.ez",
+        "partial": false
+      },
       "verification": null,
       "benchmark": null,
       "variant": "정사각 행렬 곱을 세 겹 반복문으로 구현한다. 1000으로 나눈 나머지를 유지하며 거듭제곱 결과를 출력한다.",
@@ -4946,7 +5685,9 @@
           "benchmarks/results/ps-gold_b-gcc.json",
           "benchmarks/results/ps-gold_b-clang.json"
         ]
-      }
+      },
+      "batch": "optimal",
+      "status": "TESTED"
     },
     {
       "id": "fenwick_pair",
@@ -4981,7 +5722,8 @@
           "benchmarks/results/ps-interval-test-gcc.json",
           "benchmarks/results/ps-interval-test-clang.json"
         ]
-      }
+      },
+      "status": "PARTIAL"
     },
     {
       "id": "lazy_flip",
@@ -5012,7 +5754,8 @@
           "benchmarks/results/ps-interval-test-gcc.json",
           "benchmarks/results/ps-interval-test-clang.json"
         ]
-      }
+      },
+      "status": "PARTIAL"
     },
     {
       "id": "lazy_xor",
@@ -5043,7 +5786,8 @@
           "benchmarks/results/ps-interval-test-gcc.json",
           "benchmarks/results/ps-interval-test-clang.json"
         ]
-      }
+      },
+      "status": "PARTIAL"
     },
     {
       "id": "lazy_affine",
@@ -5074,7 +5818,8 @@
           "benchmarks/results/ps-interval-test-gcc.json",
           "benchmarks/results/ps-interval-test-clang.json"
         ]
-      }
+      },
+      "status": "PARTIAL"
     },
     {
       "id": "knapsack",
@@ -5117,7 +5862,9 @@
           "benchmarks/results/ps-loop-gcc.json",
           "benchmarks/results/ps-loop-clang.json"
         ]
-      }
+      },
+      "batch": "sequence",
+      "status": "VERIFIED"
     },
     {
       "id": "kadane",
@@ -5143,7 +5890,7 @@
         "api": "kadane(a)",
         "partial": false,
         "source": "stdlib/dp.ez",
-        "example": null
+        "example": "examples/m14/sequence.ez"
       },
       "verification": {
         "source": "tests/test_dp_math.py",
@@ -5155,7 +5902,9 @@
           "benchmarks/results/ps-silver-gcc.json",
           "benchmarks/results/ps-silver-clang.json"
         ]
-      }
+      },
+      "batch": "sequence",
+      "status": "TESTED"
     },
     {
       "id": "rolling",
@@ -5188,7 +5937,8 @@
       "benchmark": {
         "source": "benchmarks/results/m8-gcc.json",
         "result": "M8 GCC n=2,048에서 참조 56.80 → 45.98ms"
-      }
+      },
+      "status": "PARTIAL"
     },
     {
       "id": "reverse",
@@ -5213,7 +5963,7 @@
         "kind": "ez",
         "source": "stdlib/algorithm.ez",
         "api": "reverse(a)",
-        "example": null,
+        "example": "examples/m14/sequence.ez",
         "partial": false
       },
       "verification": null,
@@ -5224,7 +5974,9 @@
           "benchmarks/results/ps-bronze-gcc.json",
           "benchmarks/results/ps-bronze-clang.json"
         ]
-      }
+      },
+      "batch": "sequence",
+      "status": "TESTED"
     },
     {
       "id": "bit_ops",
@@ -5254,7 +6006,8 @@
         "source": "tests/test_practice.py",
         "result": "두 프로필 AOT와 IR의 고정 기대값 대조"
       },
-      "benchmark": null
+      "benchmark": null,
+      "status": "PARTIAL"
     }
   ]
 }

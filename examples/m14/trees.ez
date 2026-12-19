@@ -1,0 +1,55 @@
+import ez.graph
+import ez.tree
+import ez.rooted
+
+# One root, then n-1 undirected edges per tree.
+read cases: int
+repeat cases:
+    read n, root: int
+    g: int[graph_size(n,2*(n-1))] = 0
+    graph_init(g,n)
+    repeat n-1:
+        read u, v: int
+        add_undirected(g,u,v,1)
+    parent: int[n+1] = -1
+    depth: int[n+1] = -1
+    size: int[n+1] = -1
+    head: int[n+1] = -1
+    pos: int[n+1] = -1
+    order: int[n] = -1
+    tree_bfs(g,root,parent,depth,size,order)
+    for i in indices(order):
+        u = order[i]
+        write u, " ", parent[u], " ", depth[u], " ", size[u], " "
+    tree_dfs(g,root,head,pos,order)
+    for i in indices(order):
+        u = order[i]
+        write u, " ", head[u], " ", pos[u], " "
+    heavy_light(g,root,parent,depth,size,head,pos)
+    table: int[lca_size(n)] = 0
+    lca_build(g,root,table)
+    for u in 1..=n:
+        write head[u], " ", pos[u], " "
+        for v in 1..=n:
+            write chain_lca(parent,depth,head,u,v), " ", lca(table,u,v), " "
+    count = tree_centers(g,order)
+    write count, " "
+    for i in 0..<count:
+        write order[i], " "
+    distance_sums(g,size)
+    for u in 1..=n:
+        write size[u], " "
+    if n >= 2:
+        code: int[n-2] = 0
+        prufer_encode(g,code)
+        for i in indices(code):
+            write code[i], " "
+        prufer_decode(code,g)
+        for u in 1..=n:
+            e = first_edge(g,u)
+            while e != 0:
+                v = edge_to(g,e)
+                if u < v:
+                    write u, " ", v, " "
+                e = next_edge(g,e)
+    print ""

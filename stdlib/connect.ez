@@ -1,0 +1,119 @@
+# Vertices 0..n-1. Roots store the negative component size.
+fn dsu_reset(parent: mut int[]) -> void:
+    for i in indices(parent):
+        parent[i] = -1
+
+fn dsu_find(parent: mut int[], start: int) -> int:
+    u = start
+    while parent[u] >= 0:
+        p = parent[u]
+        if parent[p] >= 0:
+            parent[u] = parent[p]
+        u = parent[u]
+    return u
+
+fn dsu_merge(parent: mut int[], u: int, v: int) -> bool:
+    a = dsu_find(parent,u)
+    b = dsu_find(parent,v)
+    if a == b:
+        return false
+    if parent[a] > parent[b]:
+        t = a
+        a = b
+        b = t
+    parent[a] += parent[b]
+    parent[b] = a
+    return true
+
+fn dsu_count(parent: mut int[], u: int) -> int:
+    r = dsu_find(parent,u)
+    return -parent[r]
+
+# Rollback mode: no path compression. history[0] counts successful links.
+# Allocate 1+2*n cells, initially zero. Use dsu_reset(parent) first.
+fn rollback_root(parent: int[], start: int) -> int:
+    u = start
+    while parent[u] >= 0:
+        u = parent[u]
+    return u
+
+fn rollback_merge(parent: mut int[], history: mut int[], u: int, v: int) -> bool:
+    a = rollback_root(parent,u)
+    b = rollback_root(parent,v)
+    if a == b:
+        return false
+    if parent[a] > parent[b]:
+        t = a
+        a = b
+        b = t
+    k = history[0]*2+1
+    history[k] = b
+    history[k+1] = parent[b]
+    history[0] += 1
+    parent[a] += parent[b]
+    parent[b] = a
+    return true
+
+fn rollback_to(parent: mut int[], history: mut int[], depth: int) -> void:
+    assert depth >= 0 and depth <= history[0]
+    while history[0] > depth:
+        history[0] -= 1
+        k = history[0]*2+1
+        b = history[k]
+        a = parent[b]
+        parent[b] = history[k+1]
+        parent[a] -= parent[b]
+
+# Partition active edge intervals into canonical nodes. Traverse the tree of
+# time with logarithmic recursion depth, restoring the DSU after each node.
+fn _attach(head: mut int[], links: mut int[], node: int, edge: int) -> void:
+    pos = 1+2*links[0]
+    links[pos] = edge
+    links[pos+1] = head[node]
+    head[node] = pos
+    links[0] += 1
+
+fn _visit_time(node: int, base: int, head: int[], links: int[], a: int[], b: int[], x: int[], y: int[], parent: mut int[], history: mut int[], out: mut int[]) -> void:
+    saved = history[0]
+    i = head[node]
+    while i != 0:
+        e = links[i]
+        changed = rollback_merge(parent,history,a[e],b[e])
+        i = links[i+1]
+    if node >= base:
+        t = node-base
+        if t < len(x):
+            out[t] = 0
+            if rollback_root(parent,x[t]) == rollback_root(parent,y[t]):
+                out[t] = 1
+    else:
+        _visit_time(node*2,base,head,links,a,b,x,y,parent,history,out)
+        _visit_time(node*2+1,base,head,links,a,b,x,y,parent,history,out)
+    rollback_to(parent,history,saved)
+
+fn offline_connected(n: int, a: int[], b: int[], begin: int[], stop: int[], x: int[], y: int[], out: mut int[]) -> void:
+    assert len(a) == len(b) and len(a) == len(begin) and len(a) == len(stop)
+    assert len(x) == len(y) and len(out) >= len(x)
+    parent: int[n] = -1
+    history: int[1+2*n] = 0
+    base = 1
+    levels = 1
+    while base < len(x):
+        levels += 1
+        base *= 2
+    head: int[2*base] = 0
+    links: int[1+4*levels*len(a)] = 0
+    for e in indices(a):
+        assert begin[e] >= 0 and begin[e] <= stop[e] and stop[e] <= len(x)
+        l = base+begin[e]
+        r = base+stop[e]
+        while l < r:
+            if l%2 == 1:
+                _attach(head,links,l,e)
+                l += 1
+            if r%2 == 1:
+                r -= 1
+                _attach(head,links,r,e)
+            l /= 2
+            r /= 2
+    _visit_time(1,base,head,links,a,b,x,y,parent,history,out)

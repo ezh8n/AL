@@ -1,0 +1,134 @@
+from ez.graph import vertices, edge_count, first_edge, next_edge, edge_to, edge_weight
+
+# Values must equal the set of logical indices, including its lower bound.
+fn is_permutation(a: int[]) -> bool:
+    seen: int[len(a)] = 0
+    for i in indices(a):
+        x = a[i]
+        if x < lo(a) or x >= end(a):
+            return false
+        if seen[x-lo(a)] != 0:
+            return false
+        seen[x-lo(a)] = 1
+    return true
+
+fn is_sorted(a: int[]) -> bool:
+    for i in indices(a):
+        if i > lo(a) and a[i-1] > a[i]:
+            return false
+    return true
+
+# A monotone predicate, not an arbitrary nondecreasing integer sequence.
+fn is_monotone(a: int[]) -> bool:
+    for i in indices(a):
+        if a[i] != 0 and a[i] != 1:
+            return false
+    return is_sorted(a)
+
+fn valid_range(a: int[], first: int, stop: int) -> bool:
+    return lo(a) <= first and first <= stop and stop <= end(a)
+
+fn is_initialized(mask: int[], first: int, stop: int) -> bool:
+    if not valid_range(mask,first,stop):
+        return false
+    for i in first..<stop:
+        if mask[i] != 1:
+            return false
+    return true
+
+fn is_invertible(x: int, modulus: int) -> bool:
+    if modulus <= 1:
+        return false
+    return gcd(x%modulus,modulus) == 1
+
+# Validate the public layout before handing an untrusted buffer to an accessor.
+# Check every linked list, including those outside the first component.
+fn graph_ready(g: int[]) -> bool:
+    if lo(g) != 0 or len(g) < 3:
+        return false
+    n = g[0]
+    m = g[1]
+    if n < 1 or n > len(g)-2 or m < 0 or m > (len(g)-2-n)/3:
+        return false
+    seen: int[m+1] = 0
+    visited = 0
+    for u in 1..=n:
+        e = first_edge(g,u)
+        while e != 0:
+            if e < 1 or e > m or seen[e] != 0:
+                return false
+            seen[e] = 1
+            visited += 1
+            v = edge_to(g,e)
+            if v < 1 or v > n:
+                return false
+            e = next_edge(g,e)
+    return visited == m
+
+fn has_nonnegative_weights(g: int[]) -> bool:
+    if not graph_ready(g):
+        return false
+    for e in 1..=edge_count(g):
+        if edge_weight(g,e) < 0:
+            return false
+    return true
+
+fn is_dag(g: int[]) -> bool:
+    if not graph_ready(g):
+        return false
+    n = vertices(g)
+    degree: int[n+1] = 0
+    order: int[n] = 0
+    for e in 1..=edge_count(g):
+        v = edge_to(g,e)
+        degree[v] += 1
+    count = 0
+    for u in 1..=n:
+        if degree[u] == 0:
+            order[count] = u
+            count += 1
+    first = 0
+    while first < count:
+        e = first_edge(g,order[first])
+        first += 1
+        while e != 0:
+            v = edge_to(g,e)
+            degree[v] -= 1
+            if degree[v] == 0:
+                order[count] = v
+                count += 1
+            e = next_edge(g,e)
+    return count == n
+
+# Each undirected edge must occur once in each direction. Ignore weights.
+fn is_tree(g: int[]) -> bool:
+    if not graph_ready(g):
+        return false
+    n = vertices(g)
+    if edge_count(g) != 2*(n-1):
+        return false
+    parent: int[n+1] = 0
+    order: int[n] = 0
+    parent[1] = -1
+    order[0] = 1
+    first = 0
+    count = 1
+    while first < count:
+        u = order[first]
+        first += 1
+        back = 0
+        e = first_edge(g,u)
+        while e != 0:
+            v = edge_to(g,e)
+            if v == parent[u]:
+                back += 1
+            else:
+                if parent[v] != 0:
+                    return false
+                parent[v] = u
+                order[count] = v
+                count += 1
+            e = next_edge(g,e)
+        if u != 1 and back != 1:
+            return false
+    return count == n

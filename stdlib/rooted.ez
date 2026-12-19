@@ -1,0 +1,197 @@
+import ez.graph
+import ez.collections
+
+# A connected undirected tree. Parent zero means root. All outputs use
+# logical vertices 1..n, except order and sequence positions, which start at 0.
+fn tree_bfs(g: int[], root: int, parent: mut int[], depth: mut int[], size: mut int[], order: mut int[]) -> void:
+    n = vertices(g)
+    for u in 1..=n:
+        parent[u] = -1
+        size[u] = 1
+    parent[root] = 0
+    depth[root] = 0
+    order[0] = root
+    used = 1
+    for i in 0..<n:
+        assert i < used
+        u = order[i]
+        e = first_edge(g,u)
+        while e != 0:
+            v = edge_to(g,e)
+            if parent[v] == -1:
+                parent[v] = u
+                depth[v] = depth[u]+1
+                order[used] = v
+                used += 1
+            e = next_edge(g,e)
+    for i in 1..<n:
+        u = order[n-i]
+        p = parent[u]
+        size[p] += size[u]
+
+# Set each root-to-leaf traversal position before visiting its children.
+# Exit stamps are exclusive and equal the number of first visits so far.
+fn tree_dfs(g: int[], root: int, enter: mut int[], leave: mut int[], order: mut int[]) -> void:
+    n = vertices(g)
+    path: int[n+1] = 0
+    cursor: int[n+1] = 0
+    depth = 1
+    path[1] = root
+    enter[root] = 0
+    order[0] = root
+    cursor[root] = first_edge(g,root)
+    count = 1
+    while depth > 0:
+        u = path[depth]
+        e = cursor[u]
+        if e == 0:
+            leave[u] = count
+            depth -= 1
+        else:
+            cursor[u] = next_edge(g,e)
+            v = edge_to(g,e)
+            if v != path[depth-1]:
+                enter[v] = count
+                order[count] = v
+                count += 1
+                depth += 1
+                path[depth] = v
+                cursor[v] = first_edge(g,v)
+
+# Sum of unweighted distances to every other vertex, using rerooting.
+fn distance_sums(g: int[], out: mut int[]) -> void:
+    n = vertices(g)
+    parent: int[n+1] = 0
+    depth: int[n+1] = 0
+    size: int[n+1] = 0
+    order: int[n] = 0
+    tree_bfs(g,1,parent,depth,size,order)
+    out[1] = sum(depth)
+    for i in 1..<n:
+        u = order[i]
+        out[u] = out[parent[u]]+n-2*size[u]
+
+# Remove whole layers of current leaves. The last one or two vertices
+# minimize the largest number of edges from the center to another vertex.
+fn tree_centers(g: int[], out: mut int[]) -> int:
+    n = vertices(g)
+    degree: int[n+1] = 0
+    q: int[n] = 0
+    stop = 0
+    for u in 1..=n:
+        e = first_edge(g,u)
+        while e != 0:
+            degree[u] += 1
+            e = next_edge(g,e)
+        if degree[u] < 2:
+            q[stop] = u
+            stop += 1
+    begin = 0
+    while n-begin > 2:
+        last = stop
+        assert begin < last
+        while begin < last:
+            u = q[begin]
+            begin += 1
+            e = first_edge(g,u)
+            while e != 0:
+                v = edge_to(g,e)
+                degree[v] -= 1
+                if degree[v] == 1:
+                    q[stop] = v
+                    stop += 1
+                e = next_edge(g,e)
+    for i in 0..<n-begin:
+        out[i] = q[begin+i]
+    return n-begin
+
+# Assign consecutive positions along every heavy chain, heavy child first.
+# The whole subtree of u occupies [pos[u],pos[u]+size[u]).
+fn heavy_light(g: int[], root: int, parent: mut int[], depth: mut int[], size: mut int[], head: mut int[], pos: mut int[]) -> void:
+    n = vertices(g)
+    work: int[n] = 0
+    tree_bfs(g,root,parent,depth,size,work)
+    work[0] = root
+    used = 1
+    step = 0
+    while used > 0:
+        used -= 1
+        start = work[used]
+        u = start
+        while u != 0:
+            head[u] = start
+            pos[u] = step
+            step += 1
+            heavy = 0
+            e = first_edge(g,u)
+            while e != 0:
+                v = edge_to(g,e)
+                if v != parent[u]:
+                    if heavy == 0 or size[v] > size[heavy]:
+                        if heavy != 0:
+                            work[used] = heavy
+                            used += 1
+                        heavy = v
+                    else:
+                        work[used] = v
+                        used += 1
+                e = next_edge(g,e)
+            u = heavy
+
+fn chain_lca(parent: int[], depth: int[], head: int[], a: int, b: int) -> int:
+    u = a
+    v = b
+    while head[u] != head[v]:
+        if depth[head[u]] > depth[head[v]]:
+            u = parent[head[u]]
+        else:
+            v = parent[head[v]]
+    if depth[u] < depth[v]:
+        return u
+    return v
+
+# At most one heap insertion per vertex. The greatest vertex remains until
+# the last two, so each removed leaf's neighbor is its parent rooted at n.
+fn prufer_encode(g: int[], code: mut int[]) -> void:
+    n = vertices(g)
+    assert n >= 2 and len(code) == n-2
+    parent: int[n+1] = 0
+    depth: int[n+1] = 0
+    size: int[n+1] = 0
+    order: int[n] = 0
+    tree_bfs(g,n,parent,depth,size,order)
+    children: int[n+1] = 0
+    leaves: int[heap_size(n)] = 0
+    for u in 1..<n:
+        children[parent[u]] += 1
+    for u in 1..<n:
+        if children[u] == 0:
+            heap_push(leaves,u,u)
+    for i in indices(code):
+        leaf = heap_pop(leaves)
+        p = parent[leaf]
+        code[i] = p
+        children[p] -= 1
+        if children[p] == 0 and p != n:
+            heap_push(leaves,p,p)
+
+fn prufer_decode(code: int[], g: mut int[]) -> void:
+    n = len(code)+2
+    graph_init(g,n)
+    remaining: int[n+1] = 0
+    leaves: int[heap_size(n)] = 0
+    for i in indices(code):
+        remaining[code[i]] += 1
+    for u in 1..=n:
+        if remaining[u] == 0:
+            heap_push(leaves,u,u)
+    for i in indices(code):
+        u = heap_pop(leaves)
+        p = code[i]
+        add_undirected(g,u,p,1)
+        remaining[p] -= 1
+        if remaining[p] == 0:
+            heap_push(leaves,p,p)
+    u = heap_pop(leaves)
+    v = heap_pop(leaves)
+    add_undirected(g,u,v,1)

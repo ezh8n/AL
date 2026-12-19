@@ -1,0 +1,34 @@
+import ez.optimization
+import ez.matrix
+
+fn meets(a: int[], mid: int) -> bool:
+    return mid >= a[0]
+
+read cases: int
+repeat cases:
+    read l, r: int
+    read threshold: int[1]
+    write first_true[meets](l,r,threshold), " "
+    read n, groups: int
+    read w: int[n]
+    write adjacent_merge_cost(w), " ", partition_squares(w,groups), " "
+    read slope: int[n]
+    read intercept: int[n]
+    lines: int[hull_space(n)] = 0
+    tree: int[lichao_space(2*n)] = 0
+    for i in indices(w):
+        hull_add(lines,slope[i],intercept[i])
+        j = n-1-i
+        lichao_add(tree,slope[j],intercept[j])
+        for x in 0..<2*n:
+            write hull_min(lines,x-n), " ", lichao_min(tree,x), " "
+    read d, exponent, modulus: int
+    read a: int[d*d]
+    b: int[d*d] = -1
+    matrix_product(a,a,b,d,d,d,modulus)
+    for i in indices(b):
+        write b[i], " "
+    matrix_power(a,d,exponent,modulus,b)
+    for i in indices(b):
+        write b[i], " "
+    print ""

@@ -1,0 +1,128 @@
+# Lowercase ASCII. Each state owns length/depth, a suffix link, a count,
+# and 26 transitions. State 1 is the root, 0 denotes a missing edge.
+fn _cell(state: int, symbol: int) -> int:
+    assert symbol >= 97 and symbol <= 122
+    return 29*state+3+(symbol-97)
+
+fn aho_size(total_letters: int) -> int:
+    return 29*(total_letters+2)
+
+fn aho_init(machine: mut int[]) -> void:
+    for i in indices(machine):
+        machine[i] = 0
+    machine[0] = 1
+
+fn aho_insert(machine: mut int[], word: int[]) -> void:
+    assert machine[0] > 0 and len(word) > 0
+    u = 1
+    for i in indices(word):
+        at = _cell(u,word[i])
+        if machine[at] == 0:
+            machine[0] += 1
+            machine[at] = machine[0]
+        u = machine[at]
+    machine[29*u+2] += 1
+
+# Fill missing edges from the failure state. The negative state count
+# denotes the sealed phase. Reinitialize before building a new dictionary.
+fn aho_build(machine: mut int[]) -> void:
+    assert machine[0] > 0
+    q: int[machine[0]] = 0
+    q[0] = 1
+    used = 1
+    first = 0
+    while first < used:
+        u = q[first]
+        first += 1
+        fail = machine[29*u+1]
+        machine[29*u+2] += machine[29*fail+2]
+        for c in 97..=122:
+            at = _cell(u,c)
+            v = machine[at]
+            fallback = 1
+            if fail != 0:
+                fallback = machine[_cell(fail,c)]
+            if v == 0:
+                machine[at] = fallback
+            else:
+                machine[29*v+1] = fallback
+                q[used] = v
+                used += 1
+    machine[0] = -machine[0]
+
+fn aho_matches(machine: int[], text: int[]) -> int:
+    assert machine[0] < 0
+    u = 1
+    total = 0
+    for i in indices(text):
+        u = machine[_cell(u,text[i])]
+        total += machine[29*u+2]
+    return total
+
+fn sam_size(n: int) -> int:
+    return 29*(2*n+2)
+
+# Clone states inherit transitions and the suffix link, but no end position.
+# Bucket states by length, then accumulate occurrences in descending order.
+fn sam_build(machine: mut int[], text: int[]) -> void:
+    for i in indices(machine):
+        machine[i] = 0
+    used = 1
+    last = 1
+    for i in indices(text):
+        used += 1
+        current = used
+        machine[29*current] = machine[29*last]+1
+        machine[29*current+2] = 1
+        p = last
+        c = text[i]
+        while p != 0 and machine[_cell(p,c)] == 0:
+            machine[_cell(p,c)] = current
+            p = machine[29*p+1]
+        suffix = 1
+        if p != 0:
+            v = machine[_cell(p,c)]
+            suffix = v
+            if machine[29*v] > machine[29*p]+1:
+                used += 1
+                suffix = used
+                machine[29*suffix] = machine[29*p]+1
+                machine[29*suffix+1] = machine[29*v+1]
+                for j in 3..<29:
+                    machine[29*suffix+j] = machine[29*v+j]
+                while p != 0 and machine[_cell(p,c)] == v:
+                    machine[_cell(p,c)] = suffix
+                    p = machine[29*p+1]
+                machine[29*v+1] = suffix
+        machine[29*current+1] = suffix
+        last = current
+    machine[0] = used
+    first: int[len(text)+1] = 0
+    link: int[used+1] = 0
+    for v in 2..=used:
+        length = machine[29*v]
+        link[v] = first[length]
+        first[length] = v
+    for step in 0..<len(text):
+        v = first[len(text)-step]
+        while v != 0:
+            p = machine[29*v+1]
+            machine[29*p+2] += machine[29*v+2]
+            v = link[v]
+
+fn sam_count(machine: int[], pattern: int[]) -> int:
+    u = 1
+    if len(pattern) == 0:
+        return machine[29+2]+1
+    for i in indices(pattern):
+        u = machine[_cell(u,pattern[i])]
+        if u == 0:
+            return 0
+    return machine[29*u+2]
+
+fn sam_distinct(machine: int[]) -> int:
+    count = 0
+    for u in 2..=machine[0]:
+        p = machine[29*u+1]
+        count += machine[29*u]-machine[29*p]
+    return count

@@ -55,6 +55,135 @@ fn sort(a: mut int[]) -> void:
         a[lo(a)+n] = x
         _sift(a,0,n)
 )ezlib";
+    if (key == "ez.automata") return R"ezlib(# Lowercase ASCII. Each state owns length/depth, a suffix link, a count,
+# and 26 transitions. State 1 is the root, 0 denotes a missing edge.
+fn _cell(state: int, symbol: int) -> int:
+    assert symbol >= 97 and symbol <= 122
+    return 29*state+3+(symbol-97)
+
+fn aho_size(total_letters: int) -> int:
+    return 29*(total_letters+2)
+
+fn aho_init(machine: mut int[]) -> void:
+    for i in indices(machine):
+        machine[i] = 0
+    machine[0] = 1
+
+fn aho_insert(machine: mut int[], word: int[]) -> void:
+    assert machine[0] > 0 and len(word) > 0
+    u = 1
+    for i in indices(word):
+        at = _cell(u,word[i])
+        if machine[at] == 0:
+            machine[0] += 1
+            machine[at] = machine[0]
+        u = machine[at]
+    machine[29*u+2] += 1
+
+# Fill missing edges from the failure state. The negative state count
+# denotes the sealed phase. Reinitialize before building a new dictionary.
+fn aho_build(machine: mut int[]) -> void:
+    assert machine[0] > 0
+    q: int[machine[0]] = 0
+    q[0] = 1
+    used = 1
+    first = 0
+    while first < used:
+        u = q[first]
+        first += 1
+        fail = machine[29*u+1]
+        machine[29*u+2] += machine[29*fail+2]
+        for c in 97..=122:
+            at = _cell(u,c)
+            v = machine[at]
+            fallback = 1
+            if fail != 0:
+                fallback = machine[_cell(fail,c)]
+            if v == 0:
+                machine[at] = fallback
+            else:
+                machine[29*v+1] = fallback
+                q[used] = v
+                used += 1
+    machine[0] = -machine[0]
+
+fn aho_matches(machine: int[], text: int[]) -> int:
+    assert machine[0] < 0
+    u = 1
+    total = 0
+    for i in indices(text):
+        u = machine[_cell(u,text[i])]
+        total += machine[29*u+2]
+    return total
+
+fn sam_size(n: int) -> int:
+    return 29*(2*n+2)
+
+# Clone states inherit transitions and the suffix link, but no end position.
+# Bucket states by length, then accumulate occurrences in descending order.
+fn sam_build(machine: mut int[], text: int[]) -> void:
+    for i in indices(machine):
+        machine[i] = 0
+    used = 1
+    last = 1
+    for i in indices(text):
+        used += 1
+        current = used
+        machine[29*current] = machine[29*last]+1
+        machine[29*current+2] = 1
+        p = last
+        c = text[i]
+        while p != 0 and machine[_cell(p,c)] == 0:
+            machine[_cell(p,c)] = current
+            p = machine[29*p+1]
+        suffix = 1
+        if p != 0:
+            v = machine[_cell(p,c)]
+            suffix = v
+            if machine[29*v] > machine[29*p]+1:
+                used += 1
+                suffix = used
+                machine[29*suffix] = machine[29*p]+1
+                machine[29*suffix+1] = machine[29*v+1]
+                for j in 3..<29:
+                    machine[29*suffix+j] = machine[29*v+j]
+                while p != 0 and machine[_cell(p,c)] == v:
+                    machine[_cell(p,c)] = suffix
+                    p = machine[29*p+1]
+                machine[29*v+1] = suffix
+        machine[29*current+1] = suffix
+        last = current
+    machine[0] = used
+    first: int[len(text)+1] = 0
+    link: int[used+1] = 0
+    for v in 2..=used:
+        length = machine[29*v]
+        link[v] = first[length]
+        first[length] = v
+    for step in 0..<len(text):
+        v = first[len(text)-step]
+        while v != 0:
+            p = machine[29*v+1]
+            machine[29*p+2] += machine[29*v+2]
+            v = link[v]
+
+fn sam_count(machine: int[], pattern: int[]) -> int:
+    u = 1
+    if len(pattern) == 0:
+        return machine[29+2]+1
+    for i in indices(pattern):
+        u = machine[_cell(u,pattern[i])]
+        if u == 0:
+            return 0
+    return machine[29*u+2]
+
+fn sam_distinct(machine: int[]) -> int:
+    count = 0
+    for u in 2..=machine[0]:
+        p = machine[29*u+1]
+        count += machine[29*u]-machine[29*p]
+    return count
+)ezlib";
     if (key == "ez.bit") return R"ezlib(# Index 0 is the least significant bit, index 63 is the sign bit.
 fn has_bit(mask: int, i: int) -> bool:
     return bit_and(mask,shl(1,i)) != 0
@@ -189,6 +318,557 @@ fn queue_pop(q: mut int[]) -> int:
     q[0] = (q[0]+1)%(len(q)-2)
     q[1] -= 1
     return value
+)ezlib";
+    if (key == "ez.comb") return R"ezlib(from ez.math import mod_pow
+
+# A zero-based table for a caller-supplied prime p, prepared through n < p.
+fn choose_size(n: int) -> int:
+    return 4+2*n
+
+fn choose_build(table: mut int[], n: int, p: int) -> void:
+    assert n >= 0 and n < p and p >= 2 and p <= 2000000000
+    assert lo(table) == 0 and len(table) >= choose_size(n)
+    table[0] = n
+    table[1] = p
+    table[2] = 1
+    for i in 1..=n:
+        table[2+2*i] = table[2*i]*i%p
+    table[3+2*n] = mod_pow(table[2+2*n],p-2,p)
+    assert table[2+2*n]*table[3+2*n]%p == 1
+    for j in 0..<n:
+        i = n-j
+        table[1+2*i] = table[3+2*i]*i%p
+
+fn choose(table: int[], n: int, k: int) -> int:
+    assert n >= 0 and n <= table[0]
+    if k < 0 or k > n:
+        return 0
+    p = table[1]
+    return table[2+2*n]*table[3+2*k]%p*table[3+2*(n-k)]%p
+
+fn lucas(table: int[], n: int, k: int) -> int:
+    p = table[1]
+    assert table[0] == p-1 and n >= 0
+    if k < 0 or k > n:
+        return 0
+    a = n
+    b = k
+    result = 1
+    while b > 0:
+        result = result*choose(table,a%p,b%p)%p
+        a /= p
+        b /= p
+    return result
+
+# Weak ballot paths allow ties. Reflection avoids any modular division.
+fn ballot(table: int[], wins: int, losses: int) -> int:
+    assert wins >= 0 and losses >= 0
+    if losses > wins:
+        return 0
+    n = wins+losses
+    return (choose(table,n,losses)+table[1]-choose(table,n,losses-1))%table[1]
+
+fn catalan(table: int[], n: int) -> int:
+    return ballot(table,n,n)
+
+fn vandermonde(table: int[], a: int, b: int, k: int) -> int:
+    return choose(table,a+b,k)
+
+fn hockey_stick(table: int[], n: int, k: int) -> int:
+    assert n >= 0 and k >= 0
+    return choose(table,n+1,k+1)
+
+fn binomial_square_sum(table: int[], n: int) -> int:
+    return choose(table,2*n,n)
+
+# The following recurrences work for composite moduli as well.
+fn derangements(n: int, m: int) -> int:
+    assert n >= 0 and m >= 1 and m <= 2000000000
+    a = 1%m
+    b = 0
+    if n == 0:
+        return a
+    for i in 1..<n:
+        next = (i%m)*((a+b)%m)%m
+        a = b
+        b = next
+    return b
+
+fn involutions(n: int, m: int) -> int:
+    assert n >= 0 and m >= 1 and m <= 2000000000
+    a = 1%m
+    b = a
+    for i in 1..<n:
+        next = (b+(i%m)*a)%m
+        a = b
+        b = next
+    return b
+
+# Fill the first k+1 entries of row n. In descending order the previous
+# row's entries j and j-1 are still intact.
+fn _stirling(n: int, m: int, row: mut int[], cycles: bool) -> void:
+    assert n >= 0 and m >= 1 and m <= 2000000000 and len(row) > 0
+    first = lo(row)
+    for i in indices(row):
+        row[i] = 0
+    row[first] = 1%m
+    for i in 0..<n:
+        width = min(i+1,len(row)-1)
+        for step in 0..<width:
+            j = width-step
+            factor = j
+            if cycles:
+                factor = i
+            row[first+j] = (row[first+j-1]+(factor%m)*row[first+j])%m
+        row[first] = 0
+
+fn stirling_cycles(n: int, m: int, row: mut int[]) -> void:
+    _stirling(n,m,row,true)
+
+fn stirling_sets(n: int, m: int, row: mut int[]) -> void:
+    _stirling(n,m,row,false)
+
+fn bell_number(n: int, m: int) -> int:
+    row: int[n+1] = 0
+    stirling_sets(n,m,row)
+    result = 0
+    for i in indices(row):
+        result = (result+row[i])%m
+    return result
+
+fn fibonacci(n: int, m: int) -> int:
+    assert n >= 0 and m >= 1 and m <= 2000000000
+    a = 0
+    b = 1%m
+    bit = 1
+    while bit <= n/2:
+        bit *= 2
+    while bit > 0:
+        c = a*((2*b+m-a)%m)%m
+        d = (a*a+b*b)%m
+        if n/bit%2 == 0:
+            a = c
+            b = d
+        else:
+            a = d
+            b = (c+d)%m
+        bit /= 2
+    return a
+)ezlib";
+    if (key == "ez.components") return R"ezlib(import ez.graph
+
+# Iterative Tarjan. Pop components in reverse topological order, starting at 1.
+fn strong_components(g: int[], group: mut int[]) -> int:
+    n = vertices(g)
+    stamp: int[n+1] = 0
+    low: int[n+1] = 0
+    cursor: int[n+1] = 0
+    path: int[n+1] = 0
+    active: int[n] = 0
+    for u in 1..=n:
+        group[u] = 0
+    tick = 0
+    count = 0
+    used = 0
+    for root in 1..=n:
+        if stamp[root] != 0:
+            continue
+        depth = 1
+        path[depth] = root
+        while depth > 0:
+            u = path[depth]
+            if stamp[u] == 0:
+                tick += 1
+                stamp[u] = tick
+                low[u] = tick
+                active[used] = u
+                used += 1
+                cursor[u] = first_edge(g,u)
+            e = cursor[u]
+            if e != 0:
+                cursor[u] = next_edge(g,e)
+                v = edge_to(g,e)
+                if stamp[v] == 0:
+                    depth += 1
+                    path[depth] = v
+                else:
+                    if group[v] == 0:
+                        low[u] = min(low[u],stamp[v])
+                continue
+            if low[u] == stamp[u]:
+                count += 1
+                while true:
+                    used -= 1
+                    v = active[used]
+                    group[v] = count
+                    if v == u:
+                        break
+            depth -= 1
+            if depth > 0:
+                p = path[depth]
+                low[p] = min(low[p],low[u])
+    return count
+
+fn _literal(x: int, n: int) -> int:
+    assert x != 0 and x >= -n and x <= n
+    if x < 0:
+        return -2*x-1
+    return 2*x
+
+# Paired signed literals, e.g. (1,-3) means x1 or not x3.
+fn two_sat(n: int, left: int[], right: int[], assignment: mut int[]) -> bool:
+    assert len(left) == len(right) and n >= 0
+    if n == 0:
+        return len(left) == 0
+    g: int[graph_size(2*n,2*len(left))] = 0
+    graph_init(g,2*n)
+    for i in 0..<len(left):
+        a = left[lo(left)+i]
+        b = right[lo(right)+i]
+        add_edge(g,_literal(-a,n),_literal(b,n),0)
+        add_edge(g,_literal(-b,n),_literal(a,n),0)
+    group: int[2*n+1] = 0
+    count = strong_components(g,group)
+    for i in 1..=n:
+        if group[2*i] == group[2*i-1]:
+            return false
+        assignment[i] = 0
+        if group[2*i] < group[2*i-1]:
+            assignment[i] = 1
+    return true
+
+# add_undirected stores edge i as arcs 2i-1 and 2i. Skip only the parent
+# edge, not all arcs towards its source. Each self-loop forms its own block.
+fn biconnected(g: int[], cut: mut int[], bridge: mut int[], block: mut int[]) -> int:
+    n = vertices(g)
+    m = edge_count(g)/2
+    assert 2*m == edge_count(g)
+    stamp: int[n+1] = 0
+    low: int[n+1] = 0
+    cursor: int[n+1] = 0
+    incoming: int[n+1] = 0
+    path: int[n+1] = 0
+    edges: int[m] = 0
+    for u in 1..=n:
+        cut[u] = 0
+    for i in 1..=m:
+        bridge[i] = 0
+        block[i] = 0
+    count = 0
+    tick = 0
+    for root in 1..=n:
+        if stamp[root] != 0:
+            continue
+        depth = 1
+        path[1] = root
+        children = 0
+        used = 0
+        while depth > 0:
+            u = path[depth]
+            if stamp[u] == 0:
+                tick += 1
+                stamp[u] = tick
+                low[u] = tick
+                cursor[u] = first_edge(g,u)
+            e = cursor[u]
+            if e != 0:
+                cursor[u] = next_edge(g,e)
+                link = (e+1)/2
+                v = edge_to(g,e)
+                if link == incoming[u]:
+                    continue
+                if v == u:
+                    if block[link] == 0:
+                        count += 1
+                        block[link] = count
+                    continue
+                if stamp[v] < stamp[u]:
+                    edges[used] = link
+                    used += 1
+                    if stamp[v] == 0:
+                        incoming[v] = link
+                        if depth == 1:
+                            children += 1
+                        depth += 1
+                        path[depth] = v
+                    else:
+                        low[u] = min(low[u],stamp[v])
+                continue
+            depth -= 1
+            if depth == 0:
+                if children > 1:
+                    cut[root] = 1
+                break
+            p = path[depth]
+            low[p] = min(low[p],low[u])
+            if low[u] > stamp[p]:
+                bridge[incoming[u]] = 1
+            if low[u] >= stamp[p]:
+                if depth > 1:
+                    cut[p] = 1
+                count += 1
+                while true:
+                    used -= 1
+                    link = edges[used]
+                    block[link] = count
+                    if link == incoming[u]:
+                        break
+    return count
+)ezlib";
+    if (key == "ez.connect") return R"ezlib(# Vertices 0..n-1. Roots store the negative component size.
+fn dsu_reset(parent: mut int[]) -> void:
+    for i in indices(parent):
+        parent[i] = -1
+
+fn dsu_find(parent: mut int[], start: int) -> int:
+    u = start
+    while parent[u] >= 0:
+        p = parent[u]
+        if parent[p] >= 0:
+            parent[u] = parent[p]
+        u = parent[u]
+    return u
+
+fn dsu_merge(parent: mut int[], u: int, v: int) -> bool:
+    a = dsu_find(parent,u)
+    b = dsu_find(parent,v)
+    if a == b:
+        return false
+    if parent[a] > parent[b]:
+        t = a
+        a = b
+        b = t
+    parent[a] += parent[b]
+    parent[b] = a
+    return true
+
+fn dsu_count(parent: mut int[], u: int) -> int:
+    r = dsu_find(parent,u)
+    return -parent[r]
+
+# Rollback mode: no path compression. history[0] counts successful links.
+# Allocate 1+2*n cells, initially zero. Use dsu_reset(parent) first.
+fn rollback_root(parent: int[], start: int) -> int:
+    u = start
+    while parent[u] >= 0:
+        u = parent[u]
+    return u
+
+fn rollback_merge(parent: mut int[], history: mut int[], u: int, v: int) -> bool:
+    a = rollback_root(parent,u)
+    b = rollback_root(parent,v)
+    if a == b:
+        return false
+    if parent[a] > parent[b]:
+        t = a
+        a = b
+        b = t
+    k = history[0]*2+1
+    history[k] = b
+    history[k+1] = parent[b]
+    history[0] += 1
+    parent[a] += parent[b]
+    parent[b] = a
+    return true
+
+fn rollback_to(parent: mut int[], history: mut int[], depth: int) -> void:
+    assert depth >= 0 and depth <= history[0]
+    while history[0] > depth:
+        history[0] -= 1
+        k = history[0]*2+1
+        b = history[k]
+        a = parent[b]
+        parent[b] = history[k+1]
+        parent[a] -= parent[b]
+
+# Partition active edge intervals into canonical nodes. Traverse the tree of
+# time with logarithmic recursion depth, restoring the DSU after each node.
+fn _attach(head: mut int[], links: mut int[], node: int, edge: int) -> void:
+    pos = 1+2*links[0]
+    links[pos] = edge
+    links[pos+1] = head[node]
+    head[node] = pos
+    links[0] += 1
+
+fn _visit_time(node: int, base: int, head: int[], links: int[], a: int[], b: int[], x: int[], y: int[], parent: mut int[], history: mut int[], out: mut int[]) -> void:
+    saved = history[0]
+    i = head[node]
+    while i != 0:
+        e = links[i]
+        changed = rollback_merge(parent,history,a[e],b[e])
+        i = links[i+1]
+    if node >= base:
+        t = node-base
+        if t < len(x):
+            out[t] = 0
+            if rollback_root(parent,x[t]) == rollback_root(parent,y[t]):
+                out[t] = 1
+    else:
+        _visit_time(node*2,base,head,links,a,b,x,y,parent,history,out)
+        _visit_time(node*2+1,base,head,links,a,b,x,y,parent,history,out)
+    rollback_to(parent,history,saved)
+
+fn offline_connected(n: int, a: int[], b: int[], begin: int[], stop: int[], x: int[], y: int[], out: mut int[]) -> void:
+    assert len(a) == len(b) and len(a) == len(begin) and len(a) == len(stop)
+    assert len(x) == len(y) and len(out) >= len(x)
+    parent: int[n] = -1
+    history: int[1+2*n] = 0
+    base = 1
+    levels = 1
+    while base < len(x):
+        levels += 1
+        base *= 2
+    head: int[2*base] = 0
+    links: int[1+4*levels*len(a)] = 0
+    for e in indices(a):
+        assert begin[e] >= 0 and begin[e] <= stop[e] and stop[e] <= len(x)
+        l = base+begin[e]
+        r = base+stop[e]
+        while l < r:
+            if l%2 == 1:
+                _attach(head,links,l,e)
+                l += 1
+            if r%2 == 1:
+                r -= 1
+                _attach(head,links,r,e)
+            l /= 2
+            r /= 2
+    _visit_time(1,base,head,links,a,b,x,y,parent,history,out)
+)ezlib";
+    if (key == "ez.contracts") return R"ezlib(from ez.graph import vertices, edge_count, first_edge, next_edge, edge_to, edge_weight
+
+# Values must equal the set of logical indices, including its lower bound.
+fn is_permutation(a: int[]) -> bool:
+    seen: int[len(a)] = 0
+    for i in indices(a):
+        x = a[i]
+        if x < lo(a) or x >= end(a):
+            return false
+        if seen[x-lo(a)] != 0:
+            return false
+        seen[x-lo(a)] = 1
+    return true
+
+fn is_sorted(a: int[]) -> bool:
+    for i in indices(a):
+        if i > lo(a) and a[i-1] > a[i]:
+            return false
+    return true
+
+# A monotone predicate, not an arbitrary nondecreasing integer sequence.
+fn is_monotone(a: int[]) -> bool:
+    for i in indices(a):
+        if a[i] != 0 and a[i] != 1:
+            return false
+    return is_sorted(a)
+
+fn valid_range(a: int[], first: int, stop: int) -> bool:
+    return lo(a) <= first and first <= stop and stop <= end(a)
+
+fn is_initialized(mask: int[], first: int, stop: int) -> bool:
+    if not valid_range(mask,first,stop):
+        return false
+    for i in first..<stop:
+        if mask[i] != 1:
+            return false
+    return true
+
+fn is_invertible(x: int, modulus: int) -> bool:
+    if modulus <= 1:
+        return false
+    return gcd(x%modulus,modulus) == 1
+
+# Validate the public layout before handing an untrusted buffer to an accessor.
+# Check every linked list, including those outside the first component.
+fn graph_ready(g: int[]) -> bool:
+    if lo(g) != 0 or len(g) < 3:
+        return false
+    n = g[0]
+    m = g[1]
+    if n < 1 or n > len(g)-2 or m < 0 or m > (len(g)-2-n)/3:
+        return false
+    seen: int[m+1] = 0
+    visited = 0
+    for u in 1..=n:
+        e = first_edge(g,u)
+        while e != 0:
+            if e < 1 or e > m or seen[e] != 0:
+                return false
+            seen[e] = 1
+            visited += 1
+            v = edge_to(g,e)
+            if v < 1 or v > n:
+                return false
+            e = next_edge(g,e)
+    return visited == m
+
+fn has_nonnegative_weights(g: int[]) -> bool:
+    if not graph_ready(g):
+        return false
+    for e in 1..=edge_count(g):
+        if edge_weight(g,e) < 0:
+            return false
+    return true
+
+fn is_dag(g: int[]) -> bool:
+    if not graph_ready(g):
+        return false
+    n = vertices(g)
+    degree: int[n+1] = 0
+    order: int[n] = 0
+    for e in 1..=edge_count(g):
+        v = edge_to(g,e)
+        degree[v] += 1
+    count = 0
+    for u in 1..=n:
+        if degree[u] == 0:
+            order[count] = u
+            count += 1
+    first = 0
+    while first < count:
+        e = first_edge(g,order[first])
+        first += 1
+        while e != 0:
+            v = edge_to(g,e)
+            degree[v] -= 1
+            if degree[v] == 0:
+                order[count] = v
+                count += 1
+            e = next_edge(g,e)
+    return count == n
+
+# Each undirected edge must occur once in each direction. Ignore weights.
+fn is_tree(g: int[]) -> bool:
+    if not graph_ready(g):
+        return false
+    n = vertices(g)
+    if edge_count(g) != 2*(n-1):
+        return false
+    parent: int[n+1] = 0
+    order: int[n] = 0
+    parent[1] = -1
+    order[0] = 1
+    first = 0
+    count = 1
+    while first < count:
+        u = order[first]
+        first += 1
+        back = 0
+        e = first_edge(g,u)
+        while e != 0:
+            v = edge_to(g,e)
+            if v == parent[u]:
+                back += 1
+            else:
+                if parent[v] != 0:
+                    return false
+                parent[v] = u
+                order[count] = v
+                count += 1
+            e = next_edge(g,e)
+        if u != 1 and back != 1:
+            return false
+    return count == n
 )ezlib";
     if (key == "ez.core") return R"ezlib(fn clamp(x: int, lower: int, upper: int) -> int:
     assert lower <= upper
@@ -468,6 +1148,112 @@ fn maxflow(g: mut int[], source: int, sink: int) -> int:
             total += delta
     return total
 )ezlib";
+    if (key == "ez.games") return R"ezlib(from ez.paths import topological_sort
+from ez.graph import vertices, first_edge, next_edge, edge_to
+
+# Return false on a cyclic game graph. Terminal positions have value zero.
+fn grundy_values(g: int[], value: mut int[]) -> bool:
+    n = vertices(g)
+    order: int[n] = 0
+    if topological_sort(g,order) != n:
+        return false
+    seen: int[n+1] = 0
+    for step in 1..=n:
+        u = order[n-step]
+        e = first_edge(g,u)
+        while e != 0:
+            seen[value[edge_to(g,e)]] = step
+            e = next_edge(g,e)
+        mex = 0
+        while seen[mex] == step:
+            mex += 1
+        value[u] = mex
+    return true
+
+fn nim_win(piles: int[]) -> bool:
+    total = 0
+    for i in indices(piles):
+        assert piles[i] >= 0
+        total = bit_xor(total,piles[i])
+    return total != 0
+
+fn misere_nim_win(piles: int[]) -> bool:
+    ones = 0
+    for i in indices(piles):
+        if piles[i] > 1:
+            return nim_win(piles)
+        ones += piles[i]
+    return ones%2 == 0
+
+fn bounded_nim_win(piles: int[], bound: int) -> bool:
+    assert bound >= 1
+    if bound == 9223372036854775807:
+        return nim_win(piles)
+    total = 0
+    for i in indices(piles):
+        total = bit_xor(total,piles[i]%(bound+1))
+    return total != 0
+
+# Moore's game: choose between 1 and k different piles per move.
+fn moore_nim_win(piles: int[], k: int) -> bool:
+    assert k >= 1
+    width = min(k,len(piles))+1
+    for bit in 0..<63:
+        count = 0
+        for i in indices(piles):
+            if bit_and(piles[i],shl(1,bit)) != 0:
+                count += 1
+        if count%width != 0:
+            return true
+    return false
+
+# The first array entry is step 1. Tokens sent to step 0 leave the game.
+fn stair_nim_win(piles: int[]) -> bool:
+    total = 0
+    for i in indices(piles):
+        if (i-lo(piles))%2 == 0:
+            total = bit_xor(total,piles[i])
+    return total != 0
+
+# Zeta transform over submasks and its additive inverse.
+fn subset_sums(a: mut int[], inverse: bool) -> void:
+    n = len(a)
+    assert n > 0 and lo(a) == 0 and bit_and(n,n-1) == 0
+    width = 1
+    while width < n:
+        for i in indices(a):
+            if bit_and(i,width) != 0:
+                if inverse:
+                    a[i] -= a[i-width]
+                else:
+                    a[i] += a[i-width]
+        width *= 2
+
+# State = subset and last vertex. cost[i*n+j] is a complete directed
+# graph with nonnegative edge weights. Fix vertex 0 as the first vertex.
+fn tour_cost(cost: int[], n: int) -> int:
+    assert n >= 1 and n < 63 and len(cost) == n*n
+    if n == 1:
+        return 0
+    states = shl(1,n)
+    best: int[states*n] = -1
+    best[n] = 0
+    for mask in 1..<states:
+        for u in 0..<n:
+            previous = best[mask*n+u]
+            if previous >= 0:
+                for v in 1..<n:
+                    bit = shl(1,v)
+                    if bit_and(mask,bit) == 0:
+                        slot = (mask+bit)*n+v
+                        candidate = previous+cost[u*n+v]
+                        if best[slot] < 0 or best[slot] > candidate:
+                            best[slot] = candidate
+    answer = 9223372036854775807
+    for u in 1..<n:
+        minimize answer, best[(states-1)*n+u]+cost[u*n]
+    return answer
+)ezlib";
     if (key == "ez.geometry") return R"ezlib(# Integer predicates. Scalar products use checked int operations.
 fn dot(ax: int, ay: int, bx: int, by: int) -> int:
     return ax*bx+ay*by
@@ -682,6 +1468,136 @@ fn digit(c: int) -> int:
 fn is_space(c: int) -> bool:
     return c == 32 or (9 <= c and c <= 13)
 )ezlib";
+    if (key == "ez.matching") return R"ezlib(import ez.graph
+
+# Only left-to-right arcs. Left vertices are 1..left, right vertices
+# left+1..n. mate[v] is symmetric, and 0 denotes an exposed vertex.
+fn bipartite_match(g: int[], left: int, mate: mut int[]) -> int:
+    n = vertices(g)
+    assert left >= 0 and left <= n
+    for u in 1..=n:
+        mate[u] = 0
+    pred: int[n+1] = 0
+    queue: int[left] = 0
+    count = 0
+    for start in 1..=left:
+        for v in left+1..=n:
+            pred[v] = 0
+        first = 0
+        used = 1
+        queue[0] = start
+        found = 0
+        while first < used and found == 0:
+            u = queue[first]
+            first += 1
+            e = first_edge(g,u)
+            while e != 0:
+                v = edge_to(g,e)
+                assert v > left
+                if pred[v] == 0:
+                    pred[v] = u
+                    if mate[v] == 0:
+                        found = v
+                        break
+                    queue[used] = mate[v]
+                    used += 1
+                e = next_edge(g,e)
+        if found != 0:
+            count += 1
+            while found != 0:
+                u = pred[found]
+                previous = mate[u]
+                mate[u] = found
+                mate[found] = u
+                found = previous
+    return count
+
+# Complement the reached left side and retain the reached right side.
+# The result is a minimum vertex cover. Its complement is independent.
+fn minimum_cover(g: int[], left: int, mate: int[], cover: mut int[]) -> void:
+    n = vertices(g)
+    q: int[left] = 0
+    used = 0
+    for v in 1..=n:
+        cover[v] = 0
+        if v <= left:
+            if mate[v] == 0:
+                q[used] = v
+                used += 1
+            else:
+                cover[v] = 1
+    first = 0
+    while first < used:
+        u = q[first]
+        first += 1
+        e = first_edge(g,u)
+        while e != 0:
+            v = edge_to(g,e)
+            if mate[u] != v and cover[v] == 0:
+                cover[v] = 1
+                other = mate[v]
+                assert other > 0
+                cover[other] = 0
+                q[used] = other
+                used += 1
+            e = next_edge(g,e)
+
+# On failure, witness marks a left subset with fewer neighbors than members.
+fn hall_test(g: int[], left: int, witness: mut int[]) -> bool:
+    n = vertices(g)
+    mate: int[n+1] = 0
+    k = bipartite_match(g,left,mate)
+    cover: int[n+1] = 0
+    minimum_cover(g,left,mate,cover)
+    for u in 1..=left:
+        witness[u] = 1-cover[u]
+    return k == left
+
+# Return the number of edges in a minimum edge cover, or -1 for an isolate.
+# Parallel choices collapse to a single original arc ID per matched pair.
+fn minimum_edge_cover(g: int[], left: int, mate: int[], chosen: mut int[]) -> int:
+    n = vertices(g)
+    first: int[n+1] = 0
+    count = 0
+    for u in 1..=left:
+        e = first_edge(g,u)
+        while e != 0:
+            v = edge_to(g,e)
+            if mate[u] == v and first[u] == 0:
+                chosen[count] = e
+                count += 1
+                first[u] = e
+                first[v] = e
+            if mate[v] == 0:
+                first[v] = e
+            if mate[u] == 0:
+                first[u] = e
+            e = next_edge(g,e)
+    for v in 1..=n:
+        if first[v] == 0:
+            return -1
+        if mate[v] == 0:
+            chosen[count] = first[v]
+            count += 1
+    return count
+
+# Precondition: g is acyclic. Prefix a transitive closure yourself if
+# counting chains of the reachability relation instead of paths in g.
+fn dag_path_cover(g: int[], successor: mut int[]) -> int:
+    n = vertices(g)
+    split: int[graph_size(2*n,edge_count(g))] = 0
+    graph_init(split,2*n)
+    for u in 1..=n:
+        e = first_edge(g,u)
+        while e != 0:
+            add_edge(split,u,n+edge_to(g,e),0)
+            e = next_edge(g,e)
+    mate: int[2*n+1] = 0
+    k = bipartite_match(split,n,mate)
+    for u in 1..=n:
+        successor[u] = max(0,mate[u]-n)
+    return n-k
+)ezlib";
     if (key == "ez.math") return R"ezlib(# gcd is built in. Check representability before multiplication in both profiles.
 fn lcm(a: int, b: int) -> int:
     if a == 0 or b == 0:
@@ -768,6 +1684,647 @@ fn prime_sieve(flag: mut int[]) -> int:
     for i in 0..<n:
         count += flag[i]
     return count
+)ezlib";
+    if (key == "ez.matrix") return R"ezlib(from ez.math import mod_normalize
+
+# Exact modular product, row-major rectangular storage. Reduce each term
+# before addition. Any signed int input, modulus at most two billion.
+fn matrix_product(a: int[], b: int[], out: mut int[], rows: int, inner: int, cols: int, m: int) -> void:
+    assert 0 < m and m <= 2000000000
+    assert len(a) == rows*inner and len(b) == inner*cols and len(out) == rows*cols
+    for i in 0..<rows:
+        for j in 0..<cols:
+            total = 0
+            for k in 0..<inner:
+                x = mod_normalize(a[i*inner+k],m)
+                y = mod_normalize(b[k*cols+j],m)
+                total = (total+x*y)%m
+            out[i*cols+j] = total
+
+fn matrix_power(a: int[], n: int, exponent: int, m: int, out: mut int[]) -> void:
+    assert exponent >= 0 and m >= 1 and m <= 2000000000 and n >= 0
+    assert len(a) == n*n and len(out) == n*n
+    base: int[n*n] = 0
+    temp: int[n*n] = 0
+    for i in indices(base):
+        base[i] = a[i]
+        out[i] = 0
+    for i in 0..<n:
+        out[i*n+i] = 1%m
+    e = exponent
+    while e > 0:
+        if e%2 == 1:
+            matrix_product(out,base,temp,n,n,n,m)
+            for i in indices(temp):
+                out[i] = temp[i]
+        e /= 2
+        if e > 0:
+            matrix_product(base,base,temp,n,n,n,m)
+            for i in indices(temp):
+                base[i] = temp[i]
+)ezlib";
+    if (key == "ez.networks") return R"ezlib(import ez.graph
+import ez.flow
+
+fn _back(e: int) -> int:
+    return e+2*(e%2)-1
+
+# Positive residual arcs only. Keep predecessor arc IDs for reconstruction.
+fn _residual(g: int[], source: int, seen: mut int[], pred: mut int[]) -> void:
+    q: int[vertices(g)] = 0
+    for u in 1..=vertices(g):
+        seen[u] = 0
+    q[0] = source
+    seen[source] = 1
+    first = 0
+    used = 1
+    while first < used:
+        u = q[first]
+        first += 1
+        e = first_edge(g,u)
+        while e != 0:
+            v = edge_to(g,e)
+            if edge_weight(g,e) > 0 and seen[v] == 0:
+                seen[v] = 1
+                pred[v] = e
+                q[used] = v
+                used += 1
+            e = next_edge(g,e)
+
+fn _push(g: mut int[], source: int, sink: int, pred: int[]) -> int:
+    delta = 9223372036854775807
+    v = sink
+    while v != source:
+        e = pred[v]
+        minimize delta, edge_weight(g,e)
+        v = edge_to(g,_back(e))
+    v = sink
+    while v != source:
+        e = pred[v]
+        rev = _back(e)
+        set_weight(g,e,edge_weight(g,e)-delta)
+        set_weight(g,rev,edge_weight(g,rev)+delta)
+        v = edge_to(g,rev)
+    return delta
+
+fn edmonds_karp(g: mut int[], source: int, sink: int) -> int:
+    assert source != sink
+    n = vertices(g)
+    seen: int[n+1] = 0
+    pred: int[n+1] = 0
+    total = 0
+    while true:
+        _residual(g,source,seen,pred)
+        if seen[sink] == 0:
+            break
+        total += _push(g,source,sink,pred)
+    return total
+
+# Call on a maximum-flow residual graph. Original arc IDs are odd.
+fn minimum_cut(g: int[], source: int, side: mut int[], edges: mut int[]) -> int:
+    n = vertices(g)
+    pred: int[n+1] = 0
+    _residual(g,source,side,pred)
+    count = 0
+    for u in 1..=n:
+        if side[u] != 0:
+            e = first_edge(g,u)
+            while e != 0:
+                if e%2 == 1 and side[edge_to(g,e)] == 0:
+                    edges[count] = e
+                    count += 1
+                e = next_edge(g,e)
+    return count
+
+# Costs are stored by original input order, starting at zero.
+# Require no negative cost cycles. Use Bellman-Ford on the residual graph.
+fn mincost_maxflow(g: mut int[], source: int, sink: int, costs: int[], totals: mut int[]) -> void:
+    assert source != sink and len(costs)*2 == edge_count(g)
+    n = vertices(g)
+    dist: int[n+1] = 0
+    seen: int[n+1] = 0
+    pred: int[n+1] = 0
+    totals[0] = 0
+    totals[1] = 0
+    while true:
+        for u in 1..=n:
+            seen[u] = 0
+        seen[source] = 1
+        dist[source] = 0
+        repeat n-1:
+            changed = false
+            for u in 1..=n:
+                if seen[u] != 0:
+                    e = first_edge(g,u)
+                    while e != 0:
+                        if edge_weight(g,e) > 0:
+                            v = edge_to(g,e)
+                            w = costs[(e-1)/2]
+                            if e%2 == 0:
+                                w = -w
+                            candidate = dist[u]+w
+                            if seen[v] == 0 or candidate < dist[v]:
+                                dist[v] = candidate
+                                pred[v] = e
+                                seen[v] = 1
+                                changed = true
+                        e = next_edge(g,e)
+            if not changed:
+                break
+        if seen[sink] == 0:
+            break
+        delta = _push(g,source,sink,pred)
+        totals[0] += delta
+        totals[1] += delta*dist[sink]
+
+# Minimize unary costs and submodular pair costs. Array of six-tuples
+# (u,v,E00,E01,E10,E11) with one-based vertex numbers. Source side means 1.
+fn binary_cut(zero: int[], one: int[], pairs: int[], side: mut int[]) -> int:
+    n = len(one)-1
+    assert len(zero) == len(one) and len(pairs)%6 == 0
+    m = len(pairs)/6
+    source = n+1
+    sink = n+2
+    g: int[flow_size(sink,n+m)] = 0
+    flow_init(g,sink)
+    linear: int[n+1] = 0
+    base = 0
+    for u in 1..=n:
+        base += zero[u]
+        linear[u] = one[u]-zero[u]
+    for i in 0..<m:
+        k = 6*i
+        u = pairs[k]
+        v = pairs[k+1]
+        a = pairs[k+2]
+        b = pairs[k+3]
+        c = pairs[k+4]
+        d = pairs[k+5]
+        assert a+d <= b+c
+        base += a
+        linear[u] += d-b
+        linear[v] += b-a
+        flow_add(g,u,v,b+c-a-d)
+    for u in 1..=n:
+        if linear[u] < 0:
+            base += linear[u]
+            flow_add(g,source,u,-linear[u])
+        else:
+            flow_add(g,u,sink,linear[u])
+    value = maxflow(g,source,sink)
+    seen: int[sink+1] = 0
+    pred: int[sink+1] = 0
+    _residual(g,source,seen,pred)
+    for u in 1..=n:
+        side[u] = seen[u]
+    return base+value
+
+# Select any subset. Each implication u -> v requires v whenever u is chosen.
+fn maximum_closure(profit: int[], a: int[], b: int[], chosen: mut int[]) -> int:
+    n = len(profit)-1
+    assert len(a) == len(b)
+    positive = 0
+    for i in 1..=n:
+        if profit[i] > 0:
+            positive += profit[i]
+    source = n+1
+    sink = n+2
+    g: int[flow_size(sink,n+len(a))] = 0
+    flow_init(g,sink)
+    for i in 1..=n:
+        if profit[i] > 0:
+            flow_add(g,source,i,profit[i])
+        else:
+            flow_add(g,i,sink,-profit[i])
+    for i in indices(a):
+        flow_add(g,a[i],b[i],positive+1)
+    loss = maxflow(g,source,sink)
+    seen: int[sink+1] = 0
+    pred: int[sink+1] = 0
+    _residual(g,source,seen,pred)
+    for u in 1..=n:
+        chosen[u] = seen[u]
+    return positive-loss
+
+# Nonnegative feasible flow values from source to sink. If feasible, out
+# receives [minimum,maximum]. Add a return arc and saturate all demands,
+# then remove *both* directions of every artificial arc before reoptimization.
+fn bounded_flow(n: int, source: int, sink: int, a: int[], b: int[], lower: int[], upper: int[], out: mut int[]) -> bool:
+    assert source != sink
+    m = len(a)
+    assert m == len(b) and m == len(lower) and m == len(upper)
+    extra = n+1
+    terminal = n+2
+    g: int[flow_size(terminal,m+1+n)] = 0
+    flow_init(g,terminal)
+    need: int[n+1] = 0
+    limit = 0
+    for i in 0..<m:
+        assert 0 <= lower[i] and lower[i] <= upper[i]
+        flow_add(g,a[i],b[i],upper[i]-lower[i])
+        need[a[i]] -= lower[i]
+        need[b[i]] += lower[i]
+        limit += upper[i]
+    flow_add(g,sink,source,limit)
+    required = 0
+    for i in 1..=n:
+        if need[i] > 0:
+            required += need[i]
+            flow_add(g,extra,i,need[i])
+        else:
+            if need[i] < 0:
+                flow_add(g,i,terminal,-need[i])
+    sent = maxflow(g,extra,terminal)
+    if sent != required:
+        return false
+    base = edge_weight(g,2*m+2)
+    for e in 2*m+1..=edge_count(g):
+        set_weight(g,e,0)
+    other: int[len(g)] = 0
+    for pos in indices(g):
+        other[pos] = g[pos]
+    out[0] = max(0,base-maxflow(other,sink,source))
+    out[1] = base+maxflow(g,source,sink)
+    return true
+)ezlib";
+    if (key == "ez.optimization") return R"ezlib(# Earliest true position, or the exclusive stop if no value qualifies.
+# Use floor division even when the midpoint lies below zero.
+fn first_true<Predicate>(first: int, stop: int, data: int[]) -> int:
+    assert first <= stop
+    l = first
+    r = stop
+    while l < r:
+        mid = 0
+        if l < 0 and r >= 0:
+            total = l+r
+            mid = total/2
+            if total < 0 and total%2 != 0:
+                mid -= 1
+        else:
+            mid = l+(r-l)/2
+        if Predicate(data,mid):
+            r = mid
+        else:
+            l = mid+1
+    return l
+
+# Lower envelope, slopes in nonincreasing order. Sizes and intercepts
+# are signed int values. Determinants use mul_le for wide products.
+fn hull_space(capacity: int) -> int:
+    return 1+2*capacity
+
+fn hull_add(h: mut int[], slope: int, intercept: int) -> void:
+    used = h[0]
+    assert used == 0 or slope <= h[2*used-1]
+    if used > 0 and slope == h[2*used-1]:
+        if intercept >= h[2*used]:
+            used = -1
+        else:
+            used -= 1
+    if used >= 0:
+        while used >= 2:
+            a = h[2*used-3]
+            b = h[2*used-2]
+            c = h[2*used-1]
+            d = h[2*used]
+            if not mul_le(intercept-d,a-c,d-b,c-slope):
+                break
+            used -= 1
+        h[2*used+1] = slope
+        h[2*used+2] = intercept
+        h[0] = used+1
+
+fn hull_min(h: int[], x: int) -> int:
+    assert h[0] > 0
+    l = 1
+    r = h[0]
+    while l < r:
+        mid = l+(r-l)/2
+        if h[2*mid-1]*x+h[2*mid] <= h[2*mid+1]*x+h[2*mid+2]:
+            r = mid
+        else:
+            l = mid+1
+    return h[2*l-1]*x+h[2*l]
+
+# Dense Li Chao tree over integer coordinates [0,width). Use a zeroed buffer.
+fn lichao_space(width: int) -> int:
+    assert width >= 1
+    return 12*width+3
+
+fn lichao_add(tree: mut int[], slope: int, intercept: int) -> void:
+    a = slope
+    b = intercept
+    l = 0
+    r = (len(tree)-3)/12
+    node = 1
+    while l < r:
+        i = node*3
+        if tree[i] == 0:
+            tree[i] = 1
+            tree[i+1] = a
+            tree[i+2] = b
+            break
+        m = l+(r-l)/2
+        c = tree[i+1]
+        d = tree[i+2]
+        left = a*l+b < c*l+d
+        middle = a*m+b < c*m+d
+        if middle:
+            tree[i+1] = a
+            tree[i+2] = b
+            a = c
+            b = d
+        if left != middle:
+            r = m
+            node *= 2
+        else:
+            l = m+1
+            node = 2*node+1
+
+fn lichao_min(tree: int[], x: int) -> int:
+    l = 0
+    r = (len(tree)-3)/12
+    assert 0 <= x and x < r and tree[3] != 0
+    node = 1
+    answer = 9223372036854775807
+    while l < r and tree[node*3] != 0:
+        minimize answer, tree[node*3+1]*x+tree[node*3+2]
+        m = l+(r-l)/2
+        if x == m:
+            break
+        if x < m:
+            r = m
+            node *= 2
+        else:
+            l = m+1
+            node = 2*node+1
+    return answer
+
+# Minimize adjacent merge cost. The nonnegative interval sum satisfies
+# the quadrangle inequality and is monotone under interval inclusion.
+fn adjacent_merge_cost(weights: int[]) -> int:
+    n = len(weights)
+    if n < 2:
+        return 0
+    cost: int[n*n] = 0
+    split: int[n*n] = 0
+    prefix: int[n+1] = 0
+    for i in 0..<n:
+        assert weights[lo(weights)+i] >= 0
+        prefix[i+1] = prefix[i]+weights[lo(weights)+i]
+        split[i*n+i] = i
+    for width in 1..<n:
+        for i in 0..<n-width:
+            j = i+width
+            start = split[i*n+j-1]
+            stop = min(j-1,split[(i+1)*n+j])
+            best = 9223372036854775807
+            for k in start..=stop:
+                value = cost[i*n+k]+cost[(k+1)*n+j]
+                if value < best or k == start:
+                    best = value
+                    split[i*n+j] = k
+            cost[i*n+j] = best+(prefix[j+1]-prefix[i])
+    return cost[n-1]
+
+# Minimize sum of squared block sums with exactly k nonempty contiguous
+# blocks. Nonnegative weights imply monotone leftmost split positions.
+fn _fill(prefix: int[], prev: int[], next: mut int[], first: int, stop: int, low: int, high: int) -> void:
+    if first < stop:
+        mid = first+(stop-first)/2
+        best = 9223372036854775807
+        opt = low
+        for i in low..=min(mid-1,high):
+            block = prefix[mid]-prefix[i]
+            candidate = prev[i]+block*block
+            if candidate < best:
+                best = candidate
+                opt = i
+        next[mid] = best
+        _fill(prefix,prev,next,first,mid,low,opt)
+        _fill(prefix,prev,next,mid+1,stop,opt,high)
+
+fn partition_squares(a: int[], k: int) -> int:
+    n = len(a)
+    assert k >= 1 and k <= n
+    prefix: int[n+1] = 0
+    prev: int[n+1] = 0
+    next: int[n+1] = 0
+    for i in 1..=n:
+        x = a[lo(a)+(i-1)]
+        assert x >= 0
+        prefix[i] = prefix[i-1]+x
+        prev[i] = prefix[i]*prefix[i]
+    for step in 2..=k:
+        _fill(prefix,prev,next,step,n+1,step-1,n-1)
+        for i in step..=n:
+            prev[i] = next[i]
+    return prev[n]
+)ezlib";
+    if (key == "ez.paths") return R"ezlib(import ez.graph
+import ez.collections
+
+# The i-th outgoing list is ids[offset[i]..<offset[i+1]].
+# Keep insertion order within a row and the original edge numbers.
+fn csr_build(g: int[], offset: mut int[], ids: mut int[]) -> void:
+    n = vertices(g)
+    tail = edge_count(g)
+    offset[n+1] = tail
+    for i in 0..<n:
+        u = n-i
+        e = first_edge(g,u)
+        while e != 0:
+            tail -= 1
+            ids[tail] = e
+            e = next_edge(g,e)
+        offset[u] = tail
+
+fn topological_sort(g: int[], order: mut int[]) -> int:
+    n = vertices(g)
+    degree: int[n+1] = 0
+    for e in 1..=edge_count(g):
+        v = edge_to(g,e)
+        degree[v] += 1
+    count = 0
+    for u in 1..=n:
+        if degree[u] == 0:
+            order[count] = u
+            count += 1
+    first = 0
+    while first < count:
+        e = first_edge(g,order[first])
+        first += 1
+        while e != 0:
+            v = edge_to(g,e)
+            degree[v] -= 1
+            if degree[v] == 0:
+                order[count] = v
+                count += 1
+            e = next_edge(g,e)
+    return count
+
+# A vertex is finalized on first removal. Each arc can cause one push.
+fn bfs01(g: int[], start: int, dist: mut int[]) -> void:
+    n = vertices(g)
+    m = edge_count(g)
+    deque: int[2*m+1] = 0
+    for u in 1..=n:
+        dist[u] = -1
+    done: int[n+1] = 0
+    first = m
+    stop = first+1
+    deque[first] = start
+    dist[start] = 0
+    while first < stop:
+        u = deque[first]
+        first += 1
+        if done[u] != 0:
+            continue
+        done[u] = 1
+        e = first_edge(g,u)
+        while e != 0:
+            v = edge_to(g,e)
+            w = edge_weight(g,e)
+            assert w == 0 or w == 1
+            candidate = dist[u]+w
+            if dist[v] < 0 or candidate < dist[v]:
+                dist[v] = candidate
+                if w == 0:
+                    first -= 1
+                    deque[first] = v
+                else:
+                    deque[stop] = v
+                    stop += 1
+            e = next_edge(g,e)
+
+# A false result signals a reachable negative cycle. Unreachable cells use
+# a separate flag, so zero and negative distances remain unambiguous.
+fn bellman_ford(g: int[], start: int, dist: mut int[], reached: mut int[]) -> bool:
+    n = vertices(g)
+    for u in 1..=n:
+        dist[u] = 0
+        reached[u] = 0
+    reached[start] = 1
+    repeat n:
+        changed = false
+        for u in 1..=n:
+            if reached[u] == 0:
+                continue
+            e = first_edge(g,u)
+            while e != 0:
+                v = edge_to(g,e)
+                candidate = dist[u]+edge_weight(g,e)
+                if reached[v] == 0 or candidate < dist[v]:
+                    reached[v] = 1
+                    dist[v] = candidate
+                    changed = true
+                e = next_edge(g,e)
+        if not changed:
+            return true
+    return false
+
+# (i,j) uses i*(n+1)+j. False means a negative cycle anywhere.
+fn floyd_warshall(g: int[], dist: mut int[], reached: mut int[]) -> bool:
+    n = vertices(g)
+    stride = n+1
+    for u in 1..=n:
+        row = stride*u
+        for v in 1..=n:
+            dist[row+v] = 0
+            reached[row+v] = 0
+        reached[row+u] = 1
+        e = first_edge(g,u)
+        while e != 0:
+            k = row+edge_to(g,e)
+            w = edge_weight(g,e)
+            if reached[k] == 0 or w < dist[k]:
+                reached[k] = 1
+                dist[k] = w
+            e = next_edge(g,e)
+    for k in 1..=n:
+        base = k*stride
+        if dist[base+k] < 0:
+            return false
+        for i in 1..=n:
+            row = i*stride
+            if reached[row+k] != 0:
+                for j in 1..=n:
+                    if reached[base+j] != 0:
+                        candidate = dist[row+k]+dist[base+j]
+                        if reached[row+j] == 0 or candidate < dist[row+j]:
+                            reached[row+j] = 1
+                            dist[row+j] = candidate
+    return true
+
+# For both MST routines, g contains each edge in both directions with
+# equal weights. Return a forest's cost and write one arc ID per link.
+fn prim_forest(g: int[], chosen: mut int[]) -> int:
+    n = vertices(g)
+    used: int[n+1] = 0
+    h: int[heap_size(edge_count(g))] = 0
+    total = 0
+    chosen[0] = 0
+    for root in 1..=n:
+        if used[root] != 0:
+            continue
+        u = root
+        while true:
+            used[u] = 1
+            e = first_edge(g,u)
+            while e != 0:
+                if used[edge_to(g,e)] == 0:
+                    heap_push(h,edge_weight(g,e),e)
+                e = next_edge(g,e)
+            while heap_count(h) > 0:
+                e = heap_pop(h)
+                u = edge_to(g,e)
+                if used[u] == 0:
+                    chosen[0] += 1
+                    chosen[chosen[0]] = e
+                    total += edge_weight(g,e)
+                    break
+            if used[u] != 0:
+                break
+    return total
+
+fn _root(parent: mut int[], start: int) -> int:
+    u = start
+    while parent[u] >= 0:
+        if parent[parent[u]] >= 0:
+            parent[u] = parent[parent[u]]
+        u = parent[u]
+    return u
+
+fn kruskal_forest(g: int[], chosen: mut int[]) -> int:
+    n = vertices(g)
+    m = edge_count(g)
+    parent: int[n+1] = -1
+    source: int[m+1] = 0
+    h: int[heap_size(m)] = 0
+    for u in 1..=n:
+        e = first_edge(g,u)
+        while e != 0:
+            if u < edge_to(g,e):
+                source[e] = u
+                heap_push(h,edge_weight(g,e),e)
+            e = next_edge(g,e)
+    total = 0
+    chosen[0] = 0
+    while heap_count(h) > 0:
+        e = heap_pop(h)
+        a = _root(parent,source[e])
+        b = _root(parent,edge_to(g,e))
+        if a != b:
+            if parent[a] > parent[b]:
+                swap = a
+                a = b
+                b = swap
+            parent[a] += parent[b]
+            parent[b] = a
+            chosen[0] += 1
+            chosen[chosen[0]] = e
+            total += edge_weight(g,e)
+    return total
 )ezlib";
     if (key == "ez.poly") return R"ezlib(# In-place radix-2 transform. Buffers are zero-based and normalized.
 # p in {998244353,1004535809}. Both have primitive root 3.
@@ -904,6 +2461,552 @@ fn convolve_mod(a: mut int[], b: mut int[], p: int) -> void:
     for i in 0..<len(a):
         a[i] = a[i]*b[i]%p
     ntt(a,p,true)
+)ezlib";
+    if (key == "ez.polygon") return R"ezlib(from ez.geometry import ccw, cross, dot, on_segment
+
+# Intersection of two infinite lines. For a unique point, return true
+# and write [numerator, positive denominator] for A+t*(B-A).
+fn line_parameter(ax: int, ay: int, bx: int, by: int, cx: int, cy: int, dx: int, dy: int, ratio: mut int[]) -> bool:
+    denominator = cross(bx-ax,by-ay,dx-cx,dy-cy)
+    if denominator == 0:
+        return false
+    numerator = cross(cx-ax,cy-ay,dx-cx,dy-cy)
+    if denominator < 0:
+        denominator = -denominator
+        numerator = -numerator
+    factor = gcd(numerator,denominator)
+    ratio[0] = numerator/factor
+    ratio[1] = denominator/factor
+    return true
+
+fn _half(x: int, y: int) -> int:
+    if x == 0 and y == 0:
+        return 0
+    if y > 0 or (y == 0 and x > 0):
+        return 1
+    return 2
+
+fn _before(x: int[], y: int[], i: int, j: int) -> bool:
+    a = _half(x[i],y[i])
+    b = _half(x[j],y[j])
+    if a != b:
+        return a < b
+    turn = ccw(0,0,x[i],y[i],x[j],y[j])
+    if turn != 0:
+        return turn > 0
+    return dot(x[i],y[i],x[i],y[i]) < dot(x[j],y[j],x[j],y[j])
+
+# Zero vectors precede the positive x axis. Break same-angle ties by
+# squared length, then preserve the input order of identical vectors.
+fn polar_order(x: int[], y: int[], order: mut int[]) -> void:
+    n = len(x)
+    tmp: int[n] = 0
+    for i in 0..<n:
+        order[i] = i
+    w = 1
+    while w < n:
+        start = 0
+        while start < n:
+            mid = min(start+w,n)
+            stop = min(mid+w,n)
+            i = start
+            j = mid
+            for k in start..<stop:
+                if i < mid and (j == stop or not _before(x,y,order[j],order[i])):
+                    tmp[k] = order[i]
+                    i += 1
+                else:
+                    tmp[k] = order[j]
+                    j += 1
+            start = stop
+        for i in indices(tmp):
+            order[i] = tmp[i]
+        w *= 2
+
+fn signed_area2(x: int[], y: int[]) -> int:
+    total = 0
+    n = len(x)
+    j = n-1
+    for i in 0..<n:
+        total += cross(x[j],y[j],x[i],y[i])
+        j = i
+    return total
+
+fn lattice_boundary(x: int[], y: int[]) -> int:
+    n = len(x)
+    j = n-1
+    total = 0
+    for i in 0..<n:
+        total += gcd(x[i]-x[j],y[i]-y[j])
+        j = i
+    return total
+
+fn lattice_interior(x: int[], y: int[]) -> int:
+    area = abs(signed_area2(x,y))
+    assert area > 0
+    return (area-lattice_boundary(x,y))/2+1
+
+# Both inclusion routines return -1 outside, 0 on the boundary, 1 inside.
+fn polygon_location(x: int[], y: int[], px: int, py: int) -> int:
+    answer = -1
+    n = len(x)
+    j = n-1
+    for i in 0..<n:
+        if on_segment(x[j],y[j],x[i],y[i],px,py):
+            return 0
+        if (y[j] > py) != (y[i] > py):
+            turn = ccw(x[j],y[j],x[i],y[i],px,py)
+            if (turn > 0) == (y[i] > y[j]):
+                answer = -answer
+        j = i
+    return answer
+
+# Strictly convex CCW chain without a repeated closing vertex.
+fn convex_location(x: int[], y: int[], px: int, py: int) -> int:
+    n = len(x)
+    if n < 3:
+        return polygon_location(x,y,px,py)
+    l = 1
+    r = n-1
+    left = ccw(x[0],y[0],x[l],y[l],px,py)
+    right = ccw(x[0],y[0],x[r],y[r],px,py)
+    if left < 0 or right > 0:
+        return -1
+    if left == 0 or right == 0:
+        if on_segment(x[0],y[0],x[l],y[l],px,py) or on_segment(x[0],y[0],x[r],y[r],px,py):
+            return 0
+        return -1
+    while r-l > 1:
+        mid = (l+r)/2
+        if ccw(x[0],y[0],x[mid],y[mid],px,py) >= 0:
+            l = mid
+        else:
+            r = mid
+    return ccw(x[l],y[l],x[r],y[r],px,py)
+
+fn _distance2(x: int[], y: int[], a: int, b: int) -> int:
+    dx = x[a]-x[b]
+    dy = y[a]-y[b]
+    return dx*dx+dy*dy
+
+fn _height(x: int[], y: int[], a: int, b: int, p: int) -> int:
+    return cross(x[b]-x[a],y[b]-y[a],x[p]-x[a],y[p]-y[a])
+
+fn diameter2(x: int[], y: int[]) -> int:
+    n = len(x)
+    if n < 2:
+        return 0
+    if n == 2:
+        return _distance2(x,y,0,1)
+    far = 1
+    best = 0
+    for i in 0..<n:
+        j = (i+1)%n
+        while _height(x,y,i,j,(far+1)%n) > _height(x,y,i,j,far):
+            far = (far+1)%n
+        maximize best, _distance2(x,y,i,far)
+        maximize best, _distance2(x,y,j,far)
+        if _height(x,y,i,j,(far+1)%n) == _height(x,y,i,j,far):
+            maximize best, _distance2(x,y,i,(far+1)%n)
+            maximize best, _distance2(x,y,j,(far+1)%n)
+    return best
+)ezlib";
+    if (key == "ez.ranges") return R"ezlib(# Zero-based arrays, half-open ranges. A size function returns an int cell count.
+fn _rows(n: int) -> int:
+    rows = 1
+    width = 1
+    while width < n:
+        width *= 2
+        rows += 1
+    return rows
+
+# Store floor(log2(length)) and powers alongside each RMQ row.
+fn sparse_size(n: int) -> int:
+    return 2+n+(n+1)*_rows(n)
+
+fn sparse_build(table: mut int[], a: int[]) -> void:
+    n = len(a)
+    table[0] = n
+    for i in 1..=n:
+        table[1+i] = 0
+        if i > 1:
+            table[1+i] = table[1+i/2]+1
+    base = n+2
+    table[base] = 1
+    for i in 0..<n:
+        table[base+1+i] = a[lo(a)+i]
+    width = 1
+    while width <= n/2:
+        row = base+n+1
+        table[row] = 2*width
+        for i in 1..=n-2*width+1:
+            table[row+i] = min(table[base+i],table[base+i+width])
+        base = row
+        width *= 2
+
+fn sparse_min(table: int[], first: int, stop: int) -> int:
+    assert first >= 0 and first < stop and stop <= table[0]
+    row = table[0]+2+table[1+stop-first]*(table[0]+1)
+    width = table[row]
+    return min(table[row+1+first],table[row+1+stop-width])
+
+# Merge blocks of 2^j elements, preserving a short final block.
+fn merge_index_size(n: int) -> int:
+    return 1+n*_rows(n)
+
+fn merge_index_build(table: mut int[], a: int[]) -> void:
+    n = len(a)
+    table[0] = n
+    for i in 0..<n:
+        table[1+i] = a[lo(a)+i]
+    width = 1
+    base = 1
+    while width < n:
+        start = 0
+        while start < n:
+            i = start
+            mid = min(n,start+width)
+            j = mid
+            stop = min(n,mid+width)
+            for k in start..<stop:
+                if i < mid and (j == stop or table[base+i] <= table[base+j]):
+                    table[base+n+k] = table[base+i]
+                    i += 1
+                else:
+                    table[base+n+k] = table[base+j]
+                    j += 1
+            start = stop
+        width *= 2
+        base += n
+
+fn _less(table: int[], lo_pos: int, hi_pos: int, key: int) -> int:
+    l = lo_pos
+    r = hi_pos
+    while l < r:
+        mid = l+(r-l)/2
+        if table[mid] < key:
+            l = mid+1
+        else:
+            r = mid
+    return l-lo_pos
+
+fn merge_count_less(table: int[], first: int, stop: int, key: int) -> int:
+    assert first >= 0 and first <= stop and stop <= table[0]
+    l = first
+    r = stop
+    width = 1
+    base = 1
+    total = 0
+    while l < r:
+        if l%2 == 1:
+            total += _less(table,base+l*width,base+(l+1)*width,key)
+            l += 1
+        if r%2 == 1:
+            r -= 1
+            total += _less(table,base+r*width,base+(r+1)*width,key)
+        l /= 2
+        r /= 2
+        width *= 2
+        base += table[0]
+    return total
+
+# Bit frequencies use n+1 cells. Points are zero-based, internal nodes one-based.
+fn frequency_add(tree: mut int[], pos: int, delta: int) -> void:
+    assert pos >= 0 and pos+1 < len(tree)
+    i = pos+1
+    while i < len(tree):
+        tree[i] += delta
+        i += bit_and(i,-i)
+
+fn frequency_prefix(tree: int[], stop: int) -> int:
+    assert stop >= 0 and stop < len(tree)
+    total = 0
+    i = stop
+    while i > 0:
+        total += tree[i]
+        i -= bit_and(i,-i)
+    return total
+
+fn frequency_sum(tree: int[], first: int, stop: int) -> int:
+    assert first <= stop
+    return frequency_prefix(tree,stop)-frequency_prefix(tree,first)
+
+# Select by one-based rank. All current point frequencies must be nonnegative.
+fn frequency_select(tree: int[], rank: int) -> int:
+    if rank <= 0:
+        return -1
+    step = 1
+    while step <= (len(tree)-1)/2:
+        step *= 2
+    left = rank
+    pos = 0
+    while step > 0:
+        next = pos+step
+        if next < len(tree) and tree[next] < left:
+            pos = next
+            left -= tree[next]
+        step /= 2
+    if pos == len(tree)-1:
+        return -1
+    return pos
+
+fn blocks_build(a: int[], width: int, blocks: mut int[]) -> void:
+    assert width > 0
+    for i in indices(blocks):
+        blocks[i] = 0
+    for i in indices(a):
+        blocks[i/width] += a[i]
+
+fn blocks_set(a: mut int[], width: int, blocks: mut int[], index: int, value: int) -> void:
+    blocks[index/width] += value-a[index]
+    a[index] = value
+
+fn blocks_sum(a: int[], width: int, blocks: int[], first: int, stop: int) -> int:
+    assert width > 0 and first >= 0 and first <= stop and stop <= len(a)
+    total = 0
+    i = first
+    while i < stop:
+        if i%width == 0 and stop-i >= width:
+            total += blocks[i/width]
+            i += width
+        else:
+            total += a[i]
+            i += 1
+    return total
+
+# Iterative sum tree. Only nonempty data need storage. Clear with sum_build.
+fn sum_build(tree: mut int[], a: int[]) -> void:
+    n = len(a)
+    assert len(tree) == 2*n
+    for i in 0..<n:
+        tree[n+i] = a[lo(a)+i]
+    for i in 1..<n:
+        k = n-i
+        tree[k] = tree[2*k]+tree[2*k+1]
+
+fn sum_set(tree: mut int[], pos: int, value: int) -> void:
+    n = len(tree)/2
+    assert pos >= 0 and pos < n
+    i = n+pos
+    tree[i] = value
+    while i > 1:
+        i /= 2
+        tree[i] = tree[2*i]+tree[2*i+1]
+
+fn sum_query(tree: int[], first: int, stop: int) -> int:
+    n = len(tree)/2
+    assert first >= 0 and first <= stop and stop <= n
+    l = n+first
+    r = n+stop
+    total = 0
+    while l < r:
+        if l%2 == 1:
+            total += tree[l]
+            l += 1
+        if r%2 == 1:
+            r -= 1
+            total += tree[r]
+        l /= 2
+        r /= 2
+    return total
+)ezlib";
+    if (key == "ez.rooted") return R"ezlib(import ez.graph
+import ez.collections
+
+# A connected undirected tree. Parent zero means root. All outputs use
+# logical vertices 1..n, except order and sequence positions, which start at 0.
+fn tree_bfs(g: int[], root: int, parent: mut int[], depth: mut int[], size: mut int[], order: mut int[]) -> void:
+    n = vertices(g)
+    for u in 1..=n:
+        parent[u] = -1
+        size[u] = 1
+    parent[root] = 0
+    depth[root] = 0
+    order[0] = root
+    used = 1
+    for i in 0..<n:
+        assert i < used
+        u = order[i]
+        e = first_edge(g,u)
+        while e != 0:
+            v = edge_to(g,e)
+            if parent[v] == -1:
+                parent[v] = u
+                depth[v] = depth[u]+1
+                order[used] = v
+                used += 1
+            e = next_edge(g,e)
+    for i in 1..<n:
+        u = order[n-i]
+        p = parent[u]
+        size[p] += size[u]
+
+# Set each root-to-leaf traversal position before visiting its children.
+# Exit stamps are exclusive and equal the number of first visits so far.
+fn tree_dfs(g: int[], root: int, enter: mut int[], leave: mut int[], order: mut int[]) -> void:
+    n = vertices(g)
+    path: int[n+1] = 0
+    cursor: int[n+1] = 0
+    depth = 1
+    path[1] = root
+    enter[root] = 0
+    order[0] = root
+    cursor[root] = first_edge(g,root)
+    count = 1
+    while depth > 0:
+        u = path[depth]
+        e = cursor[u]
+        if e == 0:
+            leave[u] = count
+            depth -= 1
+        else:
+            cursor[u] = next_edge(g,e)
+            v = edge_to(g,e)
+            if v != path[depth-1]:
+                enter[v] = count
+                order[count] = v
+                count += 1
+                depth += 1
+                path[depth] = v
+                cursor[v] = first_edge(g,v)
+
+# Sum of unweighted distances to every other vertex, using rerooting.
+fn distance_sums(g: int[], out: mut int[]) -> void:
+    n = vertices(g)
+    parent: int[n+1] = 0
+    depth: int[n+1] = 0
+    size: int[n+1] = 0
+    order: int[n] = 0
+    tree_bfs(g,1,parent,depth,size,order)
+    out[1] = sum(depth)
+    for i in 1..<n:
+        u = order[i]
+        out[u] = out[parent[u]]+n-2*size[u]
+
+# Remove whole layers of current leaves. The last one or two vertices
+# minimize the largest number of edges from the center to another vertex.
+fn tree_centers(g: int[], out: mut int[]) -> int:
+    n = vertices(g)
+    degree: int[n+1] = 0
+    q: int[n] = 0
+    stop = 0
+    for u in 1..=n:
+        e = first_edge(g,u)
+        while e != 0:
+            degree[u] += 1
+            e = next_edge(g,e)
+        if degree[u] < 2:
+            q[stop] = u
+            stop += 1
+    begin = 0
+    while n-begin > 2:
+        last = stop
+        assert begin < last
+        while begin < last:
+            u = q[begin]
+            begin += 1
+            e = first_edge(g,u)
+            while e != 0:
+                v = edge_to(g,e)
+                degree[v] -= 1
+                if degree[v] == 1:
+                    q[stop] = v
+                    stop += 1
+                e = next_edge(g,e)
+    for i in 0..<n-begin:
+        out[i] = q[begin+i]
+    return n-begin
+
+# Assign consecutive positions along every heavy chain, heavy child first.
+# The whole subtree of u occupies [pos[u],pos[u]+size[u]).
+fn heavy_light(g: int[], root: int, parent: mut int[], depth: mut int[], size: mut int[], head: mut int[], pos: mut int[]) -> void:
+    n = vertices(g)
+    work: int[n] = 0
+    tree_bfs(g,root,parent,depth,size,work)
+    work[0] = root
+    used = 1
+    step = 0
+    while used > 0:
+        used -= 1
+        start = work[used]
+        u = start
+        while u != 0:
+            head[u] = start
+            pos[u] = step
+            step += 1
+            heavy = 0
+            e = first_edge(g,u)
+            while e != 0:
+                v = edge_to(g,e)
+                if v != parent[u]:
+                    if heavy == 0 or size[v] > size[heavy]:
+                        if heavy != 0:
+                            work[used] = heavy
+                            used += 1
+                        heavy = v
+                    else:
+                        work[used] = v
+                        used += 1
+                e = next_edge(g,e)
+            u = heavy
+
+fn chain_lca(parent: int[], depth: int[], head: int[], a: int, b: int) -> int:
+    u = a
+    v = b
+    while head[u] != head[v]:
+        if depth[head[u]] > depth[head[v]]:
+            u = parent[head[u]]
+        else:
+            v = parent[head[v]]
+    if depth[u] < depth[v]:
+        return u
+    return v
+
+# At most one heap insertion per vertex. The greatest vertex remains until
+# the last two, so each removed leaf's neighbor is its parent rooted at n.
+fn prufer_encode(g: int[], code: mut int[]) -> void:
+    n = vertices(g)
+    assert n >= 2 and len(code) == n-2
+    parent: int[n+1] = 0
+    depth: int[n+1] = 0
+    size: int[n+1] = 0
+    order: int[n] = 0
+    tree_bfs(g,n,parent,depth,size,order)
+    children: int[n+1] = 0
+    leaves: int[heap_size(n)] = 0
+    for u in 1..<n:
+        children[parent[u]] += 1
+    for u in 1..<n:
+        if children[u] == 0:
+            heap_push(leaves,u,u)
+    for i in indices(code):
+        leaf = heap_pop(leaves)
+        p = parent[leaf]
+        code[i] = p
+        children[p] -= 1
+        if children[p] == 0 and p != n:
+            heap_push(leaves,p,p)
+
+fn prufer_decode(code: int[], g: mut int[]) -> void:
+    n = len(code)+2
+    graph_init(g,n)
+    remaining: int[n+1] = 0
+    leaves: int[heap_size(n)] = 0
+    for i in indices(code):
+        remaining[code[i]] += 1
+    for u in 1..=n:
+        if remaining[u] == 0:
+            heap_push(leaves,u,u)
+    for i in indices(code):
+        u = heap_pop(leaves)
+        p = code[i]
+        add_undirected(g,u,p,1)
+        remaining[p] -= 1
+        if remaining[p] == 0:
+            heap_push(leaves,p,p)
+    u = heap_pop(leaves)
+    v = heap_pop(leaves)
+    add_undirected(g,u,v,1)
 )ezlib";
     if (key == "ez.string") return R"ezlib(# The sequence algorithms compare integer symbols. For ASCII, use byte(s,i).
 # A short output buffer returns -1 before the first write.
@@ -1053,6 +3156,162 @@ fn equal_elements(a: int[], b: int[]) -> bool:
         if a[lo(a)+i] != b[lo(b)+i]:
             return false
     return true
+)ezlib";
+    if (key == "ez.textindex") return R"ezlib(from ez.util import compress
+from ez.string import prefix_function
+
+# z[i] = longest common prefix of the full text and suffix i. z[0] = n.
+fn z_function(a: int[], z: mut int[]) -> void:
+    n = len(a)
+    if n > 0:
+        z[0] = n
+    first = 0
+    stop = 0
+    for i in 1..<n:
+        k = 0
+        if i < stop:
+            k = min(stop-i,z[i-first])
+        while i+k < n and a[lo(a)+k] == a[lo(a)+i+k]:
+            k += 1
+        z[i] = k
+        if i+k > stop:
+            first = i
+            stop = i+k
+
+fn _radix(src: int[], target: mut int[], rank: int[], shift: int) -> void:
+    count: int[len(src)+1] = 0
+    for i in indices(src):
+        count[rank[src[i]+shift]] += 1
+    start = 0
+    for k in indices(count):
+        total = count[k]
+        count[k] = start
+        start += total
+    for i in indices(src):
+        x = src[i]
+        k = rank[x+shift]
+        target[count[k]] = x
+        count[k] += 1
+
+# Values are zero-based offsets, regardless of the origin of a.
+fn suffix_array(a: int[], sa: mut int[]) -> void:
+    n = len(a)
+    assert lo(sa) == 0 and len(sa) == n
+    rank: int[2*n] = 0
+    work: int[n] = 0
+    keys: int[n] = 0
+    kinds = compress(a,work,keys)
+    for i in indices(sa):
+        sa[i] = i
+        rank[i] = work[i]+1
+    width = 1
+    while width < n:
+        _radix(sa,work,rank,width)
+        _radix(work,sa,rank,0)
+        kinds = 1
+        work[sa[0]] = 1
+        for i in 1..<n:
+            u = sa[i-1]
+            v = sa[i]
+            if rank[u] != rank[v] or rank[u+width] != rank[v+width]:
+                kinds += 1
+            work[v] = kinds
+        for i in indices(work):
+            rank[i] = work[i]
+        if kinds == n:
+            break
+        width *= 2
+
+fn kasai(a: int[], sa: int[], lcp: mut int[]) -> void:
+    n = len(a)
+    rank: int[n] = 0
+    for i in 0..<n:
+        rank[sa[i]] = i
+    k = 0
+    for i in 0..<n:
+        if rank[i] == 0:
+            k = 0
+            lcp[0] = 0
+            continue
+        j = sa[rank[i]-1]
+        while i+k < n and j+k < n and a[lo(a)+i+k] == a[lo(a)+j+k]:
+            k += 1
+        lcp[rank[i]] = k
+        if k > 0:
+            k -= 1
+
+fn distinct_substrings(lcp: int[]) -> int:
+    n = len(lcp)
+    if n%2 == 0:
+        return n/2*(n+1)-sum(lcp)
+    return n*(n/2+1)-sum(lcp)
+
+# Match a pattern up to a constant shift. Adjacent differences must fit int.
+# Keep only the pattern's differences and stream the text without copying it.
+fn shifted_kmp(text: int[], pattern: int[], starts: mut int[]) -> int:
+    n = len(text)
+    m = len(pattern)
+    if m > n:
+        return 0
+    if len(starts) < n-m+1:
+        return -1
+    if m <= 1:
+        for i in 0..<n-m+1:
+            starts[lo(starts)+i] = lo(text)+i
+        return n-m+1
+    delta: int[m-1] = 0
+    for i in indices(delta):
+        j = lo(pattern)+i
+        delta[i] = pattern[j+1]-pattern[j]
+    pi: int[m-1] = 0
+    length = prefix_function(delta,pi)
+    k = 0
+    count = 0
+    for i in 1..<n:
+        j = lo(text)+i
+        d = text[j]-text[j-1]
+        while k > 0 and delta[k] != d:
+            k = pi[k-1]
+        if delta[k] == d:
+            k += 1
+        if k == length:
+            starts[lo(starts)+count] = j-length
+            count += 1
+            k = pi[k-1]
+    return count
+
+# Return an LCS in the output prefix. On ties, discard a symbol of a first.
+fn lcs_restore(a: int[], b: int[], result: mut int[]) -> int:
+    n = len(a)
+    m = len(b)
+    width = m+1
+    dp: int[(n+1)*width] = 0
+    for i in 1..=n:
+        for j in 1..=m:
+            pos = i*width+j
+            if a[lo(a)+(i-1)] == b[lo(b)+(j-1)]:
+                dp[pos] = dp[pos-width-1]+1
+            else:
+                dp[pos] = max(dp[pos-width],dp[pos-1])
+    length = dp[n*width+m]
+    if len(result) < length:
+        return -1
+    i = n
+    j = m
+    left = length
+    while left > 0:
+        pos = i*width+j
+        if a[lo(a)+(i-1)] == b[lo(b)+(j-1)]:
+            left -= 1
+            result[lo(result)+left] = a[lo(a)+(i-1)]
+            i -= 1
+            j -= 1
+        else:
+            if dp[pos-width] >= dp[pos-1]:
+                i -= 1
+            else:
+                j -= 1
+    return length
 )ezlib";
     if (key == "ez.tree") return R"ezlib(from ez.graph import vertices, edge_count, first_edge, next_edge, edge_to, bfs
 

@@ -1,0 +1,12 @@
+import ez.contracts
+
+# A sequence, an index range, two scalars and a candidate ez.graph buffer.
+read cases: int
+repeat cases:
+    read base, n: int
+    read a: int[base..<base+n]
+    read first, stop, x, m, cells: int
+    read g: int[cells]
+    write is_sorted(a), " ", is_permutation(a), " ", is_monotone(a), " "
+    write valid_range(a,first,stop), " ", is_initialized(a,first,stop), " "
+    print is_invertible(x,m), graph_ready(g), is_dag(g), is_tree(g), has_nonnegative_weights(g)

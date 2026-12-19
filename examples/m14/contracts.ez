@@ -1,0 +1,5 @@
+import ez.contracts
+read n: int
+read a: int[1..=n]
+contract shuffled, is_permutation(a), n
+print n

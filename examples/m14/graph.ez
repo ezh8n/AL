@@ -1,0 +1,95 @@
+import ez.graph
+import ez.contracts
+import ez.paths
+import ez.components
+
+# Each case has n, m and m triples (from, to, weight). The same edges
+# exercise directed paths, an undirected multigraph and signed clauses.
+read cases: int
+repeat cases:
+    read n, m: int
+    g: int[graph_size(n,m)] = 0
+    h: int[graph_size(n,2*m)] = 0
+    z: int[graph_size(n,m)] = 0
+    graph_init(g,n)
+    graph_init(h,n)
+    graph_init(z,n)
+    a: int[m] = 0
+    b: int[m] = 0
+    for i in 0..<m:
+        read u, v, w: int
+        add_edge(g,u,v,w)
+        add_undirected(h,u,v,w)
+        add_edge(z,u,v,abs(w)%2)
+        a[i] = u
+        b[i] = v
+        if w < 0:
+            a[i] = -u
+        if abs(w)%2 == 1:
+            b[i] = -v
+    write is_dag(g), " ", is_tree(h), " ", is_tree(g), " ", has_nonnegative_weights(g), " "
+    offset: int[n+2] = 0
+    ids: int[m] = 0
+    csr_build(g,offset,ids)
+    for u in 1..=n:
+        write offset[u+1]-offset[u], " "
+        for j in offset[u]..<offset[u+1]:
+            write ids[j], " "
+    order: int[n] = 0
+    k = topological_sort(g,order)
+    write k, " "
+    for i in 0..<k:
+        write order[i], " "
+    dist: int[n+1] = -1
+    seen: int[n+1] = -1
+    bfs(g,1,dist)
+    for v in 1..=n:
+        write dist[v], " "
+    dijkstra(z,1,dist)
+    for v in 1..=n:
+        write dist[v], " "
+    bfs01(z,1,dist)
+    for v in 1..=n:
+        write dist[v], " "
+    ok = bellman_ford(g,1,dist,seen)
+    write ok, " "
+    if ok:
+        for v in 1..=n:
+            write seen[v], " ", dist[v], " "
+    matrix: int[(n+1)*(n+1)] = -1
+    reach: int[(n+1)*(n+1)] = -1
+    good = floyd_warshall(g,matrix,reach)
+    write good, " "
+    if good:
+        for u in 1..=n:
+            for v in 1..=n:
+                x = u*(n+1)+v
+                write reach[x], " ", matrix[x], " "
+    chosen: int[n+1] = -1
+    cost = prim_forest(h,chosen)
+    write cost, " ", chosen[0], " "
+    for i in 1..=chosen[0]:
+        write chosen[i], " "
+    other = kruskal_forest(h,chosen)
+    write other, " ", chosen[0], " "
+    for i in 1..=chosen[0]:
+        write chosen[i], " "
+    group: int[n+1] = -1
+    write strong_components(g,group), " "
+    for i in 1..=n:
+        write group[i], " "
+    assignment: int[n+1] = -1
+    sat = two_sat(n,a,b,assignment)
+    write sat, " "
+    if sat:
+        for i in 1..=n:
+            write assignment[i], " "
+    cut: int[n+1] = -1
+    bridge: int[m+1] = -1
+    block: int[m+1] = -1
+    write biconnected(h,cut,bridge,block), " "
+    for i in 1..=n:
+        write cut[i], " "
+    for i in 1..=m:
+        write bridge[i], " ", block[i], " "
+    print ""

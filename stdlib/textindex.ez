@@ -1,0 +1,155 @@
+from ez.util import compress
+from ez.string import prefix_function
+
+# z[i] = longest common prefix of the full text and suffix i. z[0] = n.
+fn z_function(a: int[], z: mut int[]) -> void:
+    n = len(a)
+    if n > 0:
+        z[0] = n
+    first = 0
+    stop = 0
+    for i in 1..<n:
+        k = 0
+        if i < stop:
+            k = min(stop-i,z[i-first])
+        while i+k < n and a[lo(a)+k] == a[lo(a)+i+k]:
+            k += 1
+        z[i] = k
+        if i+k > stop:
+            first = i
+            stop = i+k
+
+fn _radix(src: int[], target: mut int[], rank: int[], shift: int) -> void:
+    count: int[len(src)+1] = 0
+    for i in indices(src):
+        count[rank[src[i]+shift]] += 1
+    start = 0
+    for k in indices(count):
+        total = count[k]
+        count[k] = start
+        start += total
+    for i in indices(src):
+        x = src[i]
+        k = rank[x+shift]
+        target[count[k]] = x
+        count[k] += 1
+
+# Values are zero-based offsets, regardless of the origin of a.
+fn suffix_array(a: int[], sa: mut int[]) -> void:
+    n = len(a)
+    assert lo(sa) == 0 and len(sa) == n
+    rank: int[2*n] = 0
+    work: int[n] = 0
+    keys: int[n] = 0
+    kinds = compress(a,work,keys)
+    for i in indices(sa):
+        sa[i] = i
+        rank[i] = work[i]+1
+    width = 1
+    while width < n:
+        _radix(sa,work,rank,width)
+        _radix(work,sa,rank,0)
+        kinds = 1
+        work[sa[0]] = 1
+        for i in 1..<n:
+            u = sa[i-1]
+            v = sa[i]
+            if rank[u] != rank[v] or rank[u+width] != rank[v+width]:
+                kinds += 1
+            work[v] = kinds
+        for i in indices(work):
+            rank[i] = work[i]
+        if kinds == n:
+            break
+        width *= 2
+
+fn kasai(a: int[], sa: int[], lcp: mut int[]) -> void:
+    n = len(a)
+    rank: int[n] = 0
+    for i in 0..<n:
+        rank[sa[i]] = i
+    k = 0
+    for i in 0..<n:
+        if rank[i] == 0:
+            k = 0
+            lcp[0] = 0
+            continue
+        j = sa[rank[i]-1]
+        while i+k < n and j+k < n and a[lo(a)+i+k] == a[lo(a)+j+k]:
+            k += 1
+        lcp[rank[i]] = k
+        if k > 0:
+            k -= 1
+
+fn distinct_substrings(lcp: int[]) -> int:
+    n = len(lcp)
+    if n%2 == 0:
+        return n/2*(n+1)-sum(lcp)
+    return n*(n/2+1)-sum(lcp)
+
+# Match a pattern up to a constant shift. Adjacent differences must fit int.
+# Keep only the pattern's differences and stream the text without copying it.
+fn shifted_kmp(text: int[], pattern: int[], starts: mut int[]) -> int:
+    n = len(text)
+    m = len(pattern)
+    if m > n:
+        return 0
+    if len(starts) < n-m+1:
+        return -1
+    if m <= 1:
+        for i in 0..<n-m+1:
+            starts[lo(starts)+i] = lo(text)+i
+        return n-m+1
+    delta: int[m-1] = 0
+    for i in indices(delta):
+        j = lo(pattern)+i
+        delta[i] = pattern[j+1]-pattern[j]
+    pi: int[m-1] = 0
+    length = prefix_function(delta,pi)
+    k = 0
+    count = 0
+    for i in 1..<n:
+        j = lo(text)+i
+        d = text[j]-text[j-1]
+        while k > 0 and delta[k] != d:
+            k = pi[k-1]
+        if delta[k] == d:
+            k += 1
+        if k == length:
+            starts[lo(starts)+count] = j-length
+            count += 1
+            k = pi[k-1]
+    return count
+
+# Return an LCS in the output prefix. On ties, discard a symbol of a first.
+fn lcs_restore(a: int[], b: int[], result: mut int[]) -> int:
+    n = len(a)
+    m = len(b)
+    width = m+1
+    dp: int[(n+1)*width] = 0
+    for i in 1..=n:
+        for j in 1..=m:
+            pos = i*width+j
+            if a[lo(a)+(i-1)] == b[lo(b)+(j-1)]:
+                dp[pos] = dp[pos-width-1]+1
+            else:
+                dp[pos] = max(dp[pos-width],dp[pos-1])
+    length = dp[n*width+m]
+    if len(result) < length:
+        return -1
+    i = n
+    j = m
+    left = length
+    while left > 0:
+        pos = i*width+j
+        if a[lo(a)+(i-1)] == b[lo(b)+(j-1)]:
+            left -= 1
+            result[lo(result)+left] = a[lo(a)+(i-1)]
+            i -= 1
+            j -= 1
+        else:
+            if dp[pos-width] >= dp[pos-1]:
+                i -= 1
+            else:
+                j -= 1
+    return length

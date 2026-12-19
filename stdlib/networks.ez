@@ -1,0 +1,223 @@
+import ez.graph
+import ez.flow
+
+fn _back(e: int) -> int:
+    return e+2*(e%2)-1
+
+# Positive residual arcs only. Keep predecessor arc IDs for reconstruction.
+fn _residual(g: int[], source: int, seen: mut int[], pred: mut int[]) -> void:
+    q: int[vertices(g)] = 0
+    for u in 1..=vertices(g):
+        seen[u] = 0
+    q[0] = source
+    seen[source] = 1
+    first = 0
+    used = 1
+    while first < used:
+        u = q[first]
+        first += 1
+        e = first_edge(g,u)
+        while e != 0:
+            v = edge_to(g,e)
+            if edge_weight(g,e) > 0 and seen[v] == 0:
+                seen[v] = 1
+                pred[v] = e
+                q[used] = v
+                used += 1
+            e = next_edge(g,e)
+
+fn _push(g: mut int[], source: int, sink: int, pred: int[]) -> int:
+    delta = 9223372036854775807
+    v = sink
+    while v != source:
+        e = pred[v]
+        minimize delta, edge_weight(g,e)
+        v = edge_to(g,_back(e))
+    v = sink
+    while v != source:
+        e = pred[v]
+        rev = _back(e)
+        set_weight(g,e,edge_weight(g,e)-delta)
+        set_weight(g,rev,edge_weight(g,rev)+delta)
+        v = edge_to(g,rev)
+    return delta
+
+fn edmonds_karp(g: mut int[], source: int, sink: int) -> int:
+    assert source != sink
+    n = vertices(g)
+    seen: int[n+1] = 0
+    pred: int[n+1] = 0
+    total = 0
+    while true:
+        _residual(g,source,seen,pred)
+        if seen[sink] == 0:
+            break
+        total += _push(g,source,sink,pred)
+    return total
+
+# Call on a maximum-flow residual graph. Original arc IDs are odd.
+fn minimum_cut(g: int[], source: int, side: mut int[], edges: mut int[]) -> int:
+    n = vertices(g)
+    pred: int[n+1] = 0
+    _residual(g,source,side,pred)
+    count = 0
+    for u in 1..=n:
+        if side[u] != 0:
+            e = first_edge(g,u)
+            while e != 0:
+                if e%2 == 1 and side[edge_to(g,e)] == 0:
+                    edges[count] = e
+                    count += 1
+                e = next_edge(g,e)
+    return count
+
+# Costs are stored by original input order, starting at zero.
+# Require no negative cost cycles. Use Bellman-Ford on the residual graph.
+fn mincost_maxflow(g: mut int[], source: int, sink: int, costs: int[], totals: mut int[]) -> void:
+    assert source != sink and len(costs)*2 == edge_count(g)
+    n = vertices(g)
+    dist: int[n+1] = 0
+    seen: int[n+1] = 0
+    pred: int[n+1] = 0
+    totals[0] = 0
+    totals[1] = 0
+    while true:
+        for u in 1..=n:
+            seen[u] = 0
+        seen[source] = 1
+        dist[source] = 0
+        repeat n-1:
+            changed = false
+            for u in 1..=n:
+                if seen[u] != 0:
+                    e = first_edge(g,u)
+                    while e != 0:
+                        if edge_weight(g,e) > 0:
+                            v = edge_to(g,e)
+                            w = costs[(e-1)/2]
+                            if e%2 == 0:
+                                w = -w
+                            candidate = dist[u]+w
+                            if seen[v] == 0 or candidate < dist[v]:
+                                dist[v] = candidate
+                                pred[v] = e
+                                seen[v] = 1
+                                changed = true
+                        e = next_edge(g,e)
+            if not changed:
+                break
+        if seen[sink] == 0:
+            break
+        delta = _push(g,source,sink,pred)
+        totals[0] += delta
+        totals[1] += delta*dist[sink]
+
+# Minimize unary costs and submodular pair costs. Array of six-tuples
+# (u,v,E00,E01,E10,E11) with one-based vertex numbers. Source side means 1.
+fn binary_cut(zero: int[], one: int[], pairs: int[], side: mut int[]) -> int:
+    n = len(one)-1
+    assert len(zero) == len(one) and len(pairs)%6 == 0
+    m = len(pairs)/6
+    source = n+1
+    sink = n+2
+    g: int[flow_size(sink,n+m)] = 0
+    flow_init(g,sink)
+    linear: int[n+1] = 0
+    base = 0
+    for u in 1..=n:
+        base += zero[u]
+        linear[u] = one[u]-zero[u]
+    for i in 0..<m:
+        k = 6*i
+        u = pairs[k]
+        v = pairs[k+1]
+        a = pairs[k+2]
+        b = pairs[k+3]
+        c = pairs[k+4]
+        d = pairs[k+5]
+        assert a+d <= b+c
+        base += a
+        linear[u] += d-b
+        linear[v] += b-a
+        flow_add(g,u,v,b+c-a-d)
+    for u in 1..=n:
+        if linear[u] < 0:
+            base += linear[u]
+            flow_add(g,source,u,-linear[u])
+        else:
+            flow_add(g,u,sink,linear[u])
+    value = maxflow(g,source,sink)
+    seen: int[sink+1] = 0
+    pred: int[sink+1] = 0
+    _residual(g,source,seen,pred)
+    for u in 1..=n:
+        side[u] = seen[u]
+    return base+value
+
+# Select any subset. Each implication u -> v requires v whenever u is chosen.
+fn maximum_closure(profit: int[], a: int[], b: int[], chosen: mut int[]) -> int:
+    n = len(profit)-1
+    assert len(a) == len(b)
+    positive = 0
+    for i in 1..=n:
+        if profit[i] > 0:
+            positive += profit[i]
+    source = n+1
+    sink = n+2
+    g: int[flow_size(sink,n+len(a))] = 0
+    flow_init(g,sink)
+    for i in 1..=n:
+        if profit[i] > 0:
+            flow_add(g,source,i,profit[i])
+        else:
+            flow_add(g,i,sink,-profit[i])
+    for i in indices(a):
+        flow_add(g,a[i],b[i],positive+1)
+    loss = maxflow(g,source,sink)
+    seen: int[sink+1] = 0
+    pred: int[sink+1] = 0
+    _residual(g,source,seen,pred)
+    for u in 1..=n:
+        chosen[u] = seen[u]
+    return positive-loss
+
+# Nonnegative feasible flow values from source to sink. If feasible, out
+# receives [minimum,maximum]. Add a return arc and saturate all demands,
+# then remove *both* directions of every artificial arc before reoptimization.
+fn bounded_flow(n: int, source: int, sink: int, a: int[], b: int[], lower: int[], upper: int[], out: mut int[]) -> bool:
+    assert source != sink
+    m = len(a)
+    assert m == len(b) and m == len(lower) and m == len(upper)
+    extra = n+1
+    terminal = n+2
+    g: int[flow_size(terminal,m+1+n)] = 0
+    flow_init(g,terminal)
+    need: int[n+1] = 0
+    limit = 0
+    for i in 0..<m:
+        assert 0 <= lower[i] and lower[i] <= upper[i]
+        flow_add(g,a[i],b[i],upper[i]-lower[i])
+        need[a[i]] -= lower[i]
+        need[b[i]] += lower[i]
+        limit += upper[i]
+    flow_add(g,sink,source,limit)
+    required = 0
+    for i in 1..=n:
+        if need[i] > 0:
+            required += need[i]
+            flow_add(g,extra,i,need[i])
+        else:
+            if need[i] < 0:
+                flow_add(g,i,terminal,-need[i])
+    sent = maxflow(g,extra,terminal)
+    if sent != required:
+        return false
+    base = edge_weight(g,2*m+2)
+    for e in 2*m+1..=edge_count(g):
+        set_weight(g,e,0)
+    other: int[len(g)] = 0
+    for pos in indices(g):
+        other[pos] = g[pos]
+    out[0] = max(0,base-maxflow(other,sink,source))
+    out[1] = base+maxflow(g,source,sink)
+    return true

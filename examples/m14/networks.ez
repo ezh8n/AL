@@ -1,0 +1,53 @@
+import ez.flow
+import ez.networks
+
+# Edge columns follow vertex scores. Source is 1, sink is n.
+read cases: int
+repeat cases:
+    read n, m: int
+    read profit: int[1..=n]
+    read a: int[m]
+    read b: int[m]
+    read lower: int[m]
+    read upper: int[m]
+    read costs: int[m]
+    read pairs: int[6*m]
+    g: int[flow_size(n,m)] = 0
+    f: int[flow_size(n,m)] = 0
+    dinic: int[flow_size(n,m)] = 0
+    flow_init(g,n)
+    flow_init(f,n)
+    flow_init(dinic,n)
+    for i in indices(a):
+        flow_add(g,a[i],b[i],upper[i])
+        flow_add(f,a[i],b[i],upper[i])
+        flow_add(dinic,a[i],b[i],upper[i])
+    write maxflow(dinic,1,n), " "
+    write edmonds_karp(g,1,n), " "
+    side: int[n+1] = -1
+    cut: int[m] = -1
+    count = minimum_cut(g,1,side,cut)
+    for u in 1..=n:
+        write side[u], " "
+    write count, " "
+    for i in 0..<count:
+        write cut[i], " "
+    totals: int[2] = 0
+    mincost_maxflow(f,1,n,costs,totals)
+    write totals[0], " ", totals[1], " "
+    ok = bounded_flow(n,1,n,a,b,lower,upper,totals)
+    write ok, " "
+    if ok:
+        write totals[0], " ", totals[1], " "
+    val: int[n+1] = 0
+    penalty: int[n+1] = 0
+    for i in indices(profit):
+        val[i] = profit[i]
+        penalty[i] = -profit[i]
+    write maximum_closure(val,a,b,side), " "
+    for u in 1..=n:
+        write side[u], " "
+    write binary_cut(penalty,val,pairs,side), " "
+    for u in 1..=n:
+        write side[u], " "
+    print ""

@@ -1,0 +1,198 @@
+# Zero-based arrays, half-open ranges. A size function returns an int cell count.
+fn _rows(n: int) -> int:
+    rows = 1
+    width = 1
+    while width < n:
+        width *= 2
+        rows += 1
+    return rows
+
+# Store floor(log2(length)) and powers alongside each RMQ row.
+fn sparse_size(n: int) -> int:
+    return 2+n+(n+1)*_rows(n)
+
+fn sparse_build(table: mut int[], a: int[]) -> void:
+    n = len(a)
+    table[0] = n
+    for i in 1..=n:
+        table[1+i] = 0
+        if i > 1:
+            table[1+i] = table[1+i/2]+1
+    base = n+2
+    table[base] = 1
+    for i in 0..<n:
+        table[base+1+i] = a[lo(a)+i]
+    width = 1
+    while width <= n/2:
+        row = base+n+1
+        table[row] = 2*width
+        for i in 1..=n-2*width+1:
+            table[row+i] = min(table[base+i],table[base+i+width])
+        base = row
+        width *= 2
+
+fn sparse_min(table: int[], first: int, stop: int) -> int:
+    assert first >= 0 and first < stop and stop <= table[0]
+    row = table[0]+2+table[1+stop-first]*(table[0]+1)
+    width = table[row]
+    return min(table[row+1+first],table[row+1+stop-width])
+
+# Merge blocks of 2^j elements, preserving a short final block.
+fn merge_index_size(n: int) -> int:
+    return 1+n*_rows(n)
+
+fn merge_index_build(table: mut int[], a: int[]) -> void:
+    n = len(a)
+    table[0] = n
+    for i in 0..<n:
+        table[1+i] = a[lo(a)+i]
+    width = 1
+    base = 1
+    while width < n:
+        start = 0
+        while start < n:
+            i = start
+            mid = min(n,start+width)
+            j = mid
+            stop = min(n,mid+width)
+            for k in start..<stop:
+                if i < mid and (j == stop or table[base+i] <= table[base+j]):
+                    table[base+n+k] = table[base+i]
+                    i += 1
+                else:
+                    table[base+n+k] = table[base+j]
+                    j += 1
+            start = stop
+        width *= 2
+        base += n
+
+fn _less(table: int[], lo_pos: int, hi_pos: int, key: int) -> int:
+    l = lo_pos
+    r = hi_pos
+    while l < r:
+        mid = l+(r-l)/2
+        if table[mid] < key:
+            l = mid+1
+        else:
+            r = mid
+    return l-lo_pos
+
+fn merge_count_less(table: int[], first: int, stop: int, key: int) -> int:
+    assert first >= 0 and first <= stop and stop <= table[0]
+    l = first
+    r = stop
+    width = 1
+    base = 1
+    total = 0
+    while l < r:
+        if l%2 == 1:
+            total += _less(table,base+l*width,base+(l+1)*width,key)
+            l += 1
+        if r%2 == 1:
+            r -= 1
+            total += _less(table,base+r*width,base+(r+1)*width,key)
+        l /= 2
+        r /= 2
+        width *= 2
+        base += table[0]
+    return total
+
+# Bit frequencies use n+1 cells. Points are zero-based, internal nodes one-based.
+fn frequency_add(tree: mut int[], pos: int, delta: int) -> void:
+    assert pos >= 0 and pos+1 < len(tree)
+    i = pos+1
+    while i < len(tree):
+        tree[i] += delta
+        i += bit_and(i,-i)
+
+fn frequency_prefix(tree: int[], stop: int) -> int:
+    assert stop >= 0 and stop < len(tree)
+    total = 0
+    i = stop
+    while i > 0:
+        total += tree[i]
+        i -= bit_and(i,-i)
+    return total
+
+fn frequency_sum(tree: int[], first: int, stop: int) -> int:
+    assert first <= stop
+    return frequency_prefix(tree,stop)-frequency_prefix(tree,first)
+
+# Select by one-based rank. All current point frequencies must be nonnegative.
+fn frequency_select(tree: int[], rank: int) -> int:
+    if rank <= 0:
+        return -1
+    step = 1
+    while step <= (len(tree)-1)/2:
+        step *= 2
+    left = rank
+    pos = 0
+    while step > 0:
+        next = pos+step
+        if next < len(tree) and tree[next] < left:
+            pos = next
+            left -= tree[next]
+        step /= 2
+    if pos == len(tree)-1:
+        return -1
+    return pos
+
+fn blocks_build(a: int[], width: int, blocks: mut int[]) -> void:
+    assert width > 0
+    for i in indices(blocks):
+        blocks[i] = 0
+    for i in indices(a):
+        blocks[i/width] += a[i]
+
+fn blocks_set(a: mut int[], width: int, blocks: mut int[], index: int, value: int) -> void:
+    blocks[index/width] += value-a[index]
+    a[index] = value
+
+fn blocks_sum(a: int[], width: int, blocks: int[], first: int, stop: int) -> int:
+    assert width > 0 and first >= 0 and first <= stop and stop <= len(a)
+    total = 0
+    i = first
+    while i < stop:
+        if i%width == 0 and stop-i >= width:
+            total += blocks[i/width]
+            i += width
+        else:
+            total += a[i]
+            i += 1
+    return total
+
+# Iterative sum tree. Only nonempty data need storage. Clear with sum_build.
+fn sum_build(tree: mut int[], a: int[]) -> void:
+    n = len(a)
+    assert len(tree) == 2*n
+    for i in 0..<n:
+        tree[n+i] = a[lo(a)+i]
+    for i in 1..<n:
+        k = n-i
+        tree[k] = tree[2*k]+tree[2*k+1]
+
+fn sum_set(tree: mut int[], pos: int, value: int) -> void:
+    n = len(tree)/2
+    assert pos >= 0 and pos < n
+    i = n+pos
+    tree[i] = value
+    while i > 1:
+        i /= 2
+        tree[i] = tree[2*i]+tree[2*i+1]
+
+fn sum_query(tree: int[], first: int, stop: int) -> int:
+    n = len(tree)/2
+    assert first >= 0 and first <= stop and stop <= n
+    l = n+first
+    r = n+stop
+    total = 0
+    while l < r:
+        if l%2 == 1:
+            total += tree[l]
+            l += 1
+        if r%2 == 1:
+            r -= 1
+            total += tree[r]
+        l /= 2
+        r /= 2
+    return total
