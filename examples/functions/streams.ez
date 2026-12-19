@@ -1,0 +1,17 @@
+fn filtered(n: int, bias: int) -> Generator<int>:
+    for i in 0..<n:
+        if i%3 != 0:
+            yield (i%4093)+bias
+
+n = 10
+bias = 2
+total = 0
+for x in filtered(n,bias):
+    total += x
+print total
+
+xs: Vector<int>
+xs.push_back(3)
+xs.push_back(5)
+for x in each(xs):
+    print x

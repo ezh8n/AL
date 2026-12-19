@@ -744,6 +744,12 @@ class Parser {
             s.names.push_back(name(t));
             t.need("=");
             domain(t, s, false);
+        } else if (t.at("yield") && t.here(1).text!=":" && t.here(1).text!="[" &&
+                   !t.here(1).text.ends_with("=") && t.here(1).text!=".") {
+            t.next();
+            s.kind=Kind::Effect;
+            s.type="$yield";
+            s.args.push_back(expr(t));
         } else if (startsReturn(t)) {
             t.need("return");
             s.kind = Kind::Return;
@@ -815,8 +821,16 @@ class Parser {
             } else if (t.here().kind == TokenKind::Name && t.here(1).text == ":") {
                 s.shape = Shape::Size;
                 s.args.push_back(expr(t));
-            } else
-                domain(t, s, false);
+            } else {
+                domain(t,s,true);
+                if (s.shape==Shape::Size) {
+                    if (s.args[0].form!=Form::Apply)
+                        fail(t.here().span,"expected range '..<' or '..='");
+                    s.type="$iterate";
+                    s.body=child(t);
+                    return s;
+                }
+            }
             s.strategy = "auto";
             if (t.eat("strategy")) {
                 auto mode = t.next();

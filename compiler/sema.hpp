@@ -1166,7 +1166,8 @@ class Analyzer {
                         if (x.type!="$pattern" && (!composite::is(ty) ||
                             type_syntax::base(catalog.name(ty,at))!=x.type.substr(9)))
                             fail(at,"match subject does not have type "+x.type.substr(9));
-                    } else ty = declaredType(x.type,at);
+                    } else if (x.type.starts_with("$item$")) ty=declaredType(x.type.substr(6),at);
+                    else ty = declaredType(x.type,at);
                     matching(a.front(), ty);
                     own(a.front());
                 } else if ((catalog.accepts(x.type) || numeric_type::find(x.type)) && !records.contains(x.type)) {
@@ -1198,7 +1199,7 @@ class Analyzer {
                     resolveAxes(x, s);
                 }
                 s.kind = x.kind == A::Read ? Kind::Read : Kind::Let;
-                s.id = declare(x.names.front(), ty, x.type!="$pattern");
+                s.id = declare(x.names.front(), ty, x.type!="$pattern" && !x.type.starts_with("$item$"));
                 if (ty == Type::Array)
                     arrays.emplace(s.id, s.axes);
                 break;

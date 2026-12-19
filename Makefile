@@ -18,6 +18,7 @@ test: build/ezc
 	python3 -B tests/test_container_widths.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_composition.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_traits_choices.py --ezc build/ezc --cxx "$(CXX)"
+	python3 -B tests/test_streams.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_static_functions.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_algorithm_bodies.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_algorithm.py --ezc build/ezc --cxx "$(CXX)"
