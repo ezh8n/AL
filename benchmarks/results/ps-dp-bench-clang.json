@@ -1,0 +1,1630 @@
+{
+  "version": 1,
+  "id": 12865,
+  "seed": 1286501,
+  "quick": false,
+  "correct": true,
+  "accepted_boj": false,
+  "cpu": "Intel(R) Core(TM) Ultra 5 125H",
+  "cores": 18,
+  "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+  "ezc": "ezc 0.9.0",
+  "ezc_sha256": "59926a76efd8610501a0d523cce0aac4a8a7a80d817884952e23c789de6595c0",
+  "script_sha256": "ebd4f61687758430a3a484a709a12e6131a45735e8d77b61710605b04d3e7ed9",
+  "helpers_sha256": "1b5df71272545b072a927a8030bfab34c881baa443dc82146227f2c1a2fa6b2a",
+  "launcher_sha256": "ad01d1392d05487c6858f1f11b1f16d58d9cdf0f59e0c735d35b53e9d053b768",
+  "variants": [
+    "manual",
+    "library",
+    "reference"
+  ],
+  "flags": {
+    "release": [
+      "-std=c++20",
+      "-O2"
+    ],
+    "debug": [
+      "-std=c++20",
+      "-O0"
+    ]
+  },
+  "build_repetitions": 3,
+  "build_order": [
+    [
+      "library-debug",
+      "library-release",
+      "reference-debug",
+      "manual-debug",
+      "manual-release",
+      "reference-release"
+    ],
+    [
+      "manual-release",
+      "manual-debug",
+      "reference-debug",
+      "library-debug",
+      "library-release",
+      "reference-release"
+    ],
+    [
+      "manual-debug",
+      "reference-debug",
+      "reference-release",
+      "manual-release",
+      "library-debug",
+      "library-release"
+    ]
+  ],
+  "build_columns": [
+    "ezc_export_ns",
+    "native_compile_ns",
+    "total_ns"
+  ],
+  "warmups": 2,
+  "trials": 10,
+  "run_columns": [
+    "wall_ns",
+    "user_us",
+    "system_us",
+    "peak_bytes"
+  ],
+  "note": "First two runs excluded; medians against same-profile C++20. All variants use a single DP row. Library stores two additional input arrays of 100 elements.",
+  "builds": {
+    "library-debug": {
+      "source": {
+        "bytes": 199,
+        "lines": 10,
+        "tokens": 62,
+        "sha256": "d346d98ba892084d498bd0575c5f11e419f1608439fbbbabfc6381ec35984f0d"
+      },
+      "generated": {
+        "bytes": 3840,
+        "lines": 92,
+        "tokens": 1312,
+        "sha256": "646a4af833889d680ee878f212c95e9e9c47f4da8f20b9a45bba05ca86fb345c"
+      },
+      "binary_bytes": 26400,
+      "binary_sha256": "9e494e4dec174b9fe068e9319ee088519b6ff33c71865a2170d311d0df718c59",
+      "array_owners": 3,
+      "emitted_functions": 1,
+      "samples": [
+        [
+          4142402,
+          1102382087,
+          1106524489
+        ],
+        [
+          4048694,
+          1203681042,
+          1207729736
+        ],
+        [
+          3918525,
+          1054796947,
+          1058715472
+        ]
+      ],
+      "emit_ns": {
+        "median": 4048694,
+        "mad": 93708
+      },
+      "cxx_ns": {
+        "median": 1102382087,
+        "mad": 47585140
+      },
+      "build_ns": {
+        "median": 1106524489,
+        "mad": 47809017
+      }
+    },
+    "library-release": {
+      "source": {
+        "bytes": 199,
+        "lines": 10,
+        "tokens": 62,
+        "sha256": "d346d98ba892084d498bd0575c5f11e419f1608439fbbbabfc6381ec35984f0d"
+      },
+      "generated": {
+        "bytes": 3394,
+        "lines": 89,
+        "tokens": 1152,
+        "sha256": "c47079d5e275bb5391470227bb120437720e75e7008e0cc62cb0b0c18ce7a98d"
+      },
+      "binary_bytes": 17880,
+      "binary_sha256": "e49aa4a9e49e7764b0567f2498e2614e8841cb47be36f9133ecaf3e63f3f033a",
+      "array_owners": 3,
+      "emitted_functions": 1,
+      "samples": [
+        [
+          4211754,
+          1052651415,
+          1056863169
+        ],
+        [
+          3988396,
+          1206476056,
+          1210464452
+        ],
+        [
+          8206537,
+          951220865,
+          959427402
+        ]
+      ],
+      "emit_ns": {
+        "median": 4211754,
+        "mad": 223358
+      },
+      "cxx_ns": {
+        "median": 1052651415,
+        "mad": 101430550
+      },
+      "build_ns": {
+        "median": 1056863169,
+        "mad": 97435767
+      }
+    },
+    "reference-debug": {
+      "source": {
+        "bytes": 617,
+        "lines": 22,
+        "tokens": 163,
+        "sha256": "1c151741f76f6b074f9b382094b87704a343b43d3d9ad2594efb49a35d693766"
+      },
+      "generated": null,
+      "binary_bytes": 19848,
+      "binary_sha256": "14106679e00e8b460e98213c5ee791c34e8a39884145783d2b52b959692c9150",
+      "samples": [
+        [
+          0,
+          894623833,
+          894623833
+        ],
+        [
+          0,
+          1253359023,
+          1253359023
+        ],
+        [
+          0,
+          1463098087,
+          1463098087
+        ]
+      ],
+      "emit_ns": {
+        "median": 0,
+        "mad": 0
+      },
+      "cxx_ns": {
+        "median": 1253359023,
+        "mad": 209739064
+      },
+      "build_ns": {
+        "median": 1253359023,
+        "mad": 209739064
+      }
+    },
+    "manual-debug": {
+      "source": {
+        "bytes": 224,
+        "lines": 9,
+        "tokens": 55,
+        "sha256": "35e032c137b2afc4a13101cd602109a0770d9e3348d44efde459f0c14872a781"
+      },
+      "generated": {
+        "bytes": 2539,
+        "lines": 69,
+        "tokens": 881,
+        "sha256": "3caefa371abfc175386945719f3dd6c0cf83d73a6db44097bbe57c278d62d883"
+      },
+      "binary_bytes": 26040,
+      "binary_sha256": "98d02dec1549338e82f009b01aee1f8023684e70d33b2c2ce9a65317af662bd3",
+      "array_owners": 1,
+      "emitted_functions": 0,
+      "samples": [
+        [
+          3944950,
+          1207064211,
+          1211009161
+        ],
+        [
+          1902184,
+          1151378601,
+          1153280785
+        ],
+        [
+          3852908,
+          1049143618,
+          1052996526
+        ]
+      ],
+      "emit_ns": {
+        "median": 3852908,
+        "mad": 92042
+      },
+      "cxx_ns": {
+        "median": 1151378601,
+        "mad": 55685610
+      },
+      "build_ns": {
+        "median": 1153280785,
+        "mad": 57728376
+      }
+    },
+    "manual-release": {
+      "source": {
+        "bytes": 224,
+        "lines": 9,
+        "tokens": 55,
+        "sha256": "35e032c137b2afc4a13101cd602109a0770d9e3348d44efde459f0c14872a781"
+      },
+      "generated": {
+        "bytes": 2530,
+        "lines": 69,
+        "tokens": 879,
+        "sha256": "dce78e2b4b91b06bd8ebde8db8c2cbe7a68d6fc19cafca80b5e7c1ba746180cf"
+      },
+      "binary_bytes": 17792,
+      "binary_sha256": "083e23966513679609106cf65a44ff740caba21b6b9104b6af4b4e20f4f1d75c",
+      "array_owners": 1,
+      "emitted_functions": 0,
+      "samples": [
+        [
+          4038797,
+          1104585459,
+          1108624256
+        ],
+        [
+          3899518,
+          1199805794,
+          1203705312
+        ],
+        [
+          3967108,
+          845339137,
+          849306245
+        ]
+      ],
+      "emit_ns": {
+        "median": 3967108,
+        "mad": 67590
+      },
+      "cxx_ns": {
+        "median": 1104585459,
+        "mad": 95220335
+      },
+      "build_ns": {
+        "median": 1108624256,
+        "mad": 95081056
+      }
+    },
+    "reference-release": {
+      "source": {
+        "bytes": 617,
+        "lines": 22,
+        "tokens": 163,
+        "sha256": "1c151741f76f6b074f9b382094b87704a343b43d3d9ad2594efb49a35d693766"
+      },
+      "generated": null,
+      "binary_bytes": 17048,
+      "binary_sha256": "1afc262caadb217f77bd2b52e72ffe71c9d0b9bc2ddff3fcc5a3f3c98d3a99d2",
+      "samples": [
+        [
+          0,
+          1101216515,
+          1101216515
+        ],
+        [
+          0,
+          1152914578,
+          1152914578
+        ],
+        [
+          0,
+          1210957020,
+          1210957020
+        ]
+      ],
+      "emit_ns": {
+        "median": 0,
+        "mad": 0
+      },
+      "cxx_ns": {
+        "median": 1152914578,
+        "mad": 51698063
+      },
+      "build_ns": {
+        "median": 1152914578,
+        "mad": 51698063
+      }
+    }
+  },
+  "cases": [
+    {
+      "n": 100,
+      "capacity": 10000,
+      "transitions": 850676,
+      "correct": true,
+      "stdin_bytes": 872,
+      "stdin_sha256": "d8f313606c4b54fef049879f424a74efcc124f77a6a3a0d99c6b3da2e3964df4",
+      "stdout_sha256": "7569b115ec6d27beadf23f00d500736a08fced4dad809890380848737e590a95",
+      "answer": 14394,
+      "schedule": [
+        [
+          "manual-release",
+          "manual-debug",
+          "library-debug",
+          "reference-debug",
+          "library-release",
+          "reference-release"
+        ],
+        [
+          "reference-release",
+          "library-release",
+          "reference-debug",
+          "library-debug",
+          "manual-debug",
+          "manual-release"
+        ],
+        [
+          "reference-release",
+          "library-debug",
+          "manual-release",
+          "manual-debug",
+          "reference-debug",
+          "library-release"
+        ],
+        [
+          "library-release",
+          "reference-debug",
+          "manual-debug",
+          "manual-release",
+          "library-debug",
+          "reference-release"
+        ],
+        [
+          "manual-debug",
+          "library-release",
+          "reference-release",
+          "library-debug",
+          "reference-debug",
+          "manual-release"
+        ],
+        [
+          "manual-release",
+          "reference-debug",
+          "library-debug",
+          "reference-release",
+          "library-release",
+          "manual-debug"
+        ],
+        [
+          "library-release",
+          "manual-release",
+          "reference-debug",
+          "reference-release",
+          "manual-debug",
+          "library-debug"
+        ],
+        [
+          "library-debug",
+          "manual-debug",
+          "reference-release",
+          "reference-debug",
+          "manual-release",
+          "library-release"
+        ],
+        [
+          "manual-release",
+          "reference-debug",
+          "library-debug",
+          "manual-debug",
+          "library-release",
+          "reference-release"
+        ],
+        [
+          "reference-release",
+          "library-release",
+          "manual-debug",
+          "library-debug",
+          "reference-debug",
+          "manual-release"
+        ],
+        [
+          "reference-release",
+          "reference-debug",
+          "manual-release",
+          "manual-debug",
+          "library-debug",
+          "library-release"
+        ],
+        [
+          "library-release",
+          "library-debug",
+          "manual-debug",
+          "manual-release",
+          "reference-debug",
+          "reference-release"
+        ]
+      ],
+      "results": {
+        "manual-release": {
+          "samples": [
+            [
+              2691257,
+              2325,
+              0,
+              3895296
+            ],
+            [
+              2399927,
+              2157,
+              0,
+              3854336
+            ],
+            [
+              2555833,
+              2278,
+              0,
+              3960832
+            ],
+            [
+              2709856,
+              2492,
+              0,
+              3723264
+            ],
+            [
+              2613635,
+              2208,
+              0,
+              3923968
+            ],
+            [
+              3315925,
+              3017,
+              0,
+              3956736
+            ],
+            [
+              4480918,
+              4140,
+              0,
+              3842048
+            ],
+            [
+              4512344,
+              0,
+              4165,
+              3883008
+            ],
+            [
+              2789867,
+              0,
+              2381,
+              3883008
+            ],
+            [
+              3735042,
+              3385,
+              0,
+              3829760
+            ],
+            [
+              2692970,
+              2506,
+              0,
+              3895296
+            ],
+            [
+              2640420,
+              0,
+              0,
+              3887104
+            ]
+          ],
+          "wall_ns": {
+            "median": 2749861.5,
+            "mad": 165127.5
+          },
+          "peak_bytes": {
+            "median": 3885056.0,
+            "mad": 40960.0
+          },
+          "max_peak_bytes": 3960832,
+          "time_ratio": 1.415656351932391,
+          "memory_ratio": 1.0021130480718436,
+          "debug_over_release": 5.120799720276821,
+          "time_goal_1_2": false,
+          "memory_goal_1_2": true
+        },
+        "manual-debug": {
+          "samples": [
+            [
+              12686169,
+              0,
+              0,
+              3862528
+            ],
+            [
+              13610412,
+              11274,
+              0,
+              3969024
+            ],
+            [
+              14234463,
+              6781,
+              6781,
+              3735552
+            ],
+            [
+              13928517,
+              3819,
+              0,
+              3932160
+            ],
+            [
+              14789287,
+              12927,
+              0,
+              3907584
+            ],
+            [
+              13032886,
+              12392,
+              0,
+              3891200
+            ],
+            [
+              14830972,
+              8085,
+              0,
+              3903488
+            ],
+            [
+              13777488,
+              5362,
+              5362,
+              3731456
+            ],
+            [
+              13253197,
+              5040,
+              5040,
+              3956736
+            ],
+            [
+              16595377,
+              15594,
+              0,
+              3817472
+            ],
+            [
+              16260167,
+              6912,
+              0,
+              3964928
+            ],
+            [
+              13743145,
+              12582,
+              0,
+              3858432
+            ]
+          ],
+          "wall_ns": {
+            "median": 14081490.0,
+            "mad": 728639.5
+          },
+          "peak_bytes": {
+            "median": 3897344.0,
+            "mad": 49152.0
+          },
+          "max_peak_bytes": 3964928,
+          "time_ratio": 1.9002973083814352,
+          "memory_ratio": 1.0021063717746181,
+          "debug_over_release": 5.120799720276821
+        },
+        "library-release": {
+          "samples": [
+            [
+              2563299,
+              2323,
+              0,
+              3727360
+            ],
+            [
+              2263619,
+              2053,
+              0,
+              3887104
+            ],
+            [
+              4506688,
+              0,
+              0,
+              3833856
+            ],
+            [
+              4803354,
+              379,
+              0,
+              3727360
+            ],
+            [
+              3124099,
+              2798,
+              0,
+              3809280
+            ],
+            [
+              3131572,
+              2691,
+              0,
+              3964928
+            ],
+            [
+              2863570,
+              2544,
+              0,
+              3923968
+            ],
+            [
+              2742605,
+              2364,
+              0,
+              3862528
+            ],
+            [
+              4065693,
+              3803,
+              0,
+              3735552
+            ],
+            [
+              3738418,
+              0,
+              0,
+              3850240
+            ],
+            [
+              3755759,
+              0,
+              3424,
+              3923968
+            ],
+            [
+              3604252,
+              3329,
+              0,
+              3964928
+            ]
+          ],
+          "wall_ns": {
+            "median": 3671335.0,
+            "mad": 543499.5
+          },
+          "peak_bytes": {
+            "median": 3856384.0,
+            "mad": 67584.0
+          },
+          "max_peak_bytes": 3964928,
+          "time_ratio": 1.8900401757767453,
+          "memory_ratio": 0.9947173798203909,
+          "debug_over_release": 6.366241571526434,
+          "time_goal_1_2": false,
+          "memory_goal_1_2": true
+        },
+        "library-debug": {
+          "samples": [
+            [
+              24217115,
+              23119,
+              0,
+              3899392
+            ],
+            [
+              21448286,
+              20465,
+              0,
+              3964928
+            ],
+            [
+              22925515,
+              21874,
+              0,
+              3735552
+            ],
+            [
+              23178307,
+              22164,
+              0,
+              3895296
+            ],
+            [
+              23406693,
+              22034,
+              0,
+              3842048
+            ],
+            [
+              25212323,
+              24142,
+              0,
+              3817472
+            ],
+            [
+              23964807,
+              22898,
+              0,
+              3760128
+            ],
+            [
+              22075366,
+              21018,
+              0,
+              3969024
+            ],
+            [
+              22713773,
+              21684,
+              0,
+              3928064
+            ],
+            [
+              23338518,
+              22306,
+              0,
+              3936256
+            ],
+            [
+              27126839,
+              18732,
+              0,
+              3842048
+            ],
+            [
+              25035432,
+              19283,
+              0,
+              3973120
+            ]
+          ],
+          "wall_ns": {
+            "median": 23372605.5,
+            "mad": 625517.0
+          },
+          "peak_bytes": {
+            "median": 3868672.0,
+            "mad": 63488.0
+          },
+          "max_peak_bytes": 3973120,
+          "time_ratio": 3.15413349876406,
+          "memory_ratio": 0.9947340705634544,
+          "debug_over_release": 6.366241571526434
+        },
+        "reference-release": {
+          "samples": [
+            [
+              1506951,
+              1300,
+              0,
+              3842048
+            ],
+            [
+              2561908,
+              348,
+              0,
+              3723264
+            ],
+            [
+              1780072,
+              1562,
+              0,
+              3825664
+            ],
+            [
+              2597900,
+              2350,
+              0,
+              3850240
+            ],
+            [
+              1383654,
+              1231,
+              0,
+              3858432
+            ],
+            [
+              2575825,
+              2349,
+              0,
+              3854336
+            ],
+            [
+              1665488,
+              1450,
+              0,
+              3895296
+            ],
+            [
+              1851999,
+              1648,
+              0,
+              3899392
+            ],
+            [
+              1922064,
+              1642,
+              0,
+              3915776
+            ],
+            [
+              2415912,
+              2226,
+              0,
+              3919872
+            ],
+            [
+              2652007,
+              0,
+              0,
+              3911680
+            ],
+            [
+              1962864,
+              1748,
+              0,
+              3850240
+            ]
+          ],
+          "wall_ns": {
+            "median": 1942464.0,
+            "mad": 375212.0
+          },
+          "peak_bytes": {
+            "median": 3876864.0,
+            "mad": 26624.0
+          },
+          "max_peak_bytes": 3919872,
+          "time_ratio": 1.0,
+          "memory_ratio": 1.0,
+          "debug_over_release": 3.814820248920958
+        },
+        "reference-debug": {
+          "samples": [
+            [
+              7225419,
+              6648,
+              0,
+              3731456
+            ],
+            [
+              6522159,
+              2984,
+              0,
+              3923968
+            ],
+            [
+              6642454,
+              6185,
+              0,
+              3923968
+            ],
+            [
+              7904622,
+              3382,
+              0,
+              3895296
+            ],
+            [
+              7457160,
+              7025,
+              0,
+              3846144
+            ],
+            [
+              6072786,
+              5716,
+              0,
+              3919872
+            ],
+            [
+              8620432,
+              8121,
+              0,
+              3911680
+            ],
+            [
+              8166400,
+              7695,
+              0,
+              3883008
+            ],
+            [
+              8714432,
+              5323,
+              0,
+              3846144
+            ],
+            [
+              6309391,
+              5954,
+              0,
+              3731456
+            ],
+            [
+              7363142,
+              0,
+              916,
+              3858432
+            ],
+            [
+              6480808,
+              3498,
+              0,
+              3899392
+            ]
+          ],
+          "wall_ns": {
+            "median": 7410151.0,
+            "mad": 848520.0
+          },
+          "peak_bytes": {
+            "median": 3889152.0,
+            "mad": 30720.0
+          },
+          "max_peak_bytes": 3923968,
+          "time_ratio": 1.0,
+          "memory_ratio": 1.0,
+          "debug_over_release": 3.814820248920958
+        }
+      }
+    },
+    {
+      "n": 100,
+      "capacity": 100000,
+      "transitions": 9850676,
+      "correct": true,
+      "stdin_bytes": 873,
+      "stdin_sha256": "fee8163945c49850f71296bbd212502e0b037d489878e30f1200f695e6054c47",
+      "stdout_sha256": "85ca2ef2f45f242d434cd30a7658564a2d6ec1de3878153eae05c5e1cfe348a8",
+      "answer": 46989,
+      "schedule": [
+        [
+          "manual-release",
+          "library-release",
+          "library-debug",
+          "manual-debug",
+          "reference-debug",
+          "reference-release"
+        ],
+        [
+          "reference-release",
+          "reference-debug",
+          "manual-debug",
+          "library-debug",
+          "library-release",
+          "manual-release"
+        ],
+        [
+          "reference-release",
+          "manual-debug",
+          "reference-debug",
+          "manual-release",
+          "library-debug",
+          "library-release"
+        ],
+        [
+          "library-release",
+          "library-debug",
+          "manual-release",
+          "reference-debug",
+          "manual-debug",
+          "reference-release"
+        ],
+        [
+          "reference-release",
+          "reference-debug",
+          "manual-release",
+          "library-debug",
+          "library-release",
+          "manual-debug"
+        ],
+        [
+          "manual-debug",
+          "library-release",
+          "library-debug",
+          "manual-release",
+          "reference-debug",
+          "reference-release"
+        ],
+        [
+          "manual-debug",
+          "library-release",
+          "library-debug",
+          "reference-release",
+          "manual-release",
+          "reference-debug"
+        ],
+        [
+          "reference-debug",
+          "manual-release",
+          "reference-release",
+          "library-debug",
+          "library-release",
+          "manual-debug"
+        ],
+        [
+          "reference-release",
+          "library-release",
+          "manual-debug",
+          "reference-debug",
+          "manual-release",
+          "library-debug"
+        ],
+        [
+          "library-debug",
+          "manual-release",
+          "reference-debug",
+          "manual-debug",
+          "library-release",
+          "reference-release"
+        ],
+        [
+          "manual-release",
+          "manual-debug",
+          "reference-release",
+          "library-release",
+          "library-debug",
+          "reference-debug"
+        ],
+        [
+          "reference-debug",
+          "library-debug",
+          "library-release",
+          "reference-release",
+          "manual-debug",
+          "manual-release"
+        ]
+      ],
+      "results": {
+        "manual-release": {
+          "samples": [
+            [
+              13550878,
+              12905,
+              0,
+              3923968
+            ],
+            [
+              17434745,
+              16636,
+              0,
+              3936256
+            ],
+            [
+              17301538,
+              8207,
+              8207,
+              4071424
+            ],
+            [
+              18955113,
+              9040,
+              0,
+              3911680
+            ],
+            [
+              20683512,
+              14276,
+              0,
+              4018176
+            ],
+            [
+              23982691,
+              13140,
+              6570,
+              4071424
+            ],
+            [
+              23510398,
+              22361,
+              0,
+              4026368
+            ],
+            [
+              22249442,
+              21197,
+              0,
+              4026368
+            ],
+            [
+              21176404,
+              20171,
+              0,
+              3915776
+            ],
+            [
+              36685705,
+              26182,
+              0,
+              3985408
+            ],
+            [
+              25255549,
+              15224,
+              0,
+              4050944
+            ],
+            [
+              24040952,
+              22851,
+              0,
+              3915776
+            ]
+          ],
+          "wall_ns": {
+            "median": 22879920.0,
+            "mad": 1949962.0
+          },
+          "peak_bytes": {
+            "median": 4022272.0,
+            "mad": 43008.0
+          },
+          "max_peak_bytes": 4071424,
+          "time_ratio": 2.874198239723292,
+          "memory_ratio": 1.0040899795501022,
+          "debug_over_release": 7.60826191699971,
+          "time_goal_1_2": false,
+          "memory_goal_1_2": true
+        },
+        "manual-debug": {
+          "samples": [
+            [
+              122746805,
+              118134,
+              0,
+              4079616
+            ],
+            [
+              127832477,
+              120659,
+              0,
+              4059136
+            ],
+            [
+              138672839,
+              124062,
+              0,
+              3969024
+            ],
+            [
+              158777241,
+              146142,
+              0,
+              4018176
+            ],
+            [
+              175195201,
+              167944,
+              0,
+              4034560
+            ],
+            [
+              172957647,
+              159056,
+              0,
+              3989504
+            ],
+            [
+              195910445,
+              187754,
+              0,
+              4071424
+            ],
+            [
+              170484869,
+              163426,
+              0,
+              4075520
+            ],
+            [
+              166009301,
+              159102,
+              0,
+              3989504
+            ],
+            [
+              229596310,
+              210475,
+              9567,
+              3964928
+            ],
+            [
+              176765753,
+              161734,
+              0,
+              3981312
+            ],
+            [
+              188215758,
+              180336,
+              0,
+              3923968
+            ]
+          ],
+          "wall_ns": {
+            "median": 174076424.0,
+            "mad": 11103228.5
+          },
+          "peak_bytes": {
+            "median": 3989504.0,
+            "mad": 26624.0
+          },
+          "max_peak_bytes": 4075520,
+          "time_ratio": 1.9398837641632365,
+          "memory_ratio": 1.0030895983522141,
+          "debug_over_release": 7.60826191699971
+        },
+        "library-release": {
+          "samples": [
+            [
+              13976931,
+              4367,
+              0,
+              4050944
+            ],
+            [
+              16757846,
+              14493,
+              0,
+              4018176
+            ],
+            [
+              18141432,
+              5429,
+              5429,
+              4018176
+            ],
+            [
+              17721515,
+              16967,
+              0,
+              3915776
+            ],
+            [
+              20376677,
+              14338,
+              0,
+              3977216
+            ],
+            [
+              22106317,
+              13990,
+              6995,
+              4050944
+            ],
+            [
+              24263057,
+              14436,
+              0,
+              3923968
+            ],
+            [
+              21390144,
+              20374,
+              0,
+              4046848
+            ],
+            [
+              20572115,
+              15545,
+              0,
+              3932160
+            ],
+            [
+              20587264,
+              17750,
+              0,
+              4079616
+            ],
+            [
+              23994824,
+              17950,
+              0,
+              4050944
+            ],
+            [
+              23955589,
+              14950,
+              0,
+              4071424
+            ]
+          ],
+          "wall_ns": {
+            "median": 20988704.0,
+            "mad": 1982442.5
+          },
+          "peak_bytes": {
+            "median": 4032512.0,
+            "mad": 43008.0
+          },
+          "max_peak_bytes": 4079616,
+          "time_ratio": 2.636621810341698,
+          "memory_ratio": 1.006646216768916,
+          "debug_over_release": 14.949629071904583,
+          "time_goal_1_2": false,
+          "memory_goal_1_2": true
+        },
+        "library-debug": {
+          "samples": [
+            [
+              201390553,
+              193807,
+              0,
+              3956736
+            ],
+            [
+              238825701,
+              228081,
+              0,
+              3956736
+            ],
+            [
+              265597069,
+              248824,
+              0,
+              3964928
+            ],
+            [
+              261611408,
+              242989,
+              0,
+              4079616
+            ],
+            [
+              285776283,
+              270972,
+              0,
+              4055040
+            ],
+            [
+              323009584,
+              303147,
+              0,
+              3981312
+            ],
+            [
+              344979857,
+              330706,
+              0,
+              4079616
+            ],
+            [
+              304537095,
+              284738,
+              0,
+              4083712
+            ],
+            [
+              294509883,
+              269461,
+              9291,
+              3960832
+            ],
+            [
+              364612501,
+              340053,
+              9445,
+              3977216
+            ],
+            [
+              324874882,
+              309552,
+              0,
+              4079616
+            ],
+            [
+              332378218,
+              316627,
+              0,
+              4055040
+            ]
+          ],
+          "wall_ns": {
+            "median": 313773339.5,
+            "mad": 23630256.5
+          },
+          "peak_bytes": {
+            "median": 4055040.0,
+            "mad": 26624.0
+          },
+          "max_peak_bytes": 4083712,
+          "time_ratio": 3.496647006738426,
+          "memory_ratio": 1.01956745623069,
+          "debug_over_release": 14.949629071904583
+        },
+        "reference-release": {
+          "samples": [
+            [
+              5116839,
+              3325,
+              0,
+              4075520
+            ],
+            [
+              4883783,
+              0,
+              0,
+              3956736
+            ],
+            [
+              7022578,
+              0,
+              0,
+              4075520
+            ],
+            [
+              7983347,
+              1501,
+              0,
+              3973120
+            ],
+            [
+              7448829,
+              7004,
+              0,
+              3960832
+            ],
+            [
+              8884586,
+              2931,
+              0,
+              4067328
+            ],
+            [
+              8812334,
+              1320,
+              0,
+              3981312
+            ],
+            [
+              7421270,
+              5364,
+              0,
+              4067328
+            ],
+            [
+              6771538,
+              6356,
+              0,
+              3989504
+            ],
+            [
+              7937559,
+              5414,
+              0,
+              4022272
+            ],
+            [
+              9068779,
+              0,
+              0,
+              4042752
+            ],
+            [
+              8117898,
+              7589,
+              0,
+              3989504
+            ]
+          ],
+          "wall_ns": {
+            "median": 7960453.0,
+            "mad": 695532.0
+          },
+          "peak_bytes": {
+            "median": 4005888.0,
+            "mad": 34816.0
+          },
+          "max_peak_bytes": 4075520,
+          "time_ratio": 1.0,
+          "memory_ratio": 1.0,
+          "debug_over_release": 11.272661493007998
+        },
+        "reference-debug": {
+          "samples": [
+            [
+              57709060,
+              50426,
+              0,
+              4018176
+            ],
+            [
+              64596237,
+              58774,
+              0,
+              3989504
+            ],
+            [
+              69102685,
+              66380,
+              0,
+              3973120
+            ],
+            [
+              75133544,
+              71935,
+              0,
+              3981312
+            ],
+            [
+              76976275,
+              70444,
+              0,
+              3956736
+            ],
+            [
+              89086752,
+              85285,
+              0,
+              3973120
+            ],
+            [
+              91824265,
+              87966,
+              0,
+              4026368
+            ],
+            [
+              90384232,
+              78681,
+              0,
+              3989504
+            ],
+            [
+              80246835,
+              76792,
+              0,
+              3948544
+            ],
+            [
+              144272027,
+              132214,
+              0,
+              4071424
+            ],
+            [
+              98397462,
+              90761,
+              0,
+              3919872
+            ],
+            [
+              101262264,
+              89846,
+              0,
+              4018176
+            ]
+          ],
+          "wall_ns": {
+            "median": 89735492.0,
+            "mad": 10507714.5
+          },
+          "peak_bytes": {
+            "median": 3977216.0,
+            "mad": 24576.0
+          },
+          "max_peak_bytes": 4071424,
+          "time_ratio": 1.0,
+          "memory_ratio": 1.0,
+          "debug_over_release": 11.272661493007998
+        }
+      }
+    }
+  ]
+}
