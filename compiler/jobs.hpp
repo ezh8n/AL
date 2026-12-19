@@ -152,6 +152,16 @@ struct Config {
             flags.insert("--exact");
             values.insert({"--time-ms", "--memory-mib", "--output-bytes", "--input", "--expected"});
         }
+        if (cmd == "verify" || cmd == "stress") {
+            values.insert({"--against", "--schema"});
+            values.erase("--export-cpp");
+            if (cmd == "stress") {
+                values.erase("--input");
+                values.erase("--expected");
+                values.insert({"--seed", "--trials"});
+                flags.insert("--boundary");
+            }
+        }
         for (int i = 3; i < argc; ++i) {
             string k = args[i];
             if (has(k))
@@ -165,7 +175,9 @@ struct Config {
         }
         if (has("--debug") && has("--release"))
             throw Error("conflicting profiles");
-        if (has("--exact") && !has("--expected"))
+        if ((cmd == "verify" || cmd == "stress") && has("--against") == has("--expected"))
+            throw Error("choose one of --against and --expected");
+        if (has("--exact") && !has("--expected") && !has("--against"))
             throw Error("--exact requires --expected");
         limits(nullptr);
         if (cmd == "build" && !has("-o")) {
@@ -361,32 +373,4 @@ inline void execute(const Config &cfg, Builds &builds, Report &report) {
     }
 }
 
-inline int cli(int argc, char **argv) {
-    runner::installCancellation();
-    Config cfg;
-    Report report;
-    bool jsonMode = false;
-    for (int i = 3; i < argc; ++i)
-        jsonMode |= string(argv[i]) == "--json";
-    try {
-        cfg.parse(argc, argv);
-        Builds builds(cfg);
-        try {
-            execute(cfg, builds, report);
-        } catch (...) {
-            report.builds = builds.count;
-            throw;
-        }
-        report.builds = builds.count;
-    } catch (const Failure &e) {
-        report.verdict = e.verdict;
-        report.role = e.role;
-        report.message = e.what();
-    } catch (const std::exception &e) {
-        report.verdict = runner::cancelled() ? "CANCELLED" : "TOOL_ERROR";
-        report.role = "request";
-        report.message = e.what();
-    }
-    return report.finish(jsonMode, cfg.cmd == "run");
-}
 } // namespace jobs

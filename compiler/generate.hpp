@@ -1,6 +1,7 @@
 #pragma once
 #include "problem_io.hpp"
 #include <algorithm>
+#include <sstream>
 
 namespace problem {
 namespace gen_detail {
@@ -64,8 +65,9 @@ inline I choose(Random &random, Bounds b, bool boundary, std::size_t phase, std:
 }
 } // namespace gen_detail
 
-inline void generate(const ProblemSpec &spec, std::ostream &out, std::uint64_t seed, std::size_t cases,
-                     bool boundary) {
+template <class Accept>
+inline void generateCases(const ProblemSpec &spec, std::uint64_t seed, std::size_t cases, bool boundary,
+                          Accept accept) {
     if (!cases)
         throw Error("case count must be positive");
     gen_detail::Random random(seed);
@@ -97,6 +99,7 @@ inline void generate(const ProblemSpec &spec, std::ostream &out, std::uint64_t s
                                 " attempts at field " + current->name.text + ": " + e.what());
                 continue;
             }
+            std::ostringstream out;
             std::uint64_t token = 0;
             for (const auto &field : spec.fields) {
                 const auto [size, values] = shapes[field.id];
@@ -111,8 +114,18 @@ inline void generate(const ProblemSpec &spec, std::ostream &out, std::uint64_t s
             out << '\n';
             if (!out)
                 throw Error(prefix + "generated input write failed");
+            if (!accept(std::move(out).str()))
+                return;
             break;
         }
     }
+}
+inline void generate(const ProblemSpec &spec, std::ostream &out, std::uint64_t seed, std::size_t cases,
+                     bool boundary) {
+    generateCases(spec, seed, cases, boundary, [&](const std::string &input) {
+        if (!(out << input))
+            throw Error("generated input write failed");
+        return true;
+    });
 }
 } // namespace problem

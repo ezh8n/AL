@@ -2,7 +2,7 @@
 #include "generate.hpp"
 #include <charconv>
 #include "al2cpp.hpp"
-#include "jobs.hpp"
+#include "judge.hpp"
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -30,10 +30,10 @@ uint64_t number(string_view arg, const string &flag) {
 }
 Options parse_options(int argc, char **argv) {
     if (argc < 3)
-        throw Error(
-            "usage: alc check FILE | alc emit FILE [-o FILE] [--debug|--release] [--opt] | alc "
-            "export FILE --target cpp | alc validate FILE [--count N] [--stats] | alc generate "
-            "FILE [--count N] [--seed S] [--boundary] | alc build FILE [-o PROGRAM] | alc run FILE");
+        throw Error("usage: alc check FILE | alc emit FILE [-o FILE] [--debug|--release] [--opt] | alc "
+                    "export FILE --target cpp | alc validate FILE [--count N] [--stats] | alc generate "
+                    "FILE [--count N] [--seed S] [--boundary] | alc build FILE [-o PROGRAM] | alc run FILE "
+                    "| alc verify FILE | alc stress FILE");
     const string cmd = argv[1];
     if (cmd != "check" && cmd != "emit" && cmd != "export" && cmd != "validate" && cmd != "generate")
         throw Error("unknown command: " + cmd);
@@ -106,7 +106,8 @@ int main(int argc, char **argv) {
             cout << "alc " << jobs::version << "\n";
             return 0;
         }
-        if (argc >= 2 && (string(argv[1]) == "build" || string(argv[1]) == "run"))
+        if (argc >= 2 && (string(argv[1]) == "build" || string(argv[1]) == "run" ||
+                          string(argv[1]) == "verify" || string(argv[1]) == "stress"))
             return jobs::cli(argc, argv);
         const auto options = parse_options(argc, argv);
         ifstream input(options.input, ios::binary);
