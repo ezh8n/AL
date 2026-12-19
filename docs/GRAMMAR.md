@@ -3,7 +3,7 @@
 아래 EBNF는 유효한 소스의 구조다. 인용부호는 터미널, 대괄호는 선택, 중괄호는 반복이다. `NL`은 마지막 행의 EOF도 포함한다. 빈 파일은 허용한다. 첫 문장은 열 1에서 시작한다. 공백 들여쓰기의 증가와 기존 수준으로의 복귀가 `INDENT`와 `DEDENT`를 만든다. 한 줄에는 한 문장만 쓴다.
 
 ```ebnf
-program     = { foreign }, [ problem ], { stmt | function | external | foreign } ;
+program     = { foreign | external }, [ problem ], { stmt | function | external | foreign } ;
 foreign     = "import", "cpp", quotedPath, NL | "cpp", "{", cppSource, "}", NL ;
 external    = "extern", "cpp", "fn", id, "(", [ cparam, { ",", cparam } ], ")",
               "->", ( scalar | "void" ), NL ;
@@ -68,7 +68,7 @@ decimal     = digit, { digit } ;
 
 `fn` 함수의 매개변수와 반환 타입은 스칼라다. `extern cpp fn`은 [외부 서명](CPP_INTEGRATION.md)에 한해 1차원 뷰 매개변수와 `void` 반환을 허용한다. 단독 호출문은 결과가 `void`여야 한다. [자료구조](STDLIB.md)의 `axis`는 하나이며 초기식은 배열 이름 또는 이를 감싼 괄호다.
 
-`quotedPath`는 큰따옴표로 감싼 로컬 경로다. `cppSource`는 주석과 리터럴을 구분하며 중괄호가 균형을 이루는 C++20 원문이다. `foreign`은 들여쓰기 없는 최상위에서 먼저 추출한다. 따라서 `problem` 앞에도 올 수 있다. `extern`은 AL 선언이며 `problem` 뒤에 둔다. C++ 안의 `#`은 전처리 지시문에 쓸 수 있다.
+`quotedPath`는 큰따옴표로 감싼 로컬 경로다. `cppSource`는 주석과 리터럴을 구분하며 중괄호가 균형을 이루는 C++20 원문이다. `foreign`은 들여쓰기 없는 최상위에서 먼저 추출한다. 따라서 `problem` 앞에도 올 수 있다. `extern cpp fn`도 입력을 소비하지 않으므로 `problem` 앞과 뒤에 둘 수 있다. C++ 안의 `#`은 전처리 지시문에 쓸 수 있다.
 
 ## 입력 명세와 명목 좌표
 
