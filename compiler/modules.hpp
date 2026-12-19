@@ -33,6 +33,7 @@ class Loader {
         auto visit = [&](auto &self, ast::Expr &e) -> void {
             if (e.form == ast::Form::Apply)
                 resolve(e.token, names);
+            for (auto &arg : e.special) resolve(arg, names);
             for (auto &a : e.args) self(self, a);
         };
         for (auto &s : body) {
@@ -70,7 +71,7 @@ class Loader {
         }
         Names scope, published;
         auto unit = parse(lines, scope);
-        if (unit.problem || !unit.main.empty())
+        if (unit.problem || !unit.records.empty() || !unit.main.empty())
             fail(at.span, "a module contains functions and imports only: " + key);
         for (auto &f : unit.functions) {
             if (f.external) fail(f.name.span, "external declaration in ez module " + key);

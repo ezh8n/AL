@@ -12,3 +12,12 @@ inline bool isView(Type t) {
 inline bool isStructure(Type t) {
     return t == Type::DSU || t == Type::Fenwick || t == Type::SegTree;
 }
+
+// Above the builtin range each nominal integer record has a stable tag
+// inside this compilation unit. Low bits carry field count and array flag.
+inline Type recordType(unsigned id, unsigned width) {
+    return Type((id+1)*256 + width*2);
+}
+inline bool isRecord(Type t) { return int(t) >= 256 && !(int(t)&1); }
+inline bool isRows(Type t) { return int(t) >= 256 && (int(t)&1); }
+inline int width(Type t) { return (int(t)%256)/2; }

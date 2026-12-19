@@ -96,6 +96,8 @@ struct Structure {
 // names. Each recursive call has its own frame, and declarations reset slots.
 struct Frame {
     std::map<int, I> scalar;
+    std::map<int, std::vector<I>> records;
+    std::map<int, std::vector<std::vector<I>>> rows;
     std::map<int, std::string> strings;
     std::map<int, std::vector<std::string>> words;
     std::map<int, long double> fractions;
@@ -112,6 +114,7 @@ struct Frame {
 struct Flow {
     enum State { Next, Break, Continue, Return } state = Next;
     I value = 0;
+    std::vector<I> fields{};
 };
 
 class Interpreter {
@@ -126,7 +129,36 @@ class Interpreter {
         return decimal(token, line);
     }
 
+    std::vector<I> &slot(const Expr &e, Frame &f) {
+        if (e.op==Op::Var) return f.records.at(e.id);
+        auto &rows=f.rows.at(e.args[0].id);
+        auto i=eval(e.args[1],f);
+        if (i<0 || std::uint64_t(i)>=rows.size()) throw Failure{e.span.line,"invalid struct index"};
+        return rows[i];
+    }
+    Frame arguments(const Expr &e, Frame &f) {
+        const auto &fn = *functions.at(e.id);
+        Frame local;
+        for (std::size_t i=0; i<fn.params.size(); ++i) {
+            int id=fn.params[i];
+            if (isView(fn.types[i])) local.views[id]=&f.array(e.args[i].id);
+            else if (isRecord(fn.types[i])) local.records[id]=record(e.args[i],f);
+            else local.scalar[id]=eval(e.args[i],f);
+        }
+        return local;
+    }
+    std::vector<I> record(const Expr &e, Frame &f) {
+        if (e.op==Op::Call) {
+            auto local=arguments(e,f);
+            return block(functions.at(e.id)->body,local).fields;
+        }
+        if (e.op!=Op::Builtin) return slot(e,f);
+        std::vector<I> row;
+        for (auto &arg:e.args) row.push_back(eval(arg,f));
+        return row;
+    }
     I &place(const Expr &e, Frame &f) {
+        if (e.op==Op::Builtin && e.text=="field") return slot(e.args.at(0),f).at(e.id);
         if (e.op == Op::Var) return f.scalar.at(e.id);
         if (e.op != Op::Index) throw std::logic_error("expected location");
         auto &a = f.array(e.args.at(0).id);
@@ -330,6 +362,8 @@ class Interpreter {
             return binary(op, a, b, e.span.line);
         }
         case Op::Builtin:
+            if (op=="field") return record(e.args[0],f).at(e.id);
+            if (op=="len" && isRows(e.args.at(0).type)) return f.rows.at(e.args[0].id).size();
             if (op == "mul_le") {
                 std::vector<I> terms;
                 for (auto &arg : e.args) terms.push_back(eval(arg,f));
@@ -364,13 +398,7 @@ class Interpreter {
             return builtin(e, f);
         case Op::Call: {
             const auto &fn = *functions.at(e.id);
-            Frame local;
-            for (std::size_t i = 0; i < fn.params.size(); ++i) {
-                if (isView(fn.types.at(i)))
-                    local.views[fn.params[i]] = &f.array(e.args.at(i).id);
-                else
-                    local.scalar[fn.params[i]] = eval(e.args.at(i), f);
-            }
+            auto local=arguments(e,f);
             return call(fn, local);
         }
         }
@@ -435,12 +463,19 @@ class Interpreter {
                 } else { prepare(); f.scalar[s.id] = checked(); }
                 break;
             case Kind::Let:
-                if (s.args[0].type == Type::String) f.strings[s.id] = text(s.args[0],f);
+                if (isRecord(s.args[0].type)) f.records[s.id]=record(s.args[0],f);
+                else if (s.args[0].type == Type::String) f.strings[s.id] = text(s.args[0],f);
                 else if (s.args[0].type == Type::Real) f.fractions[s.id] = real(s.args[0],f);
                 else f.scalar[s.id] = arg(0);
                 break;
             case Kind::Array:
             case Kind::ReadArray: {
+                if (s.op=="rows") {
+                    auto n=arg(1);
+                    if (n<0 || n>1000000) throw Failure{line,"invalid row count"};
+                    f.rows[s.id].assign(n,record(s.args[2],f));
+                    break;
+                }
                 if (s.op == "strings") {
                     I n = arg(1);
                     if (n < 0 || n > 1000000) throw Failure{line,"invalid string array size"};
@@ -525,8 +560,15 @@ class Interpreter {
             }
             case Kind::Break: return {Flow::Break};
             case Kind::Continue: return {Flow::Continue};
-            case Kind::Return: return {Flow::Return, arg(0)};
+            case Kind::Return:
+                if (isRecord(s.args[0].type)) return {Flow::Return,0,record(s.args[0],f)};
+                return {Flow::Return, arg(0)};
             case Kind::Store: {
+                if (isRecord(s.args[0].type)) {
+                    auto &dst=slot(s.args[0],f);
+                    dst=record(s.args[1],f);
+                    break;
+                }
                 if (s.args[0].type == Type::String) {
                     auto &target = word(s.args[0],f);
                     target = text(s.args[1],f);

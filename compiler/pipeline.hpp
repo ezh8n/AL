@@ -1,4 +1,5 @@
 #pragma once
+#include "specialize.hpp"
 #include "modules.hpp"
 #include "ir.hpp"
 #include "analysis.hpp"
@@ -174,6 +175,7 @@ inline ir::Program compile_ir(std::istream &input, bool debug, bool optimize, bo
                               std::vector<std::filesystem::path> *dependencies = nullptr) {
     auto lines = lex(input);
     auto ast = modules::Loader(origin, dependencies).read(lines);
+    ast::Specializer().run(ast);
     auto typed = hir::Analyzer().analyze(ast);
     ir::Program program;
     program.trace = trace;

@@ -56,6 +56,10 @@ class CppEmitter {
         out << '\n';
     }
     string type(Type t) {
+        if (isRecord(t)) {
+            runtime.use("record");
+            return "std::array<ez::I," + to_string(width(t)) + ">";
+        }
         if (t == Type::String) {
             runtime.use("string");
             return "std::string";
@@ -107,6 +111,13 @@ class CppEmitter {
                 }
             }
             return literal + "\")";
+        }
+        if (e.op == O::Builtin && op == "field")
+            return "(" + expr(e.args[0]) + ")[" + to_string(e.id) + "]";
+        if (e.op == O::Builtin && op == "record") {
+            string code = type(e.type) + "{";
+            for (const auto &field : e.args) code += expr(field) + ", ";
+            return code + "}";
         }
         if (e.op == O::Builtin && op == "eof") return runtime.use("eof") + "()";
         if (e.op == O::Int) {
@@ -380,6 +391,15 @@ class CppEmitter {
                 break;
             case K::ReadArray:
             case K::Array: {
+                if (s.op == "rows") {
+                    const auto element = type(s.args.at(2).type);
+                    emit(runtime.use("Rows")+"<"+element+"> "+v+"{"+arg(1)+", "+arg(2)+", "+line+"};",l);
+                    if (profile) {
+                        emit(hit(cost::Arrays)+";");
+                        emit(hit(cost::Cells,v+".v.size()")+";");
+                    }
+                    break;
+                }
                 if (s.op == "strings") {
                     const auto init = s.kind == K::ReadArray ? "std::string{}" : arg(2);
                     emit(runtime.use("Strings") + " " + v + "{" + arg(1) + ", " + init + ", " + line + "};", l);
@@ -478,7 +498,8 @@ class CppEmitter {
                 break;
             case K::Store: {
                 auto dest = arg(0), rhs = arg(1);
-                const bool needsRef = s.args[0].op == ir::Op::Index && (s.op != "=" || mayFail(s.args[1]));
+                const bool access = s.args[0].op == ir::Op::Index || s.args[0].text == "field";
+                const bool needsRef = access && (s.op != "=" || mayFail(s.args[1]));
                 string pre;
                 if (needsRef) {
                     auto ref = fresh();
@@ -486,7 +507,7 @@ class CppEmitter {
                     dest = ref;
                 }
                 // Complete effects on the RHS before reading an aliased destination.
-                if (s.op != "=" && mayFail(s.args[1]) && s.args[0].op == ir::Op::Index) {
+                if (s.op != "=" && mayFail(s.args[1]) && access) {
                     const auto val = fresh();
                     pre += "auto " + val + " = " + rhs + "; ";
                     rhs = val;

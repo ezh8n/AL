@@ -77,6 +77,8 @@ struct Program {
 };
 
 inline string tn(Type t) {
+    if (isRecord(t)) return "struct #" + std::to_string(int(t)/256);
+    if (isRows(t)) return "struct array";
     if (t == Type::String) return "string";
     if (t == Type::Strings) return "string array";
     if (t == Type::Real) return "real";
@@ -108,6 +110,15 @@ inline Type scalar(const string &name) {
 }
 
 class Analyzer {
+    std::map<string, Type> records;
+    std::map<Type, std::map<string,int>> fields;
+    Type declaredType(const string &name, Span span, bool signature = false) {
+        if (auto it=records.find(name); it != records.end()) return it->second;
+        if (name == "int" || name == "bool" || (!signature && name == "string") ||
+            (signature && (name=="int[]" || name=="mut int[]")))
+            return scalar(name);
+        fail(span,"expected int or bool, or a declared struct");
+    }
     struct Symbol {
         Type type;
         int id;
@@ -337,12 +348,29 @@ class Analyzer {
         for (const auto &arg : x.args)
             a.push_back(expr(arg));
         if (x.form == Form::Apply) {
+            if (auto it=records.find(s); it != records.end()) {
+                if (int(a.size()) != width(it->second)) fail(at,"wrong field count for " + s);
+                for (auto &field : a) expect(field,Type::Int);
+                return {Op::Builtin,it->second,at,"record",-1,false,std::move(a)};
+            }
+            if (s=="len" && a.size()==1 && isRows(a[0].type))
+                return {Op::Builtin, Type::Int, at, "len", -1, false, std::move(a)};
             auto call = apply(token, std::move(a));
             if (call.type == Type::Void && !effect)
                 fail(at, "void call requires its own statement");
             return call;
         }
+        if (x.form == Form::Field) {
+            if (!isRecord(a[0].type) || !fields.at(a[0].type).contains(s))
+                fail(at,"unknown struct field '" + s + "'");
+            return {Op::Builtin,Type::Int,at,"field",fields.at(a[0].type).at(s),a[0].place,std::move(a)};
+        }
         if (x.form == Form::Index) {
+            if (isRows(a[0].type)) {
+                if (a.size()!=2) fail(at,"struct array expects one index");
+                expect(a[1],Type::Int);
+                return {Op::Index,Type(int(a[0].type)-1),at,"[]",-1,a[0].place,std::move(a)};
+            }
             if (a[0].type == Type::Strings) {
                 if (a.size() != 2) fail(at, "string array expects one index");
                 expect(a[1], Type::Int);
@@ -627,7 +655,7 @@ class Analyzer {
                         fail(init.span, "cannot copy a data structure");
                     if (init.type == Type::Domain)
                         fail(init.span, "cannot copy a domain");
-                    if (init.type == Type::Array || init.type == Type::Strings)
+                    if (isRows(init.type) || init.type == Type::Array || init.type == Type::Strings)
                         fail(init.span, "array copy not supported");
                     s.id = declare(name, init.type, true, init.coordinate);
                     s.args.push_back(std::move(init));
@@ -694,8 +722,16 @@ class Analyzer {
             case A::Read: {
                 Type ty = Type::Array;
                 if (x.shape == ast::Shape::None) {
-                    ty = scalar(x.type);
+                    ty = declaredType(x.type,at);
                     expect(a.front(), ty);
+                } else if (auto it=records.find(x.type); it!=records.end()) {
+                    if (x.shape != ast::Shape::Size || x.dimensions.size()!=1 || x.kind != A::Decl)
+                        fail(at,"struct arrays require one zero-based size and initializer");
+                    expect(a[0],Type::Int);
+                    expect(a.at(1),it->second);
+                    ty = Type(int(it->second)+1);
+                    s.axes = {-1};
+                    s.op = "rows";
                 } else if (x.type == "string") {
                     if (x.shape != ast::Shape::Size || x.dimensions.size() != 1)
                         fail(at, "string arrays require one zero-based size");
@@ -704,8 +740,10 @@ class Analyzer {
                     ty = Type::Strings;
                     s.axes = {-1};
                     s.op = "strings";
-                } else
+                } else {
+                    if (!x.type.empty() && x.type!="int") fail(at,"unknown array element type");
                     resolveAxes(x, s);
+                }
                 s.kind = x.kind == A::Read ? Kind::Read : Kind::Let;
                 s.id = declare(x.names.front(), ty);
                 if (ty == Type::Array)
@@ -724,7 +762,7 @@ class Analyzer {
                         expect(v, Type::Int);
                 }
                 for (auto &v : a)
-                    if (isStructure(v.type))
+                    if (isRecord(v.type) || isRows(v.type) || isStructure(v.type))
                         fail(v.span, "cannot print a data structure");
                     else if (v.type == Type::Domain)
                         fail(v.span, "cannot print a domain");
@@ -795,7 +833,7 @@ class Analyzer {
                 expect(a[0], *returnType);
                 break;
             case A::Store:
-                if (!a[0].place || a[0].type == Type::Array || a[0].type == Type::Strings)
+                if (!a[0].place || isRows(a[0].type) || a[0].type == Type::Array || a[0].type == Type::Strings)
                     fail(a[0].span, "expected mutable scalar target");
                 if (op != "=")
                     expect(a[0], Type::Int);
@@ -827,11 +865,21 @@ class Analyzer {
   public:
     Program analyze(const ast::Program &p) {
         Program result;
+        for (const auto &r : p.records) {
+            auto t = recordType(records.size(),r.fields.size());
+            if (r.name.text=="string" || r.name.text=="void" || r.name.text=="real" ||
+                r.name.text=="dsu" || r.name.text=="fenwick" || r.name.text=="segtree" ||
+                !records.emplace(r.name.text,t).second)
+                fail(r.name.span,"duplicate or reserved struct name");
+            for (size_t i=0; i<r.fields.size(); ++i) fields[t][r.fields[i].text]=int(i);
+        }
         // Declare every signature before traversing any body, including main.
         for (const auto &f : p.functions) {
-            Signature sig{int(signatures.size()), scalar(f.result.text), {}, f.external};
+            if (records.contains(f.name.text)) fail(f.name.span,"function shadows constructor");
+            Signature sig{int(signatures.size()), f.result.text=="void" ? Type::Void :
+                          declaredType(f.result.text,f.result.span,true), {}, f.external};
             for (const auto &param : f.params) {
-                auto type = scalar(param.type.text);
+                auto type = declaredType(param.type.text,param.type.span,true);
                 if (f.external && type == Type::MutView && sig.result != Type::Void)
                     fail(param.type.span, "mutable C++ views require a void function");
                 sig.types.push_back(type);

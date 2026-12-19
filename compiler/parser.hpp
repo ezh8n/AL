@@ -8,11 +8,12 @@ namespace ast {
 using std::string;
 using std::vector;
 
-enum class Form { Number, Boolean, Text, Name, Group, Unary, Binary, Index, Apply };
+enum class Form { Number, Boolean, Text, Name, Group, Unary, Binary, Index, Apply, Field };
 struct Expr {
     Form form;
     Token token;
     vector<Expr> args{};
+    vector<Token> special{};
 };
 struct Axis {
     Expr lo, hi;
@@ -76,11 +77,17 @@ struct Function {
     Token result;
     Block body;
     bool external = false;
+    vector<Token> generic{};
+};
+struct Record {
+    Token name;
+    vector<Token> fields{};
 };
 struct Program {
     vector<Function> functions;
     Block main;
     std::optional<Problem> problem{};
+    vector<Record> records{};
 };
 
 inline bool reserved(const string &name) {
@@ -144,14 +151,33 @@ class Parser {
             }
         } else
             fail(tok.span, "expected expression, got '" + x + "'");
-        while (t.at("[")) {
+        while (t.at("[") || t.at(".")) {
+            if (t.eat(".")) {
+                Expr field{Form::Field, name(t)};
+                field.args.push_back(std::move(e));
+                e = std::move(field);
+                continue;
+            }
             Expr index{Form::Index, t.next()};
             index.args.push_back(std::move(e));
             do {
                 index.args.push_back(expr(t));
             } while (t.eat(","));
             t.need("]");
-            e = std::move(index);
+            if (t.eat("(")) {
+                if (index.args[0].form != Form::Name)
+                    fail(index.token.span,"expected a generic function name");
+                e = Expr{Form::Apply,index.args[0].token};
+                for (size_t i=1; i<index.args.size(); ++i) {
+                    if (index.args[i].form != Form::Name)
+                        fail(index.args[i].token.span,"expected a type or function name");
+                    e.special.push_back(index.args[i].token);
+                }
+                if (!t.eat(")")) {
+                    do { e.args.push_back(expr(t)); } while (t.eat(","));
+                    t.need(")");
+                }
+            } else e = std::move(index);
         }
         return e;
     }
@@ -273,9 +299,31 @@ class Parser {
             fail(lines[pos].t.front().span, "unexpected indentation");
         return result;
     }
-    static Token scalarType(Tokens &t) {
+    Record record() {
+        Tokens t{lines[pos++]};
+        t.need("struct");
+        Record result{name(t)};
+        t.need(":");
+        t.end();
+        if (pos == lines.size() || !lines[pos].indent)
+            fail(result.name.span, "expected fields");
+        int indent = lines[pos].indent;
+        std::set<string> seen;
+        while (pos < lines.size() && lines[pos].indent == indent) {
+            Tokens field{lines[pos++]};
+            auto f = name(field);
+            if (!seen.insert(f.text).second) fail(f.span,"duplicate field");
+            if (seen.size() > 127) fail(f.span,"too many fields");
+            field.need(":");
+            field.need("int");
+            field.end();
+            result.fields.push_back(f);
+        }
+        return result;
+    }
+    static Token scalarType(Tokens &t, bool external) {
         auto ty = t.next();
-        if (ty.text != "int" && ty.text != "bool")
+        if (ty.kind != TokenKind::Name || (external && ty.text != "int" && ty.text != "bool"))
             fail(ty.span, "expected int or bool");
         return ty;
     }
@@ -289,13 +337,22 @@ class Parser {
         Function f;
         f.external = external;
         f.name = name(t);
+        if (!external && t.eat("<")) {
+            std::set<string> seen;
+            do {
+                auto param = name(t);
+                if (!seen.insert(param.text).second) fail(param.span, "duplicate generic parameter");
+                f.generic.push_back(param);
+            } while (t.eat(","));
+            t.need(">");
+        }
         t.need("(");
         if (!t.eat(")")) {
             do {
                 auto param = name(t);
                 t.need(":");
                 bool mut = t.eat("mut");
-                auto type = scalarType(t);
+                auto type = scalarType(t, external);
                 if ((external || t.here(1).text == "]") && t.eat("[")) {
                     if (type.text != "int")
                         fail(type.span, "only int views supported");
@@ -308,7 +365,7 @@ class Parser {
             t.need(")");
         }
         t.need("->");
-        f.result = t.at("void") ? t.next() : scalarType(t);
+        f.result = t.at("void") ? t.next() : scalarType(t, external);
         if (external)
             t.end();
         else
@@ -504,7 +561,7 @@ class Parser {
                 t.end();
                 return s;
             }
-            if (s.type != "int" && s.type != "bool" && s.type != "string")
+            if (ty.kind != TokenKind::Name)
                 fail(ty.span, "expected int or bool");
             if (t.eat("[")) {
                 if (s.type == "bool")
@@ -552,6 +609,8 @@ class Parser {
             Tokens t{lines[pos]};
             if (t.at("extern") && t.here(1).text == "cpp")
                 result.functions.push_back(function(true));
+            else if (t.at("struct") && t.here(1).kind == TokenKind::Name)
+                result.records.push_back(record());
             else if (startsFunction(t))
                 result.functions.push_back(function());
             else

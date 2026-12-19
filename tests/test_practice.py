@@ -98,6 +98,20 @@ print length, round(length), trunc(real(-5)/real(2)), sqrt(length-real(5)) < rea
     assert subprocess.check_output([ref,geometry,"--release"]).split() == [b"0",b"1",b"5.5",b"6",b"-2",b"1"]
     for code in ("print sqrt(-1)", "print real(1)/real(0)", "print trunc(real(1)+real(9223372036854775807))"):
         job.invoke("RE","run",job.file("bad-real.ez",code))
+    records = ROOT/"examples/manual/geometry/records.ez"
+    for mode in ("--release","--debug"):
+        expect = "-5 10 9 3 42 1".split()
+        assert job.invoke("OK","run",records,mode)["stdout"].split() == expect
+        assert subprocess.check_output([ref,records,mode]).decode().split() == expect
+    for code, error in (
+        ("struct A:\n    x: int\n    x: int","duplicate field"),
+        ("struct A:\n    x: int\nv = A(1)\nprint v.y","unknown struct field"),
+        ("struct A:\n    x: int\nstruct B:\n    x: int\nv = A(1)\nv = B(1)","expected struct"),
+        ("fn twice<T>(v: T) -> T:\n    return v+v\nprint twice[bool](false)","expected int"),
+        ("fn twice<T>(v: T) -> T:\n    return v+v\nprint twice(9)","generic argument count")):
+        bad = job.file("bad-type.ez",code)
+        r = subprocess.run([job.ezc,"check",bad],capture_output=True)
+        assert r.returncode and error in r.stderr.decode(), (code,r.stderr)
     print("PASS pure modules, recursive loans, IR, bits, wrapping, negative cases")
 
 

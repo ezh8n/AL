@@ -1,0 +1,19 @@
+struct Point:
+    x: int
+    y: int
+fn lex(a: Point,b: Point) -> bool:
+    return a.x < b.x or (a.x == b.x and a.y < b.y)
+fn earlier<T, Before>(a: T,b: T) -> T:
+    if Before(a,b):
+        return a
+    return b
+fn same_value<T>(a: T) -> T:
+    return a
+
+points: Point[3] = Point(0,0)
+points[0] = Point(2,4)
+points[1].x = -5
+points[1].y += 9
+p = earlier[Point,lex](points[0],points[1])
+p.y += 1
+print p.x,p.y,points[1].y,len(points),same_value[int](42),same_value[bool](true)

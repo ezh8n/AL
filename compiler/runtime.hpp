@@ -22,7 +22,7 @@ class Runtime {
     std::string prelude(bool debug) const {
         auto has = [&](const char *name) { return used.contains(name); };
         const bool structure = has("DSU") || has("Fenwick") || has("SegTree");
-        const bool array = has("Strings") || has("Arr") || has("Grid");
+        const bool array = has("Rows") || has("Strings") || has("Arr") || has("Grid");
         const bool neg = has("neg") || has("ab");
         const bool add = has("Fenwick") || has("add") || has("sum");
         const bool sub = has("Fenwick") || has("sub") || neg;
@@ -44,7 +44,7 @@ class Runtime {
             out << "#include <span>\n";
         if (has("popcount") || has("bit_width") || has("countl_zero") || has("countr_zero"))
             out << "#include <bit>\n";
-        if (has("Grid"))
+        if (has("record") || has("Grid"))
             out << "#include <array>\n";
         if (algorithm)
             out << "#include <algorithm>\n";
@@ -133,6 +133,19 @@ class Runtime {
             out << "inline I ab(I a,int l){return a<0?neg(a,l):a;}\n";
         if (has("closed_end"))
             out << "inline I closed_end(I a,int l){return fit((__int128)a+1,l);}\n";
+        if (has("Rows"))
+            out << R"ez(template<class T> struct Rows {
+    std::vector<T> v;
+    Rows(I n,const T& init,int l) {
+        if(n<0 || std::uint64_t(n)>v.max_size())die(l,"invalid struct array size");
+        try { v.assign(n,init); } catch(const std::exception&){die(l,"allocation failed");}
+    }
+    T& at(I i,int l) {
+        if(i<0 || std::uint64_t(i)>=v.size())die(l,"invalid struct index");
+        return v[i];
+    }
+};
+)ez";
         if (has("Strings"))
             out << R"ez(struct Strings {
     std::vector<std::string> v;
