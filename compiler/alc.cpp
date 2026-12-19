@@ -19,6 +19,7 @@ struct Options {
     size_t count = 1;
     bool generate = false, boundary = false;
     uint64_t seed = 1;
+    string cxx = "g++";
 };
 
 uint64_t number(string_view arg, const string &flag) {
@@ -58,7 +59,9 @@ Options parse_options(int argc, char **argv) {
                 throw Error("unknown option: " + arg);
             continue;
         }
-        if (arg == "--opt")
+        if (arg == "--cxx" && i + 1 < argc && argv[i + 1][0])
+            options.cxx = argv[++i];
+        else if (arg == "--opt")
             options.optimize = true;
         else if (arg == "--target" && cmd == "export" && i + 1 < argc) {
             if (string(argv[++i]) != "cpp")
@@ -111,6 +114,11 @@ int main(int argc, char **argv) {
              string(argv[1]) == "stress" || string(argv[1]) == "replay"))
             return jobs::cli(argc, argv);
         const auto options = parse_options(argc, argv);
+        if (options.check && jobs::isCpp(options.input)) {
+            jobs::checkCpp(jobs::read(options.input), options.cxx,
+                           fs::canonical(options.input).parent_path());
+            return 0;
+        }
         ifstream input(options.input, ios::binary);
         if (!input)
             throw Error("cannot open " + options.input);

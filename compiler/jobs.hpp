@@ -21,7 +21,7 @@ using std::string;
 using std::to_string;
 using std::vector;
 
-inline constexpr char version[] = "0.4.0";
+inline constexpr char version[] = "0.5.0";
 
 // JSON is a display channel. The case files always contain the original bytes.
 inline string quote(const string &s) {
@@ -235,6 +235,11 @@ struct Failure : Error {
     Failure(string v, string who, const string &message) : Error(message), verdict(v), role(who) {}
 };
 
+inline bool isCpp(const fs::path &path) {
+    const auto ext = path.extension();
+    return ext == ".cpp" || ext == ".cc" || ext == ".cxx";
+}
+
 struct Program {
     fs::path path, exe;
     string source;
@@ -271,7 +276,7 @@ struct Builds {
         auto stem = work.dir / role;
         p.exe = stem.string() + ".exe";
         const auto ext = path.extension();
-        if (ext != ".al" && ext != ".cpp" && ext != ".cc" && ext != ".cxx") {
+        if (ext != ".al" && !isCpp(path)) {
             if (cfg.cmd == "build" || (role == "candidate" && cfg.has("--export-cpp")) ||
                 !fs::is_regular_file(path))
                 throw Error("expected an AL or C++ source");
@@ -294,8 +299,6 @@ struct Builds {
         }
         auto cpp = stem.string() + ".cpp";
         write(cpp, code);
-        if (role == "candidate" && cfg.has("--export-cpp"))
-            write(cfg.get("--export-cpp"), code);
         if (compilerVersion.empty()) {
             auto r = tool({cxx, "--version"});
             if (r.status != "OK" || r.out.empty())
@@ -311,9 +314,28 @@ struct Builds {
         if (r.status != "OK" || !fs::is_regular_file(p.exe))
             throw Failure(role == "candidate" && r.status == "RE" ? "CE" : "TOOL_ERROR", role,
                           r.err + r.out);
+        if (role == "candidate" && cfg.has("--export-cpp"))
+            write(cfg.get("--export-cpp"), code);
         return p;
     }
 };
+
+// A syntax check has no executable artifact and never runs user main().
+inline void checkCpp(const string &code, const string &cxx, const fs::path &includes = {}) {
+    runner::installCancellation();
+    Config config;
+    config.opt["--cxx"] = cxx;
+    Builds build(config);
+    auto file = build.work.dir / "check.cpp";
+    write(file, code);
+    vector<string> argv = {build.cxx, "-std=c++20", "-fsyntax-only"};
+    if (!includes.empty())
+        argv.insert(argv.end(), {"-iquote", includes.string()});
+    argv.push_back(file.string());
+    auto r = build.tool(argv);
+    if (r.status != "OK")
+        throw Error("C++20 check failed: " + r.err + r.out);
+}
 
 inline bool tokensEqual(const string &a, const string &b) {
     size_t i = 0, j = 0;

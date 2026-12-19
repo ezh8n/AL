@@ -16,6 +16,7 @@ test: build/alc
 	python3 tests/test_witnesses.py --alc build/alc --cxx "$(CXX)"
 	python3 tests/test_checker.py --alc build/alc --cxx "$(CXX)"
 	python3 tests/test_verify.py --alc build/alc --cxx "$(CXX)"
+	python3 tests/test_native.py --alc build/alc --cxx "$(CXX)"
 	python3 tests/test_jobs.py --alc build/alc --cxx "$(CXX)"
 	python3 tests/test_compiler.py --alc build/alc --cxx "$(CXX)"
 	python3 tests/test_cli.py --alc build/alc
