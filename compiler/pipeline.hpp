@@ -5,6 +5,7 @@
 #include "analysis.hpp"
 #include "sema.hpp"
 #include "dp.hpp"
+#include "folds.hpp"
 
 namespace lowering {
 inline ir::Expr lower(const hir::Expr &x) {
@@ -196,5 +197,8 @@ inline ir::Program compile_ir(std::istream &input, bool debug, bool optimize, bo
     if (debug)
         analysis::contracts(program);
     analysis::run(program, optimize);
+    folds::Planner reductions{program,typed.lastSymbol};
+    for (auto &f : program.functions) reductions.run(f.body);
+    reductions.run(program.main);
     return program;
 }

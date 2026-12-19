@@ -363,6 +363,44 @@ class Interpreter {
             return binary(op, a, b, e.span.line);
         }
         case Op::Builtin:
+            if (op=="when") return eval(e.args[eval(e.args[0],f)?1:2],f);
+            if (op.starts_with("chain ")) {
+                std::istringstream ops(op.substr(6));
+                I last=eval(e.args[0],f);
+                for (size_t k=1;k<e.args.size();++k) {
+                    std::string sign;
+                    ops>>sign;
+                    I next=eval(e.args[k],f);
+                    if (!binary(sign,last,next,e.span.line)) return false;
+                    last=next;
+                }
+                return true;
+            }
+            if (op.starts_with("fold:")) {
+                I lo=eval(e.args[0],f);
+                I end=eval(e.args[1],f);
+                bool elements=e.args.size()==5, text=elements && e.args[4].type==Type::String;
+                int id=elements ? e.args[4].id : -1;
+                if (elements && (lo>end || (text ? lo<0 || std::uint64_t(end)>f.strings.at(id).size() :
+                    lo<f.array(id).lo[0] || end>f.array(id).end[0]))) throw Failure{e.span.line,"invalid slice"};
+                I total=(op=="fold:product" || op=="fold:all");
+                bool seen=false;
+                for (I i=lo;i<end;++i) {
+                    f.scalar[e.id]=!elements ? i : text ? (unsigned char)f.strings.at(id).at(i) :
+                        f.array(id).cells.at({i});
+                    bool take=eval(e.args[2],f);
+                    if (op=="fold:all") { if (!take) return false; continue; }
+                    if (!take) continue;
+                    if (op=="fold:any") return true;
+                    I x=eval(e.args[3],f);
+                    if (op=="fold:min" || op=="fold:max")
+                        total=seen ? binary(op.substr(5),total,x,e.span.line) : x;
+                    else total=binary(op=="fold:product"?"*":"+",total,x,e.span.line);
+                    seen=true;
+                }
+                if (!seen && (op=="fold:min" || op=="fold:max")) throw Failure{e.span.line,"empty extremum"};
+                return total;
+            }
             if (op=="field") return record(e.args[0],f).at(e.id);
             if (op=="len" && isRows(e.args.at(0).type)) return f.rows.at(e.args[0].id).size();
             if (op=="push_back" || op=="reserve" || op=="pop_back" || op=="clear") {

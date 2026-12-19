@@ -3,12 +3,11 @@
 #include <algorithm>
 #include <set>
 #include <optional>
-
 namespace ast {
 using std::string;
 using std::vector;
 
-enum class Form { Number, Boolean, Text, Name, Group, Unary, Binary, Index, Apply, Field };
+enum class Form { Number, Boolean, Text, Name, Group, Unary, Binary, Index, Apply, Field, Aggregate, Chain };
 struct Expr {
     Form form;
     Token token;
@@ -125,6 +124,32 @@ inline int prec(const string &op) {
 class Parser {
     const vector<Line> &lines;
     std::size_t pos = 0;
+    // Grammar shared by scalar reductions. A binder is metadata, not a call argument.
+    void aggregate(Tokens &t, Expr &e, Expr projection) {
+        e.form = Form::Aggregate;
+        e.special.push_back(name(t));
+        t.need("in");
+        Token source = t.here();
+        if (t.eat("indices")) {
+            t.need("(");
+            e.args.push_back(expr(t));
+            t.need(")");
+        } else {
+            e.args.push_back(expr(t));
+            if (t.at("..<") || t.at("..=")) {
+                source = t.next();
+                e.args.push_back(expr(t));
+            } else
+                source.text = "elements";
+        }
+        e.special.push_back(source);
+        if (t.eat("where"))
+            e.args.push_back(expr(t));
+        else
+            e.args.push_back({Form::Boolean, {"true", e.token.span, TokenKind::Name}});
+        e.args.push_back(std::move(projection));
+        t.need(")");
+    }
     Expr primary(Tokens &t) {
         Token tok = t.next();
         const auto &x = tok.text;
@@ -142,11 +167,17 @@ class Parser {
         else if (tok.kind == TokenKind::Name) {
             if (t.eat("(")) {
                 e.form = Form::Apply;
-                if (!t.eat(")")) {
-                    do {
-                        e.args.push_back(expr(t));
-                    } while (t.eat(","));
-                    t.need(")");
+                if ((x == "count" || x == "any" || x == "all") && t.here(1).text == "in") {
+                    aggregate(t, e, {Form::Number, {"1", tok.span, TokenKind::Decimal}});
+                } else if (!t.eat(")")) {
+                    auto first = expr(t);
+                    if ((x == "sum" || x == "product" || x == "min" || x == "max") && t.eat("for"))
+                        aggregate(t, e, std::move(first));
+                    else {
+                        e.args.push_back(std::move(first));
+                        while (t.eat(",")) e.args.push_back(expr(t));
+                        t.need(")");
+                    }
                 }
             }
         } else
@@ -193,6 +224,16 @@ class Parser {
         auto a = unary(t);
         while (prec(t.peek()) >= minp) {
             int p = prec(t.peek());
+            if (p == 4 && (a.form == Form::Chain ||
+                           (a.form == Form::Binary && prec(a.token.text) == 4))) {
+                if (a.form != Form::Chain) {
+                    a.form = Form::Chain;
+                    a.special.push_back(a.token);
+                }
+                a.special.push_back(t.next());
+                a.args.push_back(expr(t, p+1));
+                continue;
+            }
             Expr e{Form::Binary, t.next()};
             e.args.push_back(std::move(a));
             e.args.push_back(expr(t, p + 1));
@@ -528,6 +569,13 @@ class Parser {
                 s.args.push_back(expr(t));
             } else
                 domain(t, s, false);
+            s.strategy = "auto";
+            if (t.eat("strategy")) {
+                auto mode = t.next();
+                if (mode.text != "auto" && mode.text != "reference" && mode.text != "prefix")
+                    fail(mode.span, "expected reference, prefix or auto");
+                s.strategy = mode.text;
+            }
             s.body = child(t);
         } else if (t.eat("repeat")) {
             s.kind = Kind::Repeat;

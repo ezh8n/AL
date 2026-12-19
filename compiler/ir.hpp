@@ -75,6 +75,10 @@ struct Decision {
     std::string name, requested, selected, reason;
     Span span;
 };
+struct AggregateDecision {
+    std::string operation, requested, selected, reason, time, space;
+    Span span;
+};
 struct Program {
     std::vector<Function> functions;
     Block main;
@@ -82,5 +86,7 @@ struct Program {
     std::vector<Contract> contracts{};
     bool trace = false;
     std::vector<Decision> decisions{};
+    std::vector<AggregateDecision> aggregates{};
+    std::vector<Span> fusions{};
 };
 } // namespace ir

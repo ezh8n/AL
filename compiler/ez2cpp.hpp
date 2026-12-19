@@ -98,10 +98,86 @@ class CppEmitter {
         auto m = cost::operation(e);
         return m == cost::Count ? code : "(" + hit(m) + ", (" + code + "))";
     }
+    string foldExpression(const ir::Expr &e) {
+        const auto op = e.text.substr(5), line = to_string(e.span.line);
+        const bool quant = op == "any" || op == "all";
+        const bool extrema = op == "min" || op == "max";
+        const bool elements = e.args.size() == 5;
+        const auto i = elements ? fresh() : variable(e.id);
+        const auto stop = fresh(), acc = fresh(), seen = fresh();
+        const auto integer = runtime.use("I");
+        string code = "([&]() -> " + type(e.type) + " { ";
+        if (!quant) code += integer + " " + acc + (op == "product" ? " = 1; " : " = 0; ");
+        if (extrema) code += "bool " + seen + " = false; ";
+        code += integer + " " + i + " = " + expr(e.args[0]) + "; ";
+        code += "const " + integer + " " + stop + " = " + expr(e.args[1]) + "; ";
+        if (elements) {
+            auto v = variable(e.args[4].id);
+            bool text = e.args[4].type == Type::String;
+            auto lo = text ? "0" : v + ".lo";
+            auto hi = text ? runtime.use("bytes") + "(" + v + ", " + line + ")" : v + ".hi";
+            code += "if (" + i + " < " + lo + " || " + stop + " < " + i + " || " + stop + " > " +
+                    hi + ") " + runtime.use("die") + "(" + line + ", \"invalid slice\"); ";
+        }
+        code += "for (; " + i + " < " + stop + "; ++" + i + ") { ";
+        if (profile) code += hit(cost::Iterations) + "; ";
+        if (elements) {
+            auto v = variable(e.args[4].id);
+            if (profile) code += hit(cost::Accesses) + "; ";
+            code += "const " + integer + " " + variable(e.id) + " = ";
+            if (e.args[4].type == Type::String)
+                code += runtime.use("byte") + "(" + v + ", " + i + ", " + line + "); ";
+            else {
+                runtime.use("at");
+                code += v + ".at(" + i + ", " + line + "); ";
+            }
+        }
+        auto cond = expr(e.args[2]);
+        if (quant) {
+            bool any = op == "any";
+            return code + "if (" + (any ? "" : "!") + "(" + cond + ")) return " +
+                   (any ? "true; } return false; }())" : "false; } return true; }())");
+        }
+        code += "if (" + cond + ") { ";
+        auto val = expr(e.args[3]);
+        if (extrema) {
+            const auto tmp = fresh();
+            code += "const auto " + tmp + " = " + val + "; if (!" + seen + " || " + tmp +
+                    (op == "min" ? " < " : " > ") + acc + ") " + acc + " = " + tmp +
+                    "; " + seen + " = true; ";
+        } else {
+            if (profile) code += hit(cost::Arithmetic) + "; ";
+            code += acc + " = " + arith(op == "product" ? "*" : "+", acc, val, e.span.line) + "; ";
+        }
+        code += "} } ";
+        if (extrema) code += "if (!" + seen + ") " + runtime.use("die") +
+                             "(" + line + ", \"empty extremum\"); ";
+        return code + "return " + acc + "; }())";
+    }
     string expression(const ir::Expr &e, bool groupComparison) {
         using O = ir::Op;
         const auto &op = e.text;
         const auto line = to_string(e.span.line);
+        if (e.op == O::Builtin && op.starts_with("fold:")) return foldExpression(e);
+        if (e.op == O::Builtin && op == "byte" && !checked && e.domainIndex>=0)
+            return "static_cast<ez::I>(static_cast<unsigned char>(" + variable(e.args[0].id) +
+                   "[" + variable(e.domainIndex) + "]))";
+        if (e.op == O::Builtin && op == "when")
+            return "(" + expr(e.args[0]) + " ? " + expr(e.args[1]) + " : " + expr(e.args[2]) + ")";
+        if (e.op == O::Builtin && op.starts_with("chain ")) {
+            std::istringstream ops(op.substr(6));
+            string last = fresh(), sign;
+            string code = "([&](){ const auto " + last + " = " + expr(e.args[0]) + "; ";
+            for (size_t k=1; k<e.args.size(); ++k) {
+                auto next = fresh();
+                ops >> sign;
+                code += "const auto " + next + " = " + expr(e.args[k]) + "; ";
+                if (profile) code += hit(cost::Comparisons) + "; ";
+                code += "if (!(" + last + " " + sign + " " + next + ")) return false; ";
+                last = next;
+            }
+            return code + "return true; }())";
+        }
         if (e.op == O::Builtin && e.type == Type::String && op.starts_with("text:")) {
             runtime.use("string");
             string literal = "std::string(\"";
@@ -507,6 +583,11 @@ class CppEmitter {
                     diagnostic(s);
                 break;
             case K::If:
+                if (!profile && s.body.size()==1 && s.body[0].label=="bounded-count") {
+                    // This flag is set only by the IR pass on proven, total predicates.
+                    emit(variable(s.body[0].args[0].id) + " += static_cast<ez::I>(" + arg(0) + ");",l);
+                    break;
+                }
                 emit("if (" + expr(s.args.at(0), false) + ") {", l);
                 nested(s.body);
                 if (!s.other.empty()) {
@@ -532,6 +613,10 @@ class CppEmitter {
                 break;
             case K::Store: {
                 auto dest = arg(0), rhs = arg(1);
+                if (s.label == "bounded-count" && !profile) {
+                    emit("++" + dest + ";", l);
+                    break;
+                }
                 if (descending && s.args[0].op == ir::Op::Var) {
                     emit("--" + dest + ";", l);
                     break;

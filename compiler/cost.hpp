@@ -160,6 +160,24 @@ struct Analysis {
         return memo.at(id);
     }
     void expression(const ir::Expr &x, const Facts &env, Totals &t) {
+        if (x.op == ir::Op::Builtin && x.text.starts_with("fold:")) {
+            expression(x.args[0], env, t);
+            expression(x.args[1], env, t);
+            auto l = env.value(x.args[0]), h = env.value(x.args[1]);
+            Bound n;
+            if (l && h) n = h->hi <= l->lo ? 0 : U(h->hi) - U(l->lo);
+            t.add(Iterations,n);
+            Totals one;
+            expression(x.args[2],env,one);
+            expression(x.args[3],env,one);
+            if (x.args.size() == 5) one.add(Accesses);
+            if (x.text == "fold:sum" || x.text == "fold:product" || x.text == "fold:count")
+                one.add(Arithmetic);
+            t.include(one,n);
+            return;
+        }
+        if (x.op == ir::Op::Builtin && x.text.starts_with("chain "))
+            t.add(Comparisons,x.args.size()-1);
         t.add(operation(x));
         if (scan(x)) {
             const auto it = env.cells.find(x.args[0].id);

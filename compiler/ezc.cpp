@@ -3,6 +3,7 @@
 #include <charconv>
 #include "ez2cpp.hpp"
 #include "judge.hpp"
+#include "explain.hpp"
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -14,6 +15,7 @@ struct Options {
     string input, output;
     bool check = false;
     bool optimize = false, explain = false;
+    bool analysis = false, json = false;
     bool debug = false, contracts = false, trace = false, release = false;
     bool validate = false, stats = false;
     size_t count = 1;
@@ -31,15 +33,17 @@ uint64_t number(string_view arg, const string &flag) {
 }
 Options parse_options(int argc, char **argv) {
     if (argc < 3)
-        throw Error("usage: ezc doctor [--json] [--cxx PATH] | ezc check FILE [--contracts|--explain] | ezc emit FILE [-o FILE] [--debug|--release|--trace] [--opt] | ezc "
+        throw Error("usage: ezc doctor [--json] [--cxx PATH] | ezc analyze|explain FILE [--json] | ezc check FILE [--contracts|--explain] | ezc emit FILE [-o FILE] [--debug|--release|--trace] [--opt] | ezc "
                     "export FILE --target cpp | ezc validate FILE [--count N] [--stats] | ezc generate "
                     "FILE [--count N] [--seed S] [--boundary] | ezc build FILE [-o PROGRAM] | ezc run FILE "
                     "| ezc verify FILE | ezc stress FILE | ezc replay FILE | ezc trace FILE [--trace-limit N] | ezc profile FILE [--static|--input FILE]"
                     " | ezc interact FILE (--protocol cf1167b|sphinx [--sweep|--record FILE] | --replay FILE)");
     const string cmd = argv[1];
-    if (cmd != "check" && cmd != "emit" && cmd != "export" && cmd != "validate" && cmd != "generate")
+    bool analysis=cmd=="analyze" || cmd=="explain";
+    if (!analysis && cmd != "check" && cmd != "emit" && cmd != "export" && cmd != "validate" && cmd != "generate")
         throw Error("unknown command: " + cmd);
-    Options options{argv[2], "", cmd == "check", false};
+    Options options{argv[2], "", analysis || cmd == "check", false};
+    options.explain = options.analysis = analysis;
     options.validate = cmd == "validate";
     options.generate = cmd == "generate";
     for (int i = 3; i < argc; ++i) {
@@ -60,7 +64,8 @@ Options parse_options(int argc, char **argv) {
                 throw Error("unknown option: " + arg);
             continue;
         }
-        if (arg == "--cxx" && i + 1 < argc && argv[i + 1][0])
+        if (analysis && arg=="--json") options.json=true;
+        else if (arg == "--cxx" && i + 1 < argc && argv[i + 1][0])
             options.cxx = argv[++i];
         else if (arg == "--opt")
             options.optimize = true;
@@ -184,7 +189,7 @@ int main(int argc, char **argv) {
                 write_cpp(options, code, unit.mixed());
         }
         if (options.explain)
-            cout << "{\"version\":1,\"dp\":" << jobs::decisionsJson(program.decisions) << "}\n";
+            cout << report::explain(program, !options.analysis || options.json);
         if (options.contracts) {
             cout << "{\"contracts\":[";
             bool first = true;

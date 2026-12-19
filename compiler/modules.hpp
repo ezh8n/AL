@@ -33,7 +33,8 @@ class Loader {
         auto visit = [&](auto &self, ast::Expr &e) -> void {
             if (e.form == ast::Form::Apply)
                 resolve(e.token, names);
-            for (auto &arg : e.special) resolve(arg, names);
+            if (e.form == ast::Form::Apply)
+                for (auto &arg : e.special) resolve(arg, names);
             for (auto &a : e.args) self(self, a);
         };
         for (auto &s : body) {

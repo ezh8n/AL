@@ -322,11 +322,65 @@ class Analyzer {
             fail(name.span, "unknown function '" + n + "'");
         return {Op::Builtin, Type::Int, name.span, n, -1, false, std::move(args)};
     }
+    Expr aggregate(const ast::Expr &x) {
+        const Token &binder = x.special[0];
+        const auto &source = x.special[1].text;
+        const auto &op = x.token.text;
+        const auto at = x.token.span;
+        const bool quantifier = op == "any" || op == "all";
+        const bool elements = source == "elements";
+        const auto &range = x.args[0];
+        const bool slice = elements && range.form == ast::Form::Apply && range.token.text == "slice"
+                           && range.args.size() == 3;
+        auto first = expr(slice ? range.args[0] : range);
+        int coord = -1;
+        Expr lo = first, hi = first;
+        if (source == "indices" || elements) {
+            if (first.type == Type::String) {
+                lo = {Op::Int,Type::Int,at,"0"};
+                hi = edge(first,"bytes");
+            } else {
+                expect(first, Type::Array);
+                if (arrays.at(first.id).size() != 1) fail(at,"aggregate expects one axis");
+                if (!elements) coord = arrays.at(first.id)[0];
+                lo = edge(first, "lo");
+                hi = edge(first, "end");
+            }
+            if (first.op != Op::Var) fail(first.span, "bind the collection to a name before iterating");
+            if (slice) {
+                lo = expr(range.args[1]);
+                hi = expr(range.args[2]);
+                expect(lo, Type::Int);
+                expect(hi, Type::Int);
+                if (first.type == Type::Array && arrays.at(first.id)[0] >= 0) {
+                    for (const auto &p : {lo,hi})
+                        if (p.coordinate >= 0) requireCoordinate(p,arrays.at(first.id)[0]);
+                }
+            }
+        } else {
+            hi = expr(x.args[1]);
+            expect(lo, Type::Int);
+            expect(hi, Type::Int);
+            if (source == "..=") hi = edge(hi, "closed_end");
+        }
+        scopes.emplace_back();
+        int id = declare(binder, Type::Int, false, coord);
+        auto predicate = expr(x.args[x.args.size()-2]);
+        auto value = expr(x.args.back());
+        scopes.pop_back();
+        expect(predicate, Type::Bool);
+        expect(value, Type::Int);
+        Expr result{Op::Builtin,quantifier ? Type::Bool : Type::Int,at,"fold:"+op,id,false,
+                    {std::move(lo),std::move(hi),std::move(predicate),std::move(value)}};
+        if (elements) result.args.push_back(std::move(first));
+        return result;
+    }
     Expr expr(const ast::Expr &x, bool effect = false) {
         using ast::Form;
         const auto &token = x.token;
         const auto &s = token.text;
         Span at = token.span;
+        if (x.form == Form::Aggregate) return aggregate(x);
         if (x.form == Form::Group)
             return expr(x.args.front());
         if (x.form == Form::Name) {
@@ -355,6 +409,27 @@ class Analyzer {
         vector<Expr> a;
         for (const auto &arg : x.args)
             a.push_back(expr(arg));
+        if (x.form == Form::Chain) {
+            string ops = "chain";
+            for (size_t i=0; i<x.special.size(); ++i) {
+                expect(a[i],Type::Int);
+                expect(a[i+1],Type::Int);
+                if (a[i].coordinate >= 0 && a[i+1].coordinate >= 0)
+                    requireCoordinate(a[i+1],a[i].coordinate);
+                ops += " " + x.special[i].text;
+            }
+            return {Op::Builtin,Type::Bool,at,ops,-1,false,std::move(a)};
+        }
+        if (x.form == Form::Apply && s == "when" && !signatures.contains(s) && !records.contains(s)) {
+            if (a.size()!=3) fail(at,"when expects a condition and two values");
+            expect(a[0],Type::Bool);
+            expect(a[2],a[1].type);
+            if (!isScalar(a[1].type)) fail(at,"when expects int or bool branches");
+            if (a[1].coordinate != a[2].coordinate) fail(at,"when branches have different domains");
+            auto ty = a[1].type;
+            int coordinate = a[1].coordinate;
+            return {Op::Builtin,ty,at,"when",-1,false,std::move(a),coordinate};
+        }
         if (x.form == Form::Apply) {
             if (auto it=records.find(s); it != records.end()) {
                 if (int(a.size()) != width(it->second)) fail(at,"wrong field count for " + s);
@@ -811,6 +886,7 @@ class Analyzer {
                     expect(a[0], Type::Bool);
                 } else {
                     s.kind = x.kind == A::For ? Kind::For : Kind::Repeat;
+                    if (s.kind == Kind::For) s.op = x.strategy;
                     if (x.shape == ast::Shape::Size) {
                         expect(a[0], Type::Domain);
                         auto d = a[0];
