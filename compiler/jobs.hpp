@@ -239,6 +239,8 @@ struct Config {
     void parse(int argc, char **args) {
         argv.assign(args + 1, args + argc);
         cmd = args[1];
+        const bool shrinking = cmd=="shrink";
+        if (shrinking) cmd="verify";
         if (argc < 3)
             throw Error("missing program for " + cmd);
         source = args[2];
@@ -262,6 +264,7 @@ struct Config {
             values.insert({"--time-ms", "--memory-mib", "--output-bytes", "--input", "--expected"});
         }
         if (cmd == "verify" || cmd == "stress" || cmd == "replay") {
+            flags.insert("--reference");
             values.insert({"--against", "--schema", "--checker"});
             values.erase("--export-cpp");
             if (cmd == "replay") {
@@ -286,6 +289,12 @@ struct Config {
                 opt[k] = args[++i];
             else
                 throw Error("unknown option or missing value: " + k);
+        }
+        if (shrinking && !has("--shrink")) opt["--shrink"]="array";
+        if (has("--reference")) {
+            if (has("--against") || has("--expected") || fs::canonical(source).extension()!=".ez")
+                throw Error("use --reference on ez without --expected or --against");
+            opt["--against"]=source;
         }
         if (has("--debug") && has("--release"))
             throw Error("conflicting profiles");
@@ -370,6 +379,7 @@ struct Program {
     cost::Totals upper;
     vector<string> assumptions;
     vector<ir::Decision> decisions;
+    string strategy;
 };
 
 // GCC and Clang escape make prerequisites, including spaces, # and $.
@@ -420,7 +430,7 @@ inline vector<fs::path> dependencies(const fs::path &dep, const fs::path &main) 
 struct Builds {
     const Config &cfg;
     Workspace work;
-    std::map<fs::path, Program> cache;
+    std::map<fs::path, Program> cache, references;
     std::optional<toolchain::Selection> selection;
     string compilerVersion;
     size_t count = 0;
@@ -443,7 +453,8 @@ struct Builds {
     }
     Program &build(const string &file, const string &role) {
         auto path = fs::canonical(file);
-        auto [it, added] = cache.try_emplace(path);
+        const bool reference = role=="oracle" && (cfg.has("--reference") || cfg.cmd=="compare");
+        auto [it, added] = (reference?references:cache).try_emplace(path);
         Program &p = it->second;
         if (!added)
             return p;
@@ -465,7 +476,17 @@ struct Builds {
         if (ext == ".ez") {
             try {
                 const bool trace = cfg.cmd == "trace";
-                driver::Translation unit(p.source, path, debug || trace, cfg.has("--opt"), trace);
+                driver::Translation unit(p.source, path, debug || trace, cfg.has("--opt"), trace, reference);
+                if (cfg.cmd=="compare") {
+                    auto append=[&](const string &s) {
+                        if (!p.strategy.empty()) p.strategy+=", ";
+                        p.strategy+=s;
+                    };
+                    for (auto &[_,i]: unit.program.plans.declarations) append(i.selected);
+                    for (auto &d:unit.program.decisions) append(d.selected);
+                    for (auto &d:unit.program.aggregates) append(d.selected);
+                    if (p.strategy.empty()) p.strategy=reference?"reference":"source";
+                }
                 driver::protect(unit.source, cfg.get("-o"));
                 driver::protect(unit.source, cfg.get("--export-cpp"));
                 if (cfg.cmd == "profile") {
@@ -639,7 +660,8 @@ inline string profileJson(const Program &p, const cost::Totals &actual) {
     for (int i = 0; i < cost::Count; ++i) {
         if (i) json += ',';
         json += "{\"name\":" + quote(cost::names[i]) + ",\"upper\":" + value(p.upper.data[i]) +
-                ",\"actual\":" + value(actual.data[i]) + "}";
+                ",\"actual\":" + value(actual.data[i]) + ",\"measurement\":" +
+                quote(actual.data[i]?"RUNTIME_MEASURED":"UNKNOWN") + "}";
     }
     return json + "]}";
 }

@@ -1,0 +1,15 @@
+problem:
+    n: int in 1..=60
+    a: int[n]
+    each(a) in -1000000..=1000000
+
+algorithm Sums:
+    state a: int[] wrapping
+    update add(l, r, x)
+    query sum(l, r)
+    verify reference Direct
+
+collection t = Sums(a) using auto
+for i in indices(a):
+    add(t, i, n, a[i])
+    print sum(t, 0, i+1)

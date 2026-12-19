@@ -34,13 +34,13 @@ uint64_t number(string_view arg, const string &flag) {
 }
 Options parse_options(int argc, char **argv) {
     if (argc < 3)
-        throw Error("usage: ezc doctor [--json] [--cxx PATH] | ezc analyze|explain FILE [--json] | ezc check FILE [--contracts|--explain] | ezc emit FILE [-o FILE] [--debug|--release|--trace] [--opt] | ezc "
+        throw Error("usage: ezc doctor [--json] [--cxx PATH] | ezc analyze|explain|plan FILE [--json] | ezc check FILE [--contracts|--explain] | ezc emit FILE [-o FILE] [--debug|--release|--trace] [--opt] | ezc "
                     "export FILE --target cpp | ezc validate FILE [--count N] [--stats] | ezc generate "
                     "FILE [--count N] [--seed S] [--boundary] | ezc build FILE [-o PROGRAM] | ezc run FILE "
-                    "| ezc verify FILE | ezc stress FILE | ezc replay FILE | ezc trace FILE [--trace-limit N] | ezc profile FILE [--static|--input FILE]"
+                    "| ezc shrink FILE --shrink SHAPE | ezc compare FILE [--input PATH] [--json] | ezc verify FILE | ezc stress FILE | ezc replay FILE | ezc trace FILE [--trace-limit N] | ezc profile FILE [--static|--input FILE]"
                     " | ezc interact FILE (--protocol cf1167b|sphinx [--sweep|--record FILE] | --replay FILE)");
     const string cmd = argv[1];
-    bool analysis=cmd=="analyze" || cmd=="explain";
+    bool analysis=cmd=="analyze" || cmd=="explain" || cmd=="plan";
     if (!analysis && cmd != "check" && cmd != "emit" && cmd != "export" && cmd != "validate" && cmd != "generate")
         throw Error("unknown command: " + cmd);
     Options options{argv[2], "", analysis || cmd == "check", false};
@@ -133,7 +133,7 @@ void write_cpp(const Options &options, const string &code, bool verbatim = false
 
 int main(int argc, char **argv) {
     try {
-        if (argc>=2 && (std::string(argv[1])=="benchmark" || std::string(argv[1])=="test"))
+        if (argc>=2 && (std::string(argv[1])=="benchmark" || std::string(argv[1])=="compare" || std::string(argv[1])=="test"))
             return local_checks::cli(argc,argv);
         if (argc >= 2 && string(argv[1]) == "doctor")
             return jobs::doctor(argc, argv);
@@ -146,7 +146,7 @@ int main(int argc, char **argv) {
         if (argc >= 2 &&
             (string(argv[1]) == "build" || string(argv[1]) == "run" || string(argv[1]) == "verify" ||
              string(argv[1]) == "interact" || string(argv[1]) == "profile" ||
-             string(argv[1]) == "stress" || string(argv[1]) == "trace" || string(argv[1]) == "replay"))
+             string(argv[1]) == "shrink" || string(argv[1]) == "stress" || string(argv[1]) == "trace" || string(argv[1]) == "replay"))
             return jobs::cli(argc, argv);
         const auto options = parse_options(argc, argv);
         jobs::requireProgram(options.input, false);

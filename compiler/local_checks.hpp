@@ -15,11 +15,12 @@ using std::vector;
 
 inline void parse(jobs::Config &cfg, int argc, char **argv) {
     cfg.cmd = argv[1];
+    const bool compare=cfg.cmd=="compare";
     const bool bench = cfg.cmd == "benchmark";
     int i = 2;
     if (i < argc && argv[i][0] != '-')
         cfg.source = argv[i++];
-    if (cfg.source.empty() && (bench || i == 3))
+    if (cfg.source.empty() && (bench || compare || i == 3))
         throw Error("expected a .ez source");
     for (; i < argc; ++i) {
         string key = argv[i];
@@ -37,13 +38,15 @@ inline void parse(jobs::Config &cfg, int argc, char **argv) {
         } else
             throw Error("unknown option: " + key);
     }
+    if (compare && (cfg.has("--expected") || cfg.has("--exact")))
+        throw Error("compare uses the embedded reference and exact output");
     if (cfg.has("--debug") && cfg.has("--release"))
         throw Error("conflicting profiles");
     if (cfg.source.empty()) {
         if (cfg.has("--input") || cfg.has("--expected") || cfg.has("--exact"))
             throw Error("built-in tests take no sample options");
     } else {
-        if ((!bench || cfg.has("--exact")) && !cfg.has("--expected"))
+        if (!compare && (!bench || cfg.has("--exact")) && !cfg.has("--expected"))
             throw Error("supply --expected FILE for test or --exact");
         const fs::path path(cfg.source);
         if (path.extension() != ".ez" || !fs::is_regular_file(path) || fs::canonical(path).extension() != ".ez")
@@ -118,6 +121,41 @@ struct Measurements {
     }
 };
 
+inline string compare(const jobs::Config &cfg, jobs::Builds &builds, jobs::Report &report) {
+    const auto bytes=input(cfg);
+    const auto &fast=builds.build(cfg.source,"candidate");
+    const auto &base=builds.build(cfg.source,"oracle");
+    if (base.source!=fast.source) throw Error("source changed during comparison");
+    report.limits=cfg.limits(fast.spec?&*fast.spec:nullptr);
+    auto run=[&](const jobs::Program &p,const string &key) {
+        auto r=runner::run({p.exe.string()},bytes,report.limits,builds.work.dir);
+        report.peak=std::max(report.peak,r.peakBytes);
+        report.extra+=",\""+key+"\":{\"strategy\":"+jobs::quote(p.strategy)+
+            ",\"status\":"+jobs::quote(r.status)+",\"stdout\":"+jobs::quote(r.out)+
+            ",\"stderr\":"+jobs::quote(r.err)+",\"wall_us\":"+to_string(r.wallUs)+
+            ",\"peak_bytes\":"+to_string(r.peakBytes)+"}";
+        return r;
+    };
+    auto ref=run(base,"reference");
+    if (ref.status=="CANCELLED") throw jobs::Failure("CANCELLED","oracle","comparison cancelled");
+    auto &r=report.result;
+    r=run(fast,"selected");
+    report.cases=1;
+    if (ref.status!="OK") {
+        report.verdict=ref.status;
+        report.role="oracle";
+        report.message="reference failed: "+ref.err;
+    } else if (r.status!="OK") report.verdict=r.status;
+    else if (r.out!=ref.out) {
+        report.verdict="WA";
+        auto first=std::mismatch(ref.out.begin(),ref.out.end(),r.out.begin(),r.out.end());
+        auto offset=to_string(first.first-ref.out.begin());
+        report.extra+=",\"first_difference_byte\":"+offset;
+        report.message="first output difference at byte "+offset;
+    } else report.verdict="AC";
+    return base.strategy+" "+to_string(ref.wallUs)+" us / "+fast.strategy+" "+to_string(r.wallUs)+" us";
+}
+
 inline string execute(const jobs::Config &cfg, jobs::Builds &builds, jobs::Report &report) {
     const bool bench = cfg.cmd == "benchmark", self = cfg.source.empty();
     const bool checked = self || cfg.has("--expected");
@@ -190,7 +228,7 @@ inline int cli(int argc, char **argv) {
         parse(cfg, argc, argv);
         jobs::Builds builds(cfg);
         try {
-            summary = local_checks::execute(cfg, builds, report);
+            summary = cfg.cmd=="compare" ? compare(cfg,builds,report) : local_checks::execute(cfg, builds, report);
         } catch (...) {
             report.builds = builds.count;
             throw;

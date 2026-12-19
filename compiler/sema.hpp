@@ -8,6 +8,7 @@
 #include "specialize.hpp"
 #include <deque>
 #include "schema.hpp"
+#include "algorithm.hpp"
 
 namespace hir {
 using std::string;
@@ -90,6 +91,7 @@ inline string tn(Type t) {
     if (t == Type::String) return "string";
     if (t == Type::Strings) return "string array";
     if (t == Type::Real) return "real";
+    if (t == Type::Collection) return "algorithm collection";
     if (t == Type::DSU)
         return "dsu";
     if (t == Type::Fenwick)
@@ -118,6 +120,7 @@ inline Type scalar(const string &name) {
 }
 
 class Analyzer {
+    algorithm::Program *plans = nullptr;
     composite::Catalog catalog;
     ast::Specializer *templates = nullptr;
     std::deque<ast::Function> deferred;
@@ -210,7 +213,18 @@ class Analyzer {
             int axis = arrays.at(args[0].id).front();
             Type result = Type::Int;
             int coordinate = -1;
-            if (ty == Type::DSU && (n == "unite" || n == "same" || n == "find" || n == "size")) {
+            if (ty == Type::Collection) {
+                const auto &spec=plans->spec(plans->binding(args[0].id).owner);
+                const bool write=n==spec.update.text;
+                if (!write && n!=spec.query.text) fail(name.span,"operation not declared for "+spec.name.text);
+                arity(n=="add"?4:n=="get"?2:3);
+                for (size_t k=1; k<args.size(); ++k) {
+                    expect(args[k],Type::Int);
+                    if (write && k+1==args.size()) continue;
+                    if (args[k].coordinate>=0 || n=="get" || n=="set") requireCoordinate(args[k],axis);
+                }
+                if (write) result=Type::Void;
+            } else if (ty == Type::DSU && (n == "unite" || n == "same" || n == "find" || n == "size")) {
                 arity(n == "unite" || n == "same" ? 3 : 2);
                 for (size_t i = 1; i < args.size(); ++i)
                     requireCoordinate(args[i], axis);
@@ -861,6 +875,22 @@ class Analyzer {
             // Only a bare identifier on the left of '=' can introduce a binding.
             if (x.kind == A::Store && op == "=" && x.args[0].form == ast::Form::Name) {
                 const auto &name = x.args[0].token;
+                if (plans && !returnType && plans->declarations.contains(name.span.line)) {
+                    auto &i=plans->declarations.at(name.span.line);
+                    if (i.name.text!=name.text || lookup(name.text) || ast::reserved(name.text))
+                        fail(name.span,"invalid or duplicate collection binding");
+                    plans->spec(i.owner);
+                    auto input=expr(x.args[1]);
+                    expect(input,Type::Array);
+                    auto axes=arrays.at(input.id);
+                    if (axes.size()!=1) fail(input.span,"expected one-dimensional collection state");
+                    i.symbol=s.id=declare(name,Type::Collection,false);
+                    arrays.emplace(s.id,axes);
+                    s.op="collection";
+                    s.args.push_back(std::move(input));
+                    out.push_back(std::move(s));
+                    continue;
+                }
                 if (!lookup(name.text)) {
                     if (ast::reserved(name.text))
                         fail(name.span, "expected a variable name, got '" + name.text + "'");
@@ -1151,7 +1181,8 @@ class Analyzer {
     }
 
   public:
-    Program analyze(const ast::Program &p, ast::Specializer *instances=nullptr) {
+    Program analyze(const ast::Program &p, ast::Specializer *instances=nullptr, algorithm::Program *algorithmPlans=nullptr) {
+        plans=algorithmPlans;
         templates=instances;
         Program result;
         for (const auto &r : p.records) {

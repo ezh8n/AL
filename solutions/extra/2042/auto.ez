@@ -1,0 +1,16 @@
+algorithm Ledger:
+    state a: int[] wrapping
+    update set(i, x)
+    query sum(l, r)
+    cost query log
+    verify reference Direct
+
+read n, m, k: int
+read a: int[n]
+collection data = Ledger(a) using auto
+repeat m+k:
+    read op, l, r: int
+    if op == 1:
+        set(data, l-1, r)
+    else:
+        print sum(data, l-1, r)

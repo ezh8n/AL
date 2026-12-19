@@ -1,0 +1,22 @@
+algorithm RangeSum:
+    state a: int[] wrapping
+    update add(l, r, x)
+    query sum(l, r)
+    cost update log
+    cost query log
+    cost space linear
+    verify reference Direct
+
+strategy Fast for RangeSum:
+    implement using TwoFenwick
+
+read n, m, k: int
+read a: int[n]
+collection data = RangeSum(a) using Fast
+repeat m+k:
+    read op, l, r: int
+    if op == 1:
+        read x: int
+        add(data, l-1, r, x)
+    else:
+        print sum(data, l-1, r)

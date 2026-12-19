@@ -14,13 +14,13 @@ using Bound = std::optional<U>;
 using Range = std::optional<problem::Bounds>;
 enum Metric {
     Arithmetic, Comparisons, Iterations, Accesses, Arrays, Cells, Structures, Points, Queries,
-    Find, Unite, Same, Size, Add, Prefix, FenwickQuery, Set, TreeQuery, Count
+    Find, Unite, Same, Size, Add, Prefix, FenwickQuery, Set, TreeQuery, CollectionUpdate, CollectionQuery, Count
 };
 inline constexpr const char *names[Count] = {
     "integer_ops", "comparisons", "iterations", "array_accesses", "array_allocations",
     "array_cells", "structure_allocations", "structure_points", "queries", "dsu_find",
     "dsu_unite", "dsu_same", "dsu_size", "fenwick_add", "fenwick_prefix", "fenwick_query",
-    "segtree_set", "segtree_query"
+    "segtree_set", "segtree_query", "collection_update", "collection_query"
 };
 inline Metric operation(const ir::Expr &x) {
     using O = ir::Op;
@@ -34,6 +34,7 @@ inline Metric operation(const ir::Expr &x) {
         n == "countl_zero" || n == "countr_zero" || n == "shl" || n == "shr") return Arithmetic;
     if ((n == "min" || n == "max") && x.args.size() == 2) return Comparisons;
     if (x.args.empty() || !isStructure(x.args.front().type)) return Count;
+    if (x.args.front().type==Type::Collection) return x.type==Type::Void ? CollectionUpdate : CollectionQuery;
     if (n == "find") return Find;
     if (n == "unite") return Unite;
     if (n == "same") return Same;
@@ -221,6 +222,9 @@ struct Analysis {
                 note(s.span, n ? "loop entries <= " + to_string(*n) : "unknown loop bound");
                 t.add(Iterations, n);
                 t.include(block(s.body, inner), n);
+            } else if (s.kind == K::Let && s.op=="collection") {
+                t.add(Structures);
+                t.add(Points, env.cells[s.args[0].id]);
             } else if (s.kind == K::Let && !env.modified.contains(id)) {
                 if (auto v = env.value(s.args[0])) env.scalars[id] = *v;
             } else if (s.kind == K::Read && s.valueRule >= 0 && !env.modified.contains(id)) {
@@ -266,7 +270,7 @@ inline string prelude() {
     return "#include <cstdlib>\n#include <fstream>\nnamespace ez_cost {\n"
            "using U = unsigned long long;\nU counts[" + to_string(Count) + "]{};\n"
            "inline void hit(int i, U n = 1) { if (n > ~U(0) - counts[i]) std::abort(); counts[i] += n; }\n"
-           "inline void save() { std::ofstream log(\"cost.log\"); log << \"EZCOST 1\";"
+           "inline void save() { std::ofstream log(\"cost.log\"); log << \"EZCOST 2\";"
            " for (auto n : counts) log << ' ' << n; log << \" END\\n\"; }\n}\n";
 }
 inline Totals read(const std::filesystem::path &path) {
@@ -274,9 +278,10 @@ inline Totals read(const std::filesystem::path &path) {
     std::ifstream in(path);
     string magic, end;
     int version;
-    if (!(in >> magic >> version) || magic != "EZCOST" || version != 1)
-        throw std::runtime_error("missing cost v1 record");
-    for (auto &entry : result.data) {
+    if (!(in >> magic >> version) || magic != "EZCOST" || (version != 1 && version != 2))
+        throw std::runtime_error("missing cost record");
+    for (int i=0; i<(version==1?CollectionUpdate:Count); ++i) {
+        auto &entry=result.data[i];
         U value;
         in >> std::ws;
         if (in.peek() < '0' || in.peek() > '9' || !(in >> value))

@@ -1,5 +1,6 @@
 #pragma once
 #include "number_runtime.hpp"
+#include "algorithm_cpp.hpp"
 #include "ir.hpp"
 #include "analysis.hpp"
 #include "runtime.hpp"
@@ -593,6 +594,14 @@ class CppEmitter {
                     emit("ez::I " + v + " = " + readValue() + ";", l);
                 break;
             case K::Let:
+                if (s.op=="collection") {
+                    emit("ez::Collection"+to_string(s.id)+" "+v+"{"+arg(0)+"};",l);
+                    if (profile) {
+                        emit(hit(cost::Structures)+";");
+                        emit(hit(cost::Points,arg(0)+".v.size()")+";");
+                    }
+                    break;
+                }
                 emit(type(s.args[0].type) + " " + v + " = " + arg(0) + ";", l);
                 break;
             case K::ReadArray:
@@ -814,7 +823,7 @@ class CppEmitter {
             emit("ez_trace::finish();");
         out << "    return 0;\n}\n";
         return runtime.prelude(debug) + widths.prelude() + compositeIncludes() + contractPrelude(p) + (p.trace ? tracePrelude() : "") +
-               (profile ? cost::prelude() : "") + foreign + out.str();
+               (profile ? cost::prelude() : "") + algorithm::cpp(p.plans) + foreign + out.str();
     }
 };
 

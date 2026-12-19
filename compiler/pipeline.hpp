@@ -181,11 +181,14 @@ inline ir::Program compile_ir(std::istream &input, bool debug, bool optimize, bo
                               const std::filesystem::path &origin = {},
                               std::vector<std::filesystem::path> *dependencies = nullptr, bool reference = false) {
     auto lines = lex(input);
+    auto plans = algorithm::parse(lines);
     auto ast = modules::Loader(origin, dependencies).read(lines);
     ast::Specializer templates;
     templates.run(ast);
-    auto typed = hir::Analyzer().analyze(ast,&templates);
+    auto typed = hir::Analyzer().analyze(ast,&templates,&plans);
     ir::Program program;
+    plans.select(reference);
+    program.plans=std::move(plans);
     program.composites = std::move(typed.composites);
     program.trace = trace;
     auto assumptions = [&](const auto &self, const hir::Block &b) -> void {

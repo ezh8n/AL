@@ -223,6 +223,27 @@ class Interpreter {
         const auto &name = e.text;
         const auto &arg = e.args.at(0);
         const int line = e.span.line;
+        if (arg.type == Type::Collection) {
+            auto &s=f.structures.at(arg.id);
+            auto l=eval(e.args.at(1),f);
+            auto r=name=="get"?0:eval(e.args.at(2),f);
+            if (name=="get" || name=="set") {
+                if (!s.cells.contains(l)) throw Failure{line,"collection index out of bounds"};
+                if (name=="set") s.cells[l]=r;
+                return s.cells[l];
+            }
+            auto delta=name=="add"?eval(e.args.at(3),f):0;
+            if (l<s.lo || l>r || r>s.end) throw Failure{line,"invalid collection range"};
+            if (name=="min" && l==r) throw Failure{line,"empty minimum"};
+            I result=name=="min"?s.cells.at(l):0;
+            for (I k=l;k<r;++k) {
+                auto &v=s.cells.at(k);
+                if (name=="add") v=I(std::uint64_t(v)+std::uint64_t(delta));
+                else if (name=="min") result=std::min(result,v);
+                else result=I(std::uint64_t(result)+std::uint64_t(v));
+            }
+            return result;
+        }
         if (arg.type == Type::DSU || arg.type == Type::Fenwick || arg.type == Type::SegTree)
             return structure(e, f);
         if(arg.type==Type::Domain) {
@@ -520,6 +541,13 @@ class Interpreter {
                 } else { prepare(); f.scalar[s.id] = checked(); }
                 break;
             case Kind::Let:
+                if (s.op=="collection") {
+                    const auto &a=f.array(s.args.at(0).id);
+                    Structure state{a.lo.front(),a.end.front(),0,-1,{}};
+                    for (auto &[index,value]:a.cells) state.cells[index.front()]=value;
+                    f.structures[s.id]=std::move(state);
+                    break;
+                }
                 if (isRecord(s.args[0].type)) f.records[s.id]=record(s.args[0],f);
                 else if (s.args[0].type == Type::String) f.strings[s.id] = text(s.args[0],f);
                 else if (s.args[0].type == Type::Real) f.fractions[s.id] = real(s.args[0],f);
