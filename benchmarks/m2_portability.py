@@ -55,12 +55,22 @@ def main():
     def run(*argv, data=None):
         return subprocess.check_output([ezc, *argv], input=data, timeout=90)
 
+    # The M2 fixture stays immutable. Compare it against the original wide
+    # lowering and independently pin the two opt-in M9 storage selections.
+    narrow = {
+        "grid.ez": "cbaf21d9da056781f2a57febb27e0f20d0d834110f033aee4dbba4dcec9cb0ab",
+        "problem.ez": "ddbcc95be969715f7d9eb67e2ea928c396b679a2962a58f0900593a18ed32fec",
+    }
     checks = {}
     for source in sorted((ROOT / "examples").glob("*.ez")):
         for profile in ("--debug", "--release"):
             for flags in ([], ["--opt"]):
                 code = run("export", source, "--target", "cpp", profile, *flags)
                 assert code == run("emit", source, profile, *flags)
+                if source.name in narrow and profile=="--release" and flags:
+                    assert digest(code) == narrow[source.name], ("storage lowering changed", source)
+                    code = run("emit", source, profile, *flags, "--strategy", "reference")
+                    assert code == run("export", source, "--target", "cpp", profile, *flags, "--strategy", "reference")
                 checks[source.name + profile + "".join(flags)] = digest(historical_export(code,source.name))
 
     grid = ROOT / "examples/grid.ez"
