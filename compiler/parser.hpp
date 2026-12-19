@@ -8,12 +8,13 @@ namespace ast {
 using std::string;
 using std::vector;
 
-enum class Form { Number, Boolean, Text, Name, Group, Unary, Binary, Index, Apply, Field, Aggregate, Chain, Lambda };
+enum class Form { Number, Boolean, Text, Name, Group, Unary, Binary, Index, Apply, Field, Aggregate, Chain, Lambda, Capture };
 struct Expr {
     Form form;
     Token token;
     vector<Expr> args{};
     vector<Token> special{};
+    vector<Token> captures{}; // binder/type pairs, initializer expressions precede the body
 };
 struct Axis {
     Expr lo, hi;
@@ -206,10 +207,24 @@ class Parser {
         Token tok = t.next();
         const auto &x = tok.text;
         Expr e{Form::Name, tok};
-        if (x=="lambda" && t.at("(") &&
-            (t.here(2).text==":" || (t.here(1).text==")" && t.here(2).text=="->"))) {
+        const bool captured=x=="lambda" && t.at("[") && t.here(2).text==":";
+        if (captured || (x=="lambda" && t.at("(") &&
+            (t.here(2).text==":" || (t.here(1).text==")" && t.here(2).text=="->")))) {
             e.form=Form::Lambda;
-            t.next();
+            if (captured) {
+                t.need("[");
+                std::set<string> seen;
+                do {
+                    auto field=name(t);
+                    if (!seen.insert(field.text).second) fail(field.span,"duplicate capture");
+                    t.need(":");
+                    e.captures.push_back(field);
+                    e.captures.push_back(type_syntax::parse(t));
+                    e.args.push_back(t.eat("=") ? expr(t) : Expr{Form::Name,field});
+                } while (t.eat(","));
+                t.need("]");
+            }
+            t.need("(");
             if (!t.eat(")")) {
                 do {
                     e.special.push_back(name(t));

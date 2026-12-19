@@ -1,0 +1,11 @@
+fn twice<T>(f: fn(T) -> T, value: T) -> T:
+    return f(f(value))
+
+bias = 3
+add: fn(int) -> int = lambda[bias: int](x: int) -> int: x+bias
+bias = 7
+print add(4), twice(add,4), twice(lambda[bias: int](v: int) -> int: v+bias,4)
+v = Vector[int](2,9)
+lookup: fn(int) -> int = lambda[table: Vector<int> = clone(v)](i: int) -> int: table[i]
+v[0] = 8
+print lookup(0), v[0]

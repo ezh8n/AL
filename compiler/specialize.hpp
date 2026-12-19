@@ -33,7 +33,12 @@ class Specializer {
             if (e.special.size()>2) checkBound(e.special[2],env);
         }
         if (e.form==Form::Apply) {
-            if (auto it=env.find("$fn$"+e.token.text);it!=env.end()) e.token.text=it->second;
+            if (auto it=env.find("$fn$"+e.token.text);it!=env.end()) {
+                e.token.text=it->second;
+                if (auto found=slots.find(e.token.text);found!=slots.end()) {
+                    for (const auto &field:found->second) e.args.push_back({Form::Name,field.name});
+                }
+            }
             else replace(e.token,env);
             if (auto it=higher.find(e.token.text);it!=higher.end()) bind(e,it->second,env);
         }
@@ -101,6 +106,7 @@ class Specializer {
         auto alias=[](const Stmt &s){return s.kind==Kind::Decl && type_syntax::callback(s.type);};
         const bool aliases=std::any_of(body.begin(),body.end(),alias);
         std::set<string> names;
+        std::map<const Stmt*,Block> snapshots;
         if (aliases && params)
             for (const auto &p:*params) names.insert(p.name.text);
         for (auto &s : body) {
@@ -123,6 +129,17 @@ class Specializer {
                 auto type=type_syntax::substitute(s.type,env,name.span);
                 auto id=target(s.args.front(),type,env);
                 verify({name,type,id},{},signatures.at(id),name.span);
+                auto found=slots.find(id);
+                if (found!=slots.end() && ungroup(s.args.front()).form==Form::Lambda) {
+                    const auto &fields=found->second;
+                    for (std::size_t i=0;i<fields.size();++i) {
+                        const auto &field=fields[i];
+                        Stmt init{Kind::Decl,field.name,{field.name},field.type.text};
+                        init.args.push_back(capturedValue(s.args.front(),field,i));
+                        expression(init.args.front(),env);
+                        snapshots[&s].push_back(std::move(init));
+                    }
+                }
                 env["$fn$"+name.text]=id;
                 continue;
             }
@@ -130,13 +147,23 @@ class Specializer {
             if (s.merge) {
                 if (auto it=env.find("$fn$"+s.merge->text);it!=env.end()) s.merge->text=it->second;
                 else replace(*s.merge,env);
+                if (slots.contains(s.merge->text))
+                    fail(s.merge->span,"merge function must be capture-free");
             }
             if (s.identity) expression(*s.identity,env);
             for (auto &e : s.args) expression(e,env);
             if (!s.body.empty()) block(s.body,env);
             if (!s.other.empty()) block(s.other,env);
         }
-        if (aliases) std::erase_if(body,alias);
+        if (aliases) {
+            Block expanded;
+            for (auto &s:body) {
+                if (!alias(s)) expanded.push_back(std::move(s));
+                else if (auto found=snapshots.find(&s); found!=snapshots.end())
+                    for (auto &init:found->second) expanded.push_back(std::move(init));
+            }
+            body=std::move(expanded);
+        }
     }
 
   public:

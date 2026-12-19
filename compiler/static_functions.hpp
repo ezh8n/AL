@@ -13,6 +13,20 @@ std::map<string,string> signatures;
 std::size_t anonymous=0;
 unsigned depth=0;
 
+// Every lifted callback has one static target and zero or more values.
+// The visible signature excludes the trailing environment slots.
+std::map<string,vector<Param>> slots;
+static const Expr &ungroup(const Expr &arg) {
+    const Expr *p=&arg;
+    while (p->form==Form::Group) p=&p->args.front();
+    return *p;
+}
+static Expr capturedValue(const Expr &arg,const Param &slot,std::size_t i) {
+    const auto &source=ungroup(arg);
+    if (source.form!=Form::Lambda) return {Form::Name,slot.name};
+    return {Form::Capture,slot.name,{source.args.at(i)}};
+}
+
 static string signature(const Function &f) {
     vector<string> parts;
     for (const auto &p:f.params) parts.push_back(p.type.text);
@@ -67,15 +81,23 @@ string lambda(const Expr &e,const Env &env) {
     fn.result=e.special.back();
     replace(fn.result,env);
     const bool effect=fn.result.text=="void";
-    if (effect && e.args.front().form!=Form::Apply)
+    if (effect && e.args.back().form!=Form::Apply)
         fail(fn.result.span,"void lambda requires an effect call");
     Stmt ret{effect?Kind::Effect:Kind::Return,e.token};
-    ret.args.push_back(e.args.front());
+    ret.args.push_back(e.args.back());
     fn.body.push_back(std::move(ret));
     auto name=fn.name.text;
     signatures[name]=signature(fn);
-    // The generated function is checked with a fresh value scope. Its body can
-    // refer to constants, types and known targets, never a caller's stack.
+    for (std::size_t i=0;i<e.captures.size();i+=2) {
+        auto field=e.captures[i];
+        checkBound(field,env);
+        auto ty=e.captures[i+1];
+        replace(ty,env);
+        fn.params.push_back({field,ty});
+        field.text=name+"$env"+std::to_string(i/2);
+        slots[name].push_back({field,ty});
+    }
+    // The lifted body has a fresh scope. Only explicit slots cross it.
     block(fn.body,env,&fn.params);
     pending.push_back(std::move(fn));
     return name;
@@ -132,10 +154,13 @@ void bind(Expr &call,const Function &source,const Env &env) {
     vector<string> key{source.name.text};
     vector<Requirement> needs;
     vector<Expr> runtime;
+    vector<Param> params;
+    std::set<string> forwarded;
     for (std::size_t i=0;i<source.params.size();++i) {
         auto &param=source.params[i];
         auto &arg=call.args[i];
         if (!type_syntax::callback(param.type.text)) {
+            params.push_back(param);
             runtime.push_back(std::move(arg));
             continue;
         }
@@ -145,6 +170,13 @@ void bind(Expr &call,const Function &source,const Env &env) {
         at.span=arg.token.span;
         needs.push_back({at,param.type.text,name});
         key.push_back(name);
+        if (auto found=slots.find(name); found!=slots.end() && forwarded.insert(name).second) {
+            const auto &fields=found->second;
+            for (std::size_t j=0;j<fields.size();++j) {
+                params.push_back(fields[j]);
+                runtime.push_back(capturedValue(arg,fields[j],j));
+            }
+        }
     }
     call.args=std::move(runtime);
     auto [entry,created]=choices.emplace(key,"_$bound$"+std::to_string(choices.size()));
@@ -153,7 +185,7 @@ void bind(Expr &call,const Function &source,const Env &env) {
     if (choices.size()>512) fail(call.token.span,"callback specialization limit exceeded");
     auto residual=source;
     residual.name.text=entry->second;
-    std::erase_if(residual.params,[](const Param &p){return type_syntax::callback(p.type.text);});
+    residual.params=std::move(params);
     definitions.emplace(entry->second,std::move(residual));
     requirements.emplace(entry->second,std::move(needs));
 }

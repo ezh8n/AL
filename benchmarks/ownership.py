@@ -1,4 +1,4 @@
-"""Linux native paired samples. Use --feature boxes."""
+"""Linux native paired samples. Use --feature boxes or captures."""
 import argparse
 import hashlib
 import json
@@ -49,6 +49,37 @@ int main() {
     std::cout<<ans<<'\\n';
 }
 """
+
+
+CAPTURE = """fn visit(f: fn(int) -> int, steps: int) -> int:
+    ans = 7
+    repeat steps:
+        ans = f(ans)
+    return ans
+read n, k: int
+print visit(lambda[k: int](x: int) -> int: (x*k+11)%1000000007,n)
+"""
+STATIC = """#include <cstdint>
+#include <iostream>
+using I = std::int64_t;
+template<class F> I visit(F f, I n) {
+    I ans=7;
+    for (I i=0;i<n;++i) ans=f(ans);
+    return ans;
+}
+int main() {
+    std::ios::sync_with_stdio(false);
+    I n,k; std::cin>>n>>k;
+    std::cout<<visit([k](I x){ return (x*k+11)%1000000007; },n)<<'\\n';
+}
+"""
+
+
+def series(n):
+    x = 7
+    for _ in range(n):
+        x=(x*48271+11)%1000000007
+    return f"{n} 48271\n",x
 
 
 def sha(b):
@@ -103,12 +134,15 @@ if __name__=="__main__":
     ap.add_argument("--ezc",type=Path,required=True)
     ap.add_argument("--cxx",default="g++")
     ap.add_argument("--repetitions",type=int,default=11)
-    ap.add_argument("--feature",choices=["boxes"],required=True)
+    ap.add_argument("--feature",choices=["boxes","captures"],required=True)
     ap.add_argument("--out",type=Path,required=True)
     args=ap.parse_args()
     if args.repetitions<3 or not __debug__:
         ap.error("use at least three pairs and enable Python assertions")
     inputs=[(f"{n}\n",n*(n+1)//2) for n in (1000,300000)]
     with tempfile.TemporaryDirectory() as wd:
-        result=measure(args,Path(wd),BOX,MANUAL,inputs)
+        if args.feature=="boxes":
+            result=measure(args,Path(wd),BOX,MANUAL,inputs)
+        else:
+            result=measure(args,Path(wd),CAPTURE,STATIC,[series(1000),series(5000000)])
     args.out.write_bytes((json.dumps(result,indent=2)+"\n").encode())

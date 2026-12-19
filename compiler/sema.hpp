@@ -472,6 +472,11 @@ class Analyzer {
         const auto &token = x.token;
         const auto &s = token.text;
         Span at = token.span;
+        if (x.form == Form::Capture) {
+            auto value=expr(x.args.at(0));
+            own(value);
+            return value;
+        }
         if (x.form == Form::Aggregate) return aggregate(x);
         if (x.form == Form::Group)
             return expr(x.args.front());
