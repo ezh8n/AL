@@ -6,6 +6,9 @@ build/ezc: compiler/ezc.cpp $(wildcard compiler/*.hpp)
 	mkdir -p build
 	$(CXX) $(CXXFLAGS) $< -o $@
 test: build/ezc
+	python3 tests/test_dp_reference.py --ezc build/ezc --cxx "$(CXX)"
+	python3 tests/test_dp_strategies.py --ezc build/ezc --cxx "$(CXX)"
+	python3 tests/test_toolchain.py --ezc build/ezc --cxx "$(CXX)"
 	python3 tests/test_dialogue.py --ezc build/ezc --cxx "$(CXX)"
 	python3 benchmarks/m7_interact.py --quick --ezc build/ezc --cxx "$(CXX)" --out build/m7.json
 	$(CXX) $(CXXFLAGS) -pthread tests/duplex.cpp -o build/duplex

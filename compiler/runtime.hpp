@@ -6,7 +6,7 @@
 #include <string>
 
 namespace backend {
-inline constexpr char version[] = "0.8.0";
+inline constexpr char version[] = "0.9.0";
 
 // Calls are registered while lowering typed expressions. The dependency
 // closure is computed before writing headers, in a fixed declaration order.

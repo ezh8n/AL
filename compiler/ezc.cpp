@@ -13,13 +13,13 @@ namespace fs = std::filesystem;
 struct Options {
     string input, output;
     bool check = false;
-    bool optimize = false;
+    bool optimize = false, explain = false;
     bool debug = false, contracts = false, trace = false, release = false;
     bool validate = false, stats = false;
     size_t count = 1;
     bool generate = false, boundary = false;
     uint64_t seed = 1;
-    string cxx = "g++";
+    string cxx{};
 };
 
 uint64_t number(string_view arg, const string &flag) {
@@ -31,7 +31,7 @@ uint64_t number(string_view arg, const string &flag) {
 }
 Options parse_options(int argc, char **argv) {
     if (argc < 3)
-        throw Error("usage: ezc check FILE [--contracts] | ezc emit FILE [-o FILE] [--debug|--release|--trace] [--opt] | ezc "
+        throw Error("usage: ezc doctor [--json] [--cxx PATH] | ezc check FILE [--contracts|--explain] | ezc emit FILE [-o FILE] [--debug|--release|--trace] [--opt] | ezc "
                     "export FILE --target cpp | ezc validate FILE [--count N] [--stats] | ezc generate "
                     "FILE [--count N] [--seed S] [--boundary] | ezc build FILE [-o PROGRAM] | ezc run FILE "
                     "| ezc verify FILE | ezc stress FILE | ezc replay FILE | ezc trace FILE [--trace-limit N] | ezc profile FILE [--static|--input FILE]"
@@ -67,7 +67,9 @@ Options parse_options(int argc, char **argv) {
         else if (arg == "--target" && cmd == "export" && i + 1 < argc) {
             if (string(argv[++i]) != "cpp")
                 throw Error("unsupported target: " + string(argv[i]));
-        } else if (options.check && arg == "--contracts")
+        } else if (options.check && arg == "--explain")
+            options.explain = true;
+        else if (options.check && arg == "--contracts")
             options.contracts = true;
         else if (cmd == "emit" && arg == "--trace")
             options.trace = true;
@@ -85,6 +87,8 @@ Options parse_options(int argc, char **argv) {
         } else
             throw Error("unknown option: " + arg);
     }
+    if (options.explain && options.contracts)
+        throw Error("choose --contracts or --explain");
     if (options.trace || options.contracts) {
         if (options.release)
             throw Error("diagnostic output cannot be combined with --release");
@@ -120,6 +124,8 @@ void write_cpp(const Options &options, const string &code, bool verbatim = false
 
 int main(int argc, char **argv) {
     try {
+        if (argc >= 2 && string(argv[1]) == "doctor")
+            return jobs::doctor(argc, argv);
         if (argc == 3 && string(argv[1]) == "--ez-interactor")
             return interactive::child(argv[2]);
         if (argc == 2 && string(argv[1]) == "--version") {
@@ -133,9 +139,9 @@ int main(int argc, char **argv) {
             return jobs::cli(argc, argv);
         const auto options = parse_options(argc, argv);
         jobs::requireProgram(options.input, false);
-        if (!options.output.empty() && jobs::sameFile(options.output, options.cxx))
+        if (!options.output.empty() && jobs::compilerOutputConflict(options.output, options.cxx, options.input))
             throw Error("output and compiler paths must differ");
-        if ((options.trace || options.contracts) && jobs::isCpp(options.input))
+        if ((options.trace || options.contracts || options.explain) && jobs::isCpp(options.input))
             throw Error("diagnostic output requires an ez source");
         if (options.check && jobs::isCpp(options.input)) {
             jobs::checkCpp(jobs::read(options.input), options.cxx,
@@ -147,7 +153,8 @@ int main(int argc, char **argv) {
                 throw Error("command requires an ez problem block");
             auto source = interop::bundle(jobs::read(options.input), fs::canonical(options.input));
             driver::protect(source, options.output);
-            jobs::checkCpp(source.cpp, options.cxx, {}, true, options.debug);
+            jobs::checkCpp(source.cpp, options.cxx, {}, true, options.debug,
+                           fs::canonical(options.input).parent_path());
             write_cpp(options, source.cpp, true);
             return 0;
         }
@@ -171,10 +178,13 @@ int main(int argc, char **argv) {
             driver::protect(unit.source, options.output);
             auto code = unit.cpp();
             if (unit.mixed())
-                jobs::checkCpp(code, options.cxx, {}, !options.check, options.debug);
+                jobs::checkCpp(code, options.cxx, {}, !options.check, options.debug,
+                               fs::canonical(options.input).parent_path());
             if (!options.check)
                 write_cpp(options, code, unit.mixed());
         }
+        if (options.explain)
+            cout << "{\"version\":1,\"dp\":" << jobs::decisionsJson(program.decisions) << "}\n";
         if (options.contracts) {
             cout << "{\"contracts\":[";
             bool first = true;

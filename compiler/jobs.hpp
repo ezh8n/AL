@@ -1,6 +1,7 @@
 #pragma once
 #include "translation.hpp"
 #include "runner.hpp"
+#include "toolchain.hpp"
 #include "trace.hpp"
 #ifdef _WIN32
 #include <io.h>
@@ -21,7 +22,7 @@ using std::string;
 using std::to_string;
 using std::vector;
 
-inline constexpr char version[] = "0.8.0";
+inline constexpr char version[] = "0.9.0";
 
 // JSON is a display channel. The case files always contain the original bytes.
 inline string quote(const string &s) {
@@ -108,6 +109,75 @@ struct Workspace {
 inline bool sameFile(const fs::path &a, const fs::path &b) {
     return fs::weakly_canonical(fs::absolute(a)) == fs::weakly_canonical(fs::absolute(b)) ||
            (fs::exists(a) && fs::exists(b) && fs::equivalent(a, b));
+}
+
+inline bool compilerOutputConflict(const fs::path &output, const string &requested, const fs::path &input) {
+    if (!requested.empty() && sameFile(output, requested))
+        return true;
+    auto choice = toolchain::resolve(requested, fs::absolute(input).parent_path());
+    return (!choice.path.empty() && sameFile(output, choice.path)) ||
+           (!choice.bundle.empty() && sameFile(output, choice.bundle));
+}
+
+inline int doctor(int argc, char **argv) {
+    bool json = false, versionOK = false, compiled = false, ok = false;
+    string requested, compiler, message;
+    toolchain::Selection selected;
+    try {
+        for (int i = 2; i < argc; ++i) {
+            string option = argv[i];
+            if (option == "--json" && !json)
+                json = true;
+            else if (option == "--cxx" && requested.empty() && i + 1 < argc && argv[i + 1][0] &&
+                     string(argv[i + 1]).rfind("--", 0) != 0)
+                requested = argv[++i];
+            else
+                throw Error("usage: ezc doctor [--json] [--cxx PATH]");
+        }
+        selected = toolchain::resolve(requested);
+        if (!selected.error.empty())
+            throw Error(selected.error);
+        runner::installCancellation();
+        Workspace work;
+        auto run = [&](const vector<string> &args, uint64_t ms, const string &stage) {
+            auto result = runner::run(args, "", {ms, 0, 65536}, work.dir);
+            if (result.status != "OK")
+                throw Error(stage + " failed: " + toolchain::failure(result) + ". " + selected.repair());
+            return result.out;
+        };
+        auto text = run({selected.path.string(), "--version"}, 15000, "Version query");
+        compiler = text.substr(0, text.find_first_of("\r\n"));
+        if (compiler.empty())
+            throw Error("Missing compiler version. " + selected.repair());
+        versionOK = true;
+        auto source = work.dir / "probe.cpp", exe = work.dir / "probe.exe";
+        write(source, toolchain::probe);
+        auto command = selected.command(false);
+        command.insert(command.end(), {source.string(), "-o", exe.string()});
+        run(command, 120000, "C++20, std::span, __int128 and linking");
+        if (!fs::is_regular_file(exe))
+            throw Error("The compiler produced no executable. " + selected.repair());
+        compiled = true;
+        if (run({exe.string()}, 15000, "Runtime") != "15")
+            throw Error("Unexpected runtime output. " + selected.repair());
+        ok = true;
+        message = "C++20, std::span, __int128, link and run passed.";
+    } catch (const std::exception &e) {
+        message = e.what();
+    }
+    if (json) {
+        std::cout << std::boolalpha << "{\"ok\":" << ok << ",\"source\":" << quote(selected.source)
+                  << ",\"path\":" << quote(selected.path.string()) << ",\"version\":" << quote(compiler)
+                  << ",\"bundled_path\":" << quote(selected.bundle.string()) << ",\"message\":" << quote(message)
+                  << ",\"checks\":{\"version\":" << versionOK << ",\"cpp20\":" << compiled
+                  << ",\"int128\":" << compiled << ",\"run\":" << ok << "}}\n";
+    } else {
+        std::cout << selected.source << ": " << selected.path.string() << '\n';
+        if (versionOK)
+            std::cout << compiler << '\n';
+        std::cout << (ok ? "OK: " : "ERROR: ") << message << '\n';
+    }
+    return ok && std::cout.flush() ? 0 : 2;
 }
 
 inline bool isCpp(const fs::path &path) {
@@ -272,7 +342,9 @@ struct Config {
         }
         for (string key : {"--export-cpp", "-o"})
             if (has(key)) {
-                vector<string> inputs = {source, get("--cxx"), get("--input"), get("--expected")};
+                if (compilerOutputConflict(get(key), get("--cxx"), source))
+                    throw Error("output and compiler paths must differ");
+                vector<string> inputs = {source, get("--input"), get("--expected")};
                 if (key == "-o")
                     inputs.push_back(get("--export-cpp"));
                 for (const auto &in : inputs)
@@ -297,6 +369,7 @@ struct Program {
     string schemaSource, submission;
     cost::Totals upper;
     vector<string> assumptions;
+    vector<ir::Decision> decisions;
 };
 
 // GCC and Clang escape make prerequisites, including spaces, # and $.
@@ -348,11 +421,17 @@ struct Builds {
     const Config &cfg;
     Workspace work;
     std::map<fs::path, Program> cache;
-    string cxx, compilerVersion;
+    std::optional<toolchain::Selection> selection;
+    string compilerVersion;
     size_t count = 0;
-    explicit Builds(const Config &config) : cfg(config), cxx(cfg.get("--cxx", "g++")) {
-        if (fs::path(cxx).has_parent_path())
-            cxx = fs::absolute(cxx).string();
+    explicit Builds(const Config &config) : cfg(config) {}
+    const toolchain::Selection &compiler(const fs::path &project) {
+        // Static analysis and prebuilt programs do not require a toolchain.
+        if (!selection)
+            selection = toolchain::resolve(cfg.get("--cxx"), project);
+        if (!selection->error.empty())
+            throw Failure("TOOL_ERROR", "compiler", selection->error);
+        return *selection;
     }
     runner::Result tool(const vector<string> &argv) {
         auto r = runner::run(argv, "", {120000, 0, 4194304}, work.dir);
@@ -392,6 +471,7 @@ struct Builds {
                 if (cfg.cmd == "profile") {
                     cost::Analysis analysis(unit.program);
                     p.upper = analysis.run();
+                    p.decisions = unit.program.decisions;
                     p.assumptions.assign(analysis.assumptions.begin(), analysis.assumptions.end());
                     if (cfg.has("--static"))
                         return p;
@@ -420,13 +500,15 @@ struct Builds {
         }
         auto cpp = stem.string() + ".cpp";
         write(cpp, code);
+        const auto &selected = compiler(path.parent_path());
         if (compilerVersion.empty()) {
-            auto r = tool({cxx, "--version"});
+            auto r = tool({selected.path.string(), "--version"});
             if (r.status != "OK" || r.out.empty())
-                throw Failure("TOOL_ERROR", "compiler", "cannot query " + cxx);
+                throw Failure("TOOL_ERROR", "compiler", "cannot query " + selected.path.string() + ": " +
+                              toolchain::failure(r) + ". " + selected.repair());
             compilerVersion = r.out.substr(0, r.out.find_first_of("\r\n"));
         }
-        p.command = {cxx, "-std=c++20", debug ? "-O0" : "-O2"};
+        p.command = selected.command(debug);
         bool native = ext != ".ez" && !(role == "candidate" && cfg.has("--export-cpp"));
         auto dep = stem.string() + ".d";
         if (native)
@@ -453,14 +535,14 @@ struct Builds {
 
 // A syntax check has no executable artifact and never runs user main().
 inline void checkCpp(const string &code, const string &cxx, const fs::path &includes = {},
-                     bool link = false, bool debug = false) {
+                     bool link = false, bool debug = false, const fs::path &project = {}) {
     runner::installCancellation();
     Config config;
     config.opt["--cxx"] = cxx;
     Builds build(config);
     auto file = build.work.dir / "check.cpp";
     write(file, code);
-    vector<string> argv = {build.cxx, "-std=c++20", debug ? "-O0" : "-O2"};
+    vector<string> argv = build.compiler(project.empty() ? includes : project).command(debug);
     if (link)
         argv.insert(argv.end(), {"-o", (build.work.dir / "check.exe").string()});
     else
@@ -540,9 +622,20 @@ inline string caseInput(const Config &cfg) {
     return data;
 }
 
+inline string decisionsJson(const vector<ir::Decision> &decisions) {
+    string out = "[";
+    for (const auto &d : decisions) {
+        if (out.size() > 1) out += ',';
+        out += "{\"name\":" + quote(d.name) + ",\"line\":" + to_string(d.span.line) +
+               ",\"requested\":" + quote(d.requested) + ",\"selected\":" + quote(d.selected) +
+               ",\"reason\":" + quote(d.reason) + "}";
+    }
+    return out + "]";
+}
 inline string profileJson(const Program &p, const cost::Totals &actual) {
     auto value = [](cost::Bound n) { return n ? to_string(*n) : "null"; };
-    string json = ",\"profile\":{\"version\":1,\"assumptions\":" + list(p.assumptions) + ",\"metrics\":[";
+    string json = ",\"profile\":{\"version\":1,\"assumptions\":" + list(p.assumptions) +
+                  ",\"dp\":" + decisionsJson(p.decisions) + ",\"metrics\":[";
     for (int i = 0; i < cost::Count; ++i) {
         if (i) json += ',';
         json += "{\"name\":" + quote(cost::names[i]) + ",\"upper\":" + value(p.upper.data[i]) +
