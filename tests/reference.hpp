@@ -13,6 +13,7 @@
 #include <ostream>
 #include <stdexcept>
 #include <string>
+#include <cmath>
 #include <utility>
 #include <vector>
 
@@ -279,6 +280,20 @@ class Interpreter {
     }
     long double real(const Expr &e, Frame &f) {
         if (e.op == Op::Var) return f.fractions.at(e.id);
+        if (e.text == "fp_real") return eval(e.args[0], f);
+        if (e.text == "fp_sqrt") {
+            long double x = e.args[0].type == Type::Real ? real(e.args[0], f) : eval(e.args[0], f);
+            if (x < 0) throw Failure{e.span.line,"negative square root"};
+            return std::sqrt(x);
+        }
+        if (e.op == Op::Binary) {
+            auto x = real(e.args[0], f);
+            auto y = real(e.args[1], f);
+            if (y == 0 && e.text == "/") throw Failure{e.span.line,"division by zero"};
+            auto z = e.text == "+" ? x+y : e.text == "-" ? x-y : e.text == "*" ? x*y : x/y;
+            if (!std::isfinite(z)) throw Failure{e.span.line,"nonfinite real"};
+            return z;
+        }
         auto a = eval(e.args.at(0), f);
         auto b = eval(e.args.at(1), f);
         if (!b) throw Failure{e.span.line, "division by zero"};
@@ -299,6 +314,11 @@ class Interpreter {
             throw std::logic_error("unexpected unary operator " + op);
         }
         case Op::Binary: {
+            if (e.args[0].type == Type::Real) {
+                auto x = real(e.args[0], f);
+                auto y = real(e.args[1], f);
+                return binary(op,(x>y)-(x<y),0,e.span.line);
+            }
             if (e.args[0].type == Type::String) {
                 auto left = text(e.args[0], f);
                 return binary(op, left.compare(text(e.args[1], f)), 0, e.span.line);
@@ -310,6 +330,12 @@ class Interpreter {
             return binary(op, a, b, e.span.line);
         }
         case Op::Builtin:
+            if (op == "fp_trunc" || op == "fp_round") {
+                auto x = real(e.args[0], f);
+                x = op == "fp_trunc" ? std::trunc(x) : std::round(x);
+                if (!(x >= -0x1p63L && x < 0x1p63L)) throw Failure{e.span.line,"real out of range"};
+                return I(x);
+            }
             if (op == "eof") { input >> std::ws; return input.eof(); }
             if (!e.args.empty() && e.args[0].type == Type::Strings) {
                 auto &a = f.words.at(e.args[0].id);

@@ -176,7 +176,10 @@ class CppEmitter {
             }
             code += ")";
         } else if (e.op == O::Binary) {
-            if (e.type != Type::String && (op == "+" || op == "-" || op == "*" || op == "/" || op == "%"))
+            if (e.type == Type::Real) {
+                auto fn = op == "+" ? "fp_add" : op == "-" ? "fp_sub" : op == "*" ? "fp_mul" : "fp_div";
+                code = runtime.use(fn) + "(" + a[0] + ", " + a[1] + ", " + line + ")";
+            } else if (e.type != Type::String && (op == "+" || op == "-" || op == "*" || op == "/" || op == "%"))
                 code = arith(op, a[0], a[1], e.span.line);
             else {
                 code = a[0] + " " + op + " " + a[1];

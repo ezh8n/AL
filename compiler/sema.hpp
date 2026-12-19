@@ -256,6 +256,13 @@ class Analyzer {
             if (returnType || hasSpec) fail(name.span, "eof requires stream input in main");
             return {Op::Builtin, Type::Bool, name.span, n};
         }
+        if (n == "real" || n == "sqrt" || n == "round" || n == "trunc") {
+            arity(1);
+            bool cast = n == "round" || n == "trunc";
+            if (n != "sqrt" || args[0].type != Type::Real)
+                expect(args[0], cast ? Type::Real : Type::Int);
+            return {Op::Builtin, cast ? Type::Int : Type::Real, name.span, "fp_"+n, -1, false, std::move(args)};
+        }
         if (n == "ratio") {
             arity(2);
             for (auto &arg : args) expect(arg, Type::Int);
@@ -352,6 +359,8 @@ class Analyzer {
         int p = ast::prec(s);
         if (a[0].coordinate >= 0 && a[1].coordinate >= 0)
             requireCoordinate(a[1], a[0].coordinate);
+        if (a[0].type == Type::Real && a[1].type == Type::Real && p >= 3 && s != "%")
+            return {Op::Binary, p < 5 ? Type::Bool : Type::Real, at, s, -1, false, std::move(a)};
         if (a[0].type == Type::String && a[1].type == Type::String && (p == 3 || p == 4 || s == "+"))
             return {Op::Binary, s == "+" ? Type::String : Type::Bool, at, s, -1, false, std::move(a)};
         if (p == 3) {

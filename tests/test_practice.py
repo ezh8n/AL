@@ -90,6 +90,13 @@ print lower_bound(a,"bat"), upper_bound(a,"bat"), slice(a[0],1,1) == ""
     for code in ('print byte("a",1)', 'print ratio(1,0)', 'print chr(-1)', 'print slice("aa",2,1)',
                  'a: string[0] = ""\nprint a[0]'):
         job.invoke("RE","run",job.file("error.ez",code))
+    geometry = job.file("geom.ez", """length = sqrt(25)+real(1)*ratio(1,2)
+print length, round(length), trunc(real(-5)/real(2)), sqrt(length-real(5)) < real(1)
+""")
+    assert job.invoke("OK","run",geometry,"--release")["stdout"].strip() == "5.5 6 -2 1"
+    assert subprocess.check_output([ref,geometry,"--release"]).split() == [b"5.5",b"6",b"-2",b"1"]
+    for code in ("print sqrt(-1)", "print real(1)/real(0)", "print trunc(real(1)+real(9223372036854775807))"):
+        job.invoke("RE","run",job.file("bad-real.ez",code))
     print("PASS pure modules, recursive loans, IR, bits, wrapping, negative cases")
 
 
