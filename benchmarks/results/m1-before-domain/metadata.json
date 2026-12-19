@@ -1,0 +1,898 @@
+{
+  "tools": {
+    "./baseline": "alc 0.1.0",
+    "./current": "alc 0.2.0",
+    "g++": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+    "nim": "Nim Compiler Version 1.6.14 [Linux: amd64]",
+    "rustc": "rustc 1.91.1 (ed61e7d7e 2025-11-07)"
+  },
+  "python": "3.12.3",
+  "kernel": "5.15.167.4-microsoft-standard-WSL2",
+  "arch": "x86_64",
+  "cpu": "Intel(R) Core(TM) Ultra 5 125H",
+  "cpus": 18,
+  "memory": "16165660 kB",
+  "governor": "unknown",
+  "compilers": {
+    "baseline": "f1b9c42e765b7a39882e509aa4ebd44129a2a7fb13530ad990cd8aad806186f5",
+    "current": "4e591aeb31e32e50855548f78dfecd76e82f40a2591d8fc417dd12918f689904"
+  },
+  "harness_sha256": {
+    "benchmarks/m1.py": "a552bfe6c6a64345d52f2324457447aad3f93c278f7d9db23f10a4f62b8b1e61",
+    "benchmarks/pilot.py": "3cca7b56f72aaefa27ede2c9ce31022054265560c586b2f4a66f0ebbf7b9c5d5",
+    "benchmarks/measure.cpp": "ad01d1392d05487c6858f1f11b1f16d58d9cdf0f59e0c735d35b53e9d053b768",
+    "tools/stress.py": "0a3e5f893ebc247f9e0922e8bd2b11daa42b99f52b5a05842afc66b97741e6c0",
+    "examples/stress_demo/generator.py": "429d9b86bd95c0da7cfba9163596d8de6cd13753760be86a5701fa0350159d62",
+    "examples/stress_demo/oracle.cpp": "334c7095e545ea5b298a56db671e8a239224c72d073c61feb40ba286c3269219",
+    "examples/stress_demo/buggy.al": "e6eedd56cea53ac08ae7c4d9cde43219af60ce270bc06d79540b6a827cfbe159"
+  },
+  "seed": 20261219,
+  "warmups": 3,
+  "samples": 21,
+  "quick": false,
+  "inputs": {
+    "gcd": {
+      "bytes": 5194201,
+      "sha256": "da28a341fb03103c6fd52f6c478a9b83f0cd9133d9debd419072fa8469d61209",
+      "expected_sha256": "20226a5adc654367febc594d7a39ab52f0474b31a8fff17ce8f717f8cf3b2483"
+    },
+    "kadane": {
+      "bytes": 4392893,
+      "sha256": "8dfdbf66be97f4bc0f3bccfa882ee4abfd6c7f785e8038bf63a82e5371ef328a",
+      "expected_sha256": "2d770027da84a20fe9ec121a780b1fca5ff172587aecf87d57628bdac6f45351"
+    },
+    "multi_case": {
+      "bytes": 4465396,
+      "sha256": "77e5ab5e1d522fe586398d448461b3a330725df7ccd3829c8d874ec1894d78d3",
+      "expected_sha256": "02e1bf5b39f566ef55f4b394591d825007825ed4680b4d0846d549c95586e474"
+    },
+    "negative_domain": {
+      "bytes": 8,
+      "sha256": "f5bbc9df805e66180e1640add85a5de00bf2e13d1f5415e22278318f2d82d5d1",
+      "expected_sha256": "77964e47f9ee6189ea4fd63ed4e3c4cf3de4a69d11e339a76871f768a72f6148"
+    },
+    "prefix": {
+      "bytes": 4246571,
+      "sha256": "754110dc80a69b190ccc8248d5c6fcdd71f344d8b8dcaf8d726cffbcdf37a082",
+      "expected_sha256": "0c39e16e925ce6ff784a8929024d0a6327a2cca1ed6f7a56516d9322e1b56c79"
+    },
+    "sum": {
+      "bytes": 4391807,
+      "sha256": "2893acf89458a8237b9aeb9d312e13901c7de96e9ff9ee6d045479ee64067093",
+      "expected_sha256": "6a74031a15e9bae8d2a621dc92ac680b497ff7b57482cbb16b339bde05967216"
+    }
+  },
+  "builds": {
+    "gcd-baseline": {
+      "task": "gcd",
+      "variant": "baseline",
+      "phases": [
+        {
+          "phase": "emit",
+          "command": [
+            "./baseline",
+            "emit",
+            "gcd.al",
+            "--release",
+            "-o",
+            "gcd-baseline.cpp"
+          ],
+          "wall_ns": 6123643,
+          "user_us": 0,
+          "system_us": 0,
+          "rss_bytes": 3817472
+        },
+        {
+          "phase": "compile",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "-c",
+            "gcd-baseline.cpp",
+            "-o",
+            "gcd-baseline.o"
+          ],
+          "wall_ns": 1694063541,
+          "user_us": 1446053,
+          "system_us": 180355,
+          "rss_bytes": 99069952
+        },
+        {
+          "phase": "link",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "gcd-baseline.o",
+            "-o",
+            "gcd-baseline"
+          ],
+          "wall_ns": 672042609,
+          "user_us": 150560,
+          "system_us": 9756,
+          "rss_bytes": 19333120
+        }
+      ],
+      "nim_backend_flags": null,
+      "source_sha256": "18f35b0c402b195c55dec35cccd33d40fb4842b2bef1128ac40da5295741e7a4",
+      "source_bytes": 60,
+      "token_proxy": 20,
+      "generated_cpp_bytes": 2900,
+      "executable_bytes": 16768,
+      "executable_sha256": "39357120a12bc0faaf22e262e42e1480905b5cf546a1a900896ffcdbbf5ec7c9"
+    },
+    "gcd-current": {
+      "task": "gcd",
+      "variant": "current",
+      "phases": [
+        {
+          "phase": "emit",
+          "command": [
+            "./current",
+            "emit",
+            "gcd.al",
+            "--release",
+            "-o",
+            "gcd-current.cpp"
+          ],
+          "wall_ns": 2728389,
+          "user_us": 2325,
+          "system_us": 0,
+          "rss_bytes": 4186112
+        },
+        {
+          "phase": "compile",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "-c",
+            "gcd-current.cpp",
+            "-o",
+            "gcd-current.o"
+          ],
+          "wall_ns": 901389703,
+          "user_us": 818899,
+          "system_us": 58390,
+          "rss_bytes": 80941056
+        },
+        {
+          "phase": "link",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "gcd-current.o",
+            "-o",
+            "gcd-current"
+          ],
+          "wall_ns": 701600036,
+          "user_us": 90265,
+          "system_us": 89371,
+          "rss_bytes": 19374080
+        }
+      ],
+      "nim_backend_flags": null,
+      "source_sha256": "18f35b0c402b195c55dec35cccd33d40fb4842b2bef1128ac40da5295741e7a4",
+      "source_bytes": 60,
+      "token_proxy": 20,
+      "generated_cpp_bytes": 1531,
+      "executable_bytes": 16736,
+      "executable_sha256": "e4e5e88c62cd1a35c8a9080e2e9cfa941fc8bff7c06e5869da1aa2423c567fbe"
+    },
+    "kadane-baseline": {
+      "task": "kadane",
+      "variant": "baseline",
+      "phases": [
+        {
+          "phase": "emit",
+          "command": [
+            "./baseline",
+            "emit",
+            "kadane.al",
+            "--release",
+            "-o",
+            "kadane-baseline.cpp"
+          ],
+          "wall_ns": 2509656,
+          "user_us": 2216,
+          "system_us": 0,
+          "rss_bytes": 3993600
+        },
+        {
+          "phase": "compile",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "-c",
+            "kadane-baseline.cpp",
+            "-o",
+            "kadane-baseline.o"
+          ],
+          "wall_ns": 1091853865,
+          "user_us": 932229,
+          "system_us": 126628,
+          "rss_bytes": 100241408
+        },
+        {
+          "phase": "link",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "kadane-baseline.o",
+            "-o",
+            "kadane-baseline"
+          ],
+          "wall_ns": 589934411,
+          "user_us": 117634,
+          "system_us": 42917,
+          "rss_bytes": 19537920
+        }
+      ],
+      "nim_backend_flags": null,
+      "source_sha256": "edf363a85534cc518e418b5c9777fec82a71dac4513a3ff8faa6e6ddb71142ad",
+      "source_bytes": 135,
+      "token_proxy": 56,
+      "generated_cpp_bytes": 3227,
+      "executable_bytes": 17680,
+      "executable_sha256": "26fd18557c45dbacb12418422e12b6b5ff354e4ba024d8e51e244024efb4e8ac"
+    },
+    "kadane-current": {
+      "task": "kadane",
+      "variant": "current",
+      "phases": [
+        {
+          "phase": "emit",
+          "command": [
+            "./current",
+            "emit",
+            "kadane.al",
+            "--release",
+            "-o",
+            "kadane-current.cpp"
+          ],
+          "wall_ns": 5530858,
+          "user_us": 0,
+          "system_us": 0,
+          "rss_bytes": 4067328
+        },
+        {
+          "phase": "compile",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "-c",
+            "kadane-current.cpp",
+            "-o",
+            "kadane-current.o"
+          ],
+          "wall_ns": 1391692121,
+          "user_us": 1214551,
+          "system_us": 137338,
+          "rss_bytes": 100421632
+        },
+        {
+          "phase": "link",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "kadane-current.o",
+            "-o",
+            "kadane-current"
+          ],
+          "wall_ns": 482360189,
+          "user_us": 60059,
+          "system_us": 53438,
+          "rss_bytes": 19460096
+        }
+      ],
+      "nim_backend_flags": null,
+      "source_sha256": "edf363a85534cc518e418b5c9777fec82a71dac4513a3ff8faa6e6ddb71142ad",
+      "source_bytes": 135,
+      "token_proxy": 56,
+      "generated_cpp_bytes": 2322,
+      "executable_bytes": 17696,
+      "executable_sha256": "a115e64546c0fbdc11e5dd9f9b132b5bba3a8f89073ff12851ad4113b490c8c6"
+    },
+    "kadane-cpp": {
+      "task": "kadane",
+      "variant": "cpp",
+      "phases": [
+        {
+          "phase": "compile",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "-c",
+            "kadane.cpp",
+            "-o",
+            "kadane-cpp.o"
+          ],
+          "wall_ns": 898982478,
+          "user_us": 789706,
+          "system_us": 87839,
+          "rss_bytes": 97923072
+        },
+        {
+          "phase": "link",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "kadane-cpp.o",
+            "-o",
+            "kadane-cpp"
+          ],
+          "wall_ns": 891746199,
+          "user_us": 246201,
+          "system_us": 67960,
+          "rss_bytes": 19316736
+        }
+      ],
+      "nim_backend_flags": null,
+      "source_sha256": "a2578a748cde5dfece7106a745912783d34dd054849624eed160afb331642882",
+      "source_bytes": 515,
+      "token_proxy": 175,
+      "generated_cpp_bytes": null,
+      "executable_bytes": 17080,
+      "executable_sha256": "eb85471427c8bd5e81a7eb9f8b5a49abc4457ce603353d15e83218f2ea08cdfc"
+    },
+    "kadane-rust": {
+      "task": "kadane",
+      "variant": "rust",
+      "phases": [
+        {
+          "phase": "driver",
+          "command": [
+            "rustc",
+            "--edition=2021",
+            "-C",
+            "opt-level=2",
+            "kadane.rs",
+            "-o",
+            "kadane-rust"
+          ],
+          "wall_ns": 2039288238,
+          "user_us": 605443,
+          "system_us": 449454,
+          "rss_bytes": 163012608
+        }
+      ],
+      "nim_backend_flags": null,
+      "source_sha256": "ee8cbe2c92046aa145eb9bebf0ec546defd01097c40ec6770ff0a7c325316c1f",
+      "source_bytes": 528,
+      "token_proxy": 189,
+      "generated_cpp_bytes": null,
+      "executable_bytes": 3910488,
+      "executable_sha256": "ca43954e7d34584f697175e6af4347a708d6d59f79c596952369811880f71a0a"
+    },
+    "kadane-nim": {
+      "task": "kadane",
+      "variant": "nim",
+      "phases": [
+        {
+          "phase": "driver",
+          "command": [
+            "nim",
+            "cpp",
+            "-d:release",
+            "--cc:gcc",
+            "--passC:-O2",
+            "--skipUserCfg:on",
+            "--skipParentCfg:on",
+            "--nimcache:nimcache",
+            "--out:kadane-nim",
+            "kadane.nim"
+          ],
+          "wall_ns": 5058298297,
+          "user_us": 5290599,
+          "system_us": 417000,
+          "rss_bytes": 77295616
+        }
+      ],
+      "nim_backend_flags": [
+        [
+          "-std=gnu++14",
+          "-funsigned-char",
+          "-O2",
+          "-O3",
+          "-fno-ident"
+        ]
+      ],
+      "source_sha256": "5ff8ba9d0dd98fc7655f477192246f880e03926b77032aff11bb781e44238c5e",
+      "source_bytes": 422,
+      "token_proxy": 141,
+      "generated_cpp_bytes": 230089,
+      "executable_bytes": 119592,
+      "executable_sha256": "a0e4024961a8d15d524ef826565807afc54a30f039367fbbf2139d0eb2defb58"
+    },
+    "multi_case-baseline": {
+      "task": "multi_case",
+      "variant": "baseline",
+      "phases": [
+        {
+          "phase": "emit",
+          "command": [
+            "./baseline",
+            "emit",
+            "multi_case.al",
+            "--release",
+            "-o",
+            "multi_case-baseline.cpp"
+          ],
+          "wall_ns": 2083713,
+          "user_us": 1852,
+          "system_us": 0,
+          "rss_bytes": 4075520
+        },
+        {
+          "phase": "compile",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "-c",
+            "multi_case-baseline.cpp",
+            "-o",
+            "multi_case-baseline.o"
+          ],
+          "wall_ns": 988503340,
+          "user_us": 879731,
+          "system_us": 77901,
+          "rss_bytes": 100708352
+        },
+        {
+          "phase": "link",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "multi_case-baseline.o",
+            "-o",
+            "multi_case-baseline"
+          ],
+          "wall_ns": 518343268,
+          "user_us": 84526,
+          "system_us": 34987,
+          "rss_bytes": 19607552
+        }
+      ],
+      "nim_backend_flags": null,
+      "source_sha256": "d58a7e93da91f4dbf9e6298dcfdb6cb07f1680d826d3ccd9050a80738d61673c",
+      "source_bytes": 127,
+      "token_proxy": 37,
+      "generated_cpp_bytes": 3134,
+      "executable_bytes": 17648,
+      "executable_sha256": "1766dee602bbf1ec3ccb1676178acdc8a52cd9c23175a27d866dcd06856018fa"
+    },
+    "multi_case-current": {
+      "task": "multi_case",
+      "variant": "current",
+      "phases": [
+        {
+          "phase": "emit",
+          "command": [
+            "./current",
+            "emit",
+            "multi_case.al",
+            "--release",
+            "-o",
+            "multi_case-current.cpp"
+          ],
+          "wall_ns": 2352365,
+          "user_us": 1982,
+          "system_us": 0,
+          "rss_bytes": 4214784
+        },
+        {
+          "phase": "compile",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "-c",
+            "multi_case-current.cpp",
+            "-o",
+            "multi_case-current.o"
+          ],
+          "wall_ns": 862856110,
+          "user_us": 785794,
+          "system_us": 53707,
+          "rss_bytes": 100687872
+        },
+        {
+          "phase": "link",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "multi_case-current.o",
+            "-o",
+            "multi_case-current"
+          ],
+          "wall_ns": 472427844,
+          "user_us": 68898,
+          "system_us": 37360,
+          "rss_bytes": 19427328
+        }
+      ],
+      "nim_backend_flags": null,
+      "source_sha256": "d58a7e93da91f4dbf9e6298dcfdb6cb07f1680d826d3ccd9050a80738d61673c",
+      "source_bytes": 127,
+      "token_proxy": 37,
+      "generated_cpp_bytes": 2266,
+      "executable_bytes": 17616,
+      "executable_sha256": "58982bcd08ddcde2994153ebf804c4768f8492cc0a13ed49fc461ced9b1c1b09"
+    },
+    "negative_domain-baseline": {
+      "task": "negative_domain",
+      "variant": "baseline",
+      "phases": [
+        {
+          "phase": "emit",
+          "command": [
+            "./baseline",
+            "emit",
+            "negative_domain.al",
+            "--release",
+            "-o",
+            "negative_domain-baseline.cpp"
+          ],
+          "wall_ns": 2049170,
+          "user_us": 0,
+          "system_us": 0,
+          "rss_bytes": 3899392
+        },
+        {
+          "phase": "compile",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "-c",
+            "negative_domain-baseline.cpp",
+            "-o",
+            "negative_domain-baseline.o"
+          ],
+          "wall_ns": 919017453,
+          "user_us": 800473,
+          "system_us": 91222,
+          "rss_bytes": 100388864
+        },
+        {
+          "phase": "link",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "negative_domain-baseline.o",
+            "-o",
+            "negative_domain-baseline"
+          ],
+          "wall_ns": 404191951,
+          "user_us": 64717,
+          "system_us": 29263,
+          "rss_bytes": 19537920
+        }
+      ],
+      "nim_backend_flags": null,
+      "source_sha256": "d1cefc71f1459540ff3f2f4aa0f3fa321d15bf0446e2b611d4dfa57b855cf49c",
+      "source_bytes": 99,
+      "token_proxy": 52,
+      "generated_cpp_bytes": 3028,
+      "executable_bytes": 17528,
+      "executable_sha256": "2e63ede168135faf466af22fa156a027936b3521940940373c1334674d0d8753"
+    },
+    "negative_domain-current": {
+      "task": "negative_domain",
+      "variant": "current",
+      "phases": [
+        {
+          "phase": "emit",
+          "command": [
+            "./current",
+            "emit",
+            "negative_domain.al",
+            "--release",
+            "-o",
+            "negative_domain-current.cpp"
+          ],
+          "wall_ns": 3840574,
+          "user_us": 3579,
+          "system_us": 0,
+          "rss_bytes": 4194304
+        },
+        {
+          "phase": "compile",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "-c",
+            "negative_domain-current.cpp",
+            "-o",
+            "negative_domain-current.o"
+          ],
+          "wall_ns": 760325004,
+          "user_us": 667964,
+          "system_us": 69657,
+          "rss_bytes": 88879104
+        },
+        {
+          "phase": "link",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "negative_domain-current.o",
+            "-o",
+            "negative_domain-current"
+          ],
+          "wall_ns": 435393926,
+          "user_us": 46163,
+          "system_us": 50534,
+          "rss_bytes": 19726336
+        }
+      ],
+      "nim_backend_flags": null,
+      "source_sha256": "d1cefc71f1459540ff3f2f4aa0f3fa321d15bf0446e2b611d4dfa57b855cf49c",
+      "source_bytes": 99,
+      "token_proxy": 52,
+      "generated_cpp_bytes": 2762,
+      "executable_bytes": 17544,
+      "executable_sha256": "271d6bc669e52b64e85ea4185f4040f833748b66018b52f72484e48b12c38c99"
+    },
+    "prefix-baseline": {
+      "task": "prefix",
+      "variant": "baseline",
+      "phases": [
+        {
+          "phase": "emit",
+          "command": [
+            "./baseline",
+            "emit",
+            "prefix.al",
+            "--release",
+            "-o",
+            "prefix-baseline.cpp"
+          ],
+          "wall_ns": 1883986,
+          "user_us": 1630,
+          "system_us": 0,
+          "rss_bytes": 4055040
+        },
+        {
+          "phase": "compile",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "-c",
+            "prefix-baseline.cpp",
+            "-o",
+            "prefix-baseline.o"
+          ],
+          "wall_ns": 975200831,
+          "user_us": 798957,
+          "system_us": 135197,
+          "rss_bytes": 101449728
+        },
+        {
+          "phase": "link",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "prefix-baseline.o",
+            "-o",
+            "prefix-baseline"
+          ],
+          "wall_ns": 413813219,
+          "user_us": 60726,
+          "system_us": 36023,
+          "rss_bytes": 19595264
+        }
+      ],
+      "nim_backend_flags": null,
+      "source_sha256": "c0841bf61c133d432bb98741a7d4b93d2ee2f6eb2010d42800bb2cfb3d25df9b",
+      "source_bytes": 189,
+      "token_proxy": 82,
+      "generated_cpp_bytes": 3529,
+      "executable_bytes": 17632,
+      "executable_sha256": "553665cd8d978969ae65f5936fba5b509c094361f4f4e49260910eea4fadaf52"
+    },
+    "prefix-current": {
+      "task": "prefix",
+      "variant": "current",
+      "phases": [
+        {
+          "phase": "emit",
+          "command": [
+            "./current",
+            "emit",
+            "prefix.al",
+            "--release",
+            "-o",
+            "prefix-current.cpp"
+          ],
+          "wall_ns": 1991398,
+          "user_us": 1733,
+          "system_us": 0,
+          "rss_bytes": 4087808
+        },
+        {
+          "phase": "compile",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "-c",
+            "prefix-current.cpp",
+            "-o",
+            "prefix-current.o"
+          ],
+          "wall_ns": 799153974,
+          "user_us": 728017,
+          "system_us": 38397,
+          "rss_bytes": 89075712
+        },
+        {
+          "phase": "link",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "prefix-current.o",
+            "-o",
+            "prefix-current"
+          ],
+          "wall_ns": 391189796,
+          "user_us": 70536,
+          "system_us": 20271,
+          "rss_bytes": 19615744
+        }
+      ],
+      "nim_backend_flags": null,
+      "source_sha256": "c0841bf61c133d432bb98741a7d4b93d2ee2f6eb2010d42800bb2cfb3d25df9b",
+      "source_bytes": 189,
+      "token_proxy": 82,
+      "generated_cpp_bytes": 2886,
+      "executable_bytes": 17568,
+      "executable_sha256": "c14531024baf636511b33695a33c67cdd9b8befacceaa84c926f58995cf8530e"
+    },
+    "sum-baseline": {
+      "task": "sum",
+      "variant": "baseline",
+      "phases": [
+        {
+          "phase": "emit",
+          "command": [
+            "./baseline",
+            "emit",
+            "sum.al",
+            "--release",
+            "-o",
+            "sum-baseline.cpp"
+          ],
+          "wall_ns": 2945809,
+          "user_us": 0,
+          "system_us": 2607,
+          "rss_bytes": 3993600
+        },
+        {
+          "phase": "compile",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "-c",
+            "sum-baseline.cpp",
+            "-o",
+            "sum-baseline.o"
+          ],
+          "wall_ns": 809293455,
+          "user_us": 707903,
+          "system_us": 67119,
+          "rss_bytes": 100818944
+        },
+        {
+          "phase": "link",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "sum-baseline.o",
+            "-o",
+            "sum-baseline"
+          ],
+          "wall_ns": 564725147,
+          "user_us": 71717,
+          "system_us": 33874,
+          "rss_bytes": 19509248
+        }
+      ],
+      "nim_backend_flags": null,
+      "source_sha256": "f53f651fb8c705ffc6ac0059e4673564601482da64f64ec5ea7bec1351cd0a0d",
+      "source_bytes": 44,
+      "token_proxy": 18,
+      "generated_cpp_bytes": 2792,
+      "executable_bytes": 17680,
+      "executable_sha256": "47de60f90381259cca46abeea08c85c421aa46f09795bc8aa48393b319774085"
+    },
+    "sum-current": {
+      "task": "sum",
+      "variant": "current",
+      "phases": [
+        {
+          "phase": "emit",
+          "command": [
+            "./current",
+            "emit",
+            "sum.al",
+            "--release",
+            "-o",
+            "sum-current.cpp"
+          ],
+          "wall_ns": 3185872,
+          "user_us": 2864,
+          "system_us": 0,
+          "rss_bytes": 3989504
+        },
+        {
+          "phase": "compile",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "-c",
+            "sum-current.cpp",
+            "-o",
+            "sum-current.o"
+          ],
+          "wall_ns": 866484036,
+          "user_us": 763610,
+          "system_us": 67046,
+          "rss_bytes": 88539136
+        },
+        {
+          "phase": "link",
+          "command": [
+            "g++",
+            "-std=c++20",
+            "-O2",
+            "sum-current.o",
+            "-o",
+            "sum-current"
+          ],
+          "wall_ns": 490374250,
+          "user_us": 75309,
+          "system_us": 36933,
+          "rss_bytes": 19595264
+        }
+      ],
+      "nim_backend_flags": null,
+      "source_sha256": "f53f651fb8c705ffc6ac0059e4673564601482da64f64ec5ea7bec1351cd0a0d",
+      "source_bytes": 44,
+      "token_proxy": 18,
+      "generated_cpp_bytes": 2146,
+      "executable_bytes": 17648,
+      "executable_sha256": "9899ec3bcc893f8fde75be3c54bca90b1ef3849b4fa2cad38a1d78a33abf644d"
+    }
+  },
+  "load_before": [
+    1.931640625,
+    0.9150390625,
+    0.3740234375
+  ],
+  "load_after": [
+    1.5712890625,
+    0.94189453125,
+    0.4033203125
+  ]
+}
