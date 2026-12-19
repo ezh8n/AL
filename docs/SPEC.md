@@ -1,4 +1,4 @@
-# AL Core 0.4.0 개발 명세
+# AL Core 0.5.0 개발 명세
 
 기존 유효한 프로그램과 CLI를 유지한다. 아래 언어 규칙과 [M3 실행 및 판정 규칙](EXECUTION.md)이 현재 규범이다. `verify`·`stress`·`replay`는 CLI 명령이며 AL 구문에 예약어를 추가하지 않는다. 실제 구현·검증 여부는 [STATUS](STATUS.md), 문법은 [GRAMMAR](GRAMMAR.md), 타입 규칙은 [TYPE_SYSTEM](TYPE_SYSTEM.md)을 따른다.
 
@@ -16,7 +16,7 @@ fn fact(n: int) -> int:
 print fact(6)
 ```
 
-최상위에서만 함수를 선언한다. 이름과 매개변수 타입, 반환 타입이 필수다. 매개변수는 읽기 전용 int·bool 값이며 지역 변수와 같은 블록에 속한다. 인수 0개도 가능하다. 오버로드와 중첩 정의는 금지한다. 함수와 값의 이름 공간은 별개다. `fn`과 `return`은 문맥 키워드로 기존 변수 선언·대입을 보존한다. 전체 함수 시그니처를 수집한 뒤 본문을 검사하므로 선언 전 호출, 직접·상호 재귀가 가능하다. 함수에서는 최상위 변수 캡처, read와 print를 금지한다. 지역 배열과 지역 변경, 다른 함수 호출과 단언을 허용한다. 재귀 종료와 스택 한도는 프로그래머 책임이다.
+최상위에서만 AL 함수를 선언한다. 이름과 매개변수 타입, 반환 타입이 필수다. 매개변수는 읽기 전용 int·bool 값이며 지역 변수와 같은 블록에 속한다. 인수 0개도 가능하다. 오버로드와 중첩 정의는 금지한다. 함수와 값의 이름 공간은 별개다. `fn`과 `return`은 문맥 키워드로 기존 변수 선언·대입을 보존한다. 전체 함수 시그니처를 수집한 뒤 본문을 검사하므로 선언 전 호출, 직접·상호 재귀가 가능하다. 함수에서는 최상위 변수 캡처, read와 print를 금지한다. 지역 배열과 지역 변경, 다른 함수 호출과 단언을 허용한다. 재귀 종료와 스택 한도는 프로그래머 책임이다.
 
 반환식은 선언 타입과 일치해야 한다. 모든 경로가 값을 반환해야 한다. return 또는 양쪽이 모두 반환하는 if/else를 인정한다. 루프는 0회 가능성을 보수적으로 남긴다. 최상위 return은 거부한다. 사용하지 않는 함수와 Release 단언도 의미 분석 대상이다.
 
@@ -80,15 +80,21 @@ repeat q:
 - Release는 `assert`를 타입 검사하되 조건과 진단을 출력 코드에서 제외한다. 0.2부터 배열 범위 위반·정수 오버플로·유효하지 않은 나눗셈은 두 프로필 모두 연산 전에 차단하고 종료 2로 처리한다. Release 진단은 간략할 수 있다. 입력·닫힌 끝·배열 생성·빈 배열 극값·gcd 인수 검사도 유지한다.
 - 모든 전제와 단언을 만족하는 정상 실행에서 두 프로필의 관측 출력이 같아야 한다. 제출본은 실제 사용한 연산과 그 의존성만 담은 독립 C++20 번역 단위다. GCC/Clang 계열의 `__int128`과 `__builtin_{add,sub,mul}_overflow` 확장을 사용한다. MSVC 백엔드는 미지원이다.
 
+## 자료구조와 C++ 연동
+
+[자료구조 규칙](STDLIB.md)은 축, 초기화, 대표 선택, 갱신, 반열린 질의, 항등원과 중간 연산의 실패 조건을 정의한다. `unite`·`add`·`set`은 값을 만들지 않으며 호출문으로만 허용한다. 사용자 결합 함수의 도달성은 자료구조 선언부터 계산한다. 빈 범위와 축 끝을 별도로 검사한다. Release에서도 저장 범위와 정수 연산의 검사를 유지한다.
+
+[연동 규칙](CPP_INTEGRATION.md)에 따라 최상위에서 헤더와 C++ 블록을 제공한다. `extern cpp fn`으로 공개한 전역 함수만 AL에서 호출한다. 스칼라와 원소를 빌려 쓰는 1차원 뷰를 허용한다. 값 반환 함수는 순수해야 하고, 가변 뷰는 `void` 호출문에 한정한다. 배열 뷰·저장소의 수명과 외부 코드의 안전성은 작성자가 보장한다. 함수 인자와 단락의 기존 평가 순서는 유지한다.
+
 ## CLI 계약
 
 ```text
 alc --version
-alc check FILE
+alc check FILE [--cxx PATH] [--debug|--release]
 alc validate FILE [--count N] [--stats]
 alc generate FILE [--count N] [--seed S] [--boundary]
-alc emit FILE [-o FILE] [--debug|--release] [--opt]
-alc export FILE [--target cpp] [-o FILE] [--debug|--release] [--opt]
+alc emit FILE [--cxx PATH] [-o FILE] [--debug|--release] [--opt]
+alc export FILE [--cxx PATH] [--target cpp] [-o FILE] [--debug|--release] [--opt]
 alc build FILE [-o PROGRAM]
 alc run FILE [--input IN] [--expected OUT]
 alc verify FILE [--input IN] (--against REF | --expected OUT | --checker PROGRAM)
@@ -96,9 +102,11 @@ alc stress FILE (--against REF | --checker PROGRAM) [--trials N] [--seed S] [--b
 alc replay FILE --case DIR (--against REF | --expected OUT | --checker PROGRAM)
 ```
 
-`build`부터 `replay`까지는 [실행 명세](EXECUTION.md)의 한도·프로필·조합·실패 규칙을 따른다. `--checker`에는 별도의 참조도 줄 수 있다. `--json`은 한 명령에 결과 객체 하나를 출력한다. CLI 버전은 0.4.0이며 AL2CPP 방출 버전은 0.3.0을 유지한다.
+`build`부터 `replay`까지는 [실행 명세](EXECUTION.md)의 한도·프로필·조합·실패 규칙을 따른다. `--checker`에는 별도의 참조도 줄 수 있다. `--json`은 한 명령에 결과 객체 하나를 출력한다. CLI 버전은 0.5.0이며 AL2CPP 방출 버전은 0.3.0을 유지한다.
 
 `validate`는 입력을 검사하고 `--stats`에서 사례별 토큰·배열·예산 정보를 JSON 한 줄로 쓴다. `generate`는 스키마로 한 줄에 한 사례를 생성한다. 둘 다 컴파일 단계에서 전체 소스를 확인하고 풀이 본문을 실행하지 않는다. 실패는 종료 1이다. 기본 시드와 사례 수는 1이다. [지원 옵션·생성 예산·재현 규칙](PROBLEM_SPEC.md)을 따른다.
+
+`.cpp`·`.cc`·`.cxx`와 혼합 프로그램의 `check`는 네이티브 컴파일러로 구문과 타입까지 확인한다. 정의 누락 등 링크 오류는 실제 빌드 또는 제출본 생성에서 확인한다. 이들 소스의 `emit`과 `export`는 헤더를 펼친 뒤 임시 디렉터리에서 링크를 검증하고 출력한다. 기본 네이티브 컴파일러는 `g++`다. 순수 AL의 검사는 네이티브 도구 없이도 가능하다.
 
 `export`는 `emit`과 동일한 C++20 백엔드를 사용한다. 대상 기본값은 `cpp`이며 다른 타깃은 거부한다. `--opt`는 안전한 정수 상수 접기를 추가한다. 함수 도달성 분석은 항상 적용한다. `check`는 구문·타입을 검사하며 출력 파일을 만들지 않는다. `emit`의 기본 프로필은 Release이며 프로필을 반복하면 마지막 선택을 쓴다. `-o`가 없으면 표준 출력이다. 소스 오류는 `AL:<행>:<열>: <이유>`로 표시한다. 명령·파일·컴파일 오류는 종료 1, 성공은 0이다. 출력 파일을 열기 전에 번역을 마치고 입력과 같은 파일을 가리키는 별칭(상대 경로와 하드 링크 포함)을 거부한다. 파일을 동시에 교체하는 다른 프로세스가 없다고 가정한다. 잘못된 프로그램으로 기존 출력물을 덮어쓰지 않는다. 쓰는 도중 발생한 장치 오류의 원자적 복구는 보장하지 않는다.
 
@@ -106,4 +114,4 @@ alc replay FILE --case DIR (--against REF | --expected OUT | --checker PROGRAM)
 
 ### 이후 버전과의 경계
 
-언어 내부의 `verify` 블록, `invariant`, `require`, C++ 혼합 문법은 제안이다. 문자열·그래프·비트 연산·모듈·선언적 최적화는 지원 범위 밖이다.
+언어 내부의 `verify` 블록, `invariant`, `require`는 제안이다. 문자열·그래프·비트 연산·모듈·선언적 최적화는 지원 범위 밖이다.

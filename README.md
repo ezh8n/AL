@@ -1,6 +1,6 @@
 # AL · Algorithm Language
 
-알고리즘 문제의 입력 조건, 풀이, 검증, 분석과 제출을 한 작업 흐름으로 연결하는 언어다. 현재는 **Core 0.4.0 개발판**으로, 문제 입력의 검증·생성, 명목 도메인과 다차원 배열을 지원하고 독립 실행할 수 있는 C++20 파일을 생성한다. CLI에서 빌드·실행과 정답기 비교, 사용자 판정, 구조별 반례 축소·재생을 지원한다. Rust 기반 AL Studio는 같은 실행기로 샘플을 검사한다.
+알고리즘 문제의 입력 조건, 풀이, 검증, 분석과 제출을 한 작업 흐름으로 연결하는 언어다. 현재는 **Core 0.5.0 개발판**으로, 문제 입력의 검증·생성, 명목 도메인과 다차원 배열을 지원하고 독립 실행할 수 있는 C++20 파일을 생성한다. CLI에서 빌드·실행과 정답기 비교, 사용자 판정, 구조별 반례 축소·재생을 지원한다. 독립 C++20 실행과 AL·C++ 혼합 제출, DSU·Fenwick Tree·Segment Tree를 제공한다. Rust 기반 AL Studio는 같은 실행기로 샘플을 검사한다.
 
 [현재 동작과 미완료 항목](docs/STATUS.md) · [설계 목표](docs/VISION.md) · [로드맵](docs/ROADMAP.md) · [실행 기록](docs/TEST_REPORT.md)
 
@@ -28,6 +28,33 @@ printf '5\n1 2 3 4 5\n' | build/sum
 make test
 make test-cross
 ```
+
+## C++ 실행과 혼합 제출
+
+`check`·`build`·`run`은 독립 C++20 파일을 받는다. 다음 명령은 먼저 [수기 C++](examples/stress_demo/oracle.cpp)을 실행하고, 이어서 [AL 풀이](examples/m4/mixed.al)에서 [팀 헤더](examples/m4/team/search.hpp)의 STL 정렬·탐색을 호출한다. 두 출력은 각각 `-1`과 `3`이다.
+
+```powershell
+.\build\alc.exe check examples/stress_demo/oracle.cpp
+'3 -7 -11 -1' | .\build\alc.exe run examples/stress_demo/oracle.cpp
+.\build\alc.exe export examples/m4/mixed.al --target cpp --release -o build/submission.cpp
+g++ -std=c++20 -O2 build/submission.cpp -o build/submission.exe
+'5 3 8 3 -1 2 3' | .\build\submission.exe
+```
+
+[연동 규칙](docs/CPP_INTEGRATION.md)에는 헤더 경로, 읽기 전용·가변 뷰와 제출 시 제약을 정리했다. 생성한 C++ 파일 하나로 빌드한다. 로컬에서 신뢰한 코드만 사용한다.
+
+## 자료구조로 구간 합 갱신하기
+
+```text
+a: int[4] = 1
+f: fenwick[1..=4] = a
+t: segtree[1..=4] = a
+add(f,3,5)
+set(t,3,6)
+print query(f,2,5), query(t,2,5)
+```
+
+세 번째 값을 6으로 만든 뒤 `[2,5)`의 합을 구해 `8 8`을 출력한다. [DSU](examples/m4/dsu.al), [Fenwick Tree](examples/m4/fenwick.al), [Segment Tree](examples/m4/segtree.al) 예제는 음수 하한의 명목 도메인을 쓴다. [표준 라이브러리](docs/STDLIB.md)에서 사용자 결합 함수, 빈 구간, 오버플로와 연산별 비용을 확인할 수 있다.
 
 ## 오답을 줄여서 다시 검사하기
 
@@ -126,6 +153,13 @@ g++ -std=c++20 -O2 -pthread tests/test_runner.cpp -o build/test_runner.exe
 .\build\test_runner.exe
 g++ -std=c++20 -O2 tests/test_shrink.cpp -o build/test_shrink.exe
 .\build\test_shrink.exe
+g++ -std=c++20 -O2 tests/test_cpp_source.cpp -o build/test_cpp_source.exe
+.\build\test_cpp_source.exe
+python tests/test_native.py --alc build/alc.exe
+python tests/test_interop.py --alc build/alc.exe
+python tests/test_mixed.py --alc build/alc.exe
+python tests/test_ps.py --alc build/alc.exe
+python tests/test_ps_runtime.py --cxx g++
 python tests/test_jobs.py --alc build/alc.exe
 python tests/test_verify.py --alc build/alc.exe
 python tests/test_checker.py --alc build/alc.exe
@@ -160,7 +194,7 @@ cargo run --locked -p al-studio
 ## 설계와 협업
 
 - [경쟁 언어·도구 비교](docs/COMPETITIVE_ANALYSIS.md), [벤치마크와 목표](docs/BENCHMARKS.md), [문제 목록](benchmarks/corpus.csv)
-- [타입 시스템](docs/TYPE_SYSTEM.md), [구조와 비용 분석](docs/ARCHITECTURE.md), [표준 라이브러리 계획](docs/STDLIB.md)
+- [타입 시스템](docs/TYPE_SYSTEM.md), [구조와 비용 분석](docs/ARCHITECTURE.md), [표준 라이브러리](docs/STDLIB.md)
 - [C++ 연동](docs/CPP_INTEGRATION.md), [IDE 설계](docs/IDE_DESIGN.md), [개발 규칙](AGENTS.md), [다음 작업](docs/HANDOFF.md)
 
 현재 프로젝트는 로컬 개발본이다. 실제 대회에서 생성 코드를 사용할 때는 해당 규정을 확인한다.

@@ -8,6 +8,8 @@ M2 이후 입력과 배열을 바꿀 때는 [ProblemSpec](docs/PROBLEM_SPEC.md)�
 
 M3 이후 채점 변경은 [실행 명세](docs/EXECUTION.md), [구조 규칙](docs/SHRINKING.md), [ADR 0007](docs/adr/0007-runner.md)을 따른다. 정답기·판정기 오류를 후보 오답으로 계산하지 않는다. 프로필별 빌드 횟수, 원본·축소본의 실패와 수정 후 재생, 예산 0과 작은 예산, 시드 입력의 바이트 비교, 프로세스 정리와 측정 범위를 확인한다. 저장된 경로·명령을 자동 실행하지 않는다. 재현용 소스와 로컬 경로가 든 사례 폴더는 커밋하지 않는다.
 
+M4 이후 [상호운용](docs/CPP_INTEGRATION.md)과 [자료구조](docs/STDLIB.md)를 바꿀 때는 [ADR 0008](docs/adr/0008-mixed-ps.md)을 확인한다. 외부 서명, 헤더 경로 및 원본 보호, 별칭과 뷰 수명, 빈 폴더에서의 단일 파일 재빌드를 검사한다. 명목 축과 구간 끝, 오버플로, 비가환 결합, 미사용 구현 제거와 복사 금지를 유지한다. [수기 C++ 비교](benchmarks/m4/README.md)에는 같은 입력과 연산, 네이티브 컴파일러와 옵션, 독립 정답을 사용한다.
+
 ## 변경을 시작할 때
 
 1. [현황](docs/STATUS.md), [목표](docs/VISION.md), [우선순위와 게이트](docs/ROADMAP.md)를 읽고 관련 코드와 테스트를 확인한다. 일정은 ROADMAP, 지원 문법은 [명세](docs/SPEC.md)·[문법](docs/GRAMMAR.md)·[타입](docs/TYPE_SYSTEM.md), 실행 증거는 [검사 기록](docs/TEST_REPORT.md)이 기준이다.

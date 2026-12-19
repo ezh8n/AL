@@ -4,10 +4,12 @@
 
 원본의 `compiler/alc.cpp`는 줄 단위 토큰화, 재귀 하강과 연산자 우선순위 분석, 블록 심벌 조회, 즉시 타입 검사와 C++ 문자열 생성을 결합한다. 지속되는 AST·HIR은 없다. 이전의 직접 방출 경로는 `4a0bd1d`에서 재현할 수 있다. 실제 파일 구성은 [상태](STATUS.md)를 참조한다. `tools/stress.py`는 기존 호환 경로로 유지하며 Studio의 실행 요청은 CLI에 위임한다.
 
-0.4.0의 실제 컴파일 경로는 다음과 같다. `problem:`이 없으면 기존 프런트엔드와 AOT 경로만 사용한다.
+0.5.0의 실제 컴파일 경로는 다음과 같다. `problem:`이 없으면 기존 프런트엔드와 AOT 경로만 사용한다.
 
 ```text
-alc.cpp → source.hpp → parser.hpp → sema.hpp → pipeline.hpp
+alc.cpp → translation.hpp → cpp_source.hpp (헤더·블록 추출)
+          ↓ AL 원문과 행 위치 보존
+          source.hpp → parser.hpp → sema.hpp → pipeline.hpp
            tokens        AST         Typed HIR    AL IR
                                                     ↓
                                      analysis.hpp (도달성·도메인·선택적 상수 접기)
@@ -17,7 +19,7 @@ alc.cpp → source.hpp → parser.hpp → sema.hpp → pipeline.hpp
                                                  단일 C++20 → GCC·Clang → 실행 파일
 ```
 
-위의 참조 평가기는 상수 접기를 끄고 모든 배열 접근을 검사한다. [IR의 계약](IR_DESIGN.md), [백엔드 규칙](BACKENDS.md), [최적화의 전제](OPTIMIZATION.md)를 각각 분리했다. `alc check`는 생성기 호출 직전에 멈춘다. `alc emit`과 `alc export`는 동일한 AL2CPP 구현을 사용한다. 기존 CLI와 파일 보호, 1차원 배열 런타임, 우선순위·스코프 규칙을 유지했다.
+위의 참조 평가기는 상수 접기를 끄고 모든 배열 접근을 검사한다. [IR의 계약](IR_DESIGN.md), [백엔드 규칙](BACKENDS.md), [최적화의 전제](OPTIMIZATION.md)를 각각 분리했다. 순수 AL의 `alc check`는 생성기 호출 직전에 멈춘다. 혼합 파일은 생성한 번역 단위를 네이티브 도구로 검사한다. `alc emit`과 `alc export`는 동일한 AL2CPP 구현을 사용한다. 기존 CLI와 파일 보호, 1차원 배열 런타임, 우선순위·스코프 규칙을 유지했다.
 
 ## 입력 명세의 실제 경로
 
@@ -123,4 +125,11 @@ M1에서는 AL2CPP 안정화와 프런트엔드 분리에 집중한다. 공통 �
 |AL2LLVM|직접 네이티브 코드 생성의 장기 연구 경로다. 유지 비용과 실제 이득을 입증하기 전에는 LLVM을 기본 설치에 넣지 않는다.|
 |AL2WASM|이식 가능한 실험 경로다. 대상별 정수 연산, 메모리 상한, 표준 입출력과 실행 환경을 먼저 정한다.|
 
-M3에서는 AL과 독립 C++20 파일을 빌드하고 공통 실행기로 채점한다. M4에서는 명시적인 연동과 혼합 프로젝트, M5에서는 Rust 기반 AL Studio에 전체 작업 흐름을 연결할 계획이다. M9의 [선택형 C++ JIT](CPP_INTEGRATION.md)는 사용자가 입력한 **C++ 조각**을 별도 세션에서 실행하는 도구다. AL-Interpreter나 AL2LLVM의 선행 조건이 아니며 제출물을 처리하지 않는다.
+M3에서는 AL과 독립 C++20 파일을 빌드하고 공통 실행기로 채점한다. M4의 [번역 단위](../compiler/translation.hpp)는 명시적 C++ 연동을 처리하며 M5에서는 Rust 기반 AL Studio에 전체 작업 흐름을 연결할 계획이다. M9의 [선택형 C++ JIT](CPP_INTEGRATION.md)는 사용자가 입력한 **C++ 조각**을 별도 세션에서 실행하는 도구다. AL-Interpreter나 AL2LLVM의 선행 조건이 아니며 제출물을 처리하지 않는다.
+
+
+## M4의 전처리와 상태 변경
+
+[소스 추출](../compiler/cpp_source.hpp)은 AL 영역의 바이트 위치와 줄바꿈을 보존한다. 외부 원문과 로컬 의존성은 `Translation`에 두고 AL 함수의 타입·효과는 HIR을 거쳐 [IR](IR_DESIGN.md)로 넘긴다. 일반 AL과 혼합 파일은 같은 분석기를 쓴다. 독립 C++20은 네이티브 도구로 직접 빌드한다. `export`와 `--export-cpp`에서만 독립 C++의 로컬 헤더를 펼친다. [혼합 제출](CPP_INTEGRATION.md)에는 표준 헤더와 명시적으로 포함한 사용자 코드가 남는다.
+
+[자료구조 런타임](../compiler/ps_runtime.hpp)은 호출부에 필요한 타입과 도우미를 선택한다. 저장소는 각 선언이 소유한다. 명목 좌표는 같은 논리 하한을 유지한 채 i64로 낮추고 점 접근과 반열린 경계를 다른 검사로 처리한다. 상수 함수 포인터와 템플릿 인자로 외부 호출과 결합 함수를 정한다. 실행 시 자료구조 종류에 따른 분기나 가상 메서드 호출은 없다.

@@ -7,8 +7,8 @@
 |경로|처리|단계|
 |---|---|---|
 |AL AOT|AL2CPP → 단일 C++20 파일 → GCC/Clang 계열 → 실행 파일|M1 백엔드, M3 CLI와 Rust Studio의 AL 샘플 실행|
-|독립 C++ AOT|`.cpp`, `.cc`, `.cxx` → 같은 네이티브 도구 체인|M3 CLI 지원. M4 팀노트 연동과 M5 편집 화면은 계획|
-|AL과 C++ 혼합|명시한 래퍼·로컬 헤더·블록을 한 번역 단위에 조립|M4 설계|
+|독립 C++ AOT|`.cpp`, `.cc`, `.cxx` → 같은 네이티브 도구 체인|M4 CLI 검사·빌드·로컬 헤더 및 단일 파일 내보내기 지원|
+|AL과 C++ 혼합|명시한 래퍼·로컬 헤더·블록을 한 번역 단위에 조립|M4 AL2CPP 지원|
 |C++ JIT|Clang-Repl 기반 별도 프로세스에서 증분 실행|M9 설계 결정, 연동·동작 미검증|
 
 기존 [Python 교차 비교](../tests/test_cpp_oracle.py)도 독립 회귀 경로로 유지한다. M3의 빌드와 판정 규약은 [EXECUTION](EXECUTION.md), 실제 검증 범위는 [검사 기록](TEST_REPORT.md)을 따른다.
@@ -23,9 +23,9 @@
 
 [빌드 계층](../compiler/jobs.hpp)은 소스를 읽어 임시 작업 폴더에 번역 단위를 만들고 컴파일러에 인자 배열로 전달한다. `--cxx`에는 실행 파일 하나를 지정한다. C++20과 Release `-O2`가 기본이며 `--debug`는 `-O0`을 사용한다. AL의 Debug 검사와 달리 직접 작성한 C++ 내부에는 AL 검사가 삽입되지 않는다.
 
-기존 C++ 파일은 원래 소스 폴더를 `-iquote`로 추가해 따옴표 형태의 상대 include를 찾는다. `--export-cpp`는 선택한 프로필의 번역 단위를 저장하며 C++ 원본의 로컬 헤더까지 펼치지 않는다. 따라서 외부 헤더를 쓰는 프로그램은 별도 폴더에 파일 하나만 옮겨 재빌드하기 전에 의존성을 확인해야 한다. M4에서 이 내보내기 범위를 확장한다.
+기존 C++ 파일은 원래 소스 폴더를 `-iquote`로 추가해 따옴표 형태의 상대 include를 찾는다. 독립 C++ 빌드의 의존성은 `-MMD`로 수집한다. `build`·`run`에 `--export-cpp`를 주면 로컬 헤더를 펼친 제출본 자체를 빌드하고 성공한 경우에만 저장한다. `check`는 구문과 타입 검사를 하며 `main`을 실행하지 않는다.
 
-예를 들어 [독립 C++ 정답기](../examples/stress_demo/oracle.cpp)와 [AL 풀이](../examples/kadane.al)에 같은 최대 부분배열 합 입력을 줄 수 있다. 아래는 저장소 루트의 POSIX 셸에서 M3 빌드를 사용하는 예다. 세 원소가 모두 음수이므로 두 풀이의 정답은 −1이다.
+예를 들어 [독립 C++ 정답기](../examples/stress_demo/oracle.cpp)와 [AL 풀이](../examples/kadane.al)에 같은 최대 부분배열 합 입력을 줄 수 있다. 아래는 저장소 루트의 POSIX 셸에서 공통 실행기를 사용하는 예다. 세 원소가 모두 음수이므로 두 풀이의 정답은 −1이다.
 
 ```sh
 printf '3\n-7 -11 -1\n' | build/alc run examples/stress_demo/oracle.cpp --json
@@ -49,22 +49,37 @@ printf '3\n-7 -11 -1\n' | build/alc verify examples/kadane.al --against examples
 
 ## M4 명시적 상호운용
 
-아래는 **미지원 예시**다. 코드 블록과 헤더는 각각 독립적으로 도입하며 래퍼에 공개된 이름만 AL에서 사용할 수 있게 한다.
+[혼합 예제](../examples/m4/mixed.al)는 [헤더](../examples/m4/team/search.hpp)의 정렬과 검색 래퍼를 사용한다. 아래 명령은 같은 입력을 혼합 실행과 단일 파일로 각각 확인한다. 두 경로 모두 1부터 센 첫 위치 `3`을 출력한다.
 
-```text
-import cpp "teamnote/hld.hpp"
-cpp {
-    std::int64_t parent_of(std::int64_t v) { return team::parent(v); }
-}
-extern cpp fn parent_of(v: int) -> int
+```sh
+build/alc check examples/m4/mixed.al --cxx g++
+printf '5 3 8 3 -1 2 3\n' | build/alc run examples/m4/mixed.al
+build/alc export examples/m4/mixed.al --target cpp -o build/submission.cpp
+g++ -std=c++20 -O2 build/submission.cpp -o build/submission
+printf '5 3 8 3 -1 2 3\n' | build/submission
 ```
 
-1. `int`와 `bool`을 `std::int64_t`와 `bool` 값으로 전달한다. 오버로드는 래퍼가 해결하며 반환형과 인수를 생성된 번역 단위에서 검사한다. 예외는 래퍼 안에서 처리한다.
-2. 읽기 전용 배열은 연속 뷰와 논리 하한·길이로 넘긴다. 소유권은 AL 호출자에게 있고 뷰는 호출 뒤 저장할 수 없다. 명시된 가변 뷰는 동일 저장소의 별칭과 재할당을 제한한다. `std::vector` 변환에 복사가 필요하면 크기와 비용을 표시한다.
-3. STL·템플릿은 래퍼 안에서 구체화하고 C++ 클래스·임의 참조·수명 자동 추론을 첫 범위에서 제외한다. 원시 블록의 문자열·주석·중괄호를 C++ 경계로 처리해야 하며 내부 연산에 AL Debug 보장을 적용하지 않는다.
-4. 프로젝트 루트에 등록한 헤더만 오프라인으로 해석한다. 번들에는 허용된 로컬 의존성을 순서대로 펼치고 표준 include를 유지한다. 중복 가드와 조건부 매크로 의미를 보존할 수 없거나 파일이 누락되면 위치를 진단하고 내보내기를 중단한다. 라이선스와 출처를 기록한다.
+### 함수와 소유권
 
-수용 사례는 숫자 래퍼, 빈 뷰, 음수·1 기반 인덱스, DSU/HLD 팀노트, 중복 include, 잘못된 시그니처와 단독 재빌드다. 같은 입력의 순수 AL·혼합·독립 C++ 출력을 비교한다.
+|AL 선언|C++20 값|계약|
+|---|---|---|
+|`int`·`bool`|`std::int64_t`·`bool`|값 전달. 같은 너비라도 `std::int64_t`와 다른 C++ 정수 타입은 거부한다.|
+|`a: int[]`|`al::IntView`|`a.values`는 `std::span<const std::int64_t>`, `a.lo`는 논리 하한이다.|
+|`a: mut int[]`|`al::MutIntView`|원소를 바꿀 수 있는 span이다. `void` 호출문에만 허용하며 같은 호출에서 동일 배열의 다른 뷰를 금지한다.|
+|`-> void`|`void`|독립 호출문으로 실행한다. 값을 반환하는 외부 함수는 부수 효과가 없어야 한다.|
+
+`import cpp "team/search.hpp"`와 `cpp { ... }`는 최상위 선언이다. 외부 정의는 나타난 순서로 AL 지원 코드 뒤에 놓인다. AL 표현식의 인라인 치환이나 지역 변수 캡처는 지원하지 않는다. `extern cpp fn`은 전역 함수 이름과 서명을 공개한다. AL 타입 검사 후 C++ 컴파일러가 정확한 함수 포인터 타입으로 오버로드를 선택한다. 서명 오류는 `#line`으로 AL 선언 행을 표시한다. 외부 코드 내부의 오류에는 C++ 컴파일러 진단이 포함된다.
+
+STL은 래퍼 안에서 사용한다. `std::sort`, `std::lower_bound`, `std::binary_search`와 `std::reverse`를 시험했다. 검색에는 같은 기준으로 정렬된 구간이 필요하다. C++ 컨테이너와 반복자는 AL 값으로 노출하지 않는다. 뷰를 저장하거나 수명을 늘리거나 저장소를 교체하지 않는다. 좌표 변환·경계·정수 범위·예외·순수성은 래퍼의 계약이다. 신뢰한 코드만 사용한다.
+
+### 헤더를 한 파일에 넣는 규칙
+
+- [전처리 모듈](../compiler/cpp_source.hpp)이 큰따옴표로 지정한 로컬 파일을 포함한 파일의 폴더에서 찾는다. 정규화한 경로가 원본 소스 폴더 밖으로 나가면 거부한다. 중첩 include를 순서대로 펼치고 시스템 헤더의 `<...>` 지시문은 유지한다. 별도 설치한 시스템 헤더에 의존하면 제출 환경의 가용성을 직접 확인한다.
+- 맨 앞의 `#pragma once`와 파일 전체를 감싼 표준적인 include guard를 인식한다. 같은 파일의 별칭은 파일 동일성으로 확인한다. 서로 다른 헤더가 한 가드를 차지하거나 가드를 재정의하면 실패한다. 보호 없는 반복 포함은 반복하고 보호 없는 순환은 거부한다.
+- 임의의 전처리기를 구현하지 않는다. 조건부 로컬 include, 매크로 경로, 로컬 `__has_include`, `#include_next`, `__INCLUDE_LEVEL__` 등은 번들에서 거부한다. 경로·줄 번호·시각 의존 매크로, 토큰 붙이기 등으로 만든 지시자, 환경에 따라 달라지는 동작은 동등성을 보장하지 않는다. 독립 C++을 제출본 없이 빌드할 때는 네이티브 전처리기를 쓴다.
+- `export`는 임시 폴더에서 컴파일·링크에 성공한 다음에만 저장한다. `--export-cpp`는 해당 단일 파일을 작업의 빌드에 그대로 쓴다. 소스와 참조한 로컬 헤더를 출력 대상으로 쓰지 않는다. 대회 규정과 헤더의 이용 권한은 별도로 확인한다.
+
+[검증표](TEST_REPORT.md) · [경계 설계](adr/0008-mixed-ps.md) · [실행 비용](BENCHMARKS.md)
 
 ## M9 선택형 C++ JIT 결정
 
