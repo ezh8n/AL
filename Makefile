@@ -8,6 +8,7 @@ build/ezc: compiler/ezc.cpp $(wildcard compiler/*.hpp)
 test: build/ezc
 	python3 tools/embed_stdlib.py --check
 	python3 -B tools/algorithm_coverage.py --check >build/algorithm-check.json
+	python3 -B tests/test_m14_coverage.py
 	python3 -B tools/boj_progress.py --check >build/boj-check.json
 	python3 -B tools/boj_exports.py --ezc build/ezc
 	python3 -B benchmarks/m2_portability.py --ezc build/ezc

@@ -9,6 +9,7 @@ from collections import Counter
 from functools import lru_cache
 from graphlib import TopologicalSorter
 from pathlib import Path
+from statistics import median
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT = ROOT / "stdlib/catalog.json"
@@ -55,6 +56,19 @@ def digest(path):
     return hashlib.sha256((ROOT / path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
+def valid_hashes(*hashes):
+    return all(isinstance(h, str) and re.fullmatch("[a-f0-9]{64}", h) for h in hashes)
+
+
+def check_header(data, compiler, filename):
+    label = data["compiler"].lower()
+    require(data["version"] == 1 and type(data["seed"]) is int
+            and ("clang" in label if compiler == "clang" else
+                 "clang" not in label and ("g++" in label or "gcc" in label))
+            and data["launcher_sha256"] == digest("benchmarks/measure.cpp")
+            and valid_hashes(data["ezc_sha256"]), f"{filename}: wrong build metadata")
+
+
 def imports(source):
     modules = {}
 
@@ -88,20 +102,23 @@ def native_batch(group):
     paired = []
     for compiler,path in zip(("gcc", "clang"), M14):
         data = json.loads((ROOT / path).read_text(encoding="utf8"), object_pairs_hook=pairs)
-        require(data["version"] == 1 and data["harness_sha256"] == digest("tests/test_m14.py")
-                and data["launcher_sha256"] == digest("benchmarks/measure.cpp")
-                and ("clang" in data["compiler"].lower()) == (compiler == "clang"), path)
+        check_header(data, compiler, path)
+        require(data["harness_sha256"] == digest("tests/test_m14.py"), path)
         row = data["groups"][group]
         require(row["modules"] == modules and row["oracle_sha256"] == digest(oracle)
                 and row["example_sha256"] == digest(example), f"{path}: stale {group} inputs")
         counts = row["cases"]
-        require(min(counts["random"], counts["boundary"]) > 0, f"{path}: tests {group}")
+        require(set(counts) == {"random","boundary","exhaustive"}
+                and all(type(n) is int and n >= 0 for n in counts.values())
+                and min(counts["random"], counts["boundary"]) > 0, f"{path}: tests {group}")
         profiles = row["profiles"]
         require(set(profiles) == {"debug", "release"} and
-                all(p["wall_ns"] > 0 and p["peak_bytes"] > 0 for p in profiles.values()) and
+                all(p["wall_ns"] > 0 and p["peak_bytes"] > 0 and p["build_ns"] > 0
+                    and valid_hashes(row["input_sha256"],p["cpp_sha256"],p["stdout_sha256"])
+                    for p in profiles.values()) and
                 profiles["debug"]["stdout_sha256"] == profiles["release"]["stdout_sha256"],
                 f"{path}: profiles {group}")
-        paired.append((data["seed"], counts, row["input_sha256"], profiles["release"]["stdout_sha256"],
+        paired.append((data["ezc_sha256"], data["seed"], counts, row["input_sha256"], profiles["release"]["stdout_sha256"],
                        profiles["release"]["cpp_sha256"], profiles["debug"]["cpp_sha256"]))
     require(paired[0] == paired[1], f"{group}: inconsistent GCC and Clang batches")
     return source
@@ -140,28 +157,35 @@ def application(entry, advertised):
     paired = []
     for cc, filename in zip(("gcc","clang"),APPLICATIONS):
         data = json.loads((ROOT/filename).read_bytes(), object_pairs_hook=pairs)
-        require(data["version"] == 1 and data["correct"] and not data["accepted_boj"]
-                and ("clang" in data["compiler"].lower()) == (cc == "clang")
+        check_header(data, cc, filename)
+        require(data["correct"] is True and data["accepted_boj"] is False
                 and data["script_sha256"] == digest("tests/test_m14_applications.py")
-                and data["helpers_sha256"] == digest("tests/test_m14.py")
-                and data["launcher_sha256"] == digest("benchmarks/measure.cpp"), filename)
+                and data["helpers_sha256"] == digest("tests/test_m14.py"), filename)
         row = pairs((r["id"],r) for r in data["results"])[pid]
-        require(row["source"] == path and row["source_sha256"] == digest(path) and
-                row["modules"] == modules and re.fullmatch("[a-f0-9]{64}",row["corpus_sha256"]), f"stale {path}")
-        require(all(row["cases"].get(k,0) > 0 for k in ("sample","boundary","random","limit")), path)
+        require(row["source"] == path and row["source_url"] == f"https://acmicpc.net/problem/{pid}"
+                and row["source_sha256"] == digest(path) and row["modules"] == modules
+                and valid_hashes(row["corpus_sha256"]), f"stale {path}")
+        require(set(row["cases"]) == {"sample","boundary","random","limit"}
+                and all(type(n) is int and n > 0 for n in row["cases"].values()), path)
         hashes = []
         for name in ("debug","release"):
             profile = row["profiles"][name]
             limits = profile["limit"]
             repeats = 3 if name == "release" else 1
-            require(profile["correct"] and len(limits) == repeats*row["cases"]["limit"]
-                    and all(t["wall_ns"] > 0 and t["peak_bytes"] > 0 for t in limits), path)
+            require(profile["correct"] is True and len(limits) == repeats*row["cases"]["limit"]
+                    and profile["flags"] == ["-std=c++20", "-O2" if name == "release" else "-O0"]
+                    and valid_hashes(profile["cpp_sha256"],profile["binary_sha256"])
+                    and profile["build_ns"] > 0
+                    and all(t["wall_ns"] > 0 and t["peak_bytes"] > 0
+                            and valid_hashes(t["stdin_sha256"],t["stdout_sha256"]) for t in limits)
+                    and profile["median_wall_ns"] == median(t["wall_ns"] for t in limits)
+                    and profile["peak_bytes"] == max(t["peak_bytes"] for t in limits), path)
             samples = [(t["stdin_sha256"],t["stdout_sha256"]) for t in limits]
             require(all(samples[i::repeats] == samples[::repeats] for i in range(repeats)),
                     f"{path}: repetitions ran different limits")
             hashes.append((profile["cpp_sha256"],samples[::repeats]))
         require(hashes[0][1] == hashes[1][1], f"{path}: profiles ran different limits")
-        paired.append((data["seed"],row["cases"],row["corpus_sha256"],hashes))
+        paired.append((data["ezc_sha256"],data["seed"],row["cases"],row["corpus_sha256"],hashes))
     require(paired[0] == paired[1], f"{path}: application runs disagree")
 
 
@@ -248,11 +272,17 @@ def check_run(name, source, paths):
 
 
 def load_catalog(path=DEFAULT):
+    native_batch.cache_clear()
+    report.cache_clear()
     data = json.loads(Path(path).read_text(encoding="utf8"), object_pairs_hook=pairs)
     require(data["version"] == 2 and data["pages"] == len(HEADINGS), "catalog version or page count")
     modules = {"ez." + path.stem for path in (ROOT/"stdlib").glob("*.ez")}
     require(set(data["modules"]) == set(data["roadmap"]) == modules, "uncatalogued module")
     groups = {p.stem for p in (ROOT/"tests/m14").glob("*.py")}
+    applications = {a["application"]["id"] for a in data["algorithms"] if a.get("application")}
+    for filename in APPLICATIONS:
+        results = json.loads((ROOT/filename).read_bytes(), object_pairs_hook=pairs)["results"]
+        require(set(pairs((r["id"],r) for r in results)) == applications, f"{filename}: stale applications")
     for p in M14:
         measured = json.loads((ROOT/p).read_bytes(), object_pairs_hook=pairs)["groups"]
         require(set(measured) == groups, f"{p}: stale test groups")
