@@ -338,6 +338,8 @@ class Interpreter {
                 break;
             }
             case Kind::Print:
+                if (s.op == "query cf1167b") output << "? ";
+                if (s.op == "answer cf1167b") output << "! ";
                 for (std::size_t i = 0; i < s.args.size(); ++i) {
                     if (i) output << ' ';
                     output << arg(i);

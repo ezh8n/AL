@@ -533,6 +533,14 @@ class Analyzer {
             }
             case A::Print:
                 s.kind = Kind::Print;
+                if (op != "print") {
+                    s.op = op;
+                    const size_t count = op.ends_with("sphinx") ? 3 : op == "query cf1167b" ? 2 : 6;
+                    if (a.size() != count)
+                        fail(at, op + " expects " + std::to_string(count) + " integers");
+                    for (const auto &v : a)
+                        expect(v, Type::Int);
+                }
                 for (auto &v : a)
                     if (isStructure(v.type))
                         fail(v.span, "cannot print a data structure");

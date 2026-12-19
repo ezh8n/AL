@@ -5,7 +5,7 @@ from test_jobs import Job, ROOT
 
 DIRECTIVES = re.compile(r"^\s*(?:contract|invariant|decreases|ensures|monoid|sorted|monotone|"
                         r"nonnegative|topological|track|observe)\s+\w+\s*,")
-MARKERS = (b"ez_trace", b"EZTRACE", b"ez_contract", b"diagnostic_marker",
+MARKERS = (b"ez_cost", b"EZCOST", b"cost.log", b"ez_trace", b"EZTRACE", b"ez_contract", b"diagnostic_marker",
            b"trace write failed", b"TRACE_FILE", b"decreasing nonnegative measure")
 
 

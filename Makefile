@@ -6,6 +6,7 @@ build/ezc: compiler/ezc.cpp $(wildcard compiler/*.hpp)
 	mkdir -p build
 	$(CXX) $(CXXFLAGS) $< -o $@
 test: build/ezc
+	python3 tests/test_cost.py --ezc build/ezc --cxx "$(CXX)"
 	python3 tests/test_contracts.py --ezc build/ezc --cxx "$(CXX)"
 	python3 tests/test_trace.py --ezc build/ezc --cxx "$(CXX)"
 	python3 tests/test_instrumentation.py --ezc build/ezc --cxx "$(CXX)"

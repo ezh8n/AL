@@ -1,0 +1,30 @@
+# Four adjacent products determine the common element of consecutive pairs.
+p: int[4] = 0
+valid = true
+for i in indices(p):
+    query cf1167b i+1, i+2
+    read reply: int
+    if reply == 0:
+        valid = false
+        break
+    p[i] = reply
+if valid:
+    numbers: int[6] = 0
+    numbers[0] = 4
+    numbers[1] = 8
+    numbers[2] = 15
+    numbers[3] = 16
+    numbers[4] = 23
+    numbers[5] = 42
+    a: int[6] = 0
+    for i in 1..<4:
+        for j in indices(numbers):
+            for k in indices(numbers):
+                if j != k and numbers[j] * numbers[k] == p[i-1]:
+                    for m in indices(numbers):
+                        if j != m and numbers[j] * numbers[m] == p[i]:
+                            a[i] = numbers[j]
+    a[0] = p[0] / a[1]
+    a[4] = p[3] / a[3]
+    a[5] = sum(numbers) - sum(a)
+    answer cf1167b a[0], a[1], a[2], a[3], a[4], a[5]

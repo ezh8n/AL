@@ -22,8 +22,8 @@ struct Translation {
         return !source.cpp.empty() || std::any_of(program.functions.begin(), program.functions.end(),
                                                   [](const auto &f) { return f.external; });
     }
-    std::string cpp() const {
-        return backend::CppEmitter().generate(program, debug, source.cpp);
+    std::string cpp(bool profile = false) const {
+        return backend::CppEmitter().generate(program, debug, source.cpp, profile);
     }
 };
 

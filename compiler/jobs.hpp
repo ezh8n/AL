@@ -174,7 +174,10 @@ struct Config {
         source = args[2];
         std::set<string> flags = {"--release", "--debug", "--opt", "--json"};
         std::set<string> values = {"--cxx", "--export-cpp"};
-        if (cmd == "trace") {
+        if (cmd == "profile") {
+            flags = {"--static", "--opt", "--json"};
+            values = {"--cxx", "--input", "--time-ms", "--memory-mib", "--output-bytes"};
+        } else if (cmd == "trace") {
             flags = {"--opt", "--json"};
             values = {"--cxx", "--trace-limit", "--input", "--time-ms", "--memory-mib", "--output-bytes"};
         } else if (cmd == "build")
@@ -225,6 +228,12 @@ struct Config {
             auto schema = fs::path(get("--case")) / "schema.ez";
             if (!has("--schema") && fs::exists(schema))
                 opt["--schema"] = schema.string();
+        }
+        if (cmd == "profile") {
+            if (has("--static") && has("--input"))
+                throw Error("static profile takes no input");
+            if (fs::path(source).extension() != ".ez" || fs::canonical(source).extension() != ".ez")
+                throw Error("profile requires a .ez source");
         }
         if (cmd == "trace") {
             traceLimit();
@@ -281,6 +290,8 @@ struct Program {
     bool prebuilt = false;
     vector<fs::path> headers;
     string schemaSource, submission;
+    cost::Totals upper;
+    vector<string> assumptions;
 };
 
 // GCC and Clang escape make prerequisites, including spaces, # and $.
@@ -373,7 +384,14 @@ struct Builds {
                 driver::Translation unit(p.source, path, debug || trace, cfg.has("--opt"), trace);
                 driver::protect(unit.source, cfg.get("-o"));
                 driver::protect(unit.source, cfg.get("--export-cpp"));
-                code = unit.cpp();
+                if (cfg.cmd == "profile") {
+                    cost::Analysis analysis(unit.program);
+                    p.upper = analysis.run();
+                    p.assumptions.assign(analysis.assumptions.begin(), analysis.assumptions.end());
+                    if (cfg.has("--static"))
+                        return p;
+                }
+                code = unit.cpp(cfg.cmd == "profile");
                 if (unit.mixed()) {
                     p.submission = code;
                     p.schemaSource = std::move(unit.source.ez);
@@ -517,6 +535,17 @@ inline string caseInput(const Config &cfg) {
     return data;
 }
 
+inline string profileJson(const Program &p, const cost::Totals &actual) {
+    auto value = [](cost::Bound n) { return n ? to_string(*n) : "null"; };
+    string json = ",\"profile\":{\"version\":1,\"assumptions\":" + list(p.assumptions) + ",\"metrics\":[";
+    for (int i = 0; i < cost::Count; ++i) {
+        if (i) json += ',';
+        json += "{\"name\":" + quote(cost::names[i]) + ",\"upper\":" + value(p.upper.data[i]) +
+                ",\"actual\":" + value(actual.data[i]) + "}";
+    }
+    return json + "]}";
+}
+
 inline void execute(const Config &cfg, Builds &builds, Report &report) {
     const bool trace = cfg.cmd == "trace";
     const string runId = trace ? quote(builds.work.dir.filename().string()) : "";
@@ -527,6 +556,10 @@ inline void execute(const Config &cfg, Builds &builds, Report &report) {
     const string metadata =
         ",\"compiler\":" + quote(builds.compilerVersion) + ",\"command\":" + list(candidate.command);
     report.extra += metadata;
+    if (cfg.has("--static")) {
+        report.extra += profileJson(candidate, cost::Totals(std::nullopt));
+        return;
+    }
     if (cfg.cmd == "build") {
         fs::copy_file(candidate.exe, cfg.get("-o"), fs::copy_options::overwrite_existing);
         return;
@@ -539,6 +572,13 @@ inline void execute(const Config &cfg, Builds &builds, Report &report) {
     report.peak = r.peakBytes;
     report.cases = 1;
     report.verdict = r.status;
+    if (cfg.cmd == "profile") {
+        cost::Totals actual(std::nullopt);
+        if (r.status == "OK")
+            actual = cost::read(builds.work.dir / "cost.log");
+        report.extra += profileJson(candidate, actual);
+        return;
+    }
     if (trace) {
         tracing::Log log(cfg.traceLimit());
         const bool closed = log.read(builds.work.dir / "trace.log");

@@ -353,7 +353,11 @@ class Parser {
                 dimensions(t, s);
                 t.need("]");
             }
-        } else if (t.eat("print")) {
+        } else if (t.at("print") || ((t.at("query") || t.at("answer")) &&
+                                     (t.here(1).text == "cf1167b" || t.here(1).text == "sphinx"))) {
+            t.next();
+            if (op != "print")
+                s.head.text += " " + t.next().text;
             s.kind = Kind::Print;
             do {
                 s.args.push_back(expr(t));

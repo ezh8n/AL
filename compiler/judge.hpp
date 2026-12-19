@@ -269,7 +269,7 @@ inline int cli(int argc, char **argv) {
     runner::installCancellation();
     Config cfg;
     Report report;
-    bool jsonMode = argc >= 2 && string(argv[1]) == "trace";
+    bool jsonMode = argc >= 2 && (string(argv[1]) == "trace" || string(argv[1]) == "profile");
     for (int i = 3; i < argc; ++i)
         jsonMode |= string(argv[i]) == "--json";
     try {

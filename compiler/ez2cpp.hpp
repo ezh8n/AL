@@ -3,6 +3,7 @@
 #include "runtime.hpp"
 #include "contracts.hpp"
 #include "trace.hpp"
+#include "cost.hpp"
 #include <map>
 
 namespace backend {
@@ -17,7 +18,10 @@ struct Backend {
 // A fresh emitter owns every compilation's dependency set and temporary IDs.
 class CppEmitter {
     Runtime runtime;
-    bool checked = true;
+    bool checked = true, profile = false;
+    static string hit(cost::Metric m, const string &n = "1") {
+        return "ez_cost::hit(" + to_string(m) + ", " + n + ")";
+    }
     std::map<int, string> functions;
     string signature(const ir::Function &f) {
         string text = type(f.result) + " " + functions.at(f.id) + "(";
@@ -60,6 +64,16 @@ class CppEmitter {
         return e.op != ir::Op::Var && e.op != ir::Op::Int && e.op != ir::Op::Bool;
     }
     string expr(const ir::Expr &e, bool groupComparison = true) {
+        auto code = expression(e, groupComparison);
+        if (!profile)
+            return code;
+        // Comma preserves lvalue places and stays inside the short-circuit operand.
+        if (cost::scan(e))
+            return "(" + hit(cost::Accesses, variable(e.args[0].id) + ".v.size()") + ", " + code + ")";
+        auto m = cost::operation(e);
+        return m == cost::Count ? code : "(" + hit(m) + ", (" + code + "))";
+    }
+    string expression(const ir::Expr &e, bool groupComparison) {
         using O = ir::Op;
         const auto &op = e.text;
         const auto line = to_string(e.span.line);
@@ -251,6 +265,8 @@ class CppEmitter {
             --depth;
             emit("}");
         }
+        if (profile)
+            emit(hit(cost::Iterations) + ";");
         block(body);
         loops.pop_back();
         --depth;
@@ -274,6 +290,8 @@ class CppEmitter {
                      l);
                 return rule + ".next(" + line + ")";
             };
+            if (profile && cost::statement(s) != cost::Count)
+                emit(hit(cost::statement(s)) + ";");
             switch (s.kind) {
             case K::Structure: {
                 auto container = runtime.use(s.op == "dsu"       ? "DSU"
@@ -287,8 +305,19 @@ class CppEmitter {
                                  expr({ir::Op::Int, Type::Int, s.span, to_string(s.identity)}) + ">";
                 }
                 auto lo = arg(0), hi = arg(1);
+                if (profile) {
+                    const auto a = fresh(), b = fresh();
+                    emit("const auto " + a + " = " + lo + ";");
+                    emit("const auto " + b + " = " + hi + ";");
+                    lo = a;
+                    hi = b;
+                }
                 string initial = s.args.size() > 2 ? ", " + arg(2) + ".v" : "";
                 emit(container + " " + v + "{" + lo + ", " + hi + ", " + line + initial + "};", l);
+                if (profile) {
+                    emit(hit(cost::Structures) + ";");
+                    emit(hit(cost::Points, hi + " - " + lo) + ";");
+                }
                 break;
             }
             case K::Effect:
@@ -325,18 +354,26 @@ class CppEmitter {
                 if (rank > 1)
                     values = "{" + values + "}";
                 emit(container + " " + v + "{" + values + ", " + init + ", " + line + "};", l);
+                if (profile) {
+                    emit(hit(cost::Arrays) + ";");
+                    emit(hit(cost::Cells, v + ".v.size()") + ";");
+                }
                 if (s.kind == K::ReadArray)
                     emit("for (auto& item : " + v + ".v) item = " + reader + ";", l);
                 break;
             }
             case K::Print: {
                 string code = "std::cout";
+                if (s.op == "query cf1167b")
+                    code += " << \"? \"";
+                if (s.op == "answer cf1167b")
+                    code += " << \"! \"";
                 for (std::size_t i = 0; i < s.args.size(); ++i) {
                     if (i)
                         code += " << ' '";
                     code += " << (" + arg(i) + ")";
                 }
-                emit(code + " << '\\n';", l);
+                emit(code + (s.op.empty() ? " << '\\n';" : " << '\\n' << std::flush;"), l);
                 break;
             }
             case K::Assert:
@@ -406,8 +443,9 @@ class CppEmitter {
     }
 
   public:
-    string generate(const ir::Program &p, bool debug, const string &foreign = {}) {
+    string generate(const ir::Program &p, bool debug, const string &foreign = {}, bool measure = false) {
         checked = debug;
+        profile = measure;
         // An imported header may define more wrappers than the ez client declares.
         if (foreign.find("IntView") != string::npos) {
             runtime.use("IntView");
@@ -449,10 +487,13 @@ class CppEmitter {
         if (p.trace)
             emit("ez_trace::start(argc, argv);");
         block(p.main);
+        if (profile)
+            emit("ez_cost::save();");
         if (p.trace)
             emit("ez_trace::finish();");
         out << "    return 0;\n}\n";
-        return runtime.prelude(debug) + contractPrelude(p) + (p.trace ? tracePrelude() : "") + foreign + out.str();
+        return runtime.prelude(debug) + contractPrelude(p) + (p.trace ? tracePrelude() : "") +
+               (profile ? cost::prelude() : "") + foreign + out.str();
     }
 };
 
