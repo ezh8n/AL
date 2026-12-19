@@ -1,4 +1,52 @@
-# ez 0.9.0 · M8 점화식과 Windows 배포 검증
+# ez 0.9.0 개발판 · 실전 트랙과 M8 검증
+
+## 실전 트랙 · 2026-12-19
+
+[실제 문제별 결과](BOJ_320.md) · [컴파일러 대조](../benchmarks/results/ps-exports.json) · [Windows 대조](../benchmarks/results/ps-exports-windows.json) · [반복 측정](PERFORMANCE_PS.md) · [검증하지 못한 범위](LANGUAGE_GAPS.md)
+
+### 샘플과 생성 검사
+
+중복 없는 320개 문제의 순수 ez 소스 334개를 독립 C++20으로 내보내 GCC 13.3.0과 Clang 18.1.3으로 각각 빌드했다. 최종 입력 수는 도구 모음별 2,507개이며 이 중 문제 예제 502개다. 같은 문제의 여러 구현은 같은 입력을 공유하므로 입력 개수와 프로세스 실행 횟수는 다르다. 고정 출력 문제인 2557과 25083은 유일한 빈 입력을 확인했다. [독립 생성기·정답기](../tests/boj/)와 [구간 전용 검사](../tests/test_intervals.py)를 사용했다.
+
+[초기 전수 GCC](../benchmarks/results/ps-all-gcc.json)와 [Clang](../benchmarks/results/ps-all-clang.json) 결과를 보존했다. 변경된 풀이와 다항식 모듈을 사용하는 4149, 10531, 11385, 17104에는 [최종 GCC](../benchmarks/results/ps-optimized-gcc.json) 및 [Clang](../benchmarks/results/ps-optimized-clang.json)의 4건을 우선한다. 최종 ezc로 334개를 전부 다시 내보내 양쪽에서 빌드했던 C++ 해시와 일치하는지 확인했다. Windows 표준 출력의 CRLF만 LF로 맞추었다. 알고리즘별 검증은 [직접 구현 목록](MANUAL_IMPLEMENTATION.md)에서 분리해 볼 수 있다. 320건 모두 `VERIFIED_LOCAL`이다. 제출이나 온라인 판정을 수행하지 않았다.
+
+| 검사 | 확인한 결과 |
+|---|---|
+| 기존 기준선 | `d54a151`에서 GCC 전체와 Windows 실제 엔진 포함 Rust 50건을 확인했다. |
+| 언어 회귀 | GCC 및 Clang의 `make test test-cross`를 단계별로 실행했다. [GitHub 양쪽 빌드](https://github.com/ezh8n/ez/actions/runs/50483883026)와 최종 변경분의 별도 검사를 구별한다. |
+| 배열·함수·구조체 | [대여·모듈 검사](../tests/test_practice.py)에서 IR과 네이티브의 Debug·Release 결과, 중복 대여 거부, 정적 함수 특수화, 벡터 축소 중 접근 오류를 확인했다. |
+| M2 지문 | 격자 예제 4개의 코드 차이는 복합 대입의 우변을 먼저 계산하는 임시 변수 하나였다. [원래 지문 검사](../benchmarks/m2_portability.py)는 그 문장 하나를 확인한 후 원래 형태로 비교한다. 배열을 40으로 변경하고 2를 반환하는 호출을 복합 대입 우변에 넣어 IR과 네이티브 모두 42를 확인했다. 36개 내보내기와 난수 및 경계 격자 각 10,000개가 일치했다. |
+| 표준 함수 | [구간 작용](../tests/test_lazy_action.py) 4종 × 300회, [그래프](../tests/test_graph_library.py) 51개·트리 10개, [문자열](../tests/test_string_geometry.py) 945쌍·선분 6,561쌍·점 집합 512개, [수학과 DP](../tests/test_dp_math.py) 80개, [순환 합성곱과 역변환](../tests/test_poly.py) 298개를 각각 두 프로필에서 검사했다. |
+| Windows Studio | Rust 51개가 통과했다. 별도 GUI 검사에서 첫 실행, ez/C++ F5, 미저장 변경, 취소, 반례, 제출, 추적 비교, 비용, 대화 재생, 재시작을 확인했다. 자동 완성은 Rust 단위 테스트로 확인했다. 입력→다음 화면 86개 표본의 p50 15.814ms, p95 19.642ms, 최대 21.178ms였다. |
+| 독립 배포 | [격리 시험](../benchmarks/results/ps-distribution.json)에서 시스템 경로만 두고 Full과 Portable을 실행했다. 첫 창 3,987ms, Portable 4,400ms였다. 이후 재설치와 템플릿 복구, 제거 후 프로젝트 보존을 확인했다. 내장 도구로 10999의 세 풀이를 실행해 모두 26과 22를 출력했다. Lite·CLI와 도구 누락 진단도 검사했다. |
+
+### 실패와 재검사
+
+1. 18870의 중복 제거 이후 정렬된 부분의 경계가 깨져 수정했다. [Silver C](../tests/boj/silver_c.py)에서 중복과 압축 순위를 계속 대조한다.
+2. 병렬 전수 실행에서 10문제에 시간 경고가 발생했다. [단일 작업 GCC](../benchmarks/results/ps-serial-gcc.json)와 [Clang](../benchmarks/results/ps-serial-clang.json)에서 8개는 같은 코드로 기준을 통과했다. 4149의 큰 제곱수와 17104의 최대 입력은 단독 실행에서도 경고가 재현됐다. 첫 수정의 [중간 GCC](../benchmarks/results/ps-tuned-gcc.json)에서 17104가 여전히 한도를 넘었다. 두 번째 수정에서 변환 순열과 반복 곱셈을 줄였다. 최종 단독 실행의 17104는 GCC 149.0ms, Clang 118.6ms였다. 검사한 입력에서 시간·메모리 경고가 모두 해소됐다. 모든 적법한 입력이나 다른 하드웨어의 시간 보증은 아니다.
+3. Windows의 C++ 출력과 IR 텍스트 비교는 처음에 줄바꿈 차이로 실패했다. CRLF만 정규화한 후 해시 334개와 Windows 실행 검사가 통과했다. 공백이 의미 있는 유형의 비교는 공백을 유지한다.
+4. 12865 최대 입력의 수기 기준 대비 시간은 2.579~2.874배로 목표 1.2배에 미달했다. 시간과 메모리 목표 동시 달성은 4/8이다. 대회 시간 한도 검증과 수기 C++ 대비 성능은 별도 지표다.
+
+### 재현
+
+```sh
+make test test-cross
+python3 -B tools/select_boj.py
+python3 -B tools/algorithm_coverage.py --check
+python3 -B tools/boj_progress.py --check
+python3 -B tools/boj_exports.py --ezc build/ezc
+python3 -B tools/boj_test.py --problem 10999 --ezc build/ezc --cxx g++
+python3 -B tools/boj_test.py --all --measure --jobs 2 --cxx clang++ --out build/local.json
+python3 -B tools/benchmark.py --all --ezc build/ezc --cxx g++
+```
+
+`--measure`는 Linux에서 `wait4`를 사용한다. 전수 실행은 여러 분이 걸리며 외부 C++20 컴파일러가 필요하다. Windows에서는 `--measure`를 빼고 설치한 `ezc.exe`와 컴파일러 경로를 지정한다. 개인 보관 문제 예제는 Git에 넣지 않는다. 예제 사전 형식은 문제 번호 문자열에 입력과 기대 출력의 문자열 쌍 목록을 대응시킨 JSON이다. `--samples 경로`를 지정해야 전용 검사 외 문제의 공식 예제까지 재현한다. 생략해도 직접 작성한 생성 사례는 실행되며 새 보고서는 예제 통과를 가정하지 않는다.
+
+일반 생성기의 시드는 32010999에 문제 번호를 더한다. 구간 검사는 1099901을 쓴다. 실패 시 `build/boj-failures`의 입력·기대값·실제값·버전·시드·원인을 확인한다. 유효한 더 작은 생성 사례를 재실행할 수 있으면 축소 결과도 남긴다. 실패 유형에 따라 축소되지 않을 수 있다. 저장소 없는 사본에서는 커밋을 자동으로 알 수 없으므로 `--revision`을 사용한다. 저장된 전수 보고서는 복사본에서 실행해 이 필드가 비어 있다. 커밋별 변경점은 [인계 문서](HANDOFF.md), 소스 일치는 개별 해시로 확인한다.
+
+Windows 검사는 사용자 계정의 격리 폴더와 내장 LLVM-MinGW를 이용했다. 깨끗한 가상 머신, 실제 네트워크 차단, 모든 PC에서의 설치·대회 사용 가능성은 확인하지 않았다.
+
+## M8 기준선의 기록
 
 2026-12-19 · [M7 기준선](TEST_REPORT_0.8.0.md) `f7005db` · [설계](adr/0012-m8-dp.md) · [명세와 예제](DP.md) · [실측과 원자료](BENCHMARKS.md)
 
