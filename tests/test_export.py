@@ -42,7 +42,8 @@ def main():
 
         # Each of these roots needs a different subset of transitive helpers.
         tests = [
-            ("print abs(-3)\n", b"inline I sub", b"inline I add"),
+            ("print abs(3)\n", b"inline I sub", b"inline I add"),
+            ("repeat 1:\n    print 1\n", b"using I", b"<vector>"),
             ("a: int[3] = 0\nprint sum(a)\n", b"inline I add", b"I& at("),
             ("for i in 0..=2:\n    print i\n", b"inline I fit", b"<vector>"),
             ("print max(2, 4)\n", b"<algorithm>", b"<numeric>"),
@@ -53,6 +54,9 @@ def main():
         for source, required, absent in tests:
             data = emit(source)
             assert required in data and absent not in data, (source, data)
+            # A combined program can mask a transitive dependency that is
+            # missing when this is the only operation in the translation unit.
+            run([args.cxx, "-std=c++20", "-fsyntax-only", cpp])
 
         program = """read a: int[-1..=1]
 assert a[0] == a[0]
