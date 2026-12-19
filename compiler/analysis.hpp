@@ -151,7 +151,8 @@ struct DescendingRange {
         return true;
     }
     bool value(const ir::Expr &e) {
-        if (e.op == ir::Op::Binary)
+        if (e.op == ir::Op::Binary ||
+            (e.op == ir::Op::Builtin && e.text == "wrapping_add" && e.args.size() == 2))
             return value(e.args[0]) && value(e.args[1]);
         return scalar(e) || e.op == ir::Op::Int || access(e);
     }

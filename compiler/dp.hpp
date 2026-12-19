@@ -5,6 +5,8 @@
 namespace dp {
 using namespace hir;
 using K = Kind;
+using Bounds = std::map<int, std::int64_t>;
+using Fields = std::map<int, const problem::Field *>;
 
 // Expand after name resolution, before profile-specific erasure. All temporary
 // symbols are fresh in the original HIR ID space, including in nested blocks.
@@ -79,6 +81,19 @@ struct Expansion {
     static bool literal(const Expr &x, int n) {
         return x.op == Op::Int && x.text == std::to_string(n);
     }
+    static bool binary(const Expr &x, const string &name) {
+        return x.op == Op::Binary && x.text == name;
+    }
+    static bool successor(const Expr &x) {
+        return binary(x, "+") && literal(x.args[1], 1) && x.args[0].op == Op::Var;
+    }
+    static std::int64_t extent(const Expr &e, const Bounds &maxima) {
+        if (e.op == Op::Int) return std::stoll(e.text);
+        if (e.op == Op::Var && maxima.contains(e.id)) return maxima.at(e.id);
+        if (successor(e) && maxima.contains(e.args[0].id) && maxima.at(e.args[0].id) < INT64_MAX)
+            return maxima.at(e.args[0].id) + 1;
+        return -1;
+    }
     string tailsProof() const {
         if (d.choice >= 0) return "predecessor witnesses require ordered reduction";
         if (source.op != "max" || a[0].op != Op::Builtin || a[0].text != "lo" ||
@@ -118,6 +133,7 @@ struct Expansion {
                (h.op == Op::Int && x.op == Op::Int && x.text == h.text);
     }
     bool finalRow(const Expr &x) const {
+        if (successor(a[0]) && variable(x, a[0].args[0].id)) return true;
         if (x.op == Op::Int && a[0].op == Op::Int)
             return std::stoll(x.text) == std::stoll(a[0].text) - 1;
         return x.op == Op::Binary && x.text == "-" && sameHeight(x.args[0], a[0]) &&
@@ -125,38 +141,215 @@ struct Expansion {
     }
     // Use symbol identity even when a later nested block shadows the names.
     // Inspect every path, including assertions, unused branches and trace-only reads.
-    bool uses(Expr &e, bool rewrite, bool step = false) const {
+    bool uses(Expr &e, bool rewrite, bool step = false, bool compact = false) const {
         if (e.op == Op::Index && variable(e.args[0], target)) {
-            if ((!step && !finalRow(e.args[1])) || !uses(e.args[2], rewrite, step)) return false;
-            if (rewrite) e.args[1] = op("%", e.args[1], num(2));
+            if (!step && !finalRow(e.args[1])) return false;
+            if (source.op == "series") {
+                if (rewrite) e = var(target);
+                return true;
+            }
+            // Grid and Arr diagnostics differ in Debug. Only convert a
+            // final column access when its bound is proven at this use.
+            if (compact && !literal(e.args[2], 0) && !sameHeight(e.args[2], a[1].args[0]))
+                return false;
+            if (!uses(e.args[2], rewrite, step, compact)) return false;
+            if (rewrite) {
+                if (compact) e.args.erase(e.args.begin() + 1);
+                else e.args[1] = op("%", e.args[1], num(2));
+            }
             return true;
         }
         if (variable(e, target)) return false;
         for (auto &arg : e.args)
-            if (!uses(arg, rewrite, step)) return false;
+            if (!uses(arg, rewrite, step, compact)) return false;
         return true;
     }
-    bool suffix(Block &b, size_t pos, bool rewrite) const {
+    bool suffix(Block &b, size_t pos, bool rewrite, bool compact = false) const {
         for (; pos < b.size(); ++pos) {
             auto &s = b[pos];
             for (auto &e : s.args)
-                if (!uses(e, rewrite)) return false;
-            if (!suffix(s.body, 0, rewrite) || !suffix(s.other, 0, rewrite)) return false;
+                if (!uses(e, rewrite, false, compact)) return false;
+            if (!suffix(s.body, 0, rewrite, compact) || !suffix(s.other, 0, rewrite, compact)) return false;
         }
         return true;
     }
-    string rollingProof(Block &block, size_t next, const std::map<int, std::int64_t> &maxima) const {
-        auto extent = [&](const Expr &e) -> std::int64_t {
-            if (e.op == Op::Int) return std::stoll(e.text);
-            if (e.op == Op::Var && maxima.contains(e.id)) return maxima.at(e.id);
-            return -1;
-        };
-        auto h = extent(a[0]), w = extent(a[1]);
+    string rollingProof(Block &block, size_t next, const Bounds &maxima) const {
+        auto h = extent(a[0], maxima), w = extent(a[1], maxima);
         if (h < 0 || w < 0 || static_cast<__int128>(h) * w > INT64_MAX / 8)
             return "unproven nonnegative extents or full-table size";
         if (!suffix(block, next, false))
             return "a later use may read history or the full table";
         return {};
+    }
+    bool lag(const Expr &e, int distance) const {
+        return binary(e, "-") && variable(e.args[0], d.row) && literal(e.args[1], distance);
+    }
+
+    // The only loads allowed in a reordered row are from checked, unmodified
+    // ProblemSpec arrays. Both one field per attribute and fixed columns work.
+    std::int64_t attribute(const Expr &e, int rowCount, const Fields &inputs,
+                           const problem::ProblemSpec &spec) const {
+        if (e.op != Op::Index || !inputs.contains(e.args[0].id) || !lag(e.args[1], 1)) return -1;
+        const auto &f = *inputs.at(e.args[0].id);
+        if (!f.values || f.axes.empty() || f.axes.size() > 2) return -1;
+        const auto &axis = f.axes[0];
+        if (axis.closed || axis.lo.op != "int" || axis.lo.value != 0 || axis.hi.op != "field" ||
+            spec.fields.at(axis.hi.field).symbol != rowCount) return -1;
+        if (f.axes.size() == 2) {
+            const auto &col = f.axes[1];
+            if (col.lo.op != "int" || col.hi.op != "int" || e.args[2].op != Op::Int) return -1;
+            auto j = std::stoll(e.args[2].text);
+            if (j < col.lo.value || j > col.hi.value || (j == col.hi.value && !col.closed)) return -1;
+        }
+        const auto &r = *f.values;
+        if (r.lo.op != "int" || r.hi.op != "int" || r.lo.value < 0) return -1;
+        return r.hi.value - !r.closed;
+    }
+    struct Item { Expr weight, value; };
+    string descendingProof(const Bounds &maxima, const Fields &inputs,
+                           const problem::ProblemSpec *spec, Item &item) const {
+        // 0 then when(j >= W, max(D[i-1,j], D[i-1,j-W] + V), D[i-1,j])
+        const auto &step = a[3];
+        if (!successor(a[0]) || !successor(a[1]) || !literal(a[2], 0) ||
+            step.op != Op::Builtin || step.text != "when" || step.args.size() != 3)
+            return "requires zero base, successor extents and a guarded choice";
+        auto previous = [&](const Expr &x) {
+            return x.op == Op::Index && variable(x.args[0], target) && lag(x.args[1], 1);
+        };
+        auto skip = [&](const Expr &x) { return previous(x) && variable(x.args[2], d.column); };
+        const auto &cond = step.args[0], &best = step.args[1];
+        if (!binary(cond, ">=") || !variable(cond.args[0], d.column) ||
+            best.op != Op::Builtin || best.text != "max" || best.args.size() != 2 ||
+            !skip(best.args[0]) || !skip(step.args[2]) || !binary(best.args[1], "+"))
+            return "requires a maximum over skip and take with a capacity test";
+        const auto &take = best.args[1].args[0];
+        if (!previous(take) || !binary(take.args[2], "-") ||
+            !variable(take.args[2].args[0], d.column) ||
+            !hir::Analyzer::same(cond.args[1], take.args[2].args[1]))
+            return "capacity test and previous-row offset must match exactly";
+        const int n = a[0].args[0].id;
+        const auto &w = cond.args[1], &v = best.args[1].args[1];
+        if (!spec) return "requires checked input bounds";
+        auto upper = attribute(v, n, inputs, *spec);
+        if (upper < 0 || attribute(w, n, inputs, *spec) < 0)
+            return "requires immutable, in-bounds nonnegative item attributes";
+        if (static_cast<__int128>(maxima.at(n)) * upper > INT64_MAX)
+            return "item value sum might overflow i64";
+        item = {w, v};
+        return {};
+    }
+    Block descending(const Item &item) {
+        const int w = ++last, v = ++last, j = d.column;
+        const auto room = var(j), lower = var(w);
+        // Each row takes at most one extra value, so i*upper bounds the
+        // candidate before max. descendingProof established n*upper fits.
+        Expr candidate{Op::Builtin, Type::Int, at, "wrapping_add", -1, false,
+                       {cell(target, {op("-", room, lower)}), var(v)}};
+        auto best = set(cell(target, {room}), candidate);
+        best.op = "maximize";
+        auto dec = set(room, num(1));
+        dec.op = "-=";
+        Stmt walk{K::While, at};
+        walk.args = {op(">=", room, lower)};
+        walk.body = {std::move(best), std::move(dec)};
+        return {array(target, {num(0), a[1]}),
+                loop(d.row, num(1), a[0], {let(w, item.weight), let(v, item.value),
+                                           let(j, a[1].args[0]), std::move(walk)})};
+    }
+
+    // A series with only the final cell live needs two previous scalars.
+    // Keep seed evaluation lazy, and evaluate transition expressions in order.
+    Block series(bool rolling) {
+        const auto h = ++last;
+        const auto i = var(d.row);
+        auto dest = rolling ? var(target) : cell(target, {i});
+        Block result{let(h, a[0])}, body;
+        Expr step = a[3];
+        if (rolling) {
+            const auto old = ++last, recent = ++last;
+            auto replace = [&](auto &self, Expr &e) -> void {
+                if (e.op == Op::Index && variable(e.args[0], target)) {
+                    e = var(lag(e.args[1], 1) ? recent : old);
+                    return;
+                }
+                for (auto &arg : e.args) self(self, arg);
+            };
+            replace(replace, step);
+            result.push_back(let(old, num(0)));
+            result.push_back(let(recent, num(0)));
+            result.push_back(let(target, num(0)));
+            body = {set(var(old), var(recent)), set(var(recent), dest)};
+        } else result.push_back(array(target, {num(0), var(h)}));
+        auto next = branch(op("==", i, num(1)), {set(dest, a[2])}, {set(dest, step)});
+        body.insert(body.begin(), branch(op("==", i, num(0)), {set(dest, a[1])}, {std::move(next)}));
+        result.push_back(loop(d.row, num(0), var(h), std::move(body)));
+        return result;
+    }
+    struct Matrix { Expr left, right, modulus; };
+    string matrixProof(Matrix &m) const {
+        const auto &step = a[3];
+        if (!binary(step, "%") || !binary(step.args[0], "+") || step.args[1].op != Op::Int)
+            return "requires a modular sum of two constant-coefficient terms";
+        const auto mod = std::stoll(step.args[1].text);
+        auto residue = [&](const Expr &x) {
+            return x.op == Op::Int && std::stoll(x.text) >= 0 && std::stoll(x.text) < mod;
+        };
+        if (mod < 2 || mod > INT32_MAX || !residue(a[1]) || !residue(a[2]))
+            return "requires canonical constant seeds and modulus 2..2147483647";
+        auto term = [&](const Expr &x, int k, Expr &factor) {
+            const auto &state = binary(x, "*") ? x.args[1] : x;
+            factor = binary(x, "*") ? x.args[0] : num(1);
+            return residue(factor) && state.op == Op::Index && variable(state.args[0], target) &&
+                   lag(state.args[1], k);
+        };
+        if (!term(step.args[0].args[0], 1, m.left) || !term(step.args[0].args[1], 2, m.right))
+            return "requires lag one then lag two with canonical constant coefficients";
+        m.modulus = step.args[1];
+        return {};
+    }
+    Block power(const Matrix &m) {
+        // [f(n+1), f(n)]^T = A^n [f(1), f(0)]^T. All dot products fit i64.
+        const int exp = ++last, x = ++last, y = ++last, z = ++last, w = ++last, top = ++last;
+        const int newTop = ++last, xx = ++last, yy = ++last, zz = ++last;
+        auto dot = [&](int a, int b, int c, int d) {
+            return op("%", op("+", op("*", var(a), var(c)), op("*", var(b), var(d))), m.modulus);
+        };
+        auto apply = branch(op("==", op("%", var(exp), num(2)), num(1)),
+                            {let(newTop, dot(x,y,top,target)), set(var(target), dot(z,w,top,target)),
+                             set(var(top), var(newTop))});
+        Stmt square{K::While, at};
+        square.args = {op(">", var(exp), num(0))};
+        square.body = {std::move(apply), let(xx, dot(x,y,x,z)), let(yy, dot(x,y,y,w)),
+                       let(zz, dot(z,w,x,z)), set(var(w), dot(z,w,y,w)),
+                       set(var(x), var(xx)), set(var(y), var(yy)), set(var(z), var(zz)),
+                       set(var(exp), op("/", var(exp), num(2)))};
+        return {let(exp, op("-", a[0], num(1))), let(x, m.left), let(y, m.right),
+                let(z, num(1)), let(w, num(0)), let(top, a[2]), let(target, a[1]), std::move(square)};
+    }
+
+    // With the same proof as descending, a two-row schedule can hoist
+    // both attributes. Keep ascending column order, splitting the range
+    // where the take branch first becomes legal. No history is exposed.
+    Block orderedItems(const Item &item) {
+        int width = ++last, weight = ++last, value = ++last, curr = ++last, prev = ++last;
+        int k = ++last;
+        auto access = [&](int row, Expr col) {
+            auto e = cell(target, {var(row), col});
+            e.text = "bounded_row";
+            return e;
+        };
+        auto w = var(weight), j = var(d.column);
+        Expr limit{Op::Builtin, Type::Int, at, "min", -1, false, {w, var(width)}};
+        auto copy = loop(k, num(0), limit, {set(access(curr, var(k)), access(prev, var(k)))});
+        Expr take{Op::Builtin, Type::Int, at, "wrapping_add", -1, false,
+                  {access(prev, op("-", j, w)), var(value)}};
+        Expr best{Op::Builtin, Type::Int, at, "max", -1, false, {access(prev, j), take}};
+        auto update = loop(d.column, w, var(width), {set(access(curr, j), best)});
+        Expr count{Op::Builtin, Type::Int, at, "min", -1, false, {a[0], num(2)}};
+        return {let(width, a[1]), array(target, {num(0), count, num(0), var(width)}),
+                loop(d.row, num(1), a[0], {let(weight, item.weight), let(value, item.value),
+                     let(curr, op("%", var(d.row), num(2))), let(prev, op("-", num(1), var(curr))),
+                     std::move(copy), std::move(update)})};
     }
     Block rows(bool rolling) {
 
@@ -177,18 +370,35 @@ struct Expansion {
 struct Planner {
     int last;
     std::vector<ir::Decision> &decisions;
-    std::map<int, std::int64_t> maxima;
+    Bounds maxima;
+    Fields inputs;
+    const problem::ProblemSpec *spec;
+    bool forceReference;
+    // A direct scalar read cannot leak an array. Any whole-array use or
+    // write, even in a nested block, discards its element range proof.
+    void discardEscape(const Expr &e) {
+        if (e.op == Op::Var) inputs.erase(e.id);
+        size_t start = e.op == Op::Index && e.args[0].op == Op::Var ? 1 : 0;
+        for (size_t k = start; k < e.args.size(); ++k) discardEscape(e.args[k]);
+    }
     void discardWrites(const Block &body) {
         for (const auto &s : body) {
-            if ((s.kind == K::Store || s.kind == K::Scope) && s.args[0].op == Op::Var) maxima.erase(s.args[0].id);
+            if (s.kind == K::Store || s.kind == K::Scope) {
+                const auto &lhs = s.args[0];
+                if (lhs.op == Op::Var) maxima.erase(lhs.id);
+                if (lhs.op == Op::Index) inputs.erase(lhs.args[0].id);
+            }
+            for (const auto &e : s.args) discardEscape(e);
             discardWrites(s.body);
             discardWrites(s.other);
         }
     }
-    Planner(const hir::Program &program, std::vector<ir::Decision> &out)
-        : last(program.lastSymbol), decisions(out) {
+    Planner(const hir::Program &program, std::vector<ir::Decision> &out, bool force = false)
+        : last(program.lastSymbol), decisions(out), spec(program.spec ? &*program.spec : nullptr),
+          forceReference(force) {
         if (program.spec) {
             for (const auto &f : program.spec->fields) {
+                if (!f.axes.empty()) inputs.emplace(f.symbol, &f);
                 if (!f.axes.empty() || !f.values) continue;
                 const auto &r = *f.values;
                 if (r.lo.op == "int" && r.hi.op == "int" && r.lo.value >= 0 &&
@@ -210,25 +420,67 @@ struct Planner {
             }
             Expansion x(last, s);
             const auto &requested = x.d.strategy;
-            const bool rows = s.op == "rows";
+            const bool rows = s.op == "rows", series = s.op == "series";
+            Expansion::Item item{};
+            Expansion::Matrix matrix{};
             string selected = "reference", reason = "ordered reference expansion";
-            if ((requested == "tails" || requested == "auto") && !rows) {
+            if (forceReference) reason = "forced reference expansion";
+            else if (series && (requested == "rolling" || requested == "auto" || requested == "matrix_power")) {
+                auto h = x.extent(x.a[0], maxima);
+                if (h < 1 || h > INT64_MAX / 8 || !(x.successor(x.a[0]) || x.a[0].op == Op::Int))
+                    reason = "requires a proven nonempty, bounded series";
+                else if (!x.suffix(block, pos + 1, false))
+                    reason = "a later use may read history or the full series";
+                else {
+                    if (requested != "rolling") reason = x.matrixProof(matrix);
+                    if (reason.empty()) {
+                        selected = "matrix_power";
+                        reason = "constant modular order-two recurrence, final state only, all products and sums fit i64";
+                    } else if (requested != "matrix_power") {
+                        selected = "rolling";
+                        reason = (requested == "auto" ? "matrix_power: " + reason + "; " : "") +
+                                 string("two prior cells suffice, ordered evaluation, final state only");
+                    }
+                    if (selected != "reference" && !x.suffix(block, pos + 1, true))
+                        throw std::logic_error("invalid series lifetime proof");
+                }
+            } else if ((requested == "tails" || requested == "auto") && !rows && !series) {
                 reason = x.tailsProof();
                 if (reason.empty()) {
                     selected = "tails";
                     reason = "strict LIS over the same domain, no witness, lengths bounded by input size";
                 }
-            } else if ((requested == "rolling" || requested == "auto") && rows) {
+            } else if ((requested == "rolling" || requested == "auto" || requested == "descending") && rows) {
                 reason = x.rollingProof(block, pos + 1, maxima);
                 if (reason.empty()) {
-                    selected = "rolling";
-                    reason = "bounded shape, previous row only, final row only after the recurrence";
-                    if (!x.suffix(block, pos + 1, true)) throw std::logic_error("invalid DP lifetime proof");
+                    if (requested != "rolling") reason = x.descendingProof(maxima, inputs, spec, item);
+                    if (requested != "rolling" && reason.empty() && !x.suffix(block, pos + 1, false, true))
+                        reason = "unproven final-column access";
+                    if (requested != "rolling" && reason.empty()) {
+                        selected = "descending";
+                        reason = "immutable bounded items, nonnegative offsets, safe i64 sums, previous row only, final row live";
+                    } else if (requested != "descending") {
+                        selected = "rolling";
+                        reason = (requested == "auto" ? "descending: " + reason + "; " : "") +
+                                 string("bounded shape, previous row only, final row only after the recurrence");
+                    }
+                    if (selected != "reference" && !x.suffix(block, pos + 1, true, selected == "descending"))
+                        throw std::logic_error("invalid DP lifetime proof");
                 }
             } else if (requested != "reference")
                 reason = "strategy does not match recurrence";
+            const bool boundedRows = rows && selected == "rolling" &&
+                                     x.descendingProof(maxima, inputs, spec, item).empty();
+            if (boundedRows) reason += ", bounded item columns in ascending order";
             decisions.push_back({x.d.name, requested, selected, reason, s.span});
-            Block steps = selected == "tails" ? x.tails() : rows ? x.rows(selected == "rolling") : x.reduction();
+            Block steps;
+            if (selected == "tails") steps = x.tails();
+            else if (selected == "descending") steps = x.descending(item);
+            else if (selected == "matrix_power") steps = x.power(matrix);
+            else if (series) steps = x.series(selected == "rolling");
+            else if (boundedRows) steps = x.orderedItems(item);
+            else if (rows) steps = x.rows(selected == "rolling");
+            else steps = x.reduction();
             result.insert(result.end(), std::make_move_iterator(steps.begin()), std::make_move_iterator(steps.end()));
         }
         block = std::move(result);

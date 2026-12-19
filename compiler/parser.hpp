@@ -502,7 +502,17 @@ class Parser {
             s.shape = Shape::Indices;
         } else
             domain(t, s, true);
-        if (s.shape == Shape::Size) {
+        if (s.shape == Shape::Size && t.at("]")) {
+            // Two ordered seeds, then an expression over the previous two states.
+            t.need("]");
+            t.need("=");
+            s.type = "series";
+            s.args.push_back(expr(t));
+            t.need(",");
+            s.args.push_back(expr(t));
+            t.need("then");
+            s.args.push_back(expr(t));
+        } else if (s.shape == Shape::Size) {
             t.need(",");
             s.names.push_back(name(t));
             t.need(":");
@@ -539,7 +549,8 @@ class Parser {
             auto method = t.next();
             s.strategy = method.text;
             if (s.strategy != "reference" && s.strategy != "tails" &&
-                s.strategy != "rolling" && s.strategy != "auto")
+                s.strategy != "rolling" && s.strategy != "auto" &&
+                s.strategy != "descending" && s.strategy != "matrix_power")
                 fail(method.span, "unknown DP strategy '" + s.strategy + "'");
         }
     }

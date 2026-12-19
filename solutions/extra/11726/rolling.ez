@@ -1,0 +1,4 @@
+problem:
+    n: int in 1..=1000
+dp tiles[i: n+1] = 1, 1 then (tiles[i-1]+tiles[i-2])%10007 using rolling
+print tiles[n]

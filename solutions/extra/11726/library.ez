@@ -1,0 +1,4 @@
+from ez.comb import fibonacci
+
+read n: int
+print fibonacci(n+1,10007)

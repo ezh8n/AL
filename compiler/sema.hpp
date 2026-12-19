@@ -762,6 +762,7 @@ class Analyzer {
             checkMerge(s.other, pending);
         }
     }
+  public:
     static bool same(const Expr &x, const Expr &y) {
         if (x.op != y.op || x.text != y.text || x.id != y.id || x.args.size() != y.args.size())
             return false;
@@ -769,19 +770,20 @@ class Analyzer {
             if (!same(x.args[i], y.args[i])) return false;
         return true;
     }
+  private:
     // A self read must be a direct load from a strictly earlier coordinate.
     // Reject whole-array reads (including views), which would hide dependencies.
-    static void dependencies(const Expr &e, int id, const Expr *prior) {
+    static void dependencies(const Expr &e, int id, const Expr *prior, const Expr *second = nullptr) {
         if (e.op == Op::Index && e.args[0].id == id) {
-            if (!prior || !same(e.args[1], *prior))
+            if (!prior || (!same(e.args[1], *prior) && (!second || !same(e.args[1], *second))))
                 fail(e.span, "cyclic or unproven DP dependency");
             for (size_t k = 2; k < e.args.size(); ++k)
-                dependencies(e.args[k], id, prior);
+                dependencies(e.args[k], id, prior, second);
             return;
         }
         if (e.op == Op::Var && e.id == id)
             fail(e.span, "DP state must be read at an earlier coordinate");
-        for (const auto &a : e.args) dependencies(a, id, prior);
+        for (const auto &a : e.args) dependencies(a, id, prior, second);
     }
     Stmt recurrence(const ast::Stmt &x) {
         const auto at = x.head.span;
@@ -796,6 +798,29 @@ class Analyzer {
         s.axes.assign(rows ? 2 : 1, -1);
         size_t k = 0;
         auto next = [&]() { return expr(x.args.at(k++)); };
+        if (x.type == "series") {
+            auto length = next();
+            expect(length, Type::Int);
+            s.id = declare(names[0], Type::Array, false);
+            arrays.emplace(s.id, s.axes);
+            scopes.emplace_back();
+            int i = declare(names[1], Type::Int, false);
+            Expr row{Op::Var, Type::Int, at, names[1].text, i};
+            Expr previous{Op::Binary, Type::Int, at, "-", -1, false,
+                          {row, {Op::Int, Type::Int, at, "1"}}};
+            Expr second = previous;
+            second.args[1].text = "2";
+            auto first = next(), other = next(), step = next();
+            for (const auto *term : {&first, &other, &step})
+                expect(*term, Type::Int);
+            dependencies(first, s.id, nullptr);
+            dependencies(other, s.id, nullptr);
+            dependencies(step, s.id, &previous, &second);
+            scopes.pop_back();
+            s.args = {length, first, other, step};
+            s.dp = Recurrence{names[0].text, x.strategy, i, -1, -1};
+            return s;
+        }
         if (x.shape == ast::Shape::Indices) {
             auto a = next();
             expect(a, Type::Array);

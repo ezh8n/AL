@@ -1,0 +1,4 @@
+problem:
+    n: int in 0..=1000000000
+dp f[i: n+1] = 2, 3 then (2*f[i-1]+3*f[i-2])%1000000007 using matrix_power
+print f[n]

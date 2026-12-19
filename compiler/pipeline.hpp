@@ -201,7 +201,7 @@ inline ir::Program compile_ir(std::istream &input, bool debug, bool optimize, bo
     };
     assumptions(assumptions,typed.main);
     for (const auto &f : typed.functions) assumptions(assumptions,f.body);
-    dp::Planner planner{typed, program.decisions};
+    dp::Planner planner{typed, program.decisions, reference};
     for (auto &f : typed.functions)
         planner.run(f.body);
     planner.run(typed.main);
