@@ -174,7 +174,7 @@ inline ir::Program compile_ir(std::istream &input, bool debug, bool optimize, bo
     auto typed = hir::Analyzer().analyze(ast);
     ir::Program program;
     program.trace = trace;
-    dp::Planner planner{typed.lastSymbol, program.decisions};
+    dp::Planner planner{typed, program.decisions};
     for (auto &f : typed.functions)
         planner.run(f.body);
     planner.run(typed.main);

@@ -101,6 +101,13 @@ struct Facts {
         if (x.args.empty()) return {};
         auto id = x.args[0].id;
         if (x.op == O::Builtin) {
+            if ((x.text == "min" || x.text == "max") && x.args.size() == 2) {
+                auto a = value(x.args[0]), b = value(x.args[1]);
+                if (!a || !b) return {};
+                if (x.text == "min")
+                    return interval(std::min(a->lo, b->lo), std::min(a->hi, b->hi));
+                return interval(std::max(a->lo, b->lo), std::max(a->hi, b->hi));
+            }
             if (x.text == "lo" && lo.contains(id)) return lo.at(id);
             if (x.text == "end" && end.contains(id)) return end.at(id);
             if (x.text == "len" && cells.contains(id) && cells.at(id))
