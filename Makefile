@@ -10,6 +10,7 @@ test: build/ezc
 	python3 -B tools/algorithm_coverage.py --check >build/algorithm-check.json
 	python3 -B tools/boj_progress.py --check >build/boj-check.json
 	python3 -B tools/boj_exports.py --ezc build/ezc
+	python3 -B benchmarks/m2_portability.py --ezc build/ezc
 	python3 tests/test_practice.py --ezc build/ezc --cxx "$(CXX)"
 	python3 tests/test_lazy_action.py --ezc build/ezc --cxx "$(CXX)"
 	python3 tests/test_poly.py --ezc build/ezc --cxx "$(CXX)"

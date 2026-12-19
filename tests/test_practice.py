@@ -133,6 +133,16 @@ print len(a)
         assert subprocess.check_output([ref,vector,mode]).decode().split()==expect
     for err in ("pop_back(v)", "reserve(v,-1)", "push_back(v,1)\nfor i in indices(v):\n    clear(v)\n    print v[i]"):
         job.invoke("RE","run",job.file("bad-vector.ez","v = vector()\n"+err),"--release","--opt")
+    effect = job.file("ordered.ez", """fn set_first(a: mut int[]) -> int:
+    a[0] = 40
+    return 2
+a: int[1] = 1
+a[0] += set_first(a)
+print a[0]
+""")
+    for mode in ("--release","--debug"):
+        assert job.invoke("OK","run",effect,mode,"--opt")["stdout"].strip()=="42"
+        assert subprocess.check_output([ref,effect,mode]).split()==[b"42"]
     print("PASS pure modules, recursive loans, IR, bits, wrapping, negative cases")
 
 
