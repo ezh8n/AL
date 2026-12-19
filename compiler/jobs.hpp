@@ -476,7 +476,7 @@ struct Builds {
                     if (cfg.has("--static"))
                         return p;
                 }
-                code = unit.cpp(cfg.cmd == "profile");
+                code = unit.cpp(cfg.cmd == "profile", cfg.cmd == "run" || cfg.cmd == "trace");
                 if (unit.mixed()) {
                     p.submission = code;
                     p.schemaSource = std::move(unit.source.ez);

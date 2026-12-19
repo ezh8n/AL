@@ -2,6 +2,7 @@
 
 #include "ps_runtime.hpp"
 #include <set>
+#include <vector>
 #include <sstream>
 #include <string>
 
@@ -14,6 +15,11 @@ class Runtime {
     std::set<std::string> used;
 
   public:
+    std::vector<std::pair<int,int>> sites;
+    std::string location(int line,int column) {
+        sites.emplace_back(line,column);
+        return "-"+std::to_string(sites.size());
+    }
     std::string use(const std::string &name) {
         used.insert(name);
         return "ez::" + name;
@@ -71,12 +77,21 @@ class Runtime {
             out << "struct IntView {std::span<const I> values; I lo;};\n";
         if (has("MutIntView"))
             out << "struct MutIntView {std::span<I> values; I lo;};\n";
-        if (die)
-            out << R"ez([[noreturn]] inline void die(int l,const char* msg){
-    std::cerr<<"ez runtime error at line "<<l<<": "<<msg<<'\n';
+        if (die) {
+            out << "[[noreturn]] inline void die(int l,const char* msg){\n";
+            if (!sites.empty()) {
+                out << "    switch(l){\n";
+                int id=0;
+                for (auto [line,col]:sites)
+                    out << "    case " << --id << ": std::cerr<<\"ez:" << line << ":" << col
+                        << ": \"; l=" << line << "; break;\n";
+                out << "    }\n";
+            }
+            out << R"ez(    std::cerr<<"ez runtime error at line "<<l<<": "<<msg<<'\n';
     std::exit(2);
 }
 )ez";
+        }
         for (auto [name, op] : {std::pair{"wrapping_add", "+"}, {"wrapping_sub", "-"}, {"wrapping_mul", "*"},
                                {"bit_and", "&"}, {"bit_or", "|"}, {"bit_xor", "^"}, {"shl", "<<"}, {"shr", ">>"}}) {
             if (!has(name))

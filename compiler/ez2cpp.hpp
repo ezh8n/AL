@@ -21,6 +21,7 @@ struct Backend {
 class CppEmitter {
     Runtime runtime;
     numeric_type::Support widths;
+    bool locations=false;
     std::map<int,Type> storage;
     void numeric() {
         widths.active=true;
@@ -196,7 +197,8 @@ class CppEmitter {
     string expression(const ir::Expr &e, bool groupComparison) {
         using O = ir::Op;
         const auto &op = e.text;
-        const auto line = to_string(e.span.line);
+        const bool access=e.op==O::Index || (e.op==O::Builtin && (op=="index" || op=="byte"));
+        const auto line=locations && access ? runtime.location(e.span.line,e.span.column) : to_string(e.span.line);
         if (e.op == O::Builtin && op.starts_with("fold:")) return foldExpression(e);
         if (e.op == O::Builtin && op == "byte" && !checked && e.domainIndex>=0)
             return "static_cast<ez::I>(static_cast<unsigned char>(" + variable(e.args[0].id) +
@@ -758,7 +760,8 @@ class CppEmitter {
     }
 
   public:
-    string generate(const ir::Program &p, bool debug, const string &foreign = {}, bool measure = false) {
+    string generate(const ir::Program &p, bool debug, const string &foreign = {}, bool measure = false, bool columns = false) {
+        locations=debug && columns;
         layouts=&p.composites;
         checked = debug;
         profile = measure;
