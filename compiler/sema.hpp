@@ -263,6 +263,11 @@ class Analyzer {
                 expect(args[0], cast ? Type::Real : Type::Int);
             return {Op::Builtin, cast ? Type::Int : Type::Real, name.span, "fp_"+n, -1, false, std::move(args)};
         }
+        if (n == "mul_le") {
+            arity(4);
+            for (const auto &x : args) expect(x,Type::Int);
+            return {Op::Builtin,Type::Bool,name.span,n,-1,false,std::move(args)};
+        }
         if (n == "ratio") {
             arity(2);
             for (auto &arg : args) expect(arg, Type::Int);

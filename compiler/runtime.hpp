@@ -159,6 +159,8 @@ class Runtime {
             out << "inline std::string slice(const std::string& s,I a,I b,int l){if(a<0||b<a||std::uint64_t(b)>s.size())die(l,\"invalid slice\");return s.substr(a,b-a);}\n";
         if (has("eof"))
             out << "inline bool eof(){std::cin >> std::ws; return std::cin.eof();}\n";
+        if (has("mul_le"))
+            out << "inline bool mul_le(I a,I b,I c,I d,int){return (__int128)a*b<=(__int128)c*d;}\n";
         if (has("fp_real"))
             out << "inline long double fp_real(I x,int){return x;}\n";
         if (has("fp_sqrt"))

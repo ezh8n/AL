@@ -330,6 +330,11 @@ class Interpreter {
             return binary(op, a, b, e.span.line);
         }
         case Op::Builtin:
+            if (op == "mul_le") {
+                std::vector<I> terms;
+                for (auto &arg : e.args) terms.push_back(eval(arg,f));
+                return __int128(terms[0])*terms[1] <= __int128(terms[2])*terms[3];
+            }
             if (op == "fp_trunc" || op == "fp_round") {
                 auto x = real(e.args[0], f);
                 x = op == "fp_trunc" ? std::trunc(x) : std::round(x);
