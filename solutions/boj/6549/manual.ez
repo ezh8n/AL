@@ -1,0 +1,23 @@
+while true:
+    read n: int
+    if n == 0:
+        break
+    height: int[n+1] = 0
+    stack: int[n+1] = 0
+    top = 0
+    best = 0
+    # The extra zero at n closes every positive rectangle.
+    for i in 0..=n:
+        if i < n:
+            read h: int
+            height[i] = h
+        while top > 0 and height[stack[top-1]] >= height[i]:
+            top -= 1
+            bar = stack[top]
+            start = 0
+            if top > 0:
+                start = stack[top-1]+1
+            maximize best, height[bar]*(i-start)
+        stack[top] = i
+        top += 1
+    print best

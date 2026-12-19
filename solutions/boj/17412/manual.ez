@@ -1,0 +1,46 @@
+# Dinic blocking flow. Reverse residual arcs allow an earlier route to change.
+fn send(cap: mut int[], level: int[], cursor: mut int[], width: int, u: int, available: int) -> int:
+    if u == 2:
+        return available
+    while cursor[u] < width:
+        v = cursor[u]
+        if level[v] == level[u]+1 and cap[u*width+v] > 0:
+            flow = send(cap,level,cursor,width,v,min(available,cap[u*width+v]))
+            if flow > 0:
+                cap[u*width+v] -= flow
+                cap[v*width+u] += flow
+                return flow
+        cursor[u] += 1
+    return 0
+
+read n, m: int
+width = n+1
+cap: int[width*width] = 0
+repeat m:
+    read u, v: int
+    cap[u*width+v] += 1
+queue: int[n] = 0
+total = 0
+while true:
+    level: int[width] = -1
+    level[1] = 0
+    head = 0
+    tail = 1
+    queue[0] = 1
+    while head < tail:
+        u = queue[head]
+        head += 1
+        for v in 1..=n:
+            if level[v] == -1 and cap[u*width+v] > 0:
+                level[v] = level[u]+1
+                queue[tail] = v
+                tail += 1
+    if level[2] == -1:
+        break
+    cursor: int[width] = 1
+    while true:
+        delta = send(cap,level,cursor,width,1,m)
+        if delta == 0:
+            break
+        total += delta
+print total

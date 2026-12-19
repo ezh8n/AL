@@ -1,0 +1,49 @@
+fn lowbit(x: int) -> int:
+    return (bit_xor(x,x-1)+1)/2
+
+fn rect(tree: int[], stride: int, x: int, y: int) -> int:
+    result = 0
+    i = x
+    while i > 0:
+        j = y
+        while j > 0:
+            result += tree[i*stride+j]
+            j -= lowbit(j)
+        i -= lowbit(i)
+    return result
+
+read n, m: int
+stride = n+1
+tree: int[stride*stride] = 0
+a: int[stride*stride] = 0
+# Construct the two Fenwick dimensions separately in linear time per cell.
+for i in 1..=n:
+    for j in 1..=n:
+        read x: int
+        p = i*stride+j
+        a[p] = x
+        tree[p] += x
+        if j+lowbit(j) <= n:
+            tree[p+lowbit(j)] += tree[p]
+for i in 1..=n:
+    parent = i+lowbit(i)
+    if parent <= n:
+        for j in 1..=n:
+            tree[parent*stride+j] += tree[i*stride+j]
+
+repeat m:
+    read op, x, y: int
+    if op == 0:
+        read value: int
+        delta = value-a[x*stride+y]
+        a[x*stride+y] = value
+        i = x
+        while i <= n:
+            j = y
+            while j <= n:
+                tree[i*stride+j] += delta
+                j += lowbit(j)
+            i += lowbit(i)
+    else:
+        read u, v: int
+        print rect(tree,stride,u,v)-rect(tree,stride,x-1,v)-rect(tree,stride,u,y-1)+rect(tree,stride,x-1,y-1)

@@ -1,0 +1,18 @@
+read tests: int
+repeat tests:
+    read n, m: int
+    pos: int[1..=n] = 0
+    occupied: int[n+m] = 0
+    for i in 1..=n:
+        pos[i] = m+i-1
+        occupied[pos[i]] = 1
+    active: fenwick[n+m] = occupied
+    for j in 1..=m:
+        read disc: int
+        if j > 1:
+            write " "
+        write prefix(active,pos[disc])
+        add(active,pos[disc],-1)
+        pos[disc] = m-j
+        add(active,pos[disc],1)
+    print ""

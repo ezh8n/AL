@@ -1,0 +1,40 @@
+# Bucket each query by the number of updates it needs, then replay once.
+read n: int
+read a: int[1..=n]
+value: fenwick[1..=n] = a
+read m: int
+pos: int[m+1] = 0
+write_value: int[m+1] = 0
+head: int[m+1] = -1
+link: int[m] = -1
+left: int[m] = 0
+right: int[m] = 0
+answer: int[m] = 0
+updates = 0
+queries = 0
+repeat m:
+    read op: int
+    if op == 1:
+        read i, x: int
+        updates += 1
+        pos[updates] = i
+        write_value[updates] = x
+    else:
+        read k, l, r: int
+        left[queries] = l
+        right[queries] = r
+        link[queries] = head[k]
+        head[k] = queries
+        queries += 1
+
+for k in 0..=updates:
+    if k > 0:
+        i = pos[k]
+        add(value,i,write_value[k]-a[i])
+        a[i] = write_value[k]
+    q = head[k]
+    while q != -1:
+        answer[q] = query(value,left[q],right[q]+1)
+        q = link[q]
+for i in 0..<queries:
+    print answer[i]

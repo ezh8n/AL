@@ -1,0 +1,13 @@
+read n: int
+pos: int[1000001] = 0
+for i in 0..<n:
+    read machine: int
+    pos[machine] = i
+used: fenwick[n]
+crossings = 0
+for i in 0..<n:
+    read machine: int
+    p = pos[machine]
+    crossings += i-prefix(used,p)
+    add(used,p,1)
+print crossings

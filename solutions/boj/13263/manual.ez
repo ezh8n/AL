@@ -1,0 +1,27 @@
+# Slopes decrease and query abscissas increase. Store integer takeover points.
+read n: int
+read height: int[n]
+read rate: int[n]
+cost: int[n] = 0
+line: int[n] = 0
+start: int[n] = 0
+first = 0
+last = 0
+for i in 1..<n:
+    while first < last and start[first+1] <= height[i]:
+        first += 1
+    j = line[first]
+    cost[i] = cost[j]+rate[j]*height[i]
+    # The new intercept cannot decrease. Ceil division needs no floating point.
+    crossing = 0
+    while last >= first:
+        j = line[last]
+        gap = rate[j]-rate[i]
+        crossing = (cost[i]-cost[j]+gap-1)/gap
+        if crossing > start[last]:
+            break
+        last -= 1
+    last += 1
+    line[last] = i
+    start[last] = crossing
+print cost[n-1]

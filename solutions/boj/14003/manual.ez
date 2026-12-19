@@ -1,0 +1,30 @@
+# Keep one endpoint for every length and the predecessor chosen on insertion.
+read n: int
+read a: int[n]
+tail: int[n] = 0
+parent: int[n] = -1
+length = 0
+for i in indices(a):
+    left = 0
+    right = length
+    while left < right:
+        mid = (left+right)/2
+        if a[tail[mid]] < a[i]:
+            left = mid+1
+        else:
+            right = mid
+    if left > 0:
+        parent[i] = tail[left-1]
+    tail[left] = i
+    if left == length:
+        length += 1
+print length
+u = tail[length-1]
+for i in 0..<length:
+    tail[length-i-1] = a[u]
+    u = parent[u]
+for i in 0..<length:
+    if i > 0:
+        write " "
+    write tail[i]
+print ""

@@ -1,0 +1,55 @@
+fn before(x: int, y: int, u: int, v: int) -> bool:
+    return x < u or (x == u and y < v)
+
+read ax, ay, bx, by: int
+read cx, cy, dx, dy: int
+ux = bx-ax
+uy = by-ay
+vx = dx-cx
+vy = dy-cy
+den = ux*vy-uy*vx
+p = (cx-ax)*vy-(cy-ay)*vx
+q = (cx-ax)*uy-(cy-ay)*ux
+if den != 0:
+    # All containment tests are exact. Convert only the final interpolation.
+    if den < 0:
+        den = -den
+        p = -p
+        q = -q
+    if p < 0 or p > den or q < 0 or q > den:
+        print 0
+    else:
+        print 1
+        t = real(p)/real(den)
+        print real(ax)+real(ux)*t, real(ay)+real(uy)*t
+else:
+    if q != 0:
+        print 0
+    else:
+        # Collinear segments overlap exactly where their ordered intervals do.
+        if before(bx,by,ax,ay):
+            x = ax
+            y = ay
+            ax = bx
+            ay = by
+            bx = x
+            by = y
+        if before(dx,dy,cx,cy):
+            x = cx
+            y = cy
+            cx = dx
+            cy = dy
+            dx = x
+            dy = y
+        if before(ax,ay,cx,cy):
+            ax = cx
+            ay = cy
+        if before(dx,dy,bx,by):
+            bx = dx
+            by = dy
+        if before(bx,by,ax,ay):
+            print 0
+        else:
+            print 1
+            if ax == bx and ay == by:
+                print ax, ay

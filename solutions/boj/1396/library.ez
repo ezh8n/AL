@@ -1,0 +1,91 @@
+import ez.algorithm
+
+fn ancestor(up: int[], width: int, start: int, distance: int) -> int:
+    u = start
+    jump = distance
+    level = 0
+    while jump > 0:
+        if jump%2 == 1:
+            u = up[level*width+u]
+        jump /= 2
+        level += 1
+    return u
+
+fn lca(up: int[], depth: int[], a: int, b: int) -> int:
+    width = len(depth)
+    d = min(depth[a],depth[b])
+    u = ancestor(up,width,a,depth[a]-d)
+    v = ancestor(up,width,b,depth[b]-d)
+    if u == v:
+        return u
+    level = len(up)/width
+    while level > 0:
+        level -= 1
+        x = up[level*width+u]
+        y = up[level*width+v]
+        if x != y:
+            u = x
+            v = y
+    return up[u]
+
+fn root(p: mut int[], a: int) -> int:
+    x = a
+    while x != p[x]:
+        p[x] = p[p[x]]
+        x = p[x]
+    return x
+
+read n, m: int
+width = 2*n+1
+levels = 1
+cap = 1
+while cap < width:
+    cap *= 2
+    levels += 1
+up: int[levels*width] = 0
+depth: int[width] = 0
+count: int[width] = 1
+threshold: int[width] = 0
+dsu_parent: int[width] = 0
+for i in indices(dsu_parent):
+    dsu_parent[i] = i
+left: int[m] = 0
+right: int[m] = 0
+edges: int[m] = 0
+for i in indices(edges):
+    read u, v, w: int
+    left[i] = u
+    right[i] = v
+    edges[i] = w*m+i
+sort(edges)
+
+# Every successful union creates a new node above both component roots.
+last = n
+for i in indices(edges):
+    e = edges[i]%m
+    a = root(dsu_parent,left[e])
+    b = root(dsu_parent,right[e])
+    if a != b:
+        last += 1
+        count[last] = count[a]+count[b]
+        threshold[last] = edges[i]/m
+        dsu_parent[a] = last
+        dsu_parent[b] = last
+        up[a] = last
+        up[b] = last
+for j in 0..<last:
+    u = last-j
+    depth[u] = depth[up[u]]+1
+for level in 1..<levels:
+    offset = (level-1)*width
+    for v in 1..<width:
+        up[offset+width+v] = up[offset+up[offset+v]]
+
+read q: int
+repeat q:
+    read x, y: int
+    if root(dsu_parent,x) != root(dsu_parent,y):
+        print -1
+    else:
+        p = lca(up,depth,x,y)
+        print threshold[p], count[p]

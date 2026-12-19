@@ -1,0 +1,38 @@
+# Node 1 is the root, 0 marks a missing branch. Counts include duplicates.
+read m: int
+capacity = 2+30*(m+1)
+child: int[2*capacity] = 0
+count: int[capacity] = 0
+last = 1
+for i in 0..=m:
+    op = 1
+    x = 0
+    if i > 0:
+        read command, value: int
+        op = command
+        x = value
+    v = 1
+    mask = 536870912
+    result = 0
+    while mask > 0:
+        digit = (x/mask)%2
+        edge = 2*v+digit
+        if op == 3:
+            other = child[2*v+1-digit]
+            if count[other] > 0:
+                v = other
+                result += mask
+            else:
+                v = child[edge]
+        else:
+            if child[edge] == 0:
+                last += 1
+                child[edge] = last
+            v = child[edge]
+            if op == 1:
+                count[v] += 1
+            else:
+                count[v] -= 1
+        mask /= 2
+    if op == 3:
+        print result

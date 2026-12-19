@@ -1,0 +1,26 @@
+# Count cross inversions during each stable merge.
+read n: int
+read a: int[n]
+tmp: int[n] = 0
+inversions = 0
+width = 1
+while width < n:
+    l = 0
+    while l < n:
+        m = min(l+width,n)
+        r = min(m+width,n)
+        i = l
+        j = m
+        for k in l..<r:
+            if j == r or (i < m and a[i] <= a[j]):
+                tmp[k] = a[i]
+                i += 1
+            else:
+                tmp[k] = a[j]
+                j += 1
+                inversions += m-i
+        l = r
+    for i in indices(a):
+        a[i] = tmp[i]
+    width *= 2
+print inversions

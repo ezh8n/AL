@@ -1,0 +1,27 @@
+fn augment(start: int[], jobs: int[], owner: mut int[], seen: mut int[], u: int, token: int) -> bool:
+    for p in start[u]..<start[u+1]:
+        v = jobs[p]
+        if seen[v] == token:
+            continue
+        seen[v] = token
+        if owner[v] == 0 or augment(start,jobs,owner,seen,owner[v],token):
+            owner[v] = u
+            return true
+    return false
+
+read n, m: int
+start: int[n+2] = 0
+jobs: int[n*m] = 0
+for u in 1..=n:
+    read count: int
+    start[u+1] = start[u]+count
+    for p in start[u]..<start[u+1]:
+        read v: int
+        jobs[p] = v
+owner: int[m+1] = 0
+seen: int[m+1] = 0
+matched = 0
+for u in 1..=n:
+    if augment(start,jobs,owner,seen,u,u):
+        matched += 1
+print matched

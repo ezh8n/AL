@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "ezc_sha256": "239d8cf8e1f51059bc4356719b089027b2fe76882b606e8e88475aac1e445aeb",
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "seed": 32010999,
+  "problems": [
+    {
+      "id": 1396,
+      "seed": 32012395,
+      "variants": [
+        {
+          "file": "library.ez",
+          "source_sha256": "1f55155c69b1e3361235c2a2efd898f453b35f8ca5a05940ab45d9dd9953cd87",
+          "cpp_sha256": "ccdcd35b7143a333e654630b7934c8c1a345d865fd3a1ed519f657766e197c66",
+          "cpp_bytes": 9111,
+          "binary_bytes": 21856
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "corpus_sha256": "d5606565658e8a16672e9b88800c23f020df36852ee1ceff2204607c20164e0c"
+    },
+    {
+      "id": 1761,
+      "seed": 32012760,
+      "variants": [
+        {
+          "file": "manual.ez",
+          "source_sha256": "c8c5c1464e941d2cfffaa7c51b2c99f2acfa55f184c81a8f08ac66d42973a81f",
+          "cpp_sha256": "4e7fe6ee61a28dbb7e7a1e225de9d66c8ae18bbddf1665295af36865bddbeac1",
+          "cpp_bytes": 7217,
+          "binary_bytes": 21856
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "corpus_sha256": "d24896a3599eaddb3469d65401f4c08b59ac01f86a8072fb7d95cbdee33183e5"
+    },
+    {
+      "id": 2150,
+      "seed": 32013149,
+      "variants": [
+        {
+          "file": "manual.ez",
+          "source_sha256": "71e81623e2f5069d9916cde0e0d30ea5e441ae6c2c2a1eeea0f19c0a1dcf0f35",
+          "cpp_sha256": "2b5add7c0360734bfb16379a29c0ddd6a0897a77c939ccf4547c575f4b1ed293",
+          "cpp_bytes": 6176,
+          "binary_bytes": 21744
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "corpus_sha256": "987b6d2bf77f6a8b9091a28b03b85839cc03413de5f006fb0cf87cfb36115b52"
+    },
+    {
+      "id": 2162,
+      "seed": 32013161,
+      "variants": [
+        {
+          "file": "manual.ez",
+          "source_sha256": "9766cbbd4dec3c804bd87ec98b7b5d21d5631278e0d8d189d088aa12552e2968",
+          "cpp_sha256": "dda081ca96552a9d8d72f4a19bec7db8fe34dd94ff7cadc7d955ffca2a6c9641",
+          "cpp_bytes": 6966,
+          "binary_bytes": 21848
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 2,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "corpus_sha256": "369eb616f69244c58cfab57831d12731e578f521c0c9da54e54acfd94ec3972c"
+    },
+    {
+      "id": 2188,
+      "seed": 32013187,
+      "variants": [
+        {
+          "file": "manual.ez",
+          "source_sha256": "403ad787ccf8f9e44b03a842062d351fea5f033fb8af3a97f549fdbee7608761",
+          "cpp_sha256": "1c45817e3110ff7c8f012ff8af45f1d829dc24e57b5e107aca4acb678ef34b00",
+          "cpp_bytes": 4044,
+          "binary_bytes": 17712
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "corpus_sha256": "ec0e7b59ab4b53bb544ab922984f1568fb1b74fefdec16ceb43e0ce253ace4a4"
+    },
+    {
+      "id": 11266,
+      "seed": 32022265,
+      "variants": [
+        {
+          "file": "manual.ez",
+          "source_sha256": "a833ee17a904af7da5210038e309a61888c32e698e61bfd4a445d0eb13a5c7f1",
+          "cpp_sha256": "43157627486b1f5f5f9689959981698b4cb002ca1a4b5300e57a97c63814616f",
+          "cpp_bytes": 6556,
+          "binary_bytes": 21832
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "corpus_sha256": "c2afe7c75a996ee7317d563f14d327ee8a3b5239633d5e1ba8f3c2ee02a1a83c"
+    },
+    {
+      "id": 11281,
+      "seed": 32022280,
+      "variants": [
+        {
+          "file": "manual.ez",
+          "source_sha256": "7042300f72a67ffc54ce7978a2734e1ee3b2102066336937daa6a81f3f9cf88d",
+          "cpp_sha256": "3995cf99fdcc94e76ea6b3506e89ab8968f6ea2b30148e62a7cbf9d916f82c8c",
+          "cpp_bytes": 7240,
+          "binary_bytes": 22216
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 3,
+        "limit": 1
+      },
+      "corpus_sha256": "5ee999b3b9fde3f1be913ab88ce58230b3206fff38b6806606a7216a1bb8cec9"
+    },
+    {
+      "id": 11375,
+      "seed": 32022374,
+      "variants": [
+        {
+          "file": "manual.ez",
+          "source_sha256": "04a00aecd8ddc0e6cde5eeb92ea548ca476ca57341df781c990038c6b306ec51",
+          "cpp_sha256": "caf646741aa33880c249618f3114ca5402e9018f853e93f0f25ee11d58aeb615",
+          "cpp_bytes": 5784,
+          "binary_bytes": 21808
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "corpus_sha256": "9441dc0b83c2ddf2290942c9f8ae752538c18590dab8d108939d67ebb6908cdf"
+    },
+    {
+      "id": 11400,
+      "seed": 32022399,
+      "variants": [
+        {
+          "file": "library.ez",
+          "source_sha256": "1537773a1b65e8dacb77b43684b867f964ab42d66270d629422781fe0925dbb1",
+          "cpp_sha256": "fa07b6ff877e9614eca689a735edce0df05cf92e4b50c59d75668507616460a5",
+          "cpp_bytes": 8124,
+          "binary_bytes": 21840
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "corpus_sha256": "53c6bf56ea5c1d00e804d79ed5d8c75b71be9d3c33a9f7280fab9d273600c4b6"
+    },
+    {
+      "id": 11408,
+      "seed": 32022407,
+      "variants": [
+        {
+          "file": "manual.ez",
+          "source_sha256": "49f8d097931e8228f8974968aa3d22a8a1029de703c8b780c9f4a1048216aeed",
+          "cpp_sha256": "0bbe14193650d70d1ff1be173a47ad4b2cdbb35c645ffc47180b05592d1baa2a",
+          "cpp_bytes": 6833,
+          "binary_bytes": 21744
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "corpus_sha256": "06e2daa3b91deae428d3dd11360704e8cddcd142c3a73d6562b579b88eea040a"
+    },
+    {
+      "id": 11438,
+      "seed": 32022437,
+      "variants": [
+        {
+          "file": "manual.ez",
+          "source_sha256": "dccf3a144267a7c50872cdea1f384459abf5302b54952581b4929eee0cc290ef",
+          "cpp_sha256": "017b6987030a4e94d285fc833aaaf40fb6935e9858367b1a3eeb6974d5d38e8e",
+          "cpp_bytes": 6717,
+          "binary_bytes": 21856
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "corpus_sha256": "949543c33d2db0764f4c4bfd7c006b2c288b23a5d51c1db9bbe95b52ec4f54a9"
+    },
+    {
+      "id": 13306,
+      "seed": 32024305,
+      "variants": [
+        {
+          "file": "manual.ez",
+          "source_sha256": "43f3b40380fd1b0a3ca066420758b6c911368c6f57c14f0f3fb1b38e7169f443",
+          "cpp_sha256": "7ec4de19958687e0d7c7ec2bc2116103de1722868978378711a12e6f860230bd",
+          "cpp_bytes": 4893,
+          "binary_bytes": 17688
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "corpus_sha256": "664c379fd327aa406033858fab0e31e61204736a1d47854ba3c59c8850c5840c"
+    },
+    {
+      "id": 13510,
+      "seed": 32024509,
+      "variants": [
+        {
+          "file": "manual.ez",
+          "source_sha256": "6545631096a7e219013ca9b220b5c92f5645276286c14f0b79258832e44f206a",
+          "cpp_sha256": "df95f76f7c662332e3a03383e566071418041f9f94d454a50e7c75029c947b48",
+          "cpp_bytes": 9657,
+          "binary_bytes": 25848
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "corpus_sha256": "c4a1958b762391583c7288ae8d0808510b231f20b5b5edce1fed14b4ffd4a7a5"
+    },
+    {
+      "id": 13511,
+      "seed": 32024510,
+      "variants": [
+        {
+          "file": "manual.ez",
+          "source_sha256": "312c8ec4ff46e21df578541cac92c1093a2e32a923f43c9b02ef484a73e42c0b",
+          "cpp_sha256": "7d02b163eaaaa8731bee4fb9dc4b1c35829bafc4710f53089458568c132388c6",
+          "cpp_bytes": 7961,
+          "binary_bytes": 21768
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "corpus_sha256": "8a947882462c9fc97ec782e43556f9d24a4fb2eaeb1060a532b09b192231f67f"
+    },
+    {
+      "id": 17412,
+      "seed": 32028411,
+      "variants": [
+        {
+          "file": "manual.ez",
+          "source_sha256": "a5b615cea44fc3a01030635049ef6484207f616e957750b283111096deef2b68",
+          "cpp_sha256": "862ed732fb891e34d3577e221dd8889211b74e9cd419445bc889c25b9fac5311",
+          "cpp_bytes": 5414,
+          "binary_bytes": 21800
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 3,
+        "boundary": 2,
+        "random": 1,
+        "limit": 1
+      },
+      "corpus_sha256": "9d5669e20ef008d3a1c652f3f97ad45b67966ee88cad4833be26ec4c3869e8e0"
+    }
+  ]
+}

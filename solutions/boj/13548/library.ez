@@ -1,0 +1,55 @@
+import ez.algorithm
+
+# count[x] is the current multiplicity. bucket[f] counts values of frequency f > 0.
+fn change(count: mut int[], bucket: mut int[], x: int, delta: int, best: int) -> int:
+    old = count[x]
+    if old > 0:
+        bucket[old] -= 1
+    count[x] += delta
+    if count[x] > 0:
+        bucket[count[x]] += 1
+    if count[x] > best:
+        return count[x]
+    if best > 0 and bucket[best] == 0:
+        return best-1
+    return best
+
+read n: int
+read a: int[1..=n]
+read m: int
+left: int[m] = 0
+right: int[m] = 0
+order: int[m] = 0
+answer: int[m] = 0
+for i in 0..<m:
+    read x, y: int
+    left[i] = x
+    right[i] = y
+    block = (x-1)/320
+    key = y
+    if block%2 == 1:
+        key = n-y
+    order[i] = (block*(n+1)+key)*m+i
+sort(order)
+count: int[1..=100000] = 0
+bucket: int[n+1] = 0
+l = 1
+r = 0
+best = 0
+for j in indices(order):
+    i = order[j]%m
+    while l > left[i]:
+        l -= 1
+        best = change(count,bucket,a[l],1,best)
+    while r < right[i]:
+        r += 1
+        best = change(count,bucket,a[r],1,best)
+    while l < left[i]:
+        best = change(count,bucket,a[l],-1,best)
+        l += 1
+    while r > right[i]:
+        best = change(count,bucket,a[r],-1,best)
+        r -= 1
+    answer[i] = best
+for i in indices(answer):
+    print answer[i]

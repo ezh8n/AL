@@ -1,0 +1,30 @@
+read text: line
+read pattern: line
+m = len(pattern)
+fail: int[m] = 0
+k = 0
+for i in 1..<m:
+    while k > 0 and byte(pattern,k) != byte(pattern,i):
+        k = fail[k-1]
+    if byte(pattern,k) == byte(pattern,i):
+        k += 1
+    fail[i] = k
+
+starts: int[len(text)] = 0
+count = 0
+k = 0
+for i in 0..<len(text):
+    while k > 0 and byte(pattern,k) != byte(text,i):
+        k = fail[k-1]
+    if byte(pattern,k) == byte(text,i):
+        k += 1
+    if k == m:
+        starts[count] = i-m+2
+        count += 1
+        k = fail[k-1]
+print count
+for i in 0..<count:
+    if i > 0:
+        write " "
+    write starts[i]
+print ""

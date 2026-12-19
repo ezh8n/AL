@@ -1,0 +1,51 @@
+fn root(p: mut int[], x: int) -> int:
+    u = x
+    while p[u] >= 0:
+        if p[p[u]] >= 0:
+            p[u] = p[p[u]]
+        u = p[u]
+    return u
+
+fn join(p: mut int[], a: int, b: int) -> bool:
+    x = root(p,a)
+    y = root(p,b)
+    if x == y:
+        return false
+    if p[x] > p[y]:
+        p[y] += p[x]
+        p[x] = y
+    else:
+        p[x] += p[y]
+        p[y] = x
+    return true
+
+read n, q: int
+read parent: int[2..=n]
+count = n-1+q
+a: int[count] = 0
+b: int[count] = 0
+for i in 0..<count:
+    read kind, x: int
+    a[i] = x
+    if kind == 1:
+        read y: int
+        b[i] = y
+
+# Every edge is deleted exactly once. Walk backward from an empty forest.
+dsu_parent: int[n+1] = -1
+answers: int[q] = 0
+remaining = q
+while count > 0:
+    count -= 1
+    u = a[count]
+    if b[count] == 0:
+        joined = join(dsu_parent,u,parent[u])
+    else:
+        remaining -= 1
+        if root(dsu_parent,u) == root(dsu_parent,b[count]):
+            answers[remaining] = 1
+for i in indices(answers):
+    if answers[i] == 1:
+        print "YES"
+    else:
+        print "NO"

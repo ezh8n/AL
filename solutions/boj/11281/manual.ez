@@ -1,0 +1,92 @@
+fn literal(x: int) -> int:
+    if x > 0:
+        return x*2
+    return -2*x-1
+
+read variables, clauses: int
+n = 2*variables
+m = 2*clauses
+first: int[n+1] = -1
+rev_first: int[n+1] = -1
+to: int[m] = 0
+source: int[m] = 0
+link: int[m] = 0
+rev_link: int[m] = 0
+for i in 0..<clauses:
+    read a, b: int
+    source[2*i] = literal(-a)
+    to[2*i] = literal(b)
+    source[2*i+1] = literal(-b)
+    to[2*i+1] = literal(a)
+for i in 0..<m:
+    link[i] = first[source[i]]
+    first[source[i]] = i
+    rev_link[i] = rev_first[to[i]]
+    rev_first[to[i]] = i
+
+# First pass records postorder without using the native call stack.
+seen: int[n+1] = 0
+stack: int[n] = 0
+order: int[n] = 0
+used = 0
+for start in 1..=n:
+    if seen[start] != 0:
+        continue
+    stack[0] = start
+    seen[start] = 1
+    size = 1
+    while size > 0:
+        u = stack[size-1]
+        e = first[u]
+        if e == -1:
+            order[used] = u
+            used += 1
+            size -= 1
+        else:
+            first[u] = link[e]
+            v = to[e]
+            if seen[v] == 0:
+                seen[v] = 1
+                stack[size] = v
+                size += 1
+
+# Flood the transpose in reverse postorder.
+group: int[n+1] = 0
+groups = 0
+while used > 0:
+    used -= 1
+    start = order[used]
+    if group[start] != 0:
+        continue
+    groups += 1
+    stack[0] = start
+    group[start] = groups
+    size = 1
+    while size > 0:
+        size -= 1
+        u = stack[size]
+        e = rev_first[u]
+        while e >= 0:
+            v = source[e]
+            if group[v] == 0:
+                group[v] = groups
+                stack[size] = v
+                size += 1
+            e = rev_link[e]
+
+possible = true
+for x in 1..=variables:
+    if group[2*x-1] == group[2*x]:
+        possible = false
+if not possible:
+    print 0
+else:
+    print 1
+    for x in 1..=variables:
+        if x > 1:
+            write " "
+        if group[2*x] > group[2*x-1]:
+            write 1
+        else:
+            write 0
+    print ""

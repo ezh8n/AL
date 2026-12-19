@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "ezc_sha256": "1e7b25b2ef8a317e15dcecdf4b3660c5c9260dcc9b89c9b1b113a9ecd4f86be4",
+  "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+  "seed": 32010999,
+  "problems": [
+    {
+      "id": 5820,
+      "seed": 32016819,
+      "variants": [
+        {
+          "file": "manual.ez",
+          "source_sha256": "9da0d840cd3ee67572c164e202019ef69c5a624c6637263ed985825c56f1bc01",
+          "cpp_sha256": "e6229e5ce110988aba6d4ea4e45bfc2e8a853cfc28f4d5194e4009a4fd53bfb5",
+          "cpp_bytes": 8448,
+          "binary_bytes": 21880
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 2,
+        "boundary": 3,
+        "random": 5,
+        "limit": 1
+      },
+      "corpus_sha256": "6ddaf3d390d74c86ca993c2376713f96219ef5175ed756ec80d5682b1e7257a8"
+    },
+    {
+      "id": 13514,
+      "seed": 32024513,
+      "variants": [
+        {
+          "file": "manual.ez",
+          "source_sha256": "34ef439a32f6ee2dda42ac1bd9a6b2d47fe0fa215940bfa69599f121676561a6",
+          "cpp_sha256": "ae65005328abc6b37520791b615e25a672cb009f0102225fca632ff4838100f3",
+          "cpp_bytes": 9149,
+          "binary_bytes": 25976
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "corpus_sha256": "7cf1016812ef5bb9972cc9bbae775c0d17ddeaef92e7f4e5c7177b80b36d709a"
+    },
+    {
+      "id": 13517,
+      "seed": 32024516,
+      "variants": [
+        {
+          "file": "manual.ez",
+          "source_sha256": "ddaa576a1057dfbf98c981aa9c5ef9a3e4e6ff29cf54de5df5bf86fa533e7ca3",
+          "cpp_sha256": "3b778efddde75c23eb0c675473756f5e83e9e639fc11044934e31e87eebf6725",
+          "cpp_bytes": 9879,
+          "binary_bytes": 21992
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "corpus_sha256": "b633623c29c1cf47c3b328c7dfd5a277edc21d7154ed784879c2435ce328e7d4"
+    },
+    {
+      "id": 13518,
+      "seed": 32024517,
+      "variants": [
+        {
+          "file": "library.ez",
+          "source_sha256": "4caee065b6228d1aefb722ac0cc47789919d21d92890589a5103e88be18185d7",
+          "cpp_sha256": "a67ccf932a0e8faed3a8f622e65c4266af4751ccd5d9c3fb4392af29e01761e8",
+          "cpp_bytes": 13604,
+          "binary_bytes": 26216
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "corpus_sha256": "8aebea4f86411fb42b3a2459414ed28e1942c4ba83025a034b5de6202fe4e257"
+    },
+    {
+      "id": 16911,
+      "seed": 32027910,
+      "variants": [
+        {
+          "file": "library.ez",
+          "source_sha256": "e7c47b7c7096de4afddacccd52005de3f0e0aeede92cb3783454c2d16ee1d71b",
+          "cpp_sha256": "ce55bc1bf2959805735a7389e897dd50c8ba6634a814a04eb6107fd5b44ad75e",
+          "cpp_bytes": 10134,
+          "binary_bytes": 22016
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "corpus_sha256": "ed60b5b61712a30e33d7e1feb24a5f676819efcf07f5121630f3d47517347d91"
+    },
+    {
+      "id": 17429,
+      "seed": 32028428,
+      "variants": [
+        {
+          "file": "manual.ez",
+          "source_sha256": "081ae55044f3882276b96b0bf3fec0c2fd0e5a72ac8449c9aadbca4f5e9b2f66",
+          "cpp_sha256": "946aba133bdc081151fe16c41dd604802cbd268b21505a3f46a81ba676c67bc7",
+          "cpp_bytes": 11057,
+          "binary_bytes": 22048
+        }
+      ],
+      "accepted_boj": false,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "boundary": 1,
+        "random": 1,
+        "limit": 1
+      },
+      "corpus_sha256": "91a962ce6b7ef3d29086e61ff11b0f457a13fd36540361aef7f289b22f53df15"
+    }
+  ]
+}

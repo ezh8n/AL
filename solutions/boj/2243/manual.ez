@@ -1,0 +1,22 @@
+# Subtree counts let a rank descend to its leaf in one traversal.
+read n: int
+base = 1048576
+count: int[base*2] = 0
+repeat n:
+    read op, x: int
+    if op == 2:
+        read delta: int
+        v = base+x-1
+        while v > 0:
+            count[v] += delta
+            v /= 2
+    else:
+        v = 1
+        while v < base:
+            count[v] -= 1
+            v *= 2
+            if x > count[v]:
+                x -= count[v]
+                v += 1
+        count[v] -= 1
+        print v-base+1

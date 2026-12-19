@@ -1,0 +1,27 @@
+# At sweep position r each distinct value has one marker, at its last occurrence.
+read n: int
+read a: int[1..=n]
+read m: int
+head: int[1..=n] = -1
+link: int[m] = 0
+left: int[m] = 0
+answer: int[m] = 0
+for i in 0..<m:
+    read l, r: int
+    left[i] = l
+    link[i] = head[r]
+    head[r] = i
+last: int[1..=1000000] = 0
+active: fenwick[1..=n]
+for i in indices(a):
+    p = last[a[i]]
+    if p > 0:
+        add(active,p,-1)
+    add(active,i,1)
+    last[a[i]] = i
+    j = head[i]
+    while j != -1:
+        answer[j] = query(active,left[j],i+1)
+        j = link[j]
+for i in indices(answer):
+    print answer[i]

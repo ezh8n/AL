@@ -1,0 +1,47 @@
+# Complete missing trie transitions in breadth-first order.
+read n: int
+capacity = 100*n+1
+go: int[capacity,26] = 0
+fail: int[capacity] = 0
+hit: int[capacity] = 0
+nodes = 1
+repeat n:
+    read pattern: string
+    u = 0
+    for j in 0..<len(pattern):
+        c = byte(pattern,j)-97
+        if go[u,c] == 0:
+            go[u,c] = nodes
+            nodes += 1
+        u = go[u,c]
+    hit[u] = 1
+
+queue: int[nodes] = 0
+head = 0
+tail = 1
+while head < tail:
+    u = queue[head]
+    head += 1
+    for c in 0..<26:
+        v = go[u,c]
+        if v != 0:
+            if u != 0:
+                fail[v] = go[fail[u],c]
+                maximize hit[v], hit[fail[v]]
+            queue[tail] = v
+            tail += 1
+        else:
+            go[u,c] = go[fail[u],c]
+
+read q: int
+repeat q:
+    read text: string
+    state = 0
+    for j in 0..<len(text):
+        state = go[state,byte(text,j)-97]
+        if hit[state] == 1:
+            break
+    if hit[state] == 1:
+        print "YES"
+    else:
+        print "NO"

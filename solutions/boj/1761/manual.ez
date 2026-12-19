@@ -1,0 +1,76 @@
+fn ancestor(up: int[], width: int, start: int, distance: int) -> int:
+    u = start
+    jump = distance
+    level = 0
+    while jump > 0:
+        if jump%2 == 1:
+            u = up[level*width+u]
+        jump /= 2
+        level += 1
+    return u
+
+fn lca(up: int[], depth: int[], a: int, b: int) -> int:
+    width = len(depth)
+    d = min(depth[a],depth[b])
+    u = ancestor(up,width,a,depth[a]-d)
+    v = ancestor(up,width,b,depth[b]-d)
+    if u == v:
+        return u
+    level = len(up)/width
+    while level > 0:
+        level -= 1
+        x = up[level*width+u]
+        y = up[level*width+v]
+        if x != y:
+            u = x
+            v = y
+    return up[u]
+
+read n: int
+first: int[n+1] = -1
+link: int[2*n] = 0
+to: int[2*n] = 0
+weight: int[n] = 0
+for i in 1..<n:
+    read a, b, w: int
+    weight[i] = w
+    to[2*i] = b
+    link[2*i] = first[a]
+    first[a] = 2*i
+    to[2*i+1] = a
+    link[2*i+1] = first[b]
+    first[b] = 2*i+1
+levels = 1
+capacity = 1
+while capacity < n:
+    capacity *= 2
+    levels += 1
+width = n+1
+up: int[levels*width] = 0
+depth: int[width] = 0
+dist: int[width] = 0
+queue: int[n] = 0
+queue[0] = 1
+tail = 1
+for i in indices(queue):
+    u = queue[i]
+    e = first[u]
+    while e >= 0:
+        v = to[e]
+        if v != up[u]:
+            up[v] = u
+            depth[v] = depth[u]+1
+            dist[v] = dist[u]+weight[e/2]
+            queue[tail] = v
+            tail += 1
+        e = link[e]
+for level in 1..<levels:
+    offset = (level-1)*width
+    for v in 1..<width:
+        up[offset+width+v] = up[offset+up[offset+v]]
+
+read q: int
+repeat q:
+    read a, b: int
+    p = lca(up,depth,a,b)
+    print dist[a]+dist[b]-2*dist[p]

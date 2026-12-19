@@ -1,0 +1,29 @@
+import ez.algorithm
+
+# Process larger values first. A query precedes array entries equal to its threshold.
+read n: int
+read a: int[1..=n]
+read m: int
+base = n+m+1
+events: int[n+m] = 0
+for i in indices(a):
+    events[i-1] = a[i]*base+i
+l: int[m] = 0
+r: int[m] = 0
+answer: int[m] = 0
+for j in 0..<m:
+    read x, y, k: int
+    l[j] = x
+    r[j] = y
+    events[n+j] = k*base+n+1+j
+sort(events)
+active: fenwick[1..=n]
+for step in 1..=n+m:
+    id = events[n+m-step]%base
+    if id <= n:
+        add(active,id,1)
+    else:
+        j = id-n-1
+        answer[j] = query(active,l[j],r[j]+1)
+for j in indices(answer):
+    print answer[j]

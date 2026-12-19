@@ -1,0 +1,35 @@
+fn inverse(value: int) -> int:
+    x = value
+    exponent = 1000000005
+    result = 1
+    while exponent > 0:
+        if exponent%2 == 1:
+            result = result*x%1000000007
+        x = x*x%1000000007
+        exponent /= 2
+    return result
+
+read m: int
+ns: int[m] = 0
+ks: int[m] = 0
+limit = 0
+for i in 0..<m:
+    read n, k: int
+    ns[i] = n
+    ks[i] = k
+    maximize limit, n
+
+mod = 1000000007
+fact: int[limit+1] = 1
+inv: int[limit+1] = 1
+for i in 1..=limit:
+    fact[i] = fact[i-1]*i%mod
+inv[limit] = inverse(fact[limit])
+i = limit
+while i > 0:
+    inv[i-1] = inv[i]*i%mod
+    i -= 1
+for q in 0..<m:
+    n = ns[q]
+    k = ks[q]
+    print fact[n]*inv[k]%mod*inv[n-k]%mod

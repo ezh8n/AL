@@ -1,0 +1,12 @@
+read m: int
+read pattern: string
+fail: int[m] = 0
+k = 0
+for i in 1..<m:
+    while k > 0 and byte(pattern,k) != byte(pattern,i):
+        k = fail[k-1]
+    if byte(pattern,k) == byte(pattern,i):
+        k += 1
+    fail[i] = k
+# A partial final repetition is allowed, so divisibility is unnecessary.
+print m-fail[m-1]

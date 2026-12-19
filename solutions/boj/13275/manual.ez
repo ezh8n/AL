@@ -1,0 +1,20 @@
+# Even slots represent gaps, odd slots represent bytes.
+read s: string
+n = 2*len(s)+1
+a: int[n] = -1
+for i in 0..<len(s):
+    a[2*i+1] = byte(s,i)
+radius: int[n] = 0
+center = 0
+right = 0
+for i in 0..<n:
+    d = 0
+    if i < right:
+        d = min(right-i,radius[2*center-i])
+    while d < i and i+d+1 < n and a[i-d-1] == a[i+d+1]:
+        d += 1
+    radius[i] = d
+    if i+d > right:
+        center = i
+        right = i+d
+print max(radius)

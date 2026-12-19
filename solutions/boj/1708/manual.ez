@@ -1,0 +1,33 @@
+import ez.algorithm
+
+fn turn(x: int[], y: int[], a: int, b: int, c: int) -> int:
+    return (x[b]-x[a])*(y[c]-y[a])-(y[b]-y[a])*(x[c]-x[a])
+
+read n: int
+# Encode a point so integer order is lexicographic (x,y) over the input bounds.
+key: int[n] = 0
+for i in indices(key):
+    read px, py: int
+    key[i] = (px+10000000)*20000001+py+10000000
+sort(key)
+x: int[n] = 0
+y: int[n] = 0
+for i in indices(key):
+    x[i] = key[i]/20000001-10000000
+    y[i] = key[i]%20000001-10000000
+
+# Each scan drops intermediate points on a straight side.
+hull: int[2*n] = 0
+size = 0
+for side in 0..<2:
+    start = size
+    for i in 0..<n:
+        v = i
+        if side == 1:
+            v = n-1-i
+        while size >= start+2 and turn(x,y,hull[size-2],hull[size-1],v) <= 0:
+            size -= 1
+        hull[size] = v
+        size += 1
+    size -= 1
+print size

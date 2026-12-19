@@ -1,0 +1,109 @@
+import ez.algorithm
+
+# Union by size, without path compression, makes each change reversible.
+fn root(parent: int[], x: int) -> int:
+    u = x
+    while parent[u] >= 0:
+        u = parent[u]
+    return u
+
+read n, m: int
+a: int[m] = 0
+b: int[m] = 0
+kind: int[m] = 0
+key: int[m] = 0
+stop: int[m] = m
+for i in 0..<m:
+    read op, u, v: int
+    kind[i] = op
+    a[i] = min(u,v)
+    b[i] = max(u,v)
+    key[i] = i
+    if op != 3:
+        key[i] = (a[i]*(n+1)+b[i])*m+i
+
+# Sort by undirected edge, then time. Each removal follows its insertion.
+sort(key)
+for j in indices(key):
+    i = key[j]%m
+    if kind[i] == 2:
+        stop[key[j-1]%m] = i
+
+# Attach each active interval to disjoint nodes of a segment tree over time.
+levels = 1
+base = 1
+while base < m:
+    base *= 2
+    levels += 1
+first: int[2*base] = -1
+link: int[2*levels*m] = 0
+edge: int[2*levels*m] = 0
+size = 0
+for i in 0..<m:
+    if kind[i] != 1:
+        continue
+    l = base+i
+    r = base+stop[i]
+    while l < r:
+        if l%2 == 1:
+            edge[size] = i
+            link[size] = first[l]
+            first[l] = size
+            size += 1
+            l += 1
+        if r%2 == 1:
+            r -= 1
+            edge[size] = i
+            link[size] = first[r]
+            first[r] = size
+            size += 1
+        l /= 2
+        r /= 2
+
+parent: int[n+1] = -1
+merged: int[n] = 0
+old_size: int[n] = 0
+changes = 0
+phase: int[2*base] = 0
+saved: int[2*base] = 0
+node = 1
+while node > 0:
+    if phase[node] == 0:
+        saved[node] = changes
+        e = first[node]
+        while e >= 0:
+            i = edge[e]
+            x = root(parent,a[i])
+            y = root(parent,b[i])
+            if x != y:
+                if parent[x] > parent[y]:
+                    swap = x
+                    x = y
+                    y = swap
+                merged[changes] = y
+                old_size[changes] = parent[y]
+                changes += 1
+                parent[x] += parent[y]
+                parent[y] = x
+            e = link[e]
+        if node >= base:
+            t = node-base
+            if t < m and kind[t] == 3:
+                if root(parent,a[t]) == root(parent,b[t]):
+                    print 1
+                else:
+                    print 0
+        else:
+            phase[node] = 1
+            node *= 2
+            continue
+    if phase[node] == 1:
+        phase[node] = 2
+        node = node*2+1
+        continue
+    while changes > saved[node]:
+        changes -= 1
+        child = merged[changes]
+        parent[parent[child]] -= old_size[changes]
+        parent[child] = old_size[changes]
+    node /= 2

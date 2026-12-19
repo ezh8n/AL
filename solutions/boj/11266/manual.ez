@@ -1,0 +1,65 @@
+read n, m: int
+children: int[n+1] = 0
+cut: int[n+1] = 0
+first: int[n+1] = -1
+to: int[2*m] = 0
+link: int[2*m] = 0
+for i in 0..<m:
+    read a, b: int
+    to[2*i] = b
+    link[2*i] = first[a]
+    first[a] = 2*i
+    to[2*i+1] = a
+    link[2*i+1] = first[b]
+    first[b] = 2*i+1
+
+# Skip the incoming edge by ID so a parallel back edge still lowers low[u].
+incoming: int[n+1] = -1
+stamp: int[n+1] = 0
+low: int[n+1] = 0
+stack: int[n] = 0
+timer = 0
+for start in 1..=n:
+    if stamp[start] != 0:
+        continue
+    stack[0] = start
+    size = 1
+    timer += 1
+    stamp[start] = timer
+    low[start] = timer
+    while size > 0:
+        u = stack[size-1]
+        e = first[u]
+        if e >= 0:
+            first[u] = link[e]
+            if e/2 == incoming[u]:
+                continue
+            v = to[e]
+            if stamp[v] == 0:
+                incoming[v] = e/2
+                timer += 1
+                stamp[v] = timer
+                low[v] = timer
+                stack[size] = v
+                size += 1
+            else:
+                minimize low[u], stamp[v]
+        else:
+            size -= 1
+            if size > 0:
+                p = stack[size-1]
+                minimize low[p], low[u]
+                children[p] += 1
+                if incoming[p] != -1 and low[u] >= stamp[p]:
+                    cut[p] = 1
+    if children[start] > 1:
+        cut[start] = 1
+print sum(cut)
+printed = 0
+for i in 1..=n:
+    if cut[i] == 1:
+        if printed > 0:
+            write " "
+        write i
+        printed += 1
+print ""

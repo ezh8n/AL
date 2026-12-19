@@ -1,0 +1,64 @@
+# Stable radix passes sort a pair of ranks, with zero reserved for the tail.
+fn passkey(src: int[], out: mut int[], rank: int[], offset: int) -> void:
+    count: int[len(src)+27] = 0
+    for i in indices(src):
+        count[rank[src[i]+offset]] += 1
+    total = 0
+    for i in indices(count):
+        amount = count[i]
+        count[i] = total
+        total += amount
+    for i in indices(src):
+        k = rank[src[i]+offset]
+        out[count[k]] = src[i]
+        count[k] += 1
+
+read s: string
+n = len(s)
+sa: int[n] = 0
+rank: int[2*n] = 0
+temp: int[n] = 0
+for i in 0..<n:
+    sa[i] = i
+    rank[i] = byte(s,i)-96
+width = 1
+while width < n:
+    passkey(sa,temp,rank,width)
+    passkey(temp,sa,rank,0)
+    classes = 1
+    temp[sa[0]] = 1
+    for i in 1..<n:
+        a = sa[i-1]
+        b = sa[i]
+        if rank[a] != rank[b] or rank[a+width] != rank[b+width]:
+            classes += 1
+        temp[b] = classes
+    for i in 0..<n:
+        rank[i] = temp[i]
+    if classes == n:
+        break
+    width *= 2
+
+# Kasai's scan reuses all but the first character of the previous match.
+for i in indices(sa):
+    rank[sa[i]] = i
+    if i > 0:
+        write " "
+    write sa[i]+1
+print ""
+lcp: int[n] = 0
+k = 0
+for i in 0..<n:
+    if rank[i] == 0:
+        k = 0
+        continue
+    j = sa[rank[i]-1]
+    while i+k < n and j+k < n and byte(s,i+k) == byte(s,j+k):
+        k += 1
+    lcp[rank[i]] = k
+    if k > 0:
+        k -= 1
+write "x"
+for i in 1..<n:
+    write " ",lcp[i]
+print ""

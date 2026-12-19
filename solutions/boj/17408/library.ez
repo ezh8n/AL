@@ -1,0 +1,23 @@
+# Encode the two largest occurrences as high*base+low. Zero denotes padding.
+fn merge(a: int, b: int) -> int:
+    base = 1000000001
+    x = a/base
+    y = b/base
+    if x >= y:
+        return x*base+max(a%base,y)
+    return y*base+max(b%base,x)
+
+read n: int
+read a: int[1..=n]
+base = 1000000001
+for i in indices(a):
+    a[i] *= base
+tree: segtree[1..=n] using merge, 0 = a
+read m: int
+repeat m:
+    read op, x, y: int
+    if op == 1:
+        set(tree,x,y*base)
+    else:
+        pair = query(tree,x,y+1)
+        print pair/base+pair%base

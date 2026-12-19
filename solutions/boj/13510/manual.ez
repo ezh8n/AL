@@ -1,0 +1,116 @@
+fn query_max(tree: int[], start: int, stop: int) -> int:
+    l = start+len(tree)/2
+    r = stop+len(tree)/2
+    best = 0
+    while l < r:
+        if l%2 == 1:
+            maximize best, tree[l]
+            l += 1
+        if r%2 == 1:
+            r -= 1
+            maximize best, tree[r]
+        l /= 2
+        r /= 2
+    return best
+
+read n: int
+first: int[n+1] = -1
+link: int[2*n] = 0
+to: int[2*n] = 0
+weight: int[n] = 0
+for i in 1..<n:
+    read a, b, w: int
+    weight[i] = w
+    to[2*i] = b
+    link[2*i] = first[a]
+    first[a] = 2*i
+    to[2*i+1] = a
+    link[2*i+1] = first[b]
+    first[b] = 2*i+1
+
+# Root, then compute subtree sizes and each heavy child in reverse order.
+parent: int[n+1] = 0
+depth: int[n+1] = 0
+order: int[n] = 0
+order[0] = 1
+tail = 1
+for i in indices(order):
+    u = order[i]
+    e = first[u]
+    while e >= 0:
+        v = to[e]
+        if v != parent[u]:
+            parent[v] = u
+            depth[v] = depth[u]+1
+            order[tail] = v
+            tail += 1
+        e = link[e]
+size: int[n+1] = 1
+size[0] = 0
+heavy: int[n+1] = 0
+while tail > 1:
+    tail -= 1
+    u = order[tail]
+    p = parent[u]
+    size[p] += size[u]
+    if size[u] > size[heavy[p]]:
+        heavy[p] = u
+
+# Visit the heavy child first. Deferred light subtrees are processed LIFO.
+chain: int[n+1] = 0
+pos: int[n+1] = 0
+order[0] = 1
+pending = 1
+timer = 0
+while pending > 0:
+    pending -= 1
+    start = order[pending]
+    u = start
+    while u != 0:
+        chain[u] = start
+        pos[u] = timer
+        timer += 1
+        e = first[u]
+        while e >= 0:
+            v = to[e]
+            if v != parent[u] and v != heavy[u]:
+                order[pending] = v
+                pending += 1
+            e = link[e]
+        u = heavy[u]
+
+# Store an edge at its deeper endpoint, excluding the LCA in a path query.
+tree: int[2*n] = 0
+child: int[n] = 0
+for i in 1..<n:
+    u = to[2*i]
+    v = to[2*i+1]
+    child[i] = u
+    if depth[v] > depth[u]:
+        child[i] = v
+    tree[n+pos[child[i]]] = weight[i]
+for i in 1..<n:
+    p = n-i
+    tree[p] = max(tree[2*p],tree[2*p+1])
+read q: int
+repeat q:
+    read op, a, b: int
+    if op == 1:
+        i = n+pos[child[a]]
+        tree[i] = b
+        while i > 1:
+            i /= 2
+            tree[i] = max(tree[2*i],tree[2*i+1])
+    else:
+        best = 0
+        while chain[a] != chain[b]:
+            if depth[chain[a]] < depth[chain[b]]:
+                tmp = a
+                a = b
+                b = tmp
+            maximize best, query_max(tree,pos[chain[a]],pos[a]+1)
+            a = parent[chain[a]]
+        l = min(pos[a],pos[b])
+        r = max(pos[a],pos[b])
+        maximize best, query_max(tree,l+1,r+1)
+        print best

@@ -1,0 +1,54 @@
+import ez.algorithm
+
+# Points are sorted by x. Each recursive call also returns its indices in y order.
+fn nearest(points: int[], order: mut int[], tmp: mut int[], l: int, r: int) -> int:
+    if r-l == 1:
+        return 1000000000
+    mid = (l+r)/2
+    center = points[mid]/20001
+    best = nearest(points,order,tmp,l,mid)
+    minimize best, nearest(points,order,tmp,mid,r)
+    if best == 0:
+        return 0
+    a = l
+    b = mid
+    for i in l..<r:
+        if b == r or (a < mid and points[order[a]]%20001 <= points[order[b]]%20001):
+            tmp[i] = order[a]
+            a += 1
+        else:
+            tmp[i] = order[b]
+            b += 1
+    for i in l..<r:
+        order[i] = tmp[i]
+
+    # Reuse scratch space for points inside the vertical strip.
+    size = 0
+    for i in l..<r:
+        p = points[order[i]]
+        dx = p/20001-center
+        if dx*dx >= best:
+            continue
+        j = size
+        while j > 0:
+            j -= 1
+            q = tmp[j]
+            dy = p%20001-q%20001
+            if dy*dy >= best:
+                break
+            gap = p/20001-q/20001
+            minimize best, gap*gap+dy*dy
+        tmp[size] = p
+        size += 1
+    return best
+
+read n: int
+points: int[n] = 0
+order: int[n] = 0
+tmp: int[n] = 0
+for i in 0..<n:
+    read x, y: int
+    points[i] = (x+10000)*20001+y+10000
+    order[i] = i
+sort(points)
+print nearest(points,order,tmp,0,n)

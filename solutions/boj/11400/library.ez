@@ -1,0 +1,60 @@
+import ez.algorithm
+
+read n, m: int
+keys: int[n] = 0
+found = 0
+first: int[n+1] = -1
+to: int[2*m] = 0
+link: int[2*m] = 0
+for i in 0..<m:
+    read a, b: int
+    to[2*i] = b
+    link[2*i] = first[a]
+    first[a] = 2*i
+    to[2*i+1] = a
+    link[2*i+1] = first[b]
+    first[b] = 2*i+1
+
+# Skip the incoming edge by ID so a parallel back edge still lowers low[u].
+incoming: int[n+1] = -1
+stamp: int[n+1] = 0
+low: int[n+1] = 0
+stack: int[n] = 0
+timer = 0
+for start in 1..=n:
+    if stamp[start] != 0:
+        continue
+    stack[0] = start
+    size = 1
+    timer += 1
+    stamp[start] = timer
+    low[start] = timer
+    while size > 0:
+        u = stack[size-1]
+        e = first[u]
+        if e >= 0:
+            first[u] = link[e]
+            if e/2 == incoming[u]:
+                continue
+            v = to[e]
+            if stamp[v] == 0:
+                incoming[v] = e/2
+                timer += 1
+                stamp[v] = timer
+                low[v] = timer
+                stack[size] = v
+                size += 1
+            else:
+                minimize low[u], stamp[v]
+        else:
+            size -= 1
+            if size > 0:
+                p = stack[size-1]
+                minimize low[p], low[u]
+                if low[u] > stamp[p]:
+                    keys[found] = min(u,p)*(n+1)+max(u,p)
+                    found += 1
+sort(keys)
+print found
+for i in n-found..<n:
+    print keys[i]/(n+1), keys[i]%(n+1)

@@ -1,0 +1,55 @@
+# Hopcroft-Karp uses left vertex 0 as a shared free endpoint.
+fn augment(offset: int[], jobs: int[], left: mut int[], right: mut int[], level: mut int[], u: int, inf: int) -> bool:
+    if u == 0:
+        return true
+    for p in offset[u]..<offset[u+1]:
+        v = jobs[p]
+        if level[right[v]] == level[u]+1:
+            if augment(offset,jobs,left,right,level,right[v],inf):
+                left[u] = v
+                right[v] = u
+                return true
+    level[u] = inf
+    return false
+
+read n, m: int
+offset: int[n+2] = 0
+jobs: int[n*m] = 0
+for i in 1..=n:
+    read count: int
+    offset[i+1] = offset[i]+count
+    for p in offset[i]..<offset[i+1]:
+        read job: int
+        jobs[p] = job
+left: int[n+1] = 0
+right: int[m+1] = 0
+inf = n+1
+matched = 0
+while true:
+    level: int[n+1] = inf
+    queue: int[n] = 0
+    size = 0
+    for u in 1..=n:
+        if left[u] == 0:
+            level[u] = 0
+            queue[size] = u
+            size += 1
+    head = 0
+    while head < size:
+        u = queue[head]
+        head += 1
+        if level[u] >= level[0]:
+            continue
+        for p in offset[u]..<offset[u+1]:
+            v = right[jobs[p]]
+            if level[v] == inf:
+                level[v] = level[u]+1
+                if v != 0:
+                    queue[size] = v
+                    size += 1
+    if level[0] == inf:
+        break
+    for u in 1..=n:
+        if left[u] == 0 and augment(offset,jobs,left,right,level,u,inf):
+            matched += 1
+print matched

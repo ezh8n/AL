@@ -1,0 +1,27 @@
+fn lowbit(x: int) -> int:
+    return (bit_xor(x,x-1)+1)/2
+
+fn toggle(diff: mut int[], position: int, mask: int) -> int:
+    i = position+1
+    while i <= len(diff):
+        diff[i] = bit_xor(diff[i],mask)
+        i += lowbit(i)
+    return 0
+
+read n: int
+read a: int[n]
+diff: int[1..=n] = 0
+read m: int
+repeat m:
+    read op, l: int
+    if op == 1:
+        read r, x: int
+        ignored = toggle(diff,l,x)
+        ignored = toggle(diff,r+1,x)
+    else:
+        result = a[l]
+        i = l+1
+        while i > 0:
+            result = bit_xor(result,diff[i])
+            i -= lowbit(i)
+        print result

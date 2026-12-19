@@ -1,0 +1,50 @@
+fn root(p: mut int[], x: int) -> int:
+    u = x
+    while p[u] >= 0:
+        if p[p[u]] >= 0:
+            p[u] = p[p[u]]
+        u = p[u]
+    return u
+
+fn join(p: mut int[], a: int, b: int) -> bool:
+    x = root(p,a)
+    y = root(p,b)
+    if x == y:
+        return false
+    if p[x] > p[y]:
+        p[y] += p[x]
+        p[x] = y
+    else:
+        p[x] += p[y]
+        p[y] = x
+    return true
+
+fn turn(x: int, y: int, u: int, v: int, a: int, b: int) -> int:
+    return (u-x)*(b-y)-(v-y)*(a-x)
+
+read n: int
+read seg: int[n,4]
+p: int[n] = -1
+groups = n
+for i in 0..<n:
+    x = seg[i,0]
+    y = seg[i,1]
+    u = seg[i,2]
+    v = seg[i,3]
+    for j in 0..<i:
+        a = seg[j,0]
+        b = seg[j,1]
+        c = seg[j,2]
+        d = seg[j,3]
+        if max(x,u) < min(a,c) or max(a,c) < min(x,u):
+            continue
+        if max(y,v) < min(b,d) or max(b,d) < min(y,v):
+            continue
+        if turn(x,y,u,v,a,b)*turn(x,y,u,v,c,d) > 0:
+            continue
+        if turn(a,b,c,d,x,y)*turn(a,b,c,d,u,v) > 0:
+            continue
+        if join(p,i,j):
+            groups -= 1
+print groups
+print -min(p)

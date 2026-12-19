@@ -1,0 +1,131 @@
+# All values and affine tags are residues modulo 2^32. Only the low
+# 32 bits of a product matter, even when the signed 64-bit product overflows.
+fn low32(x: int) -> int:
+    r = x%4294967296
+    if r < 0:
+        return r+4294967296
+    return r
+
+fn transform(tree: mut int[], mul: mut int[], add: mut int[], v: int, count: int, a: int, b: int) -> void:
+    tree[v] = low32(wrapping_add(wrapping_mul(tree[v],a),count*b))
+    mul[v] = low32(wrapping_mul(mul[v],a))
+    add[v] = low32(wrapping_add(wrapping_mul(add[v],a),b))
+
+# Apply x -> a*x+b to a half-open range and return its new sum.
+fn visit(tree: mut int[], mul: mut int[], add: mut int[], v: int, l: int, r: int, ql: int, qr: int, a: int, b: int) -> int:
+    if ql <= l and r <= qr:
+        if a != 1 or b != 0:
+            transform(tree,mul,add,v,r-l,a,b)
+        return tree[v]
+    m = (l+r)/2
+    if mul[v] != 1 or add[v] != 0:
+        transform(tree,mul,add,2*v,m-l,mul[v],add[v])
+        transform(tree,mul,add,2*v+1,r-m,mul[v],add[v])
+        mul[v] = 1
+        add[v] = 0
+    result = 0
+    if ql < m:
+        result += visit(tree,mul,add,2*v,l,m,ql,qr,a,b)
+    if m < qr:
+        result += visit(tree,mul,add,2*v+1,m,r,ql,qr,a,b)
+    tree[v] = low32(tree[2*v]+tree[2*v+1])
+    return low32(result)
+
+read n, q: int
+first: int[n+1] = -1
+link: int[2*n] = 0
+to: int[2*n] = 0
+for i in 1..<n:
+    read a, b: int
+    to[2*i] = b
+    link[2*i] = first[a]
+    first[a] = 2*i
+    to[2*i+1] = a
+    link[2*i+1] = first[b]
+    first[b] = 2*i+1
+
+# Root, then compute subtree sizes and each heavy child in reverse order.
+parent: int[n+1] = 0
+depth: int[n+1] = 0
+order: int[n] = 0
+order[0] = 1
+tail = 1
+for i in indices(order):
+    u = order[i]
+    e = first[u]
+    while e >= 0:
+        v = to[e]
+        if v != parent[u]:
+            parent[v] = u
+            depth[v] = depth[u]+1
+            order[tail] = v
+            tail += 1
+        e = link[e]
+size: int[n+1] = 1
+size[0] = 0
+heavy: int[n+1] = 0
+while tail > 1:
+    tail -= 1
+    u = order[tail]
+    p = parent[u]
+    size[p] += size[u]
+    if size[u] > size[heavy[p]]:
+        heavy[p] = u
+
+# Visit the heavy child first. Deferred light subtrees are processed LIFO.
+chain: int[n+1] = 0
+pos: int[n+1] = 0
+order[0] = 1
+pending = 1
+timer = 0
+while pending > 0:
+    pending -= 1
+    start = order[pending]
+    u = start
+    while u != 0:
+        chain[u] = start
+        pos[u] = timer
+        timer += 1
+        e = first[u]
+        while e >= 0:
+            v = to[e]
+            if v != parent[u] and v != heavy[u]:
+                order[pending] = v
+                pending += 1
+            e = link[e]
+        u = heavy[u]
+
+tree: int[4*n+4] = 0
+mul: int[4*n+4] = 1
+add: int[4*n+4] = 0
+repeat q:
+    read op, x: int
+    y = x
+    if op%2 == 0:
+        read other: int
+        y = other
+    a = 1
+    b = 0
+    if op <= 2:
+        read increment: int
+        b = increment
+    if op == 3 or op == 4:
+        read factor: int
+        a = factor
+
+    total = 0
+    if op%2 == 1:
+        total = visit(tree,mul,add,1,0,n,pos[x],pos[x]+size[x],a,b)
+    else:
+        while chain[x] != chain[y]:
+            if depth[chain[x]] < depth[chain[y]]:
+                tmp = x
+                x = y
+                y = tmp
+            total += visit(tree,mul,add,1,0,n,pos[chain[x]],pos[x]+1,a,b)
+            x = parent[chain[x]]
+        left = min(pos[x],pos[y])
+        right = max(pos[x],pos[y])+1
+        total += visit(tree,mul,add,1,0,n,left,right,a,b)
+    if op >= 5:
+        print low32(total)

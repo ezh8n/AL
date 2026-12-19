@@ -1,0 +1,120 @@
+read n: int
+first: int[n+1] = -1
+link: int[2*n] = 0
+to: int[2*n] = 0
+for i in 1..<n:
+    read a, b: int
+    to[2*i] = b
+    link[2*i] = first[a]
+    first[a] = 2*i
+    to[2*i+1] = a
+    link[2*i+1] = first[b]
+    first[b] = 2*i+1
+levels = 1
+power = 1
+while power < n:
+    power *= 2
+    levels += 1
+width = n+1
+inf = 2*n+1
+# Each centroid owns a compact minimum tree over its component.
+base: int[width] = 0
+tree: int[2*levels*width] = inf
+used = 0
+length: int[width] = 0
+ancestor: int[levels*width] = 0
+dist: int[levels*width] = 0
+leaf: int[levels*width] = 0
+
+# Enumerate one component iteratively, then choose the deepest subtree
+# containing at least half its vertices. Every resulting part has at most half.
+blocked: int[n+1] = 0
+pending: int[n] = 0
+pending[0] = 1
+parts = 1
+parent: int[n+1] = 0
+subtree: int[n+1] = 0
+order: int[n] = 0
+distance: int[n+1] = 0
+while parts > 0:
+    parts -= 1
+    seed = pending[parts]
+    parent[seed] = 0
+    order[0] = seed
+    head = 0
+    total = 1
+    while head < total:
+        u = order[head]
+        head += 1
+        subtree[u] = 1
+        e = first[u]
+        while e >= 0:
+            v = to[e]
+            if blocked[v] == 0 and parent[u] != v:
+                parent[v] = u
+                order[total] = v
+                total += 1
+            e = link[e]
+    i = total
+    center = seed
+    while i > 0:
+        i -= 1
+        u = order[i]
+        if 2*subtree[u] >= total:
+            center = u
+            break
+        subtree[parent[u]] += subtree[u]
+
+    base[center] = used
+    used += total*2
+    parent[center] = 0
+    distance[center] = 0
+    order[0] = center
+    tail = 1
+    for j in 0..<total:
+        u = order[j]
+        p = levels*u+length[u]
+        length[u] += 1
+        ancestor[p] = center
+        dist[p] = distance[u]
+        leaf[p] = total+j
+        e = first[u]
+        while e >= 0:
+            v = to[e]
+            if v != parent[u] and blocked[v] == 0:
+                parent[v] = u
+                distance[v] = distance[u]+1
+                order[tail] = v
+                tail += 1
+                if u == center:
+                    pending[parts] = v
+                    parts += 1
+            e = link[e]
+    blocked[center] = 1
+
+white: int[width] = 0
+read m: int
+repeat m:
+    read op, u: int
+    if op == 1:
+        white[u] = 1-white[u]
+        for j in 0..<length[u]:
+            p = levels*u+j
+            offset = base[ancestor[p]]
+            node = leaf[p]
+            if white[u] == 1:
+                tree[offset+node] = dist[p]
+            else:
+                tree[offset+node] = inf
+            while node > 1:
+                node /= 2
+                tree[offset+node] = min(tree[offset+2*node],tree[offset+2*node+1])
+    else:
+        best = inf
+        for j in 0..<length[u]:
+            p = levels*u+j
+            minimize best, dist[p]+tree[base[ancestor[p]]+1]
+        if best == inf:
+            print -1
+        else:
+            print best

@@ -1,0 +1,53 @@
+# Square assignment. A forbidden or dummy pair costs more than all real salaries.
+read n, m: int
+size = max(n,m)
+penalty = size*10000+1
+cost: int[size+1,size+1] = penalty
+for i in 1..=n:
+    read count: int
+    repeat count:
+        read j, salary: int
+        minimize cost[i,j], salary
+
+# Hungarian algorithm. Column zero roots the current alternating tree.
+left: int[size+1] = 0
+right: int[size+1] = 0
+owner: int[size+1] = 0
+for i in 1..=size:
+    owner[0] = i
+    used: int[size+1] = 0
+    slack: int[size+1] = 1000000000000
+    via: int[size+1] = 0
+    j = 0
+    while owner[j] != 0:
+        used[j] = 1
+        u = owner[j]
+        delta = 1000000000000
+        best = 0
+        for v in 1..=size:
+            if used[v] == 0:
+                gap = cost[u,v]-left[u]-right[v]
+                if gap < slack[v]:
+                    slack[v] = gap
+                    via[v] = j
+                if slack[v] < delta:
+                    delta = slack[v]
+                    best = v
+        for v in 0..=size:
+            if used[v] == 1:
+                left[owner[v]] += delta
+                right[v] -= delta
+            else:
+                slack[v] -= delta
+        j = best
+    while j != 0:
+        owner[j] = owner[via[j]]
+        j = via[j]
+matched = 0
+total = 0
+for j in 1..=m:
+    if cost[owner[j],j] < penalty:
+        matched += 1
+        total += cost[owner[j],j]
+print matched
+print total

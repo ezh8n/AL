@@ -1,0 +1,109 @@
+read n, target: int
+first: int[n+1] = -1
+link: int[2*n] = 0
+to: int[2*n] = 0
+weight: int[n] = 0
+for i in 1..<n:
+    read a, b, w: int
+    a += 1
+    b += 1
+    weight[i] = w
+    to[2*i] = b
+    link[2*i] = first[a]
+    first[a] = 2*i
+    to[2*i+1] = a
+    link[2*i+1] = first[b]
+    first[b] = 2*i+1
+fewest: int[target+1] = 0
+owner: int[target+1] = 0
+hops: int[n+1] = 0
+best = n+1
+
+# Enumerate one component iteratively, then choose the deepest subtree
+# containing at least half its vertices. Every resulting part has at most half.
+blocked: int[n+1] = 0
+pending: int[n] = 0
+pending[0] = 1
+parts = 1
+parent: int[n+1] = 0
+subtree: int[n+1] = 0
+order: int[n] = 0
+distance: int[n+1] = 0
+while parts > 0:
+    parts -= 1
+    seed = pending[parts]
+    parent[seed] = 0
+    order[0] = seed
+    head = 0
+    total = 1
+    while head < total:
+        u = order[head]
+        head += 1
+        subtree[u] = 1
+        e = first[u]
+        while e >= 0:
+            v = to[e]
+            if blocked[v] == 0 and parent[u] != v:
+                parent[v] = u
+                order[total] = v
+                total += 1
+            e = link[e]
+    i = total
+    center = seed
+    while i > 0:
+        i -= 1
+        u = order[i]
+        if 2*subtree[u] >= total:
+            center = u
+            break
+        subtree[parent[u]] += subtree[u]
+
+    blocked[center] = 1
+    owner[0] = center
+    fewest[0] = 0
+    edge = first[center]
+    while edge >= 0:
+        start = to[edge]
+        if blocked[start] == 0:
+            pending[parts] = start
+            parts += 1
+            parent[start] = center
+            distance[start] = weight[edge/2]
+            hops[start] = 1
+            order[0] = start
+            head = 0
+            tail = 1
+
+            # Match only against previously finished branches of this center.
+            while head < tail:
+                u = order[head]
+                head += 1
+                if distance[u] > target:
+                    continue
+                need = target-distance[u]
+                if owner[need] == center:
+                    minimize best, hops[u]+fewest[need]
+                e = first[u]
+                while e >= 0:
+                    v = to[e]
+                    if blocked[v] == 0 and v != parent[u]:
+                        parent[v] = u
+                        distance[v] = distance[u]+weight[e/2]
+                        hops[v] = hops[u]+1
+                        order[tail] = v
+                        tail += 1
+                    e = link[e]
+            for j in 0..<tail:
+                u = order[j]
+                d = distance[u]
+                if d <= target:
+                    if owner[d] != center:
+                        owner[d] = center
+                        fewest[d] = hops[u]
+                    else:
+                        minimize fewest[d], hops[u]
+        edge = link[edge]
+if best > n:
+    print -1
+else:
+    print best

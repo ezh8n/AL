@@ -1,0 +1,81 @@
+read n, m: int
+first: int[n+1] = -1
+rev_first: int[n+1] = -1
+to: int[m] = 0
+source: int[m] = 0
+link: int[m] = 0
+rev_link: int[m] = 0
+for i in 0..<m:
+    read a, b: int
+    to[i] = b
+    source[i] = a
+    link[i] = first[a]
+    first[a] = i
+    rev_link[i] = rev_first[b]
+    rev_first[b] = i
+
+# First pass records postorder without using the native call stack.
+seen: int[n+1] = 0
+stack: int[n] = 0
+order: int[n] = 0
+used = 0
+for start in 1..=n:
+    if seen[start] != 0:
+        continue
+    stack[0] = start
+    seen[start] = 1
+    size = 1
+    while size > 0:
+        u = stack[size-1]
+        e = first[u]
+        if e == -1:
+            order[used] = u
+            used += 1
+            size -= 1
+        else:
+            first[u] = link[e]
+            v = to[e]
+            if seen[v] == 0:
+                seen[v] = 1
+                stack[size] = v
+                size += 1
+
+# Flood the transpose in reverse postorder.
+group: int[n+1] = 0
+groups = 0
+while used > 0:
+    used -= 1
+    start = order[used]
+    if group[start] != 0:
+        continue
+    groups += 1
+    stack[0] = start
+    group[start] = groups
+    size = 1
+    while size > 0:
+        size -= 1
+        u = stack[size]
+        e = rev_first[u]
+        while e >= 0:
+            v = source[e]
+            if group[v] == 0:
+                group[v] = groups
+                stack[size] = v
+                size += 1
+            e = rev_link[e]
+
+# Insert from largest to smallest, then visit each group's minimum.
+head: int[groups+1] = 0
+next_vertex: int[n+1] = 0
+for i in 0..<n:
+    v = n-i
+    next_vertex[v] = head[group[v]]
+    head[group[v]] = v
+print groups
+for i in 1..=n:
+    if head[group[i]] == i:
+        v = i
+        while v != 0:
+            write v, " "
+            v = next_vertex[v]
+        print -1
