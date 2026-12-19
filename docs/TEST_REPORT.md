@@ -1,44 +1,51 @@
-# ez Core 0.5.0 · M4 검사 기록
+# ez 0.6.0 · M5 Windows Studio 검사 기록
 
-2026-12-19 로컬 검증. 기준선은 `5a30f51`이다. [M3](TEST_REPORT_0.4.0.md) · [M2](TEST_REPORT_0.3.0.md) · [M1](TEST_REPORT_0.2.0.md) 기록과 이전의 원시 측정을 보존했다. 최종 컴파일러 소스는 `f2d7063`이다.
+2026-12-19에 [M4 기준선](TEST_REPORT_0.5.0.md) `2e26d76`에서 출발해 [ADR 0009](adr/0009-studio.md)의 수용 순서대로 검사했다. 이름 변경은 `203b151`, Studio 기능은 `1c14e93`, 폴더별 복구와 일괄 판정 보완 및 Windows 검사 자동화는 `0266825`에 있다. [설치와 사용법](IDE_DESIGN.md) · [편집 응답 원자료](BENCHMARKS.md)
 
-## 단계별 변경과 검증
+## 단계별 확인
 
-|단계|진행 결과|
+|단계|실행과 확인|
 |---|---|
-|기준선 · `eaafd9b`|M3 원본 GCC의 `make test test-cross`를 실행한 후 [ADR 0008](adr/0008-mixed-ps.md)과 [M4 계약](M4_API.md)을 작성했다.|
-|독립 C++20 · `429dabd`|[세 확장자와 헤더](../tests/test_native.py), 공통 빌드, `verify`와 CLI 파일 보호를 GCC로 검사했다.|
-|외부 서명 · `8768dbf`|[블록·주석·가드 검사](../tests/test_cpp_source.cpp), [스칼라·뷰·STL과 거부 사례 15건](../tests/test_interop.py)을 실행했다. 기존 재귀·위치·실행기·사례 저장도 검사했다.|
-|혼합 제출 · `b7d057c`|[제출본 테스트](../tests/test_mixed.py)가 두 소스의 제출 파일만 각각 빈 폴더로 옮겨 재빌드했다. 중첩·중복 헤더, 원본 경로 변경, 기존 출력과 헤더 보호, 혼합·순수 ez·수기 C++ 비교, 헤더 삭제 후 저장한 스키마의 재생을 확인했다.|
-|DSU · `b04336a`|Clang 빌드에서 BFS와 대표 라벨에 2,789개 연산을 대조했다. 독립 빌드 4개, 실행 26회, 거부 9건이다.|
-|Fenwick Tree · `fcd600f`|직접 합산, 초기 배열 소유권과 길이, 상쇄되는 점 오버플로, 축·최적화 회귀를 확인했다. 누적 7,862개 연산, 빌드 8개, 실행 60회, 거부 18건이다.|
-|Segment Tree · `081fc66`|직접 합산과 순서가 중요한 함수 합성, 음수 항등원, 빈 구간·끝 좌표, 미사용 구현 제거와 링크를 확인했다. 누적 14,484개 연산, 빌드 16개, 실행 104회, 거부 36건이다. GCC UBSan으로 별도 런타임 검사도 통과했다.|
-|검토 후 수정 · `f2d7063`|`--export-cpp`가 있는 경우에도 후보의 누락 헤더를 CE로 판정했다. 펼치면 동작이 바뀔 수 있는 `__INCLUDE_LEVEL__`를 번들에서 거부하도록 회귀를 추가했다.|
+|회귀 기준|기존 M4에서 Linux GCC의 `make test test-cross`와 Windows Rust 단위·네이티브 연동 검사를 실행했다.|
+|언어와 경로|`ezc 0.6.0`으로 빌드했다. Git 추적 소스 20개를 `.ez`로 옮겼다. [CLI 검사](../tests/test_cli.py)는 이전 확장자로 10개 명령 및 정답기·판정기·명세 경로를 시도해 거부와 기존 출력 보호를 확인한다. 이전 확장자에 실행 권한을 줘도 실행 파일로 취급하지 않는다.|
+|작업 공간|[파일 계층](../studio/src/workspace.rs)을 먼저 빌드해 5개 검사로 탭, 새 파일, 스냅샷, 외부 변경과 세션 복구를 확인했다. 폴더 전환 후 별도 초안, 연결이 끊긴 프로젝트의 이전 기록 보존, 손상되거나 경로가 맞지 않는 기록 보호를 추가했다.|
+|네이티브 작업|중간 Rust 검사 13건과 별도 연동을 실행했다. Debug AC, 빈 기대 출력 WA, 비교 해제 OK, Release 생성 코드 일치, 잘못된 소스 CE를 확인했다. Verify WA와 축소, 수정본으로 원본·축소본 AC, 시드 77의 경계값 4건과 빌드 2회를 확인했다.|
+|앱 통합|기본 빌드 14건에서 편집 페이지 검사까지 통과했다. 일괄 AC·OK·실패 집계, 취소 시 부분 결과 폐기, 다중 폴더 복구를 보강한 뒤 최종 기본 검사 **20건 통과** 및 별도 실제 엔진 검사 **1건 통과**를 확인했다. 하위 프로세스의 두 스트림 소진 및 자손 종료도 포함한다.|
+|Windows Release|Windows 11 x64에서 MinGW-w64 GCC 15.2, Rust 1.91.1과 eframe 0.32.0을 사용했다. 정적 링크한 `ezc.exe`, 일반 `ez-studio.exe`와 검증 전용 `gui-tests` 빌드를 구분했다. Cargo 캐시와 잠금 파일로 오프라인 빌드했다. 일반 PATH에 g++가 없는 상태에서 MSYS2 자동 탐색으로 연동과 최종 창 검사를 통과했다.|
 
-[자료구조 테스트](../tests/test_ps.py)는 같은 고정 연산열을 두 프로필에서 실행했다. 연산 수는 같은 입력을 두 번 세지 않은 수치다. Python 독립 모형과 [IR 직접 평가기](../tests/reference.hpp)를 함께 썼다. 저장 노드의 합이 넘치는 AOT 고유의 실패는 네이티브 실행에서 별도 확인했다. [런타임 검사](../tests/test_ps_runtime.py)는 복사 생성 차단, 극단적인 하한과 상한, 연산 수, 비가환 결합을 검사한다.
+## 실제 Windows 창
 
-## 전체 회귀
+- **키보드와 버튼**. 한글·공백 경로, 1만 행과 로컬 헤더가 있는 혼합 소스에서 키 입력, Ctrl+S, F5, AC, Ctrl+Shift+E와 Save .cpp, 종료 후 세션 기록을 확인했다. 샘플 `3 -7 -11 -1`의 출력은 `-1`이다.
+- **실제 렌더러를 사용하는 자동 검사**. [앱 내 테스트](../studio/src/probe.rs)는 전역 입력을 보내지 않고 egui 이벤트를 전달한다. F5 도중의 편집으로 STALE, 재실행 AC, F6 AC, F7 8건 AC, 오답 WA를 확인했다. `3 -7 -11 -1`을 `1 -1`로 축소하고 F9로 다시 WA, 올바른 풀이에서 AC를 확인했다.
+- **제출과 취소**. 혼합 Release를 저장했다. 키 입력 경로와 GUI 검사 경로의 제출본을 각각 빈 폴더로 옮겨 헤더 없이 단일 C++20으로 컴파일해 `-1`을 재확인했다. 1,000건을 요청한 작업 중 Esc로 CANCELLED를 받고 다음 독립 C++20 샘플과 미저장 헤더를 사용하는 혼합 샘플이 AC였다.
+- **전환과 재시작**. 최종 검사에서 Ctrl+P로 두 번째 폴더를 열어 Shift+F5의 비교 1건과 미비교 1건이 전체 OK로 집계됐다. 원래 폴더로 돌아와 미저장 헤더와 반례를 확인했다. 실제 프로세스를 종료한 후 다시 실행해 선택한 탭, 초안, 1만 행 소스, 정답기와 반례를 확인했다. 같은 폴더 안의 파일을 직접 지정해 열어도 다른 탭의 초안이 남았다. 첫 실행과 재시작의 최종 단계는 각각 `29 PASS`, `80 PASS`다.
+- **응답성**. Windows 키 입력 49개에서 p95 19.752ms, 최대 69.556ms였다. 최종 자동 검사 86개에서 p95 18.107ms, 이 중 작업 중 24개에서 p95 17.484ms였다. 앱이 입력을 받은 뒤 다음 프레임이 시작될 때까지를 재며 실제 디스플레이 발광 지연은 포함하지 않는다. [측정 규칙과 CSV](BENCHMARKS.md)를 참조한다.
 
-- Windows 11 x64 MinGW-w64 GCC 15.2.0, WSL2 Ubuntu 24.04 x86-64 GCC 13.3.0과 Clang 18.1.3에서 C++20 `-O2`로 실제 컴파일러와 예제를 빌드했다. Linux는 서로 다른 사본에서 아래 명령을 실행했다. Windows는 [README](../README.md)의 개별 명령으로 같은 검사를 수행했다.
-- 원본 1,027건, 진단 위치 13건, 함수 음성 18건·재귀 실행 14건, 정수 39건, 방출과 최적화, IR·C++·Python 60건, 기존 C++ 대조 20건 및 시드 32의 실패 축소·재생이 통과했다.
-- M2 입력 전수 156건, 스키마 거부 18건, 난수·경계 각 10,000건, 동적 3,072건, 좌표와 다차원 검사, [이전 방출물 36개와 격자 20,000건](../benchmarks/m2_portability.py)을 확인했다.
-- M3 실행기 14건, 일곱 구조·결정적 축소 15건·잘못된 구조 29건, [저장·재생과 예산](../tests/test_cases.py), [정답기 귀속과 빌드 횟수](../tests/test_verify.py), [다중 정답](../tests/test_checker.py), [매칭과 허용오차](../tests/test_witnesses.py)를 유지했다.
+## 이전 단계 회귀
 
-```sh
-make test test-cross CXX=g++
-# 별도의 깨끗한 사본
-make test test-cross CXX=clang++
-python3 -B benchmarks/m2_portability.py --ezc build/ezc
-python3 tests/test_ps_runtime.py --cxx g++ --ubsan
-python3 -B benchmarks/m4/run.py --ezc build/ezc --stage all
+WSL2 Ubuntu 24.04의 GCC 13.3과 Clang 18.1.3에서 각각 `make test test-cross`와 [M2 이식성](../benchmarks/m2_portability.py)을 통과했다. 이후 보강한 확장자 거부와 C++ 뷰 이름 검사는 GCC에서도 다시 실행했다.
+
+|단계|확인한 항목|
+|---|---|
+|기존 기능·M1|기존 1,027건, 위치 진단 13건, 함수 오류 18건과 재귀 실행 14건, IR·ez2cpp·Python 대조 60건|
+|M2|입력 전수 156건, 명목 좌표와 다차원 배열, 난수·경계값 각 10,000건과 동적 3,072건, 독립 방출물 36개와 격자 난수·경계값 각 10,000건|
+|M3|실행기 14건, 자원 제한·취소, 정답기·판정기 오류 구분, 매칭 18건·오차 판정 16건, 일곱 구조의 축소·저장·재생과 예산, C++ 대조 20건 및 오답 축소 1건|
+|M4|독립 C++20 세 확장자, 헤더·서명·STL 오류 16건, 혼합 단일 파일, 자료구조 16개 빌드·104회 실행·14,484개 연산·오류 36건|
+
+Windows에서는 [CLI](../tests/test_cli.py), 독립 C++·연동·혼합·자료구조, C++ 대조, 자원 한도, verify·판정기·반례·증인 검사, M2 이식성 검사를 실행했다. 모든 컴파일러 회귀를 두 번 수행한 환경은 Linux다. [M4 수기 C++ 비교](BENCHMARKS.md)는 기존 측정치를 보존했다. 새 버전의 성능 수치로 간주하지 않는다.
+
+## 재현
+
+[README](../README.md)의 Windows 빌드로 `build/ezc.exe`를 만든 다음 의존성이 준비된 저장소 루트에서 실행한다.
+
+```powershell
+cargo fmt --all -- --check
+cargo check --workspace --locked --offline
+cargo build --release --workspace --locked --offline
+cargo test --workspace --locked --offline
+$env:EZ_M5_EZC = (Resolve-Path build/ezc.exe).Path
+cargo test --workspace --locked --offline -- --ignored
+.\benchmarks\m5_gui.ps1 -Ezc build/ezc.exe -Offline
 ```
 
-Windows 기본 예제 6개의 Release 소스 합계는 14,298바이트로 유지됐다. BOJ 형식의 로컬 예제 다섯 건과 [표준 라이브러리](STDLIB.md)의 ez 예제 세 개, [README](../README.md)의 새 자료구조 코드와 독립 C++·혼합 제출 명령을 확인했다.
-
-Rust Studio는 `cargo test --workspace --locked --offline`의 일반 검사 4건과 `EZ_M5_EZC`를 새 CLI 경로로 설정한 `cargo test --workspace --locked --offline -- --ignored`의 실제 샘플·내보내기 통합 검사 1건을 통과했다. Studio 편집기는 아직 임시 폴더에 버퍼를 저장한다. 원본 옆의 헤더가 필요한 혼합 프로젝트에는 CLI를 사용한다.
-
-## 측정과 적용 한계
-
-[수기 C++ 비교](BENCHMARKS.md)는 같은 입력과 알고리즘을 적용한 Linux GCC 실행이다. `39d1970`의 기본 5종에 가변 뷰 정렬을 추가한 뒤 `9badec2`에 두 회차를 기록했다. 여섯 부하에서 회차별로 각각 준비 3회와 본 측정 21회를 양쪽에서 번갈아 실행했다. 두 회차를 합친 576회의 결과가 독립 정답과 일치했다. 고정 분포 실험이며 다른 입력의 속도를 보장하지 않는다.
-
-외부 C++의 순수성·예외·수명과 사용자 결합 함수의 대수 법칙은 작성자의 책임이다. [허용하는 헤더](CPP_INTEGRATION.md) 밖의 전처리 환경은 보장하지 않는다. Windows GUI 전체 동선, JIT, macOS, 실제 온라인 제출과 원격 CI는 이번 검증 범위에 포함하지 않았다.
+GUI 스크립트는 대화형 Windows 데스크톱에서 실행한다. 일반 실행 파일에는 자동 검사 진입점을 넣지 않는다. 고정된 기준 PC와 테스트 데이터에서의 결과다. 전체 IME 조합·접근성·모든 경로 길이·다중 인스턴스 간 동시 저장·온라인 저지와 JIT는 검증하지 않았다.

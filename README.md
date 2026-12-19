@@ -1,6 +1,8 @@
 # ez
 
-알고리즘 문제의 입력 조건, 풀이, 검증, 분석과 제출을 한 작업 흐름으로 연결하는 언어다. 현재는 **Core 0.5.0 개발판**으로, 문제 입력의 검증·생성, 명목 도메인과 다차원 배열을 지원하고 독립 실행할 수 있는 C++20 파일을 생성한다. CLI에서 빌드·실행과 정답기 비교, 사용자 판정, 구조별 반례 축소·재생을 지원한다. 독립 C++20 실행과 ez·C++ 혼합 제출, DSU·Fenwick Tree·Segment Tree를 제공한다. Rust 기반 ez Studio는 같은 실행기로 샘플을 검사한다.
+**ez 0.6.0**은 알고리즘 문제의 입력 조건을 정의하고, 풀이를 검증하고, C++20 제출 파일을 만드는 언어와 개발 도구다. ez 소스의 확장자는 `.ez`만 지원한다. 컴파일러 `ezc`와 Windows용 **ez Studio**에서 순수 ez, 독립 C++20, 두 언어를 혼합한 풀이를 실행할 수 있다.
+
+한 작업 공간에서 샘플을 검사하고, 정답기와 출력이 달라지는 입력을 찾아 줄이고, 수정한 풀이로 반례를 재생한다. 입력 검증·생성, 명목 도메인, 다차원 배열, DSU·Fenwick Tree·Segment Tree를 지원한다. [다음 단계인 M6](docs/HANDOFF.md)에서는 알고리즘 계약과 실행 상태 추적을 다룬다.
 
 [현재 동작과 미완료 항목](docs/STATUS.md) · [설계 목표](docs/VISION.md) · [로드맵](docs/ROADMAP.md) · [실행 기록](docs/TEST_REPORT.md)
 
@@ -10,7 +12,7 @@ Windows PowerShell에서 C++20과 `__int128`을 지원하는 64비트 GCC/MinGW-
 
 ```powershell
 New-Item -ItemType Directory -Force build | Out-Null
-g++ -std=c++20 -O2 -Wall -Wextra compiler/ezc.cpp -o build/ezc.exe
+g++ -std=c++20 -O2 -Wall -Wextra -static compiler/ezc.cpp -o build/ezc.exe
 .\build\ezc.exe --version
 .\build\ezc.exe check examples/sum.ez
 .\build\ezc.exe emit examples/sum.ez --release -o build/sum.cpp
@@ -28,6 +30,27 @@ printf '5\n1 2 3 4 5\n' | build/sum
 make test
 make test-cross
 ```
+
+## Windows에서 ez Studio 시작하기
+
+위에서 만든 `build/ezc.exe`와 Rust/Cargo, 해당 플랫폼의 빌드 도구를 사용한다. 프로젝트 루트에서 아래 명령을 실행한다. Cargo의 기본 출력 경로를 기준으로 Studio와 `ezc.exe`를 같은 폴더에 둔다. 첫 빌드에는 의존성을 내려받아야 할 수 있다. `Cargo.lock`에 고정된 패키지가 로컬에 준비되어 있으면 `--offline`을 추가할 수 있다.
+
+```powershell
+cargo build --release --locked -p ez-studio
+Copy-Item -LiteralPath .\build\ezc.exe -Destination .\target\release\ezc.exe
+.\target\release\ez-studio.exe .\examples
+```
+
+`g++`는 C++20과 `__int128`을 지원해야 한다. PATH를 먼저 확인하고 Windows의 기본 MSYS2 설치 위치인 `C:\msys64\mingw64\bin`과 `C:\msys64\ucrt64\bin`도 탐색한다. 다른 위치에 설치했다면 **Tools**에서 도구 경로를 지정한다. 신뢰하는 로컬 코드와 도구만 실행한다. [실행 한도](docs/EXECUTION.md)는 보안 격리를 보장하지 않는다.
+
+### 오답 한 건을 고치고 제출 파일 만들기
+
+1. `examples` 폴더에서 `stress_demo/buggy.ez`를 선택한다. **Samples**에 `3 -7 -11 -1`을 넣고 **Compare expected output**을 켠 뒤 `-1`을 입력한다. **F5**로 실행하면 의도한 오답인 `WA`가 나온다.
+2. **Verify**에서 **Oracle**에 `stress_demo/oracle.cpp`, **Schema**에 `stress_demo/arrays.ez`를 입력한다. **Shrink**에서 `array`를 고르고 **F6**을 누른다. 경로는 열린 폴더를 기준으로 적는다.
+3. **Cases**에서 원본과 축소된 `1 -1`을 확인한다. 첫 수는 배열 길이다. `kadane.ez`로 바꾸고 **F9**를 누르면 두 입력 모두 `AC`가 된다. **F7**로 같은 정답기와 스키마를 사용해 새 입력도 검사할 수 있다.
+4. **Ctrl+Shift+E**로 Release C++20을 생성하고 **Save .cpp**로 저장한다. 반례는 작업 공간의 `.ez-cases/`에, 제출 파일은 `.ez-export/`에 남는다. 기존 제출 파일이 있으면 새 이름을 쓴다.
+
+**Ctrl+P**로 폴더를 열고 **Ctrl+N**으로 파일을 만든다. **Ctrl+S**는 현재 파일을 저장한다. 실행할 때 열린 풀이와 헤더의 미저장 편집 내용은 임시 폴더에 반영된다. 실행 도중 편집하면 이전 결과를 폐기한다. **Esc**로 실행을 중지할 수 있다. **Shift+F5**는 모든 샘플을 실행한다. 전부 비교해 일치해야 전체 `AC`가 되며, 비교를 생략한 샘플이 있고 실패가 없으면 `OK`다.
 
 ## C++ 실행과 혼합 제출
 
@@ -179,17 +202,19 @@ python tools/stress.py --candidate build/buggy.exe --oracle examples/stress_demo
 
 예상 결과는 WA와 종료 코드 1이다. 길이와 정수 배열 형식 외 제약을 자동으로 보존하지 않는다. [검증 규약](docs/VERIFICATION.md)에 저장 내용과 한계를 정리했다.
 
-## ez Studio
+## Studio 회귀 검사
 
-설치한 Rust/Cargo와 해당 플랫폼 빌드 도구를 사용한다. 첫 의존성 확보에는 네트워크가 필요할 수 있다. `Cargo.lock`은 버전을 고정하며 패키지 본문을 포함하지 않는다.
+저장소 루트에서 Rust 단위 검사와 실제 `ezc` 연동 검사를 실행한다. 마지막 명령은 Windows의 실제 Studio 창에 편집·실행 이벤트를 보내고 재시작과 화면 갱신 지연을 확인한다. `-Offline`은 로컬 Cargo 캐시가 준비된 환경에서 사용한다.
 
-```sh
+```powershell
 cargo check --workspace --locked
 cargo test --workspace --locked
-cargo run --locked -p ez-studio
+$env:EZ_M5_EZC = (Resolve-Path .\build\ezc.exe).Path
+cargo test --locked -p ez-studio runner::tests::native_engine_sample_and_export -- --ignored
+.\benchmarks\m5_gui.ps1 -Ezc build/ezc.exe -Offline
 ```
 
-의존성 캐시가 준비되면 `--offline`을 추가할 수 있다. Studio의 버전은 0.1.0으로 컴파일러와 독립적이다. 기본값으로 프로젝트의 `build/ezc.exe` 또는 `build/ezc`와 `g++`를 사용한다. **신뢰하는 로컬 코드만 실행한다.** Studio는 `ezc run --json`으로 샘플을 실행한다. Windows Job과 Linux 프로세스 그룹의 차이는 [실행 규칙](docs/EXECUTION.md)에 설명했다. 편집하면 과거 결과를 무효화한다. 반례 관리와 사용자 판정기는 CLI에서 사용할 수 있다.
+기준 Windows 환경의 1만 행 문서에서 편집 입력을 받은 시점부터 다음 프레임까지 걸린 시간의 95백분위수(p95)가 50ms 이하임을 확인했다. 측정 환경과 검증 범위는 [검사 기록](docs/TEST_REPORT.md)에서 확인한다.
 
 ## 설계와 협업
 
@@ -197,4 +222,4 @@ cargo run --locked -p ez-studio
 - [타입 시스템](docs/TYPE_SYSTEM.md), [구조와 비용 분석](docs/ARCHITECTURE.md), [표준 라이브러리](docs/STDLIB.md)
 - [C++ 연동](docs/CPP_INTEGRATION.md), [IDE 설계](docs/IDE_DESIGN.md), [개발 규칙](AGENTS.md), [다음 작업](docs/HANDOFF.md)
 
-현재 프로젝트는 로컬 개발본이다. 실제 대회에서 생성 코드를 사용할 때는 해당 규정을 확인한다.
+GitHub 프로젝트 이름은 `ezh8n/ez`다. [저장소 운영](docs/GITHUB.md)과 실제 대회의 생성 코드 사용 규정을 확인한다.

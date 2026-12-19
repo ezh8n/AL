@@ -1,6 +1,6 @@
-# M3 로컬 실행과 채점
+# ezc와 Studio의 로컬 실행·채점
 
-`ezc`만으로 ez·C++20·이미 빌드한 프로그램을 실행하고 결과를 비교할 수 있다. ez 소스를 빌드하려면 GCC 또는 Clang도 필요하다. 프로그램은 로컬에서 신뢰하는 것만 사용한다. 이 도구는 보안 격리 환경을 제공하지 않는다. [설계 결정](adr/0007-runner.md) · [구조별 규칙](SHRINKING.md) · [검사 결과](TEST_REPORT.md)
+`ezc`는 ez·C++20 소스 또는 이미 빌드한 프로그램을 받아 실행·비교한다. 소스를 빌드할 때는 GCC 또는 Clang 계열의 C++20 도구 체인이 필요하다. [ez Studio](IDE_DESIGN.md)는 이 CLI를 사용한다. 프로그램은 로컬에서 신뢰하는 것만 사용한다. 이 도구는 보안 격리 환경을 제공하지 않는다. [설계 결정](adr/0007-runner.md) · [구조별 규칙](SHRINKING.md) · [검사 결과](TEST_REPORT.md)
 
 ## 명령과 입력
 
@@ -15,8 +15,25 @@ ezc stress examples/kadane.ez --schema examples/stress_demo/arrays.ez --against 
 
 - `build`는 `-o`가 없으면 소스의 확장자를 제거한다. Windows는 `.exe`를 붙인다. `run`은 입력 한 건을 표준 입력 또는 `--input FILE`에서 받아 그대로 실행한다. `--expected FILE`이 없으면 성공은 OK다. `--exact`는 줄 끝을 포함한 바이트를 비교한다. 기본값은 ASCII 공백으로 구분한 모든 토큰의 일치다. 빈 출력도 비교할 수 있다.
 - `verify`는 한 입력을 판정한다. `--against PROGRAM` 또는 `--expected FILE` 중 하나를 사용한다. 독립적인 `--checker PROGRAM`만 지정해도 된다. `stress`는 명세 생성기와 판정기를 반복 실행한다. 고정 정답 파일은 받지 않는다. 두 명령 모두 첫 후보 실패에서 멈춘다.
-- `.ez`는 ez2cpp, `.cpp`·`.cc`·`.cxx`는 C++20으로 빌드한다. 이전 `.al` 확장자는 소스·실행 파일·명세 모두에서 거부한다. 그 밖의 경로는 이미 준비한 실행 파일로 취급한다. 경로와 인자를 셸에서 조합하지 않는다. `--cxx PATH` 기본값은 `g++`다. `--release`는 기본값으로 `-O2`, `--debug`는 `-O0`과 ez 디버그 검사를 쓴다. `--opt`는 ez의 선택적 IR 최적화를 켠다. `build`·`run`의 `--export-cpp PATH`는 선택한 프로필의 C++을 남긴다.
+- `.ez`는 ez2cpp, `.cpp`·`.cc`·`.cxx`는 C++20으로 빌드한다. ez는 `.ez`만 받으며 이전 확장자는 소스·실행 파일·명세 모두에서 거부한다. 그 밖의 경로는 이미 준비한 실행 파일로 취급한다. 경로와 인자를 셸에서 조합하지 않는다. `--cxx PATH` 기본값은 `g++`다. `--release`는 기본값으로 `-O2`, `--debug`는 `-O0`과 ez 디버그 검사를 쓴다. `--opt`는 ez의 선택적 IR 최적화를 켠다. `build`·`run`의 `--export-cpp PATH`는 선택한 프로필의 C++을 남긴다.
 - 동일 명령 안에서 정규화한 소스 경로가 같으면 한 번만 빌드한다. 별도 작업 폴더에 소스 스냅샷과 프로그램을 두고 반환 시 정리한다. 로컬 헤더는 C++ 원본 폴더에서 찾는다. 작업 폴더는 한 명령 안에서 공유하므로 프로그램은 파일에 사례 간 상태를 남기지 않아야 한다. 환경·선빌드 바이너리와 일반 C++ 빌드의 개별 헤더 원문은 자동으로 보관하지 않는다.
+
+## Studio에서 같은 작업 실행하기
+
+[Studio 요청](../studio/src/runner.rs)은 실행 직전의 풀이·열린 탭·팀 파일을 임시 작업 공간에 준비한다. 소스와 판정 설정의 경로는 작업 공간 기준으로 지정한다. GUI는 후보, 정답기와 판정기로 `.ez`, `.cpp`, `.cc`, `.cxx` 소스를 받으며 외부 명세는 `.ez`만 받는다. 이미 빌드한 실행 파일을 지정할 때는 CLI를 사용한다.
+
+|화면 동작|CLI에 전달하는 작업과 판정|
+|---|---|
+|F5|선택 샘플로 `run --input`을 호출한다. 비교를 켠 경우에만 `--expected`를 준다. 정답기와 사용자 판정기 설정은 쓰지 않는다.|
+|Shift+F5|샘플마다 별도의 `run`을 순서대로 호출한다. 각 판정과 빌드 횟수를 모은다. 전부 AC이면 AC, 실패 없이 미비교 사례가 있으면 OK, 실패가 있으면 첫 실패를 표시한다.|
+|F6|선택한 샘플로 `verify`를 호출한다. **Oracle**이 있으면 `--against`, 없으면 비교가 켜진 샘플의 `--expected`를 사용한다. **Checker**는 단독으로도 지정할 수 있다.|
+|F7|`stress`에 **Seed**, **Trials**, 선택한 경계 스케줄을 전달한다. 초기 설정은 시드 32, 100건이다. 고정 기대값을 사용하지 않는다.|
+|F9|**Cases**에서 선택한 폴더를 `replay --case`에 전달한다. 원본과 축소본을 현재 풀이 및 현재 판정 설정으로 확인한다.|
+|Ctrl+Shift+E|항상 `export --release --target cpp`를 요청한다. 실행 판정 없이 생성한 파일과 종료 상태를 읽는다.|
+
+**Verify**의 **Schema**는 F6·F7·F9에 적용한다. **Shrink**는 F6·F7에서만 설정할 수 있으며 초기값은 Off다. 구조를 선택하면 초기 예산은 100이다. 고정 기대값은 축소에 쓸 수 없고 **Exact bytes**는 **Checker**와 함께 쓸 수 없다. F6·F7에서 저장한 반례는 작업 공간의 `.ez-cases` 아래에 둔다. **Cases → Refresh**는 `index.txt`가 있는 사례를 다시 찾는다. **Use reduced as new sample**은 축소한 입력만 새 샘플로 가져온다.
+
+Studio의 **ms**와 **MiB**는 0일 때 해당 CLI 옵션을 생략한다. 기본 프로필은 Release다. 헤더 탐색, Windows 도구 설정, 미리보기와 제출 파일의 차이는 [C++ 연동](CPP_INTEGRATION.md)을 따른다.
 
 ## 독립 C++과 혼합 프로그램
 
@@ -50,6 +67,12 @@ ezc stress examples/kadane.ez --schema examples/stress_demo/arrays.ez --against 
 |1|후보 빌드 오류 CE, 실행 오류 RE, 시간 TLE, 메모리 MLE, 출력 OLE, 오답 WA|
 |2|요청·입력 오류 또는 도구 실패 TOOL_ERROR. `role`로 정답기와 사용자 판정기 등을 구분한다.|
 |130|Ctrl+C 등으로 중단한 CANCELLED|
+
+### Studio의 작업 수명과 화면 표시
+
+[작업 스레드](../studio/src/client.rs)가 임시 폴더 생성과 파일 복사, 프로세스 대기, 결과 처리를 맡는다. [프로세스 어댑터](../studio/src/process.rs)는 Windows에서 Job Object, Unix에서 프로세스 그룹으로 CLI를 관리한다. **Esc** 또는 **Stop**으로 중단하면 취소된 작업의 출력과 제출 미리보기를 폐기한다. 작업을 시작할 때와 마칠 때의 파일 내용 또는 편집 버전이 다르면 **STALE**로 결과를 무효화한다. STALE은 Studio 내부 상태이며 CLI 종료 코드에는 추가되지 않는다.
+
+판정은 CLI가 원래 바이트로 수행한다. Studio는 실행 계열의 JSON과 종료 상태를 함께 확인한 뒤 결과를 표시한다. 풀이의 출력 한도와 별도로 CLI 응답 96 MiB, CLI 진단 8 MiB, C++ 미리보기 파일 64 MiB의 읽기 한도가 있다. **Cases**에서 표시하는 입력과 메타데이터는 파일당 16 MiB까지 읽는다. UI의 미리보기 글자 수 제한과 CLI의 자원 한도는 서로 다르다.
 
 ## 사용자 판정기
 

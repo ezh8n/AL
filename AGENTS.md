@@ -1,5 +1,7 @@
 # ez 개발 규칙
 
+현재 기준은 **ez 0.6.0 · M5**다. 언어 이름은 ez, 소스 확장자는 `.ez`, 컴파일러는 `ezc`, Windows 앱은 ez Studio다. 예전 확장자의 자동 인식·변환·실행은 지원하지 않는다. 독립 C++20 소스와 헤더는 [연동 규칙](docs/CPP_INTEGRATION.md)을 따른다. 다음 단계는 [M6 계약과 상태 추적](docs/HANDOFF.md)이다.
+
 M1 이후에는 [IR 계약](docs/IR_DESIGN.md), [백엔드](docs/BACKENDS.md), [최적화](docs/OPTIMIZATION.md)를 함께 확인한다. 파서는 C++을 만들지 않는다. 타입과 심벌은 HIR에서 확정하며 IR은 C++ 이름과 분리한다. 새 연산에는 음성 진단, 두 프로필, 독립 기대값 및 IR 대조 검사를 추가한다. 부호 있는 오버플로와 범위 밖 접근을 C++의 정의되지 않은 동작으로 넘기지 않는다. 오프라인 AOT 경로에 필수 VM·GC·LLVM·JIT를 넣지 않는다.
 
 ez는 문제 제약을 풀이·검증·분석·제출에 일관되게 적용하는 PS 언어다. 핵심 기능은 설치 이후 오프라인 동작하며 GPT 의존성을 두지 않는다. 데스크톱은 별도 Rust 애플리케이션으로 유지한다.
@@ -10,6 +12,13 @@ M3 이후 채점 변경은 [실행 명세](docs/EXECUTION.md), [구조 규칙](d
 
 M4 이후 [상호운용](docs/CPP_INTEGRATION.md)과 [자료구조](docs/STDLIB.md)를 바꿀 때는 [ADR 0008](docs/adr/0008-mixed-ps.md)을 확인한다. 외부 서명, 헤더 경로 및 원본 보호, 별칭과 뷰 수명, 빈 폴더에서의 단일 파일 재빌드를 검사한다. 명목 축과 구간 끝, 오버플로, 비가환 결합, 미사용 구현 제거와 복사 금지를 유지한다. [수기 C++ 비교](benchmarks/m4/README.md)에는 같은 입력과 연산, 네이티브 컴파일러와 옵션, 독립 정답을 사용한다.
 
+## M5 Studio 변경
+
+- [ADR 0009](docs/adr/0009-studio.md)에 따라 [작업 공간](studio/src/workspace.rs)은 원본과 미저장 버퍼를 구분한다. 실행용 사본에 상대 경로와 편집 내용을 반영한다. 외부에서 바뀐 파일을 덮어쓰지 않는다. 복구 데이터는 프로젝트 밖에 보관한다.
+- [작업 관리](studio/src/client.rs)와 [CLI 연동](studio/src/runner.rs)을 분리한다. 프로세스 시작·대기·취소는 작업 스레드에서 처리한다. 취소된 요청이나 소스·헤더·설정 변경 이전의 결과로 화면과 제출 파일을 갱신하지 않는다.
+- `run`·`verify`·`stress`·`replay`는 `ezc`의 JSON 판정과 종료 코드를 대조한다. 미비교와 빈 기대값을 구분하고 일괄 실행에서는 모든 샘플의 결과를 유지한다. 반례 재생은 현재 지정한 풀이와 판정 설정을 사용한다. 저장한 명령을 실행하지 않는다.
+- 원본 루트의 `.ez-cases/`와 `.ez-export/`를 실행 사본·변경 감지·커밋에서 제외한다. 제출 파일은 Release C++20 한 개로 생성하고 기존 이름과 충돌하면 새 파일에 저장한다.
+
 ## 변경을 시작할 때
 
 1. [현황](docs/STATUS.md), [목표](docs/VISION.md), [우선순위와 게이트](docs/ROADMAP.md)를 읽고 관련 코드와 테스트를 확인한다. 일정은 ROADMAP, 지원 문법은 [명세](docs/SPEC.md)·[문법](docs/GRAMMAR.md)·[타입](docs/TYPE_SYSTEM.md), 실행 증거는 [검사 기록](docs/TEST_REPORT.md)이 기준이다.
@@ -19,8 +28,9 @@ M4 이후 [상호운용](docs/CPP_INTEGRATION.md)과 [자료구조](docs/STDLIB.
 
 ## 검증과 경계
 
-- Windows 우선, Linux GCC/Clang 회귀, macOS 후속이다. 빌드 명령은 [README](README.md)를 따른다. `make test`와 `make test-cross` 또는 대응 Python 명령을 둘 다 실행한다. Rust 변경은 `cargo check --workspace`와 `cargo test --workspace` 후 실제 Windows GUI 동선을 별도로 검증한다.
+- Windows 우선, Linux GCC/Clang 회귀, macOS 후속이다. 빌드 명령은 [README](README.md)를 따른다. `make test`와 `make test-cross` 또는 대응 Python 명령을 둘 다 실행한다. Rust 변경은 `cargo check --workspace --locked`와 `cargo test --workspace --locked` 후 `EZ_M5_EZC`로 실제 엔진 연동 검사도 실행한다. 의존성 캐시를 준비한 Windows에서 `.\benchmarks\m5_gui.ps1 -Ezc build/ezc.exe -Offline`으로 편집·실행·재시작과 지연을 확인한다.
+- M6의 [계약과 추적](docs/VERIFICATION.md)은 제안 단계다. 정적 증명·런타임 검사·유한 테스트의 근거를 구분한다. 추적을 추가할 때는 기록 한도와 잘림을 확인하고, Release 제출본에 추적 코드와 버퍼가 남지 않는지 검사한다.
 - Debug 전용 단언과 두 프로필의 필수 검사를 구분한다. 유효한 입력과 연산에서 두 프로필 결과를 대조한다. 유한 실험은 증명이 아니다. 비용·메모리·온라인 AC·지원 OS는 관측 근거를 붙인다.
 - 심벌·도메인·순회 범위를 바꾸면 기존 접근 증거를 폐기하고 다시 분석한다. [Release 의존성 검사](tests/test_release.py)의 목록은 실제 필요한 도우미와 헤더를 확인한 뒤 변경한다. [M1 측정](docs/BENCHMARKS.md)의 입력·버전·실행 순서와 결과 검사 기록을 보존한다.
 - [검증](docs/VERIFICATION.md)과 [C++ 연동](docs/CPP_INTEGRATION.md)의 프로세스 경계를 지킨다. 로컬에서 신뢰하는 코드만 자식 프로세스로 실행한다. 직접 자식의 시간·출력 제한은 격리 보장이 없다. CLI가 GUI 없이 작동하게 한다. JIT는 선택 기능이다.
-- 저장소에 비밀키, 인증 정보, 개인 경로, 실행 파일, 캐시, 권리가 확인되지 않은 팀노트·문제 원문을 넣지 않는다. GitHub 소유자는 `ezh8n`, 프로젝트는 `ez`이다. 원격 생성·push·공개 전환·배포·온라인 제출·라이선스 선택은 소유자 승인 범위에서만 한다. 기존 저장소를 덮어쓰지 않는다.
+- 저장소에 비밀키, 인증 정보, 개인 경로, 실행 파일, 캐시, 권리가 확인되지 않은 팀노트·문제 원문을 넣지 않는다. GitHub 프로젝트는 `ezh8n/ez`다. 원격 생성·push·공개 전환·배포·온라인 제출·라이선스 선택은 소유자 승인 범위에서만 한다. 기존 저장소를 덮어쓰지 않는다.

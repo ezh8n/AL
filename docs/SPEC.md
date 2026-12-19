@@ -1,6 +1,6 @@
-# ez Core 0.5.0 개발 명세
+# ez Core 0.6.0 개발 명세
 
-기존 유효한 프로그램과 CLI를 유지한다. 아래 언어 규칙과 [M3 실행 및 판정 규칙](EXECUTION.md)이 현재 규범이다. `verify`·`stress`·`replay`는 CLI 명령이며 ez 구문에 예약어를 추가하지 않는다. 실제 구현·검증 여부는 [STATUS](STATUS.md), 문법은 [GRAMMAR](GRAMMAR.md), 타입 규칙은 [TYPE_SYSTEM](TYPE_SYSTEM.md)을 따른다.
+ez 소스와 ProblemSpec 파일의 확장자는 `.ez`다. 명령 이름은 `ezc`다. 이전 확장자는 열거나 실행하지 않는다. M4의 언어 의미론과 판정 규칙을 유지한다. 아래 언어 규칙과 [M3 실행 및 판정 규칙](EXECUTION.md)이 현재 규범이다. `verify`·`stress`·`replay`는 CLI 명령이며 ez 구문에 예약어를 추가하지 않는다. 실제 구현·검증 여부는 [STATUS](STATUS.md), 문법은 [GRAMMAR](GRAMMAR.md), 타입 규칙은 [TYPE_SYSTEM](TYPE_SYSTEM.md)을 따른다.
 
 진단 형식은 `ez:행:열: 이유`다. 행과 UTF-8 바이트 열은 1부터 센다. 탭은 한 바이트다. 내부 위치는 단일 파일 ID 0과 0부터 시작하는 반열림 바이트 구간이다. CRLF는 두 바이트, 한 줄바꿈이다. 줄 끝에 토큰이 없으면 줄 끝 또는 주석 시작의 빈 구간을 가리킨다. 소스는 바이너리로 읽고 UTF-8 주석을 허용한다. 비ASCII 토큰 오류는 잘린 문자를 출력하지 않는다. 편집기에서 문자·UTF-16 열로 바꿀 때는 해당 행의 UTF-8 접두사를 디코딩한다.
 
@@ -102,7 +102,7 @@ ezc stress FILE (--against REF | --checker PROGRAM) [--trials N] [--seed S] [--b
 ezc replay FILE --case DIR (--against REF | --expected OUT | --checker PROGRAM)
 ```
 
-`build`부터 `replay`까지는 [실행 명세](EXECUTION.md)의 한도·프로필·조합·실패 규칙을 따른다. `--checker`에는 별도의 참조도 줄 수 있다. `--json`은 한 명령에 결과 객체 하나를 출력한다. CLI 버전은 0.5.0이며 ez2cpp 방출 버전은 0.3.0을 유지한다.
+`build`부터 `replay`까지는 [실행 명세](EXECUTION.md)의 한도·프로필·조합·실패 규칙을 따른다. `--checker`에는 별도의 참조도 줄 수 있다. `--json`은 한 명령에 결과 객체 하나를 출력한다. CLI 버전은 0.6.0이며 ez2cpp 방출 버전은 0.3.0을 유지한다.
 
 `validate`는 입력을 검사하고 `--stats`에서 사례별 토큰·배열·예산 정보를 JSON 한 줄로 쓴다. `generate`는 스키마로 한 줄에 한 사례를 생성한다. 둘 다 컴파일 단계에서 전체 소스를 확인하고 풀이 본문을 실행하지 않는다. 실패는 종료 1이다. 기본 시드와 사례 수는 1이다. [지원 옵션·생성 예산·재현 규칙](PROBLEM_SPEC.md)을 따른다.
 
