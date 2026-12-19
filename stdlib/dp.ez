@@ -1,0 +1,88 @@
+# Store the smallest possible tail at each length. Equal values replace a tail.
+fn _place(tails: int[], count: int, x: int) -> int:
+    l = 0
+    r = count
+    while l < r:
+        mid = (l+r)/2
+        if tails[mid] < x:
+            l = mid+1
+        else:
+            r = mid
+    return l
+
+fn lis_length(a: int[]) -> int:
+    tails: int[len(a)] = 0
+    count = 0
+    for i in indices(a):
+        j = _place(tails,count,a[i])
+        tails[j] = a[i]
+        maximize count, j+1
+    return count
+
+# Write the original logical indices to the prefix of path. Return its length.
+fn lis_restore(a: int[], path: mut int[]) -> int:
+    assert len(path) >= len(a)
+    tails: int[len(a)] = 0
+    last: int[len(a)] = 0
+    prev: int[len(a)] = 0
+    count = 0
+    for i in indices(a):
+        j = _place(tails,count,a[i])
+        tails[j] = a[i]
+        last[j] = i
+        if j > 0:
+            prev[i-lo(a)] = last[j-1]
+        maximize count, j+1
+    if count > 0:
+        i = last[count-1]
+        for k in 0..<count:
+            path[lo(path)+(count-1-k)] = i
+            i = prev[i-lo(a)]
+    return count
+
+# Items correspond by position. Descending capacities consume each item once.
+fn knapsack01(weight: int[], value: int[], capacity: int) -> int:
+    assert len(weight) == len(value) and capacity >= 0 and capacity < 9223372036854775807
+    best: int[capacity+1] = 0
+    for i in 0..<len(weight):
+        w = weight[lo(weight)+i]
+        x = value[lo(value)+i]
+        assert w >= 0
+        if x > 0:
+            c = capacity
+            while c >= w:
+                assert best[c-w] <= 9223372036854775807-x
+                maximize best[c], best[c-w]+x
+                c -= 1
+    return best[capacity]
+
+# Use the shorter input as the rolling row. The old cell becomes the next diagonal.
+fn _lcs(a: int[], b: int[]) -> int:
+    row: int[len(b)+1] = 0
+    for i in indices(a):
+        diagonal = 0
+        for j in 1..=len(b):
+            old = row[j]
+            if a[i] == b[lo(b)+(j-1)]:
+                row[j] = diagonal+1
+            else:
+                maximize row[j], row[j-1]
+            diagonal = old
+    return row[len(b)]
+
+fn lcs_length(a: int[], b: int[]) -> int:
+    if len(a) >= len(b):
+        return _lcs(a,b)
+    return _lcs(b,a)
+
+fn kadane(a: int[]) -> int:
+    assert len(a) > 0
+    best = a[lo(a)]
+    current = 0
+    for i in indices(a):
+        current = max(0,current)
+        if a[i] > 0:
+            assert current <= 9223372036854775807-a[i]
+        current += a[i]
+        maximize best, current
+    return best

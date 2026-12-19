@@ -1,0 +1,97 @@
+import ez.collections
+
+# Flat adjacency list. Vertices and edge IDs start at one, zero ends a list.
+fn graph_size(n: int, capacity: int) -> int:
+    assert n >= 1 and capacity >= 0
+    return 2+n+3*capacity
+
+fn graph_init(g: mut int[], n: int) -> void:
+    assert n >= 1 and lo(g) == 0 and len(g) >= n+2
+    g[0] = n
+    g[1] = 0
+    for u in 1..=n:
+        g[u+1] = 0
+
+fn vertices(g: int[]) -> int:
+    return g[0]
+
+fn edge_count(g: int[]) -> int:
+    return g[1]
+
+fn first_edge(g: int[], u: int) -> int:
+    assert 1 <= u and u <= g[0]
+    return g[1+u]
+
+fn _offset(g: int[], e: int) -> int:
+    assert 1 <= e and e <= g[1]
+    return g[0]+2+3*(e-1)
+
+fn next_edge(g: int[], e: int) -> int:
+    return g[_offset(g,e)]
+
+fn edge_to(g: int[], e: int) -> int:
+    return g[_offset(g,e)+1]
+
+fn edge_weight(g: int[], e: int) -> int:
+    return g[_offset(g,e)+2]
+
+fn set_weight(g: mut int[], e: int, w: int) -> void:
+    g[_offset(g,e)+2] = w
+
+fn add_edge(g: mut int[], u: int, v: int, w: int) -> void:
+    assert 1 <= u and u <= g[0] and 1 <= v and v <= g[0]
+    i = g[0]+2+3*g[1]
+    assert i+2 < len(g)
+    g[i] = g[1+u]
+    g[i+1] = v
+    g[i+2] = w
+    g[1] += 1
+    g[1+u] = g[1]
+
+fn add_undirected(g: mut int[], u: int, v: int, w: int) -> void:
+    add_edge(g,u,v,w)
+    add_edge(g,v,u,w)
+
+fn _reset(g: int[], start: int, dist: mut int[]) -> void:
+    assert lo(dist) <= 1 and end(dist) > g[0]
+    assert 1 <= start and start <= g[0]
+    for u in 1..=g[0]:
+        dist[u] = -1
+    dist[start] = 0
+
+fn bfs(g: int[], start: int, dist: mut int[]) -> void:
+    _reset(g,start,dist)
+    q: int[queue_size(vertices(g))] = 0
+    queue_push(q,start)
+    while queue_count(q) > 0:
+        u = queue_pop(q)
+        e = first_edge(g,u)
+        while e != 0:
+            v = edge_to(g,e)
+            if dist[v] == -1:
+                dist[v] = dist[u]+1
+                queue_push(q,v)
+            e = next_edge(g,e)
+
+# Nonnegative weights. Each reachable vertex must have a representable
+# shortest distance. A longer alternative may exceed signed 64-bit range.
+fn dijkstra(g: int[], start: int, dist: mut int[]) -> void:
+    _reset(g,start,dist)
+    h: int[heap_size(edge_count(g)+1)] = 0
+    heap_push(h,0,start)
+    while heap_count(h) > 0:
+        d = heap_priority(h)
+        u = heap_pop(h)
+        if d != dist[u]:
+            continue
+        e = first_edge(g,u)
+        while e != 0:
+            v = edge_to(g,e)
+            w = edge_weight(g,e)
+            assert w >= 0
+            if w <= 9223372036854775807-d:
+                candidate = d+w
+                if dist[v] == -1 or candidate < dist[v]:
+                    dist[v] = candidate
+                    heap_push(h,candidate,v)
+            e = next_edge(g,e)

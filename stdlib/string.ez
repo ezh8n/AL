@@ -1,0 +1,135 @@
+# The sequence algorithms compare integer symbols. For ASCII, use byte(s,i).
+# A short output buffer returns -1 before the first write.
+fn prefix_function(pattern: int[], pi: mut int[]) -> int:
+    n = len(pattern)
+    if len(pi) < n:
+        return -1
+    if n == 0:
+        return 0
+    p = lo(pattern)
+    q = lo(pi)
+    pi[q] = 0
+    k = 0
+    for i in 1..<n:
+        while k > 0 and pattern[p+k] != pattern[p+i]:
+            k = pi[q+k-1]
+        if pattern[p+k] == pattern[p+i]:
+            k += 1
+        pi[q+i] = k
+    return n
+
+# Report all starting coordinates, including overlaps. An empty pattern
+# occurs at every boundary from lo(text) through end(text).
+fn kmp(text: int[], pattern: int[], starts: mut int[]) -> int:
+    n = len(text)
+    m = len(pattern)
+    if m > n:
+        return 0
+    if len(starts) < n-m+1:
+        return -1
+    if m == 0:
+        for i in 0..=n:
+            starts[lo(starts)+i] = lo(text)+i
+        return n+1
+    pi: int[m] = 0
+    written = prefix_function(pattern,pi)
+    k = 0
+    count = 0
+    p = lo(pattern)
+    for i in indices(text):
+        while k > 0 and text[i] != pattern[p+k]:
+            k = pi[k-1]
+        if text[i] == pattern[p+k]:
+            k += 1
+        if k == m:
+            starts[lo(starts)+count] = i-(m-1)
+            count += 1
+            k = pi[k-1]
+    return count
+
+# Centers 2*i and 2*i+1 are the gap before symbol i and symbol i.
+# Equal parity on the two sides permits implicit separators.
+fn manacher(text: int[], radius: mut int[]) -> int:
+    n = 2*len(text)+1
+    if len(radius) < n:
+        return -1
+    p = lo(text)
+    q = lo(radius)
+    center = 0
+    right = 0
+    best = 0
+    for i in 0..<n:
+        d = 0
+        if i < right:
+            d = min(right-i,radius[q+(2*center-i)])
+        while d < i and i+d+1 < n:
+            if (i+d+1)%2 == 1 and text[p+(i-d-1)/2] != text[p+(i+d+1)/2]:
+                break
+            d += 1
+        radius[q+i] = d
+        maximize best, d
+        if i+d > right:
+            center = i
+            right = i+d
+    return best
+
+# Dense lowercase ASCII trie. Capacity includes the root. Start with zeroes.
+# Each node has a terminal count and one link per letter. Node 0 means absent.
+fn trie_size(capacity: int) -> int:
+    if capacity < 1:
+        return 0
+    return 1+27*capacity
+
+fn _letters(word: int[]) -> bool:
+    for i in indices(word):
+        if word[i] < 97 or word[i] > 122:
+            return false
+    return true
+
+fn trie_node(t: int[], word: int[]) -> int:
+    if not _letters(word):
+        return -1
+    if len(t) < 28:
+        return 0
+    u = 1
+    for i in indices(word):
+        base = lo(t)+1+27*(u-1)
+        u = t[base+1+(word[i]-97)]
+        if u == 0:
+            return 0
+    return u
+
+fn trie_count(t: int[], word: int[]) -> int:
+    u = trie_node(t,word)
+    if u <= 0:
+        return u
+    return t[lo(t)+1+27*(u-1)]
+
+# Preflight the missing suffix before writing any node. Return its final node,
+# zero if capacity is insufficient, or -1 for symbols outside a..z.
+fn trie_insert(t: mut int[], word: int[]) -> int:
+    if not _letters(word):
+        return -1
+    if len(t) < 28:
+        return 0
+    used = max(1,t[lo(t)])
+    u = 1
+    i = 0
+    while i < len(word):
+        base = lo(t)+1+27*(u-1)
+        v = t[base+1+(word[lo(word)+i]-97)]
+        if v == 0:
+            break
+        u = v
+        i += 1
+    if used+(len(word)-i) > (len(t)-1)/27:
+        return 0
+    while i < len(word):
+        base = lo(t)+1+27*(u-1)
+        used += 1
+        t[base+1+(word[lo(word)+i]-97)] = used
+        u = used
+        i += 1
+    t[lo(t)] = used
+    t[lo(t)+1+27*(u-1)] += 1
+    return u

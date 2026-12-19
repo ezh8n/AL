@@ -1,0 +1,18 @@
+import ez.ds
+
+fn join(x: int, y: int) -> int:
+    return x+y
+fn assign(x: int, tag: int, width: int) -> int:
+    return width*tag
+fn replace(old: int, newer: int) -> int:
+    return newer
+
+read a: int[1..=5]
+t: int[24] = 0
+z: int[24] = 0
+active: int[24] = 0
+print lazy_init[join](a,t,1,1,6)
+lazy_update[join,assign,replace](t,z,active,1,1,6,1,6,7)
+lazy_update[join,assign,replace](t,z,active,1,1,6,2,5,0)
+print lazy_query[join,assign,replace](t,z,active,1,1,6,1,6,0)
+print lazy_query[join,assign,replace](t,z,active,1,1,6,2,2,0)

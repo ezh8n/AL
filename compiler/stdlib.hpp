@@ -55,6 +55,244 @@ fn sort(a: mut int[]) -> void:
         a[lo(a)+n] = x
         _sift(a,0,n)
 )ezlib";
+    if (key == "ez.bit") return R"ezlib(# Index 0 is the least significant bit, index 63 is the sign bit.
+fn has_bit(mask: int, i: int) -> bool:
+    return bit_and(mask,shl(1,i)) != 0
+
+fn with_bit(mask: int, i: int) -> int:
+    return bit_or(mask,shl(1,i))
+
+fn without_bit(mask: int, i: int) -> int:
+    return bit_and(mask,bit_not(shl(1,i)))
+
+fn toggle_bit(mask: int, i: int) -> int:
+    return bit_xor(mask,shl(1,i))
+
+fn low_mask(n: int) -> int:
+    assert n >= 0 and n <= 64
+    if n == 64:
+        return -1
+    return wrapping_sub(shl(1,n),1)
+
+# Iterate in decreasing unsigned order. Stop at zero.
+fn next_submask(mask: int, sub: int) -> int:
+    assert bit_and(mask,sub) == sub
+    if sub == 0:
+        return 0
+    return bit_and(mask,wrapping_sub(sub,1))
+
+# Packed sets use all 64*len(words) bits, independently of the array's lower bound.
+fn _word(words: int[], i: int) -> int:
+    assert i >= 0 and i/64 < len(words)
+    return lo(words)+i/64
+
+fn bitset_test(words: int[], i: int) -> bool:
+    return has_bit(words[_word(words,i)],i%64)
+
+fn bitset_mark(words: mut int[], i: int) -> void:
+    j = _word(words,i)
+    words[j] = with_bit(words[j],i%64)
+
+fn bitset_clear(words: mut int[], i: int) -> void:
+    j = _word(words,i)
+    words[j] = without_bit(words[j],i%64)
+
+fn bitset_count(words: int[]) -> int:
+    count = 0
+    for i in indices(words):
+        count += popcount(words[i])
+    return count
+
+fn bitset_union(a: mut int[], b: int[]) -> void:
+    assert len(a) == len(b)
+    for i in 0..<len(a):
+        a[lo(a)+i] = bit_or(a[lo(a)+i],b[lo(b)+i])
+
+fn bitset_intersect(a: mut int[], b: int[]) -> void:
+    assert len(a) == len(b)
+    for i in 0..<len(a):
+        a[lo(a)+i] = bit_and(a[lo(a)+i],b[lo(b)+i])
+
+fn bitset_xor(a: mut int[], b: int[]) -> void:
+    assert len(a) == len(b)
+    for i in 0..<len(a):
+        a[lo(a)+i] = bit_xor(a[lo(a)+i],b[lo(b)+i])
+)ezlib";
+    if (key == "ez.collections") return R"ezlib(# Binary min-heap of (priority, value) pairs. Equal priorities need no tie-break.
+fn heap_size(capacity: int) -> int:
+    assert capacity >= 0
+    return 2*capacity+1
+
+fn heap_count(h: int[]) -> int:
+    return h[0]
+
+fn heap_priority(h: int[]) -> int:
+    assert h[0] > 0
+    return h[1]
+
+fn heap_top(h: int[]) -> int:
+    assert h[0] > 0
+    return h[2]
+
+fn heap_push(h: mut int[], priority: int, value: int) -> void:
+    assert lo(h) == 0 and 2*h[0]+2 < len(h)
+    i = h[0]+1
+    while i > 1 and h[2*(i/2)-1] > priority:
+        p = i/2
+        h[2*i-1] = h[2*p-1]
+        h[2*i] = h[2*p]
+        i = p
+    h[2*i-1] = priority
+    h[2*i] = value
+    h[0] += 1
+
+fn heap_pop(h: mut int[]) -> int:
+    assert h[0] > 0
+    value = h[2]
+    priority = h[2*h[0]-1]
+    last = h[2*h[0]]
+    h[0] -= 1
+    i = 1
+    while 2*i <= h[0]:
+        child = 2*i
+        if child < h[0] and h[2*child+1] < h[2*child-1]:
+            child += 1
+        if h[2*child-1] >= priority:
+            break
+        h[2*i-1] = h[2*child-1]
+        h[2*i] = h[2*child]
+        i = child
+    h[2*i-1] = priority
+    h[2*i] = last
+    return value
+
+# Ring buffer. A zero-filled buffer has front index and element count zero.
+fn queue_size(capacity: int) -> int:
+    assert capacity >= 0
+    return capacity+2
+
+fn queue_count(q: int[]) -> int:
+    return q[1]
+
+fn queue_front(q: int[]) -> int:
+    assert q[1] > 0
+    return q[2+q[0]]
+
+fn queue_push(q: mut int[], value: int) -> void:
+    capacity = len(q)-2
+    assert lo(q) == 0 and q[1] < capacity
+    q[2+(q[0]+q[1])%capacity] = value
+    q[1] += 1
+
+fn queue_pop(q: mut int[]) -> int:
+    value = queue_front(q)
+    q[0] = (q[0]+1)%(len(q)-2)
+    q[1] -= 1
+    return value
+)ezlib";
+    if (key == "ez.core") return R"ezlib(fn clamp(x: int, lower: int, upper: int) -> int:
+    assert lower <= upper
+    return max(lower,min(upper,x))
+
+fn swap_at(a: mut int[], i: int, j: int) -> void:
+    x = a[i]
+    a[i] = a[j]
+    a[j] = x
+
+fn choose<T,Before>(a: T, b: T) -> T:
+    if Before(b,a):
+        return b
+    return a
+)ezlib";
+    if (key == "ez.dp") return R"ezlib(# Store the smallest possible tail at each length. Equal values replace a tail.
+fn _place(tails: int[], count: int, x: int) -> int:
+    l = 0
+    r = count
+    while l < r:
+        mid = (l+r)/2
+        if tails[mid] < x:
+            l = mid+1
+        else:
+            r = mid
+    return l
+
+fn lis_length(a: int[]) -> int:
+    tails: int[len(a)] = 0
+    count = 0
+    for i in indices(a):
+        j = _place(tails,count,a[i])
+        tails[j] = a[i]
+        maximize count, j+1
+    return count
+
+# Write the original logical indices to the prefix of path. Return its length.
+fn lis_restore(a: int[], path: mut int[]) -> int:
+    assert len(path) >= len(a)
+    tails: int[len(a)] = 0
+    last: int[len(a)] = 0
+    prev: int[len(a)] = 0
+    count = 0
+    for i in indices(a):
+        j = _place(tails,count,a[i])
+        tails[j] = a[i]
+        last[j] = i
+        if j > 0:
+            prev[i-lo(a)] = last[j-1]
+        maximize count, j+1
+    if count > 0:
+        i = last[count-1]
+        for k in 0..<count:
+            path[lo(path)+(count-1-k)] = i
+            i = prev[i-lo(a)]
+    return count
+
+# Items correspond by position. Descending capacities consume each item once.
+fn knapsack01(weight: int[], value: int[], capacity: int) -> int:
+    assert len(weight) == len(value) and capacity >= 0 and capacity < 9223372036854775807
+    best: int[capacity+1] = 0
+    for i in 0..<len(weight):
+        w = weight[lo(weight)+i]
+        x = value[lo(value)+i]
+        assert w >= 0
+        if x > 0:
+            c = capacity
+            while c >= w:
+                assert best[c-w] <= 9223372036854775807-x
+                maximize best[c], best[c-w]+x
+                c -= 1
+    return best[capacity]
+
+# Use the shorter input as the rolling row. The old cell becomes the next diagonal.
+fn _lcs(a: int[], b: int[]) -> int:
+    row: int[len(b)+1] = 0
+    for i in indices(a):
+        diagonal = 0
+        for j in 1..=len(b):
+            old = row[j]
+            if a[i] == b[lo(b)+(j-1)]:
+                row[j] = diagonal+1
+            else:
+                maximize row[j], row[j-1]
+            diagonal = old
+    return row[len(b)]
+
+fn lcs_length(a: int[], b: int[]) -> int:
+    if len(a) >= len(b):
+        return _lcs(a,b)
+    return _lcs(b,a)
+
+fn kadane(a: int[]) -> int:
+    assert len(a) > 0
+    best = a[lo(a)]
+    current = 0
+    for i in indices(a):
+        current = max(0,current)
+        if a[i] > 0:
+            assert current <= 9223372036854775807-a[i]
+        current += a[i]
+        maximize best, current
+    return best
+)ezlib";
     if (key == "ez.ds") return R"ezlib(# Range sums modulo 2^64. v=1, tree and tags are distinct zero-filled arrays.
 # Every interval is [l,r). Allocate at least 4*n+4 cells for each work array.
 fn lazy_build_wrap(a: int[], t: mut int[], v: int, l: int, r: int) -> int:
@@ -95,6 +333,441 @@ fn lazy_sum_wrap(t: int[], z: int[], v: int, l: int, r: int, ql: int, qr: int) -
     right = lazy_sum_wrap(t,z,2*v+1,mid,r,ql,qr)
     count = min(r,qr)-max(l,ql)
     return wrapping_add(wrapping_add(left,right),wrapping_mul(count,z[v]))
+
+# User-defined action. Apply(value,tag,width) updates an aggregate.
+# Compose(old,new) must mean "old, then new". A separate validity array
+# allows any int tag, including assignment of zero.
+fn lazy_init<Merge>(a: int[], t: mut int[], v: int, l: int, r: int) -> int:
+    assert l < r
+    if r-l == 1:
+        t[v] = a[l]
+    else:
+        m = l+(r-l)/2
+        x = lazy_init[Merge](a,t,v*2,l,m)
+        y = lazy_init[Merge](a,t,v*2+1,m,r)
+        t[v] = Merge(x,y)
+    return t[v]
+
+fn _mark<Apply,Compose>(t: mut int[], z: mut int[], active: mut int[], v: int, n: int, tag: int) -> void:
+    t[v] = Apply(t[v],tag,n)
+    if active[v] == 0:
+        z[v] = tag
+        active[v] = 1
+    else:
+        z[v] = Compose(z[v],tag)
+
+fn _spread<Apply,Compose>(t: mut int[], z: mut int[], active: mut int[], v: int, l: int, m: int, r: int) -> void:
+    if active[v] != 0:
+        tag = z[v]
+        _mark[Apply,Compose](t,z,active,2*v,m-l,tag)
+        _mark[Apply,Compose](t,z,active,2*v+1,r-m,tag)
+        active[v] = 0
+
+fn lazy_update<Merge,Apply,Compose>(t: mut int[], z: mut int[], active: mut int[], v: int, l: int, r: int, ql: int, qr: int, tag: int) -> void:
+    if l < r and ql < qr and ql < r and l < qr:
+        if ql <= l and r <= qr:
+            _mark[Apply,Compose](t,z,active,v,r-l,tag)
+        else:
+            m = l+(r-l)/2
+            _spread[Apply,Compose](t,z,active,v,l,m,r)
+            lazy_update[Merge,Apply,Compose](t,z,active,2*v,l,m,ql,qr,tag)
+            lazy_update[Merge,Apply,Compose](t,z,active,2*v+1,m,r,ql,qr,tag)
+            t[v] = Merge(t[2*v],t[2*v+1])
+
+fn lazy_query<Merge,Apply,Compose>(t: mut int[], z: mut int[], active: mut int[], v: int, l: int, r: int, ql: int, qr: int, identity: int) -> int:
+    if r <= l or qr <= ql or r <= ql or qr <= l:
+        return identity
+    if ql <= l and r <= qr:
+        return t[v]
+    m = l+(r-l)/2
+    _spread[Apply,Compose](t,z,active,v,l,m,r)
+    x = lazy_query[Merge,Apply,Compose](t,z,active,2*v,l,m,ql,qr,identity)
+    y = lazy_query[Merge,Apply,Compose](t,z,active,2*v+1,m,r,ql,qr,identity)
+    return Merge(x,y)
+)ezlib";
+    if (key == "ez.flow") return R"ezlib(import ez.graph
+
+# Each user edge occupies consecutive forward and reverse arcs.
+fn flow_size(n: int, capacity: int) -> int:
+    return graph_size(n,2*capacity)
+
+fn flow_init(g: mut int[], n: int) -> void:
+    graph_init(g,n)
+
+fn flow_add(g: mut int[], u: int, v: int, capacity: int) -> void:
+    assert capacity >= 0
+    add_edge(g,u,v,capacity)
+    add_edge(g,v,u,0)
+
+fn _levels(g: int[], source: int, sink: int, level: mut int[], cursor: mut int[], queue: mut int[]) -> bool:
+    for u in 1..=vertices(g):
+        level[u] = -1
+        cursor[u] = first_edge(g,u)
+    head = 0
+    tail = 1
+    queue[0] = source
+    level[source] = 0
+    while head < tail:
+        u = queue[head]
+        head += 1
+        e = first_edge(g,u)
+        while e != 0:
+            v = edge_to(g,e)
+            if level[v] == -1 and edge_weight(g,e) > 0:
+                level[v] = level[u]+1
+                queue[tail] = v
+                tail += 1
+            e = next_edge(g,e)
+    return level[sink] != -1
+
+# Iterative layered DFS. Cursors persist for the entire blocking-flow phase.
+fn _augment(g: mut int[], source: int, sink: int, level: int[], cursor: mut int[], path: mut int[]) -> int:
+    path[0] = source
+    size = 1
+    while size > 0:
+        u = path[size-1]
+        if u == sink:
+            delta = 9223372036854775807
+            for i in 0..<size-1:
+                minimize delta, edge_weight(g,cursor[path[i]])
+            for i in 0..<size-1:
+                e = cursor[path[i]]
+                back = e+2*(e%2)-1
+                set_weight(g,e,edge_weight(g,e)-delta)
+                set_weight(g,back,edge_weight(g,back)+delta)
+            return delta
+        e = cursor[u]
+        while e != 0 and (edge_weight(g,e) == 0 or level[edge_to(g,e)] != level[u]+1):
+            e = next_edge(g,e)
+        cursor[u] = e
+        if e != 0:
+            path[size] = edge_to(g,e)
+            size += 1
+        else:
+            size -= 1
+            if size > 0:
+                p = path[size-1]
+                cursor[p] = next_edge(g,cursor[p])
+    return 0
+
+# Returns additional flow and leaves the residual graph in g.
+fn maxflow(g: mut int[], source: int, sink: int) -> int:
+    n = vertices(g)
+    assert 1 <= source and source <= n and 1 <= sink and sink <= n
+    if source == sink:
+        return 0
+    level: int[n+1] = 0
+    cursor: int[n+1] = 0
+    work: int[n] = 0
+    total = 0
+    while _levels(g,source,sink,level,cursor,work):
+        while true:
+            delta = _augment(g,source,sink,level,cursor,work)
+            if delta == 0:
+                break
+            total += delta
+    return total
+)ezlib";
+    if (key == "ez.geometry") return R"ezlib(# Integer predicates. Scalar products use checked int operations.
+fn dot(ax: int, ay: int, bx: int, by: int) -> int:
+    return ax*bx+ay*by
+
+fn cross(ax: int, ay: int, bx: int, by: int) -> int:
+    return ax*by-ay*bx
+
+# Only the coordinate differences must fit in int. Compare the two products
+# in full width instead of forming the determinant in a 64-bit cell.
+fn ccw(ax: int, ay: int, bx: int, by: int, cx: int, cy: int) -> int:
+    ux = bx-ax
+    uy = by-ay
+    vx = cx-ax
+    vy = cy-ay
+    if not mul_le(ux,vy,uy,vx):
+        return 1
+    if not mul_le(uy,vx,ux,vy):
+        return -1
+    return 0
+
+fn on_segment(ax: int, ay: int, bx: int, by: int, px: int, py: int) -> bool:
+    if px < min(ax,bx) or px > max(ax,bx) or py < min(ay,by) or py > max(ay,by):
+        return false
+    return ccw(ax,ay,bx,by,px,py) == 0
+
+# Intersection of closed segments, including collinear overlap and single points.
+fn segments_intersect(ax: int, ay: int, bx: int, by: int, cx: int, cy: int, dx: int, dy: int) -> bool:
+    if max(min(ax,bx),min(cx,dx)) > min(max(ax,bx),max(cx,dx)):
+        return false
+    if max(min(ay,by),min(cy,dy)) > min(max(ay,by),max(cy,dy)):
+        return false
+    if ccw(ax,ay,bx,by,cx,cy)*ccw(ax,ay,bx,by,dx,dy) > 0:
+        return false
+    return ccw(cx,cy,dx,dy,ax,ay)*ccw(cx,cy,dx,dy,bx,by) <= 0
+
+fn _before(x: int[], y: int[], a: int, b: int) -> bool:
+    return x[a] < x[b] or (x[a] == x[b] and y[a] < y[b])
+
+fn _turn(x: int[], y: int[], a: int, b: int, c: int) -> int:
+    return ccw(x[a],y[a],x[b],y[b],x[c],y[c])
+
+# Stable sort of original indices. No packing or coordinate-range assumptions.
+fn _sort_points(x: int[], y: int[], order: mut int[]) -> void:
+    n = len(x)
+    temp: int[n] = 0
+    for i in 0..<n:
+        order[i] = lo(x)+i
+    width = 1
+    while width < n:
+        l = 0
+        while l < n:
+            mid = min(l+width,n)
+            r = min(mid+width,n)
+            a = l
+            b = mid
+            for i in l..<r:
+                if a < mid and (b == r or not _before(x,y,order[b],order[a])):
+                    temp[i] = order[a]
+                    a += 1
+                else:
+                    temp[i] = order[b]
+                    b += 1
+            l = r
+        for i in indices(temp):
+            order[i] = temp[i]
+        width *= 2
+
+# Return the number of hull vertices or -1 for mismatched axes / short output.
+# The hull starts at the lexicographically smallest point and runs CCW.
+fn convex_hull(x: int[], y: int[], out: mut int[]) -> int:
+    n = len(x)
+    if len(y) != n or lo(y) != lo(x) or len(out) < n:
+        return -1
+    if n == 0:
+        return 0
+    order: int[n] = 0
+    _sort_points(x,y,order)
+    distinct = 1
+    for i in 1..<n:
+        if _before(x,y,order[distinct-1],order[i]):
+            order[distinct] = order[i]
+            distinct += 1
+    if distinct == 1:
+        out[lo(out)] = order[0]
+        return 1
+    hull: int[2*distinct] = 0
+    size = 0
+    for pass in 0..<2:
+        start = size
+        for i in 0..<distinct:
+            v = order[i]
+            if pass == 1:
+                v = order[distinct-1-i]
+            while size >= start+2 and _turn(x,y,hull[size-2],hull[size-1],v) <= 0:
+                size -= 1
+            hull[size] = v
+            size += 1
+        size -= 1
+    for i in 0..<size:
+        out[lo(out)+i] = hull[i]
+    return size
+)ezlib";
+    if (key == "ez.graph") return R"ezlib(import ez.collections
+
+# Flat adjacency list. Vertices and edge IDs start at one, zero ends a list.
+fn graph_size(n: int, capacity: int) -> int:
+    assert n >= 1 and capacity >= 0
+    return 2+n+3*capacity
+
+fn graph_init(g: mut int[], n: int) -> void:
+    assert n >= 1 and lo(g) == 0 and len(g) >= n+2
+    g[0] = n
+    g[1] = 0
+    for u in 1..=n:
+        g[u+1] = 0
+
+fn vertices(g: int[]) -> int:
+    return g[0]
+
+fn edge_count(g: int[]) -> int:
+    return g[1]
+
+fn first_edge(g: int[], u: int) -> int:
+    assert 1 <= u and u <= g[0]
+    return g[1+u]
+
+fn _offset(g: int[], e: int) -> int:
+    assert 1 <= e and e <= g[1]
+    return g[0]+2+3*(e-1)
+
+fn next_edge(g: int[], e: int) -> int:
+    return g[_offset(g,e)]
+
+fn edge_to(g: int[], e: int) -> int:
+    return g[_offset(g,e)+1]
+
+fn edge_weight(g: int[], e: int) -> int:
+    return g[_offset(g,e)+2]
+
+fn set_weight(g: mut int[], e: int, w: int) -> void:
+    g[_offset(g,e)+2] = w
+
+fn add_edge(g: mut int[], u: int, v: int, w: int) -> void:
+    assert 1 <= u and u <= g[0] and 1 <= v and v <= g[0]
+    i = g[0]+2+3*g[1]
+    assert i+2 < len(g)
+    g[i] = g[1+u]
+    g[i+1] = v
+    g[i+2] = w
+    g[1] += 1
+    g[1+u] = g[1]
+
+fn add_undirected(g: mut int[], u: int, v: int, w: int) -> void:
+    add_edge(g,u,v,w)
+    add_edge(g,v,u,w)
+
+fn _reset(g: int[], start: int, dist: mut int[]) -> void:
+    assert lo(dist) <= 1 and end(dist) > g[0]
+    assert 1 <= start and start <= g[0]
+    for u in 1..=g[0]:
+        dist[u] = -1
+    dist[start] = 0
+
+fn bfs(g: int[], start: int, dist: mut int[]) -> void:
+    _reset(g,start,dist)
+    q: int[queue_size(vertices(g))] = 0
+    queue_push(q,start)
+    while queue_count(q) > 0:
+        u = queue_pop(q)
+        e = first_edge(g,u)
+        while e != 0:
+            v = edge_to(g,e)
+            if dist[v] == -1:
+                dist[v] = dist[u]+1
+                queue_push(q,v)
+            e = next_edge(g,e)
+
+# Nonnegative weights. Each reachable vertex must have a representable
+# shortest distance. A longer alternative may exceed signed 64-bit range.
+fn dijkstra(g: int[], start: int, dist: mut int[]) -> void:
+    _reset(g,start,dist)
+    h: int[heap_size(edge_count(g)+1)] = 0
+    heap_push(h,0,start)
+    while heap_count(h) > 0:
+        d = heap_priority(h)
+        u = heap_pop(h)
+        if d != dist[u]:
+            continue
+        e = first_edge(g,u)
+        while e != 0:
+            v = edge_to(g,e)
+            w = edge_weight(g,e)
+            assert w >= 0
+            if w <= 9223372036854775807-d:
+                candidate = d+w
+                if dist[v] == -1 or candidate < dist[v]:
+                    dist[v] = candidate
+                    heap_push(h,candidate,v)
+            e = next_edge(g,e)
+)ezlib";
+    if (key == "ez.io") return R"ezlib(# Input primitives read and eof live in the core. This helper classifies
+# bytes before building a numeric field in a user-defined input format.
+fn digit(c: int) -> int:
+    if 48 <= c and c <= 57:
+        return c-48
+    if 65 <= c and c <= 90:
+        return c-55
+    if 97 <= c and c <= 122:
+        return c-87
+    return -1
+
+fn is_space(c: int) -> bool:
+    return c == 32 or (9 <= c and c <= 13)
+)ezlib";
+    if (key == "ez.math") return R"ezlib(# gcd is built in. Check representability before multiplication in both profiles.
+fn lcm(a: int, b: int) -> int:
+    if a == 0 or b == 0:
+        return 0
+    g = gcd(a,b)
+    x = abs(a/g)
+    y = abs(b)
+    assert x <= 9223372036854775807/y
+    return x*y
+
+fn floor_div(a: int, b: int) -> int:
+    q = a/b
+    if a%b != 0 and ((a < 0) != (b < 0)):
+        return q-1
+    return q
+
+fn ceil_div(a: int, b: int) -> int:
+    q = a/b
+    if a%b != 0 and ((a < 0) == (b < 0)):
+        return q+1
+    return q
+
+fn mod_normalize(a: int, m: int) -> int:
+    assert m > 0
+    r = a%m
+    if r < 0:
+        return r+m
+    return r
+
+# m-1 <= floor(sqrt(INT64_MAX)) keeps products representable.
+fn mod_pow(base: int, exponent: int, m: int) -> int:
+    assert exponent >= 0 and m > 0 and m <= 3037000500
+    x = mod_normalize(base,m)
+    e = exponent
+    result = 1%m
+    while e > 0:
+        if e%2 == 1:
+            result = result*x%m
+        x = x*x%m
+        e /= 2
+    return result
+
+fn factorial_mod(n: int, m: int) -> int:
+    assert n >= 0 and m > 0 and m <= 3037000500
+    if n >= m:
+        return 0
+    result = 1%m
+    for i in 1..=n:
+        result = result*i%m
+    return result
+
+# Caller provides a prime p with n < p. Work only on the shorter product.
+fn binomial_prime(n: int, k: int, p: int) -> int:
+    assert n >= 0 and n < p and p >= 2 and p <= 3037000500
+    if k < 0 or k > n:
+        return 0
+    take = min(k,n-k)
+    a = 1
+    b = 1
+    for i in 1..=take:
+        a = a*(n-i+1)%p
+        b = b*i%p
+    inverse = mod_pow(b,p-2,p)
+    assert inverse*b%p == 1
+    return a*inverse%p
+
+# Fill a zero-based flag array and return the count of primes below len(flag).
+fn prime_sieve(flag: mut int[]) -> int:
+    assert lo(flag) == 0
+    n = len(flag)
+    for i in 0..<n:
+        flag[i] = 0
+        if i >= 2:
+            flag[i] = 1
+    p = 2
+    while p <= (n-1)/p:
+        if flag[p] != 0:
+            j = p*p
+            while j < n:
+                flag[j] = 0
+                j += p
+        p += 1
+    count = 0
+    for i in 0..<n:
+        count += flag[i]
+    return count
 )ezlib";
     if (key == "ez.poly") return R"ezlib(# In-place radix-2 transform. Buffers are zero-based and normalized.
 # p in {998244353,1004535809}. Both have primitive root 3.
@@ -165,6 +838,257 @@ fn convolve_mod(a: mut int[], b: mut int[], p: int) -> void:
     for i in 0..<len(a):
         a[i] = a[i]*b[i]%p
     ntt(a,p,true)
+)ezlib";
+    if (key == "ez.string") return R"ezlib(# The sequence algorithms compare integer symbols. For ASCII, use byte(s,i).
+# A short output buffer returns -1 before the first write.
+fn prefix_function(pattern: int[], pi: mut int[]) -> int:
+    n = len(pattern)
+    if len(pi) < n:
+        return -1
+    if n == 0:
+        return 0
+    p = lo(pattern)
+    q = lo(pi)
+    pi[q] = 0
+    k = 0
+    for i in 1..<n:
+        while k > 0 and pattern[p+k] != pattern[p+i]:
+            k = pi[q+k-1]
+        if pattern[p+k] == pattern[p+i]:
+            k += 1
+        pi[q+i] = k
+    return n
+
+# Report all starting coordinates, including overlaps. An empty pattern
+# occurs at every boundary from lo(text) through end(text).
+fn kmp(text: int[], pattern: int[], starts: mut int[]) -> int:
+    n = len(text)
+    m = len(pattern)
+    if m > n:
+        return 0
+    if len(starts) < n-m+1:
+        return -1
+    if m == 0:
+        for i in 0..=n:
+            starts[lo(starts)+i] = lo(text)+i
+        return n+1
+    pi: int[m] = 0
+    written = prefix_function(pattern,pi)
+    k = 0
+    count = 0
+    p = lo(pattern)
+    for i in indices(text):
+        while k > 0 and text[i] != pattern[p+k]:
+            k = pi[k-1]
+        if text[i] == pattern[p+k]:
+            k += 1
+        if k == m:
+            starts[lo(starts)+count] = i-(m-1)
+            count += 1
+            k = pi[k-1]
+    return count
+
+# Centers 2*i and 2*i+1 are the gap before symbol i and symbol i.
+# Equal parity on the two sides permits implicit separators.
+fn manacher(text: int[], radius: mut int[]) -> int:
+    n = 2*len(text)+1
+    if len(radius) < n:
+        return -1
+    p = lo(text)
+    q = lo(radius)
+    center = 0
+    right = 0
+    best = 0
+    for i in 0..<n:
+        d = 0
+        if i < right:
+            d = min(right-i,radius[q+(2*center-i)])
+        while d < i and i+d+1 < n:
+            if (i+d+1)%2 == 1 and text[p+(i-d-1)/2] != text[p+(i+d+1)/2]:
+                break
+            d += 1
+        radius[q+i] = d
+        maximize best, d
+        if i+d > right:
+            center = i
+            right = i+d
+    return best
+
+# Dense lowercase ASCII trie. Capacity includes the root. Start with zeroes.
+# Each node has a terminal count and one link per letter. Node 0 means absent.
+fn trie_size(capacity: int) -> int:
+    if capacity < 1:
+        return 0
+    return 1+27*capacity
+
+fn _letters(word: int[]) -> bool:
+    for i in indices(word):
+        if word[i] < 97 or word[i] > 122:
+            return false
+    return true
+
+fn trie_node(t: int[], word: int[]) -> int:
+    if not _letters(word):
+        return -1
+    if len(t) < 28:
+        return 0
+    u = 1
+    for i in indices(word):
+        base = lo(t)+1+27*(u-1)
+        u = t[base+1+(word[i]-97)]
+        if u == 0:
+            return 0
+    return u
+
+fn trie_count(t: int[], word: int[]) -> int:
+    u = trie_node(t,word)
+    if u <= 0:
+        return u
+    return t[lo(t)+1+27*(u-1)]
+
+# Preflight the missing suffix before writing any node. Return its final node,
+# zero if capacity is insufficient, or -1 for symbols outside a..z.
+fn trie_insert(t: mut int[], word: int[]) -> int:
+    if not _letters(word):
+        return -1
+    if len(t) < 28:
+        return 0
+    used = max(1,t[lo(t)])
+    u = 1
+    i = 0
+    while i < len(word):
+        base = lo(t)+1+27*(u-1)
+        v = t[base+1+(word[lo(word)+i]-97)]
+        if v == 0:
+            break
+        u = v
+        i += 1
+    if used+(len(word)-i) > (len(t)-1)/27:
+        return 0
+    while i < len(word):
+        base = lo(t)+1+27*(u-1)
+        used += 1
+        t[base+1+(word[lo(word)+i]-97)] = used
+        u = used
+        i += 1
+    t[lo(t)] = used
+    t[lo(t)+1+27*(u-1)] += 1
+    return u
+)ezlib";
+    if (key == "ez.testing") return R"ezlib(# Deterministic small-test sequence. State is in [1,2147483646].
+fn next_seed(state: int) -> int:
+    assert 0 < state and state < 2147483647
+    return state*48271%2147483647
+
+fn equal_elements(a: int[], b: int[]) -> bool:
+    if len(a) != len(b):
+        return false
+    for i in 0..<len(a):
+        if a[lo(a)+i] != b[lo(b)+i]:
+            return false
+    return true
+)ezlib";
+    if (key == "ez.tree") return R"ezlib(from ez.graph import vertices, edge_count, first_edge, next_edge, edge_to, bfs
+
+fn _levels(n: int) -> int:
+    count = 1
+    power = 2
+    while power < n:
+        power *= 2
+        count += 1
+    return count
+
+fn lca_size(n: int) -> int:
+    assert n >= 1
+    return 2+(n+1)*(1+_levels(n))
+
+# Build depth and jump rows for a connected, undirected tree.
+fn lca_build(g: int[], root: int, table: mut int[]) -> void:
+    n = vertices(g)
+    assert lo(table) == 0 and len(table) >= lca_size(n)
+    assert edge_count(g) == 2*(n-1)
+    width = n+1
+    levels = _levels(n)
+    table[0] = width
+    table[1] = levels
+    depth: int[n+1] = 0
+    bfs(g,root,depth)
+    base = 2+width
+    table[base] = 0
+    for u in 1..=n:
+        assert depth[u] >= 0
+        table[2+u] = depth[u]
+        table[base+u] = 0
+        e = first_edge(g,u)
+        while e != 0:
+            v = edge_to(g,e)
+            if depth[v] < depth[u]:
+                table[base+u] = v
+                break
+            e = next_edge(g,e)
+    for j in 1..<levels:
+        prev = 2+j*width
+        for u in 0..<width:
+            table[prev+width+u] = table[prev+table[prev+u]]
+
+fn kth_ancestor(table: int[], u: int, k: int) -> int:
+    assert 1 <= u and u < table[0] and k >= 0
+    if k > table[2+u]:
+        return 0
+    v = u
+    steps = k
+    offset = 2+table[0]
+    while steps > 0:
+        if steps%2 == 1:
+            v = table[offset+v]
+        steps /= 2
+        offset += table[0]
+    return v
+
+fn lca(table: int[], a: int, b: int) -> int:
+    common = min(table[2+a],table[2+b])
+    u = kth_ancestor(table,a,table[2+a]-common)
+    v = kth_ancestor(table,b,table[2+b]-common)
+    if u == v:
+        return u
+    j = table[1]
+    while j > 0:
+        offset = 2+j*table[0]
+        x = table[offset+u]
+        y = table[offset+v]
+        if x != y:
+            u = x
+            v = y
+        j -= 1
+    return table[2+table[0]+u]
+
+fn tree_distance(table: int[], a: int, b: int) -> int:
+    p = lca(table,a,b)
+    return table[2+a]+table[2+b]-2*table[2+p]
+)ezlib";
+    if (key == "ez.util") return R"ezlib(from ez.algorithm import sort, lower_bound
+
+# Write zero-based ranks in input order and distinct sorted keys in the prefix.
+# Fill the unused tail with the final key to preserve lower_bound over the array.
+fn compress(a: int[], ranks: mut int[], keys: mut int[]) -> int:
+    n = len(a)
+    assert len(ranks) == n and len(keys) == n
+    if n == 0:
+        return 0
+    for i in 0..<n:
+        keys[lo(keys)+i] = a[lo(a)+i]
+    sort(keys)
+    count = 1
+    for i in 1..<n:
+        x = keys[lo(keys)+i]
+        if x != keys[lo(keys)+(count-1)]:
+            keys[lo(keys)+count] = x
+            count += 1
+    for i in count..<n:
+        keys[lo(keys)+i] = keys[lo(keys)+(count-1)]
+    for i in 0..<n:
+        ranks[lo(ranks)+i] = lower_bound(keys,a[lo(a)+i])-lo(keys)
+    return count
 )ezlib";
     return {};
 }

@@ -1,0 +1,82 @@
+import ez.graph
+
+# Each user edge occupies consecutive forward and reverse arcs.
+fn flow_size(n: int, capacity: int) -> int:
+    return graph_size(n,2*capacity)
+
+fn flow_init(g: mut int[], n: int) -> void:
+    graph_init(g,n)
+
+fn flow_add(g: mut int[], u: int, v: int, capacity: int) -> void:
+    assert capacity >= 0
+    add_edge(g,u,v,capacity)
+    add_edge(g,v,u,0)
+
+fn _levels(g: int[], source: int, sink: int, level: mut int[], cursor: mut int[], queue: mut int[]) -> bool:
+    for u in 1..=vertices(g):
+        level[u] = -1
+        cursor[u] = first_edge(g,u)
+    head = 0
+    tail = 1
+    queue[0] = source
+    level[source] = 0
+    while head < tail:
+        u = queue[head]
+        head += 1
+        e = first_edge(g,u)
+        while e != 0:
+            v = edge_to(g,e)
+            if level[v] == -1 and edge_weight(g,e) > 0:
+                level[v] = level[u]+1
+                queue[tail] = v
+                tail += 1
+            e = next_edge(g,e)
+    return level[sink] != -1
+
+# Iterative layered DFS. Cursors persist for the entire blocking-flow phase.
+fn _augment(g: mut int[], source: int, sink: int, level: int[], cursor: mut int[], path: mut int[]) -> int:
+    path[0] = source
+    size = 1
+    while size > 0:
+        u = path[size-1]
+        if u == sink:
+            delta = 9223372036854775807
+            for i in 0..<size-1:
+                minimize delta, edge_weight(g,cursor[path[i]])
+            for i in 0..<size-1:
+                e = cursor[path[i]]
+                back = e+2*(e%2)-1
+                set_weight(g,e,edge_weight(g,e)-delta)
+                set_weight(g,back,edge_weight(g,back)+delta)
+            return delta
+        e = cursor[u]
+        while e != 0 and (edge_weight(g,e) == 0 or level[edge_to(g,e)] != level[u]+1):
+            e = next_edge(g,e)
+        cursor[u] = e
+        if e != 0:
+            path[size] = edge_to(g,e)
+            size += 1
+        else:
+            size -= 1
+            if size > 0:
+                p = path[size-1]
+                cursor[p] = next_edge(g,cursor[p])
+    return 0
+
+# Returns additional flow and leaves the residual graph in g.
+fn maxflow(g: mut int[], source: int, sink: int) -> int:
+    n = vertices(g)
+    assert 1 <= source and source <= n and 1 <= sink and sink <= n
+    if source == sink:
+        return 0
+    level: int[n+1] = 0
+    cursor: int[n+1] = 0
+    work: int[n] = 0
+    total = 0
+    while _levels(g,source,sink,level,cursor,work):
+        while true:
+            delta = _augment(g,source,sink,level,cursor,work)
+            if delta == 0:
+                break
+            total += delta
+    return total

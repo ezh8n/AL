@@ -1,0 +1,16 @@
+import ez.graph
+
+read n, m, start: int
+g: int[graph_size(n,m)] = 0
+graph_init(g,n)
+repeat m:
+    read u, v, w: int
+    add_edge(g,u,v,w)
+
+dist: int[1..=n] = -1
+dijkstra(g,start,dist)
+for u in indices(dist):
+    if dist[u] == -1:
+        print "INF"
+    else:
+        print dist[u]

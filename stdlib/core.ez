@@ -1,0 +1,13 @@
+fn clamp(x: int, lower: int, upper: int) -> int:
+    assert lower <= upper
+    return max(lower,min(upper,x))
+
+fn swap_at(a: mut int[], i: int, j: int) -> void:
+    x = a[i]
+    a[i] = a[j]
+    a[j] = x
+
+fn choose<T,Before>(a: T, b: T) -> T:
+    if Before(b,a):
+        return b
+    return a

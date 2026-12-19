@@ -1,0 +1,11 @@
+from ez.geometry import convex_hull
+
+read n: int
+x: int[n] = 0
+y: int[n] = 0
+for i in 0..<n:
+    read a, b: int
+    x[i] = a
+    y[i] = b
+vertices: int[n] = 0
+print convex_hull(x,y,vertices)

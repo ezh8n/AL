@@ -1,0 +1,18 @@
+from ez.string import kmp
+
+read text: line
+read pattern: line
+symbols: int[1..=len(text)] = 0
+needle: int[len(pattern)] = 0
+for i in indices(symbols):
+    symbols[i] = byte(text,i-1)
+for i in indices(needle):
+    needle[i] = byte(pattern,i)
+starts: int[len(text)] = 0
+count = kmp(symbols,needle,starts)
+print count
+for i in 0..<count:
+    if i > 0:
+        write " "
+    write starts[i]
+print ""

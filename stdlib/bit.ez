@@ -1,0 +1,62 @@
+# Index 0 is the least significant bit, index 63 is the sign bit.
+fn has_bit(mask: int, i: int) -> bool:
+    return bit_and(mask,shl(1,i)) != 0
+
+fn with_bit(mask: int, i: int) -> int:
+    return bit_or(mask,shl(1,i))
+
+fn without_bit(mask: int, i: int) -> int:
+    return bit_and(mask,bit_not(shl(1,i)))
+
+fn toggle_bit(mask: int, i: int) -> int:
+    return bit_xor(mask,shl(1,i))
+
+fn low_mask(n: int) -> int:
+    assert n >= 0 and n <= 64
+    if n == 64:
+        return -1
+    return wrapping_sub(shl(1,n),1)
+
+# Iterate in decreasing unsigned order. Stop at zero.
+fn next_submask(mask: int, sub: int) -> int:
+    assert bit_and(mask,sub) == sub
+    if sub == 0:
+        return 0
+    return bit_and(mask,wrapping_sub(sub,1))
+
+# Packed sets use all 64*len(words) bits, independently of the array's lower bound.
+fn _word(words: int[], i: int) -> int:
+    assert i >= 0 and i/64 < len(words)
+    return lo(words)+i/64
+
+fn bitset_test(words: int[], i: int) -> bool:
+    return has_bit(words[_word(words,i)],i%64)
+
+fn bitset_mark(words: mut int[], i: int) -> void:
+    j = _word(words,i)
+    words[j] = with_bit(words[j],i%64)
+
+fn bitset_clear(words: mut int[], i: int) -> void:
+    j = _word(words,i)
+    words[j] = without_bit(words[j],i%64)
+
+fn bitset_count(words: int[]) -> int:
+    count = 0
+    for i in indices(words):
+        count += popcount(words[i])
+    return count
+
+fn bitset_union(a: mut int[], b: int[]) -> void:
+    assert len(a) == len(b)
+    for i in 0..<len(a):
+        a[lo(a)+i] = bit_or(a[lo(a)+i],b[lo(b)+i])
+
+fn bitset_intersect(a: mut int[], b: int[]) -> void:
+    assert len(a) == len(b)
+    for i in 0..<len(a):
+        a[lo(a)+i] = bit_and(a[lo(a)+i],b[lo(b)+i])
+
+fn bitset_xor(a: mut int[], b: int[]) -> void:
+    assert len(a) == len(b)
+    for i in 0..<len(a):
+        a[lo(a)+i] = bit_xor(a[lo(a)+i],b[lo(b)+i])

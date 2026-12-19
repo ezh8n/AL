@@ -1,0 +1,23 @@
+from ez.algorithm import sort, lower_bound
+
+# Write zero-based ranks in input order and distinct sorted keys in the prefix.
+# Fill the unused tail with the final key to preserve lower_bound over the array.
+fn compress(a: int[], ranks: mut int[], keys: mut int[]) -> int:
+    n = len(a)
+    assert len(ranks) == n and len(keys) == n
+    if n == 0:
+        return 0
+    for i in 0..<n:
+        keys[lo(keys)+i] = a[lo(a)+i]
+    sort(keys)
+    count = 1
+    for i in 1..<n:
+        x = keys[lo(keys)+i]
+        if x != keys[lo(keys)+(count-1)]:
+            keys[lo(keys)+count] = x
+            count += 1
+    for i in count..<n:
+        keys[lo(keys)+i] = keys[lo(keys)+(count-1)]
+    for i in 0..<n:
+        ranks[lo(ranks)+i] = lower_bound(keys,a[lo(a)+i])-lo(keys)
+    return count

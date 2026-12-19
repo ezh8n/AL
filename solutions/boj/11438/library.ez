@@ -1,0 +1,16 @@
+import ez.graph
+import ez.tree
+
+read n: int
+g: int[graph_size(n,2*(n-1))] = 0
+graph_init(g,n)
+repeat n-1:
+    read u, v: int
+    add_undirected(g,u,v,1)
+
+table: int[lca_size(n)] = 0
+lca_build(g,1,table)
+read m: int
+repeat m:
+    read a, b: int
+    print lca(table,a,b)

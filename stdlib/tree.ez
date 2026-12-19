@@ -1,0 +1,77 @@
+from ez.graph import vertices, edge_count, first_edge, next_edge, edge_to, bfs
+
+fn _levels(n: int) -> int:
+    count = 1
+    power = 2
+    while power < n:
+        power *= 2
+        count += 1
+    return count
+
+fn lca_size(n: int) -> int:
+    assert n >= 1
+    return 2+(n+1)*(1+_levels(n))
+
+# Build depth and jump rows for a connected, undirected tree.
+fn lca_build(g: int[], root: int, table: mut int[]) -> void:
+    n = vertices(g)
+    assert lo(table) == 0 and len(table) >= lca_size(n)
+    assert edge_count(g) == 2*(n-1)
+    width = n+1
+    levels = _levels(n)
+    table[0] = width
+    table[1] = levels
+    depth: int[n+1] = 0
+    bfs(g,root,depth)
+    base = 2+width
+    table[base] = 0
+    for u in 1..=n:
+        assert depth[u] >= 0
+        table[2+u] = depth[u]
+        table[base+u] = 0
+        e = first_edge(g,u)
+        while e != 0:
+            v = edge_to(g,e)
+            if depth[v] < depth[u]:
+                table[base+u] = v
+                break
+            e = next_edge(g,e)
+    for j in 1..<levels:
+        prev = 2+j*width
+        for u in 0..<width:
+            table[prev+width+u] = table[prev+table[prev+u]]
+
+fn kth_ancestor(table: int[], u: int, k: int) -> int:
+    assert 1 <= u and u < table[0] and k >= 0
+    if k > table[2+u]:
+        return 0
+    v = u
+    steps = k
+    offset = 2+table[0]
+    while steps > 0:
+        if steps%2 == 1:
+            v = table[offset+v]
+        steps /= 2
+        offset += table[0]
+    return v
+
+fn lca(table: int[], a: int, b: int) -> int:
+    common = min(table[2+a],table[2+b])
+    u = kth_ancestor(table,a,table[2+a]-common)
+    v = kth_ancestor(table,b,table[2+b]-common)
+    if u == v:
+        return u
+    j = table[1]
+    while j > 0:
+        offset = 2+j*table[0]
+        x = table[offset+u]
+        y = table[offset+v]
+        if x != y:
+            u = x
+            v = y
+        j -= 1
+    return table[2+table[0]+u]
+
+fn tree_distance(table: int[], a: int, b: int) -> int:
+    p = lca(table,a,b)
+    return table[2+a]+table[2+b]-2*table[2+p]

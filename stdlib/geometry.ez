@@ -1,0 +1,101 @@
+# Integer predicates. Scalar products use checked int operations.
+fn dot(ax: int, ay: int, bx: int, by: int) -> int:
+    return ax*bx+ay*by
+
+fn cross(ax: int, ay: int, bx: int, by: int) -> int:
+    return ax*by-ay*bx
+
+# Only the coordinate differences must fit in int. Compare the two products
+# in full width instead of forming the determinant in a 64-bit cell.
+fn ccw(ax: int, ay: int, bx: int, by: int, cx: int, cy: int) -> int:
+    ux = bx-ax
+    uy = by-ay
+    vx = cx-ax
+    vy = cy-ay
+    if not mul_le(ux,vy,uy,vx):
+        return 1
+    if not mul_le(uy,vx,ux,vy):
+        return -1
+    return 0
+
+fn on_segment(ax: int, ay: int, bx: int, by: int, px: int, py: int) -> bool:
+    if px < min(ax,bx) or px > max(ax,bx) or py < min(ay,by) or py > max(ay,by):
+        return false
+    return ccw(ax,ay,bx,by,px,py) == 0
+
+# Intersection of closed segments, including collinear overlap and single points.
+fn segments_intersect(ax: int, ay: int, bx: int, by: int, cx: int, cy: int, dx: int, dy: int) -> bool:
+    if max(min(ax,bx),min(cx,dx)) > min(max(ax,bx),max(cx,dx)):
+        return false
+    if max(min(ay,by),min(cy,dy)) > min(max(ay,by),max(cy,dy)):
+        return false
+    if ccw(ax,ay,bx,by,cx,cy)*ccw(ax,ay,bx,by,dx,dy) > 0:
+        return false
+    return ccw(cx,cy,dx,dy,ax,ay)*ccw(cx,cy,dx,dy,bx,by) <= 0
+
+fn _before(x: int[], y: int[], a: int, b: int) -> bool:
+    return x[a] < x[b] or (x[a] == x[b] and y[a] < y[b])
+
+fn _turn(x: int[], y: int[], a: int, b: int, c: int) -> int:
+    return ccw(x[a],y[a],x[b],y[b],x[c],y[c])
+
+# Stable sort of original indices. No packing or coordinate-range assumptions.
+fn _sort_points(x: int[], y: int[], order: mut int[]) -> void:
+    n = len(x)
+    temp: int[n] = 0
+    for i in 0..<n:
+        order[i] = lo(x)+i
+    width = 1
+    while width < n:
+        l = 0
+        while l < n:
+            mid = min(l+width,n)
+            r = min(mid+width,n)
+            a = l
+            b = mid
+            for i in l..<r:
+                if a < mid and (b == r or not _before(x,y,order[b],order[a])):
+                    temp[i] = order[a]
+                    a += 1
+                else:
+                    temp[i] = order[b]
+                    b += 1
+            l = r
+        for i in indices(temp):
+            order[i] = temp[i]
+        width *= 2
+
+# Return the number of hull vertices or -1 for mismatched axes / short output.
+# The hull starts at the lexicographically smallest point and runs CCW.
+fn convex_hull(x: int[], y: int[], out: mut int[]) -> int:
+    n = len(x)
+    if len(y) != n or lo(y) != lo(x) or len(out) < n:
+        return -1
+    if n == 0:
+        return 0
+    order: int[n] = 0
+    _sort_points(x,y,order)
+    distinct = 1
+    for i in 1..<n:
+        if _before(x,y,order[distinct-1],order[i]):
+            order[distinct] = order[i]
+            distinct += 1
+    if distinct == 1:
+        out[lo(out)] = order[0]
+        return 1
+    hull: int[2*distinct] = 0
+    size = 0
+    for pass in 0..<2:
+        start = size
+        for i in 0..<distinct:
+            v = order[i]
+            if pass == 1:
+                v = order[distinct-1-i]
+            while size >= start+2 and _turn(x,y,hull[size-2],hull[size-1],v) <= 0:
+                size -= 1
+            hull[size] = v
+            size += 1
+        size -= 1
+    for i in 0..<size:
+        out[lo(out)+i] = hull[i]
+    return size

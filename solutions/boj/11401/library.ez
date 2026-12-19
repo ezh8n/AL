@@ -1,0 +1,4 @@
+from ez.math import binomial_prime
+
+read n, k: int
+print binomial_prime(n,k,1000000007)

@@ -1,0 +1,8 @@
+from ez.string import manacher
+
+read text: string
+symbols: int[len(text)] = 0
+for i in indices(symbols):
+    symbols[i] = byte(text,i)
+radius: int[2*len(symbols)+1] = 0
+print manacher(symbols,radius)

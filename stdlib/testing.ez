@@ -1,0 +1,12 @@
+# Deterministic small-test sequence. State is in [1,2147483646].
+fn next_seed(state: int) -> int:
+    assert 0 < state and state < 2147483647
+    return state*48271%2147483647
+
+fn equal_elements(a: int[], b: int[]) -> bool:
+    if len(a) != len(b):
+        return false
+    for i in 0..<len(a):
+        if a[lo(a)+i] != b[lo(b)+i]:
+            return false
+    return true

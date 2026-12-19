@@ -1,0 +1,10 @@
+from ez.dp import lcs_length
+
+read a, b: string
+x: int[len(a)] = 0
+y: int[len(b)] = 0
+for i in indices(x):
+    x[i] = byte(a,i)
+for i in indices(y):
+    y[i] = byte(b,i)
+print lcs_length(x,y)

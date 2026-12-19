@@ -1,0 +1,5 @@
+from ez.dp import lis_length
+
+read n: int
+read a: int[n]
+print lis_length(a)

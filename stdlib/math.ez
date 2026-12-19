@@ -1,0 +1,86 @@
+# gcd is built in. Check representability before multiplication in both profiles.
+fn lcm(a: int, b: int) -> int:
+    if a == 0 or b == 0:
+        return 0
+    g = gcd(a,b)
+    x = abs(a/g)
+    y = abs(b)
+    assert x <= 9223372036854775807/y
+    return x*y
+
+fn floor_div(a: int, b: int) -> int:
+    q = a/b
+    if a%b != 0 and ((a < 0) != (b < 0)):
+        return q-1
+    return q
+
+fn ceil_div(a: int, b: int) -> int:
+    q = a/b
+    if a%b != 0 and ((a < 0) == (b < 0)):
+        return q+1
+    return q
+
+fn mod_normalize(a: int, m: int) -> int:
+    assert m > 0
+    r = a%m
+    if r < 0:
+        return r+m
+    return r
+
+# m-1 <= floor(sqrt(INT64_MAX)) keeps products representable.
+fn mod_pow(base: int, exponent: int, m: int) -> int:
+    assert exponent >= 0 and m > 0 and m <= 3037000500
+    x = mod_normalize(base,m)
+    e = exponent
+    result = 1%m
+    while e > 0:
+        if e%2 == 1:
+            result = result*x%m
+        x = x*x%m
+        e /= 2
+    return result
+
+fn factorial_mod(n: int, m: int) -> int:
+    assert n >= 0 and m > 0 and m <= 3037000500
+    if n >= m:
+        return 0
+    result = 1%m
+    for i in 1..=n:
+        result = result*i%m
+    return result
+
+# Caller provides a prime p with n < p. Work only on the shorter product.
+fn binomial_prime(n: int, k: int, p: int) -> int:
+    assert n >= 0 and n < p and p >= 2 and p <= 3037000500
+    if k < 0 or k > n:
+        return 0
+    take = min(k,n-k)
+    a = 1
+    b = 1
+    for i in 1..=take:
+        a = a*(n-i+1)%p
+        b = b*i%p
+    inverse = mod_pow(b,p-2,p)
+    assert inverse*b%p == 1
+    return a*inverse%p
+
+# Fill a zero-based flag array and return the count of primes below len(flag).
+fn prime_sieve(flag: mut int[]) -> int:
+    assert lo(flag) == 0
+    n = len(flag)
+    for i in 0..<n:
+        flag[i] = 0
+        if i >= 2:
+            flag[i] = 1
+    p = 2
+    while p <= (n-1)/p:
+        if flag[p] != 0:
+            j = p*p
+            while j < n:
+                flag[j] = 0
+                j += p
+        p += 1
+    count = 0
+    for i in 0..<n:
+        count += flag[i]
+    return count

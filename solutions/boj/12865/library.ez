@@ -1,0 +1,10 @@
+from ez.dp import knapsack01
+
+read n, capacity: int
+weight: int[n] = 0
+value: int[n] = 0
+for i in 0..<n:
+    read w, v: int
+    weight[i] = w
+    value[i] = v
+print knapsack01(weight,value,capacity)

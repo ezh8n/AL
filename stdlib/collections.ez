@@ -1,0 +1,71 @@
+# Binary min-heap of (priority, value) pairs. Equal priorities need no tie-break.
+fn heap_size(capacity: int) -> int:
+    assert capacity >= 0
+    return 2*capacity+1
+
+fn heap_count(h: int[]) -> int:
+    return h[0]
+
+fn heap_priority(h: int[]) -> int:
+    assert h[0] > 0
+    return h[1]
+
+fn heap_top(h: int[]) -> int:
+    assert h[0] > 0
+    return h[2]
+
+fn heap_push(h: mut int[], priority: int, value: int) -> void:
+    assert lo(h) == 0 and 2*h[0]+2 < len(h)
+    i = h[0]+1
+    while i > 1 and h[2*(i/2)-1] > priority:
+        p = i/2
+        h[2*i-1] = h[2*p-1]
+        h[2*i] = h[2*p]
+        i = p
+    h[2*i-1] = priority
+    h[2*i] = value
+    h[0] += 1
+
+fn heap_pop(h: mut int[]) -> int:
+    assert h[0] > 0
+    value = h[2]
+    priority = h[2*h[0]-1]
+    last = h[2*h[0]]
+    h[0] -= 1
+    i = 1
+    while 2*i <= h[0]:
+        child = 2*i
+        if child < h[0] and h[2*child+1] < h[2*child-1]:
+            child += 1
+        if h[2*child-1] >= priority:
+            break
+        h[2*i-1] = h[2*child-1]
+        h[2*i] = h[2*child]
+        i = child
+    h[2*i-1] = priority
+    h[2*i] = last
+    return value
+
+# Ring buffer. A zero-filled buffer has front index and element count zero.
+fn queue_size(capacity: int) -> int:
+    assert capacity >= 0
+    return capacity+2
+
+fn queue_count(q: int[]) -> int:
+    return q[1]
+
+fn queue_front(q: int[]) -> int:
+    assert q[1] > 0
+    return q[2+q[0]]
+
+fn queue_push(q: mut int[], value: int) -> void:
+    capacity = len(q)-2
+    assert lo(q) == 0 and q[1] < capacity
+    q[2+(q[0]+q[1])%capacity] = value
+    q[1] += 1
+
+fn queue_pop(q: mut int[]) -> int:
+    value = queue_front(q)
+    q[0] = (q[0]+1)%(len(q)-2)
+    q[1] -= 1
+    return value

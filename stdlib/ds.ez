@@ -38,3 +38,54 @@ fn lazy_sum_wrap(t: int[], z: int[], v: int, l: int, r: int, ql: int, qr: int) -
     right = lazy_sum_wrap(t,z,2*v+1,mid,r,ql,qr)
     count = min(r,qr)-max(l,ql)
     return wrapping_add(wrapping_add(left,right),wrapping_mul(count,z[v]))
+
+# User-defined action. Apply(value,tag,width) updates an aggregate.
+# Compose(old,new) must mean "old, then new". A separate validity array
+# allows any int tag, including assignment of zero.
+fn lazy_init<Merge>(a: int[], t: mut int[], v: int, l: int, r: int) -> int:
+    assert l < r
+    if r-l == 1:
+        t[v] = a[l]
+    else:
+        m = l+(r-l)/2
+        x = lazy_init[Merge](a,t,v*2,l,m)
+        y = lazy_init[Merge](a,t,v*2+1,m,r)
+        t[v] = Merge(x,y)
+    return t[v]
+
+fn _mark<Apply,Compose>(t: mut int[], z: mut int[], active: mut int[], v: int, n: int, tag: int) -> void:
+    t[v] = Apply(t[v],tag,n)
+    if active[v] == 0:
+        z[v] = tag
+        active[v] = 1
+    else:
+        z[v] = Compose(z[v],tag)
+
+fn _spread<Apply,Compose>(t: mut int[], z: mut int[], active: mut int[], v: int, l: int, m: int, r: int) -> void:
+    if active[v] != 0:
+        tag = z[v]
+        _mark[Apply,Compose](t,z,active,2*v,m-l,tag)
+        _mark[Apply,Compose](t,z,active,2*v+1,r-m,tag)
+        active[v] = 0
+
+fn lazy_update<Merge,Apply,Compose>(t: mut int[], z: mut int[], active: mut int[], v: int, l: int, r: int, ql: int, qr: int, tag: int) -> void:
+    if l < r and ql < qr and ql < r and l < qr:
+        if ql <= l and r <= qr:
+            _mark[Apply,Compose](t,z,active,v,r-l,tag)
+        else:
+            m = l+(r-l)/2
+            _spread[Apply,Compose](t,z,active,v,l,m,r)
+            lazy_update[Merge,Apply,Compose](t,z,active,2*v,l,m,ql,qr,tag)
+            lazy_update[Merge,Apply,Compose](t,z,active,2*v+1,m,r,ql,qr,tag)
+            t[v] = Merge(t[2*v],t[2*v+1])
+
+fn lazy_query<Merge,Apply,Compose>(t: mut int[], z: mut int[], active: mut int[], v: int, l: int, r: int, ql: int, qr: int, identity: int) -> int:
+    if r <= l or qr <= ql or r <= ql or qr <= l:
+        return identity
+    if ql <= l and r <= qr:
+        return t[v]
+    m = l+(r-l)/2
+    _spread[Apply,Compose](t,z,active,v,l,m,r)
+    x = lazy_query[Merge,Apply,Compose](t,z,active,2*v,l,m,ql,qr,identity)
+    y = lazy_query[Merge,Apply,Compose](t,z,active,2*v+1,m,r,ql,qr,identity)
+    return Merge(x,y)

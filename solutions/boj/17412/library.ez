@@ -1,0 +1,9 @@
+import ez.flow
+
+read n, m: int
+network: int[flow_size(n,m)] = 0
+flow_init(network,n)
+repeat m:
+    read u, v: int
+    flow_add(network,u,v,1)
+print maxflow(network,1,2)
