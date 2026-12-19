@@ -58,7 +58,9 @@ def main():
         lo, hi = -(2**63), 2**63-1
         for profile in ("--release", "--debug"):
             subprocess.run([alc, "emit", src, profile, "-o", cpp], timeout=20, check=True)
-            assert (b"I& at(" in cpp.read_bytes()) == (profile == "--debug")
+            code = cpp.read_bytes()
+            assert (b"I& at(" in code) == (profile == "--debug")
+            assert b"if ((" not in code
             subprocess.run([args.cxx, "-std=c++20", "-O2", cpp, "-o", exe], timeout=90, check=True)
             for a, b in ((lo, lo+3), (hi-3, hi), (-2, 1), (lo, lo), (hi, hi)):
                 output = subprocess.check_output([exe], input=f"{a} {b}", text=True, timeout=10)

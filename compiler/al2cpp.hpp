@@ -53,7 +53,7 @@ class CppEmitter {
     static bool mayFail(const ir::Expr &e) {
         return e.op != ir::Op::Var && e.op != ir::Op::Int && e.op != ir::Op::Bool;
     }
-    string expr(const ir::Expr &e) {
+    string expr(const ir::Expr &e, bool groupComparison = true) {
         using O = ir::Op;
         const auto &op = e.text;
         const auto line = to_string(e.span.line);
@@ -112,8 +112,11 @@ class CppEmitter {
         } else if (e.op == O::Binary) {
             if (op == "+" || op == "-" || op == "*" || op == "/" || op == "%")
                 code = arith(op, a[0], a[1], e.span.line);
-            else
-                code = "(" + a[0] + " " + op + " " + a[1] + ")";
+            else {
+                code = a[0] + " " + op + " " + a[1];
+                if (groupComparison)
+                    code = "(" + code + ")";
+            }
         } else if (op == "lo" || op == "end")
             code = a[0] + (op == "lo" ? ".lo" : ".hi");
         else if (op == "len")
@@ -178,7 +181,9 @@ class CppEmitter {
                 break;
             case K::If:
             case K::While:
-                emit(string(s.kind == K::If ? "if" : "while") + " (" + arg(0) + ") {", l);
+                // The condition already encloses the entire comparison.
+                emit(string(s.kind == K::If ? "if" : "while") + " (" + expr(s.args.at(0), false) + ") {",
+                     l);
                 nested(s.body);
                 if (!s.other.empty()) {
                     emit("else {");
