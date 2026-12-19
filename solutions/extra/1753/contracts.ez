@@ -1,0 +1,23 @@
+import ez.graph
+from ez.contracts import has_nonnegative_weights
+
+read n, m, source: int
+domain vertex = 1..=n
+domain edge = 1..=m
+start = index(vertex,source)
+g: int[graph_size(n,m)] = 0
+graph_init(g,n)
+for e in edge:
+    read a, b, w: int
+    u = index(vertex,a)
+    v = index(vertex,b)
+    add_edge(g,u,v,w)
+
+contract nonnegative_edges, has_nonnegative_weights(g)
+dist: int[1..=n] = -1
+dijkstra(g,start,dist)
+for v in vertex:
+    if dist[v] == -1:
+        print "INF"
+    else:
+        print dist[v]

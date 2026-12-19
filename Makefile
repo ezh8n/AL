@@ -83,6 +83,7 @@ clean:
 
 .PHONY: test-ps
 test-ps: build/ezc
+	python3 -B tests/test_algorithm_cases.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_35159.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_m14_applications.py --ezc build/ezc --cxx "$(CXX)" --out "$$(mktemp -d build/apps-XXXXXX)/report.json"
 

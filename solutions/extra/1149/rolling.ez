@@ -1,0 +1,8 @@
+problem:
+    n: int in 2..=1000
+    price: int[n,3]
+    each(price) in 1..=1000
+
+# color c at house i can follow either of the two other colors.
+dp cost[i: n, c: 3] = price[0,c] then price[i,c] + min(cost[i-1,(c+1)%3],cost[i-1,(c+2)%3]) using rolling
+print min(cost[n-1,0],min(cost[n-1,1],cost[n-1,2]))

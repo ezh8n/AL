@@ -1,0 +1,22 @@
+fn prefix(tree: int[], count: int) -> int:
+    answer = 0
+    i = count
+    while i > 0:
+        answer += tree[i]
+        i -= lowbit(i)
+    return answer
+
+read n, m: int
+tree: int[n+1] = 0
+values: int[n+1] = 0
+repeat m:
+    read op, a, b: int
+    if op == 1:
+        delta = b-values[a]
+        values[a] = b
+        i = a
+        while i <= n:
+            tree[i] += delta
+            i += lowbit(i)
+    else:
+        print prefix(tree,max(a,b))-prefix(tree,min(a,b)-1)

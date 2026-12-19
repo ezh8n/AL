@@ -1,0 +1,9 @@
+read n: int
+keys: HashSet<int>
+repeat n:
+    read x: int
+    insert(keys,x)
+read m: int
+repeat m:
+    read x: int
+    print contains(keys,x)

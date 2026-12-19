@@ -1,0 +1,21 @@
+read n, q: int
+domain row = 0..=n
+domain col = 0..=n
+prefix: int[row,col] = 0
+for i in 1..=n:
+    r = index(row,i)
+    prev = index(row,i-1)
+    total = 0
+    for j in 1..=n:
+        c = index(col,j)
+        read value: int
+        total += value
+        prefix[r,c] = prefix[prev,c]+total
+
+repeat q:
+    read top, left, bottom, right: int
+    r0 = index(row,top-1)
+    r1 = index(row,bottom)
+    c0 = index(col,left-1)
+    c1 = index(col,right)
+    print prefix[r1,c1]-prefix[r0,c1]-prefix[r1,c0]+prefix[r0,c0]

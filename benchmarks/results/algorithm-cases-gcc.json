@@ -1,0 +1,487 @@
+{
+  "version": 1,
+  "seed": 19042,
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "ezc_sha256": "09ecd20b216d3e3b404c0c406c7434bb87685e6fa327f1f4c09ad263a8f56852",
+  "script_sha256": "ef05a3a2e3593c183a5e6e4b04d0e0ffdd278e2c31a5c2a7258346e95904e7d0",
+  "accepted_boj": false,
+  "problems": [
+    {
+      "id": 1149,
+      "cases": {
+        "exhaustive": 64,
+        "boundary": 1,
+        "random": 20
+      },
+      "corpus_sha256": "4ebddf01fb764c0e2e637f0807e7ee13c97785503e77d0f04254166195a9cbe0",
+      "executions": 340,
+      "variants": [
+        {
+          "source": "solutions/boj/1149/manual.ez",
+          "profile": "release",
+          "flags": [],
+          "replace": null,
+          "source_sha256": "f5cff626fe1a4614387bd11a55ca9712c744c6e21a7178f0ffca383d640a1f59",
+          "input_source_sha256": "f5cff626fe1a4614387bd11a55ca9712c744c6e21a7178f0ffca383d640a1f59",
+          "cpp_sha256": "892b5671a4eade6da9b8aee125dfb1c435029b925c5ecc802bbf59c25042650c",
+          "outputs_sha256": "c2ac10948c72f379800d87479102b902fbff0a06e0f737f1c720d810833031cc"
+        },
+        {
+          "source": "solutions/extra/1149/rolling.ez",
+          "profile": "release",
+          "flags": [],
+          "replace": null,
+          "source_sha256": "43695e1483a3b320e87444c3e508e0e8d70b1fe7262e3a310b330497800a9ac0",
+          "input_source_sha256": "43695e1483a3b320e87444c3e508e0e8d70b1fe7262e3a310b330497800a9ac0",
+          "plan": {
+            "requested": "rolling",
+            "selected": "rolling",
+            "reason": "bounded shape, previous row only, final row only after the recurrence"
+          },
+          "cpp_sha256": "7d96b8d863ffd21a5653954d52865b4f816e43e9c7e8778c919ac573f0e9393b",
+          "outputs_sha256": "c2ac10948c72f379800d87479102b902fbff0a06e0f737f1c720d810833031cc"
+        },
+        {
+          "source": "solutions/extra/1149/rolling.ez",
+          "profile": "release",
+          "flags": [
+            "--strategy",
+            "reference"
+          ],
+          "replace": null,
+          "source_sha256": "43695e1483a3b320e87444c3e508e0e8d70b1fe7262e3a310b330497800a9ac0",
+          "input_source_sha256": "43695e1483a3b320e87444c3e508e0e8d70b1fe7262e3a310b330497800a9ac0",
+          "plan": {
+            "requested": "rolling",
+            "selected": "reference",
+            "reason": "forced reference expansion"
+          },
+          "cpp_sha256": "e3868b471016eec4be0c71cfc5cdf5a6e966449368a4ac95f09e57e1e334b04c",
+          "outputs_sha256": "c2ac10948c72f379800d87479102b902fbff0a06e0f737f1c720d810833031cc"
+        },
+        {
+          "source": "solutions/extra/1149/rolling.ez",
+          "profile": "release",
+          "flags": [
+            "--opt"
+          ],
+          "replace": [
+            "using rolling",
+            "using auto"
+          ],
+          "source_sha256": "43695e1483a3b320e87444c3e508e0e8d70b1fe7262e3a310b330497800a9ac0",
+          "input_source_sha256": "2d0950436f8b47ed1ea47398f2e27977be42ee9e6174dc11edd3445676501539",
+          "plan": {
+            "requested": "auto",
+            "selected": "rolling",
+            "reason": "descending: requires zero base, successor extents and a guarded choice; bounded shape, previous row only, final row only after the recurrence"
+          },
+          "cpp_sha256": "e867b89c4d35d8ac45c375344b4489c7ecf593d68faddeed0b44dbc808701eb6",
+          "outputs_sha256": "c2ac10948c72f379800d87479102b902fbff0a06e0f737f1c720d810833031cc"
+        }
+      ]
+    },
+    {
+      "id": 11660,
+      "cases": {
+        "exhaustive": 18,
+        "boundary": 1,
+        "random": 20
+      },
+      "corpus_sha256": "27614d7af2a00a0d24ffefaaa03a5bf10c20b49cb9dfd36dee6b82c7c0da4331",
+      "executions": 78,
+      "variants": [
+        {
+          "source": "solutions/boj/11660/manual.ez",
+          "profile": "release",
+          "flags": [],
+          "replace": null,
+          "source_sha256": "0095489b701a6ccabef611e092a73d25cafa544d022398f980ffe98be870e3fc",
+          "input_source_sha256": "0095489b701a6ccabef611e092a73d25cafa544d022398f980ffe98be870e3fc",
+          "cpp_sha256": "8e98056e3c950ea7285d364b6106f445a061dcaa898c6d0fd4bf91ff0925e7a3",
+          "outputs_sha256": "bd2e27c8cd45d634b422ebf0907102c7ef3e6964efede5c00aac87f3863249a5"
+        },
+        {
+          "source": "solutions/extra/11660/domains.ez",
+          "profile": "release",
+          "flags": [],
+          "replace": null,
+          "source_sha256": "4544eac07f26d5161a495a3450f36efd37cc5c754af977c006e4aef8e6ba8dd9",
+          "input_source_sha256": "4544eac07f26d5161a495a3450f36efd37cc5c754af977c006e4aef8e6ba8dd9",
+          "cpp_sha256": "c8eb56b91073832e3202f61a4faefa9d90b9c4dda0f1a35ce56ccab04384f9ad",
+          "outputs_sha256": "bd2e27c8cd45d634b422ebf0907102c7ef3e6964efede5c00aac87f3863249a5"
+        }
+      ]
+    },
+    {
+      "id": 1753,
+      "cases": {
+        "exhaustive": 189,
+        "boundary": 1,
+        "random": 20
+      },
+      "corpus_sha256": "7dd5fa0f7b64d1f6ad79f19265c92cfc1ecaf62a14700979ef6aad6fe73f3f6d",
+      "executions": 840,
+      "variants": [
+        {
+          "source": "solutions/boj/1753/library.ez",
+          "profile": "release",
+          "flags": [],
+          "replace": null,
+          "source_sha256": "07b7dd7a609cd1c68881272de46d6d72689f431b6dcd9f2c774c226a4e83b77f",
+          "input_source_sha256": "07b7dd7a609cd1c68881272de46d6d72689f431b6dcd9f2c774c226a4e83b77f",
+          "cpp_sha256": "68bc2b091a3ad456e31c4beab0376837075fb5a4ed8e6156924ff072b377d38d",
+          "outputs_sha256": "90904444bf156545dfa5e1501a9c9fb27bb9d0a63e1f22f4b98cedfbb8f47f3e"
+        },
+        {
+          "source": "solutions/boj/1753/manual.ez",
+          "profile": "release",
+          "flags": [],
+          "replace": null,
+          "source_sha256": "f6d59d47e532a249017dc72ff977df32faa1b4b954e38d2c98ecdc20c75734c5",
+          "input_source_sha256": "f6d59d47e532a249017dc72ff977df32faa1b4b954e38d2c98ecdc20c75734c5",
+          "cpp_sha256": "378a3d419a58bd38938e85e21a8a6672080b2284d7635f8a49bd9d8fdfa80f97",
+          "outputs_sha256": "90904444bf156545dfa5e1501a9c9fb27bb9d0a63e1f22f4b98cedfbb8f47f3e"
+        },
+        {
+          "source": "solutions/extra/1753/contracts.ez",
+          "profile": "release",
+          "flags": [],
+          "replace": null,
+          "source_sha256": "c57497fd178229b617fe812ea9b057e90f03592da3b5b7aeb4f0d563c9cb5697",
+          "input_source_sha256": "c57497fd178229b617fe812ea9b057e90f03592da3b5b7aeb4f0d563c9cb5697",
+          "cpp_sha256": "f1e8ebb50b63205103c30ff4b781976b01b5e87b7d9b2350f4b49b05bffc19d7",
+          "outputs_sha256": "90904444bf156545dfa5e1501a9c9fb27bb9d0a63e1f22f4b98cedfbb8f47f3e"
+        },
+        {
+          "source": "solutions/extra/1753/contracts.ez",
+          "profile": "debug",
+          "flags": [],
+          "replace": null,
+          "source_sha256": "c57497fd178229b617fe812ea9b057e90f03592da3b5b7aeb4f0d563c9cb5697",
+          "input_source_sha256": "c57497fd178229b617fe812ea9b057e90f03592da3b5b7aeb4f0d563c9cb5697",
+          "cpp_sha256": "81d40caf137b1c3775d1a5049484e94ba47acffb1f6de383454688c1700f1494",
+          "outputs_sha256": "90904444bf156545dfa5e1501a9c9fb27bb9d0a63e1f22f4b98cedfbb8f47f3e"
+        }
+      ]
+    },
+    {
+      "id": 1920,
+      "cases": {
+        "exhaustive": 39,
+        "boundary": 1,
+        "random": 20
+      },
+      "corpus_sha256": "d4c6e221cbb51d2cd947c7927c72e6c96831cedd36733fef9277fd07b7d801a9",
+      "executions": 240,
+      "variants": [
+        {
+          "source": "solutions/boj/1920/library.ez",
+          "profile": "release",
+          "flags": [],
+          "replace": null,
+          "source_sha256": "7da337166aa8fee7a5a51e113009c9f7808ebff0c3d00debe923f3a75940ad09",
+          "input_source_sha256": "7da337166aa8fee7a5a51e113009c9f7808ebff0c3d00debe923f3a75940ad09",
+          "cpp_sha256": "1ee47949795712de0a70bd9360176a213f192659619de1924fe16fa55dd4d808",
+          "outputs_sha256": "66404118b2b3b1d6dea4c2d618b04c65480ca48bfb6cff2b15c0b1e0b8806bd2"
+        },
+        {
+          "source": "solutions/extra/1920/sorted.ez",
+          "profile": "release",
+          "flags": [],
+          "replace": null,
+          "source_sha256": "8263d59a693f5db3dcf0be2edacb942647e69db26144aa3cbcbeee91ce795997",
+          "input_source_sha256": "8263d59a693f5db3dcf0be2edacb942647e69db26144aa3cbcbeee91ce795997",
+          "cpp_sha256": "5b98a4ab627dae55819acb9b61703f2888fbaf48434cac0733ab404543714cf1",
+          "outputs_sha256": "66404118b2b3b1d6dea4c2d618b04c65480ca48bfb6cff2b15c0b1e0b8806bd2"
+        },
+        {
+          "source": "solutions/extra/1920/sorted.ez",
+          "profile": "debug",
+          "flags": [],
+          "replace": null,
+          "source_sha256": "8263d59a693f5db3dcf0be2edacb942647e69db26144aa3cbcbeee91ce795997",
+          "input_source_sha256": "8263d59a693f5db3dcf0be2edacb942647e69db26144aa3cbcbeee91ce795997",
+          "cpp_sha256": "c664cd6ae8e4a96457df44ed7d16c143e7807d106d4f7f17a81e17e517452f32",
+          "outputs_sha256": "66404118b2b3b1d6dea4c2d618b04c65480ca48bfb6cff2b15c0b1e0b8806bd2"
+        },
+        {
+          "source": "solutions/extra/1920/hash.ez",
+          "profile": "release",
+          "flags": [],
+          "replace": null,
+          "source_sha256": "cf917a82dfc6da8c22a49c94dec8671ca49f15ff57eac08b9b44740ef9b10265",
+          "input_source_sha256": "cf917a82dfc6da8c22a49c94dec8671ca49f15ff57eac08b9b44740ef9b10265",
+          "cpp_sha256": "01a71984f13f8d85a215371bbcf816f06eb7a749804ca7531e4c5c50b3ce3076",
+          "outputs_sha256": "66404118b2b3b1d6dea4c2d618b04c65480ca48bfb6cff2b15c0b1e0b8806bd2"
+        }
+      ]
+    },
+    {
+      "id": 15649,
+      "cases": {
+        "exhaustive": 36,
+        "random": 20
+      },
+      "corpus_sha256": "41d1dbfbccbf9e15771d39b96faa9305129b41b16544c1e022f4db42f97d5eea",
+      "executions": 168,
+      "variants": [
+        {
+          "source": "solutions/boj/15649/manual.ez",
+          "profile": "release",
+          "flags": [],
+          "replace": null,
+          "source_sha256": "1a38d364387247682cac4a7531ac9fad6286bd36f3f550d7bf0dc55907604527",
+          "input_source_sha256": "1a38d364387247682cac4a7531ac9fad6286bd36f3f550d7bf0dc55907604527",
+          "cpp_sha256": "18ee72e54cff9ad5254521e5ce1695cb5b21ccd78340f7313a0ec88b83522b97",
+          "outputs_sha256": "9b996dc0bce20dd2304a929ad490b999377c122ae08660dea72f2cc65b330d9c"
+        },
+        {
+          "source": "solutions/extra/15649/restore.ez",
+          "profile": "release",
+          "flags": [],
+          "replace": null,
+          "source_sha256": "a2a069c22b2d3b44378a3a12dcff52b0616c94995f6825c93b3abf53f66eca96",
+          "input_source_sha256": "a2a069c22b2d3b44378a3a12dcff52b0616c94995f6825c93b3abf53f66eca96",
+          "cpp_sha256": "0623c3325340d78820b187611281ead0fba8d035a3d51c0278e6338153c360c3",
+          "outputs_sha256": "9b996dc0bce20dd2304a929ad490b999377c122ae08660dea72f2cc65b330d9c"
+        },
+        {
+          "source": "solutions/extra/15649/restore.ez",
+          "profile": "debug",
+          "flags": [],
+          "replace": null,
+          "source_sha256": "a2a069c22b2d3b44378a3a12dcff52b0616c94995f6825c93b3abf53f66eca96",
+          "input_source_sha256": "a2a069c22b2d3b44378a3a12dcff52b0616c94995f6825c93b3abf53f66eca96",
+          "cpp_sha256": "c4bde4879f147557e2e38e6da44bda1aee8684d9b4336d545de70a0f8ca281a7",
+          "outputs_sha256": "9b996dc0bce20dd2304a929ad490b999377c122ae08660dea72f2cc65b330d9c"
+        }
+      ]
+    },
+    {
+      "id": 1912,
+      "cases": {
+        "exhaustive": 120,
+        "boundary": 2,
+        "random": 20
+      },
+      "corpus_sha256": "5caecd7beaeeeb998dd87331f42c48c687ef3c3fe40ebcec919a4db708205a28",
+      "executions": 426,
+      "variants": [
+        {
+          "source": "solutions/boj/1912/manual.ez",
+          "profile": "release",
+          "flags": [],
+          "replace": null,
+          "source_sha256": "09a5f75f3a4895c15dbd0eb4d83614d72371044e6b3fefd07e5579bd4f1d77f2",
+          "input_source_sha256": "09a5f75f3a4895c15dbd0eb4d83614d72371044e6b3fefd07e5579bd4f1d77f2",
+          "cpp_sha256": "9620977e653b70446f2722d51cf3f3347b424c0fbf41093366598ff733f5dbae",
+          "outputs_sha256": "9ccb157062b6bc0f933fd0f85dc2110a769dec2ca4980073ec558f87fad3c57d"
+        },
+        {
+          "source": "solutions/extra/1912/reference.ez",
+          "profile": "release",
+          "flags": [],
+          "replace": null,
+          "source_sha256": "0e53b63717e2ddc55c75c77ac8d087ac477fc244884bdb4493929e62cabbe8fe",
+          "input_source_sha256": "0e53b63717e2ddc55c75c77ac8d087ac477fc244884bdb4493929e62cabbe8fe",
+          "cpp_sha256": "ecb08c05cea25535617670b3d8721b020b71ef1a646f6a77dd5b3c7398a314b7",
+          "outputs_sha256": "9ccb157062b6bc0f933fd0f85dc2110a769dec2ca4980073ec558f87fad3c57d"
+        },
+        {
+          "source": "solutions/extra/1912/prefix.ez",
+          "profile": "release",
+          "flags": [],
+          "replace": null,
+          "source_sha256": "48a8e311c5577ca82c5ba8ecedc092035ec8eb333e72e4fa9d2a7d4c48e44768",
+          "input_source_sha256": "48a8e311c5577ca82c5ba8ecedc092035ec8eb333e72e4fa9d2a7d4c48e44768",
+          "cpp_sha256": "b814086664da19ffd68652831006c6ae44899659df68ce7c7dc6b65a7a87b0db",
+          "outputs_sha256": "9ccb157062b6bc0f933fd0f85dc2110a769dec2ca4980073ec558f87fad3c57d"
+        }
+      ]
+    },
+    {
+      "id": 2042,
+      "cases": {
+        "exhaustive": 54,
+        "boundary": 1,
+        "random": 20
+      },
+      "corpus_sha256": "04df72650804cf8d597903ef0e2c862642bbc7240eb010129d9729bff73a7a25",
+      "executions": 375,
+      "variants": [
+        {
+          "source": "solutions/boj/2042/library.ez",
+          "profile": "release",
+          "flags": [],
+          "replace": null,
+          "source_sha256": "f874ab07cd19ed6d66ab52f167f4179b3464214d8804f0735c884b3119d8ea4c",
+          "input_source_sha256": "f874ab07cd19ed6d66ab52f167f4179b3464214d8804f0735c884b3119d8ea4c",
+          "cpp_sha256": "4b2a8d275c3a2d7054b80569d860307eb77c6e9a2670935ccffdb7e7a7dd66b0",
+          "outputs_sha256": "9093a585cbe9d59719b5c2f5c5c63fdaad6a19503e63f7b0129e09e9132673cd"
+        },
+        {
+          "source": "solutions/boj/2042/manual.ez",
+          "profile": "release",
+          "flags": [],
+          "replace": null,
+          "source_sha256": "1e62afe4e66ac0d4bcce17a8e01d014f69977b7eb266f1d14d7f6b60bc23838d",
+          "input_source_sha256": "1e62afe4e66ac0d4bcce17a8e01d014f69977b7eb266f1d14d7f6b60bc23838d",
+          "cpp_sha256": "3250b42adb883cdbaf3414283d87dab070a969a9ef29b0e9da91571fefbde12f",
+          "outputs_sha256": "9093a585cbe9d59719b5c2f5c5c63fdaad6a19503e63f7b0129e09e9132673cd"
+        },
+        {
+          "source": "solutions/extra/2042/auto.ez",
+          "profile": "release",
+          "flags": [],
+          "replace": null,
+          "source_sha256": "e68be9b249895033dbf7688b75d67b10a38275087fde0514f350035b3269de2c",
+          "input_source_sha256": "e68be9b249895033dbf7688b75d67b10a38275087fde0514f350035b3269de2c",
+          "plan": {
+            "requested": "auto",
+            "selected": "Fenwick",
+            "reason": "first eligible online plan: point assignment via delta or range add via differences"
+          },
+          "cost": "PROVEN_WITHIN_BOUND",
+          "cpp_sha256": "c8167fa4c9f47f193b99a73a77afc7f0e468d6a656a490d827eb8b92acda2e4c",
+          "outputs_sha256": "9093a585cbe9d59719b5c2f5c5c63fdaad6a19503e63f7b0129e09e9132673cd"
+        },
+        {
+          "source": "solutions/extra/2042/auto.ez",
+          "profile": "release",
+          "flags": [
+            "--strategy",
+            "reference"
+          ],
+          "replace": null,
+          "source_sha256": "e68be9b249895033dbf7688b75d67b10a38275087fde0514f350035b3269de2c",
+          "input_source_sha256": "e68be9b249895033dbf7688b75d67b10a38275087fde0514f350035b3269de2c",
+          "plan": {
+            "requested": "auto",
+            "selected": "Direct",
+            "reason": "reference override: element-wise semantics"
+          },
+          "cost": "PROVEN_VIOLATION",
+          "cpp_sha256": "13fd9abfa83bbb23cfe0596c862c6d01883f235cdca6bac0ba450206c296c65d",
+          "outputs_sha256": "9093a585cbe9d59719b5c2f5c5c63fdaad6a19503e63f7b0129e09e9132673cd"
+        },
+        {
+          "source": "solutions/extra/2042/auto.ez",
+          "profile": "release",
+          "flags": [
+            "--opt"
+          ],
+          "replace": [
+            "using auto",
+            "using SegmentTree"
+          ],
+          "source_sha256": "e68be9b249895033dbf7688b75d67b10a38275087fde0514f350035b3269de2c",
+          "input_source_sha256": "b697f2a8c78515fc3c624103bf5c62880cd44ad29a4c71869e44f5526d814116",
+          "plan": {
+            "requested": "SegmentTree",
+            "selected": "SegmentTree",
+            "reason": "explicit plan: associative reduction with single writes"
+          },
+          "cost": "PROVEN_WITHIN_BOUND",
+          "cpp_sha256": "eeaccd825a4948390747015d2fa82b69f3b95056cd18e041093072b761439727",
+          "outputs_sha256": "9093a585cbe9d59719b5c2f5c5c63fdaad6a19503e63f7b0129e09e9132673cd"
+        }
+      ]
+    },
+    {
+      "id": 2268,
+      "cases": {
+        "exhaustive": 16,
+        "boundary": 1,
+        "random": 20
+      },
+      "corpus_sha256": "4066eb1e49d1b62d5cdd651a3a85c2b169f9b9c696e7e94efc215b34bebc6096",
+      "executions": 185,
+      "variants": [
+        {
+          "source": "solutions/boj/2268/library.ez",
+          "profile": "release",
+          "flags": [],
+          "replace": null,
+          "source_sha256": "7ff6dd867b2bb5ca4bddd44cb7259ca235b0d09238b7175b93de981a3a0d197a",
+          "input_source_sha256": "7ff6dd867b2bb5ca4bddd44cb7259ca235b0d09238b7175b93de981a3a0d197a",
+          "cpp_sha256": "90cd30eeeebb87cd17a242b53a37748ca213a94bbd16e1d13c5fb7d47233490e",
+          "outputs_sha256": "9ee3254b5479f24aa2f6d4a3301e347d53ce1c42493e25e204ceb6ef96735b87"
+        },
+        {
+          "source": "solutions/extra/2268/manual.ez",
+          "profile": "release",
+          "flags": [],
+          "replace": null,
+          "source_sha256": "ee3d7a18a4271cc539f2554ed2ae9c1fa83cef20fa64a02797c4281558813a54",
+          "input_source_sha256": "ee3d7a18a4271cc539f2554ed2ae9c1fa83cef20fa64a02797c4281558813a54",
+          "cpp_sha256": "b0d5ca063d15187abb015ab0a51e24264b776b5fc4a0a46952e8bec3569c34b3",
+          "outputs_sha256": "9ee3254b5479f24aa2f6d4a3301e347d53ce1c42493e25e204ceb6ef96735b87"
+        },
+        {
+          "source": "solutions/extra/2268/auto.ez",
+          "profile": "release",
+          "flags": [],
+          "replace": null,
+          "source_sha256": "39938d1cbe172ecc527645afcf1c5887a4ff4bf6d5d35865114b362f870f0d7b",
+          "input_source_sha256": "39938d1cbe172ecc527645afcf1c5887a4ff4bf6d5d35865114b362f870f0d7b",
+          "plan": {
+            "requested": "auto",
+            "selected": "Fenwick",
+            "reason": "first eligible online plan: point assignment via delta or range add via differences"
+          },
+          "cost": "PROVEN_WITHIN_BOUND",
+          "cpp_sha256": "39e5e7f3e1baf8dabd63cf5702a73b87eb0e8d48b192943202efe581c621757a",
+          "outputs_sha256": "9ee3254b5479f24aa2f6d4a3301e347d53ce1c42493e25e204ceb6ef96735b87"
+        },
+        {
+          "source": "solutions/extra/2268/auto.ez",
+          "profile": "release",
+          "flags": [
+            "--strategy",
+            "reference"
+          ],
+          "replace": null,
+          "source_sha256": "39938d1cbe172ecc527645afcf1c5887a4ff4bf6d5d35865114b362f870f0d7b",
+          "input_source_sha256": "39938d1cbe172ecc527645afcf1c5887a4ff4bf6d5d35865114b362f870f0d7b",
+          "plan": {
+            "requested": "auto",
+            "selected": "Direct",
+            "reason": "reference override: element-wise semantics"
+          },
+          "cost": "PROVEN_VIOLATION",
+          "cpp_sha256": "5d6e13ae488be2b9c6c552a00a94e0485e139a1e17ef449a84b2f1aea26e3220",
+          "outputs_sha256": "9ee3254b5479f24aa2f6d4a3301e347d53ce1c42493e25e204ceb6ef96735b87"
+        },
+        {
+          "source": "solutions/extra/2268/auto.ez",
+          "profile": "release",
+          "flags": [
+            "--opt"
+          ],
+          "replace": [
+            "using auto",
+            "using SegmentTree"
+          ],
+          "source_sha256": "39938d1cbe172ecc527645afcf1c5887a4ff4bf6d5d35865114b362f870f0d7b",
+          "input_source_sha256": "ae7ab92b6c79d6f97269e798073771c3205a416880451124c225d093eea14aa8",
+          "plan": {
+            "requested": "SegmentTree",
+            "selected": "SegmentTree",
+            "reason": "explicit plan: associative reduction with single writes"
+          },
+          "cost": "PROVEN_WITHIN_BOUND",
+          "cpp_sha256": "cae799b240152fa577089cb1cd69d3197daba178807776ba6ed6d4548207ac8b",
+          "outputs_sha256": "9ee3254b5479f24aa2f6d4a3301e347d53ce1c42493e25e204ceb6ef96735b87"
+        }
+      ]
+    }
+  ],
+  "negative_diagnostics": [
+    "11660 mixed axes",
+    "1753 unreachable negative edge",
+    "1920 missing sort"
+  ],
+  "executions": 2652,
+  "correct": true
+}

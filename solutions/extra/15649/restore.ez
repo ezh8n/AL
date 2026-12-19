@@ -1,0 +1,29 @@
+# Pure functions cannot print. Store the finished paths consecutively.
+fn generate(path: mut int[], used: mut int[], out: mut int[], depth: int, start: int) -> int:
+    cursor = start
+    if depth == len(path):
+        for i in indices(path):
+            out[cursor] = path[i]
+            cursor += 1
+    else:
+        for x in indices(used):
+            if used[x] == 0:
+                with used[x] = 1:
+                    path[depth] = x
+                    cursor = generate(path,used,out,depth+1,cursor)
+    return cursor
+
+read n, m: int
+used: int[1..=n] = 0
+path: int[m] = 0
+count = product(n-i for i in 0..<m)
+out: int[count*m] = 0
+filled = generate(path,used,out,0,0)
+assert filled == len(out)
+assert sum(used) == 0
+for row in 0..<count:
+    for column in 0..<m:
+        if column > 0:
+            write " "
+        write out[row*m+column]
+    print ""

@@ -1,0 +1,12 @@
+import ez.algorithm
+from ez.contracts import is_sorted
+
+read n: int
+read a: int[n]
+sort(a)
+contract ordered_keys, is_sorted(a)
+read m: int
+repeat m:
+    read key: int
+    i = lower_bound(a,key)
+    print i < n and a[i] == key

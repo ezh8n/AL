@@ -1,0 +1,2316 @@
+{
+  "version": 1,
+  "id": 10999,
+  "seed": 1099907,
+  "correct": true,
+  "accepted_boj": false,
+  "flags": [
+    "-std=c++20",
+    "-O2"
+  ],
+  "cpu": "Intel(R) Core(TM) Ultra 5 125H",
+  "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "cores": 18,
+  "python": "3.12.3",
+  "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+  "ezc": "ezc 0.9.0",
+  "ezc_sha256": "4429ec0e267b9837d327f3ffd84fa66495772c151f4dff7553f47a0f6f794343",
+  "files_sha256": {
+    "range_plans.py": "868291642daff1926d142ae0822e0d77e9341dc6b5732bf378d802dbdbadd072",
+    "measure.cpp": "ad01d1392d05487c6858f1f11b1f16d58d9cdf0f59e0c735d35b53e9d053b768",
+    "intervals.py": "1b5df71272545b072a927a8030bfab34c881baa443dc82146227f2c1a2fa6b2a",
+    "test_intervals.py": "b9a5b4f3a20052c37970b6601b730d7a9c28a5eeba48286dd8305f9b47b618d1",
+    "problem.json": "75365e33c209899828beb257d6a25bc2fe3456d7b13b5ff2fd71defce352c9e5"
+  },
+  "builds": {
+    "library": {
+      "path": "solutions/boj/10999/library.ez",
+      "source": {
+        "bytes": 354,
+        "lines": 14,
+        "tokens": 130,
+        "sha256": "dd6432c0816d481eba0ffd1643814d9dc6535ba2fdede9f92038021226d33f33"
+      },
+      "binary_bytes": 17944,
+      "binary_sha256": "9a053e9af13084080a76149ced125745c4aba8a7b9aca6e47e45b75ddfd23930",
+      "build_ns": 659294974,
+      "native_compile_ns": 626730012,
+      "export_ns": 32564962,
+      "generated": {
+        "bytes": 6858,
+        "lines": 142,
+        "tokens": 2472,
+        "sha256": "9f62229a5a635304f9cfb3b7a6a0c8b40bd0b553e6191366a10d2c8c02e15de0"
+      }
+    },
+    "fenwick": {
+      "path": "solutions/boj/10999/fenwick.ez",
+      "source": {
+        "bytes": 1431,
+        "lines": 38,
+        "tokens": 412,
+        "sha256": "32fabe4cdcc7eba17831fba18a3dad266f82a79aeb67aef372b8d86c75c60f09"
+      },
+      "binary_bytes": 22120,
+      "binary_sha256": "b97c7cd5c5c75a3ba281d7b9e8ad0e79c840f8e9a2f28a06c8dd8d6580a15f55",
+      "build_ns": 708329037,
+      "native_compile_ns": 675749343,
+      "export_ns": 32579694,
+      "generated": {
+        "bytes": 9179,
+        "lines": 181,
+        "tokens": 3183,
+        "sha256": "b2725d6cce6dea881823d1ee5706e9e87e8ff8c60df04aec9a4a4c13e03d8dc9"
+      }
+    },
+    "two": {
+      "path": "solutions/extra/10999/two.ez",
+      "source": {
+        "bytes": 458,
+        "lines": 22,
+        "tokens": 117,
+        "sha256": "b7c80dfe4e07496ff5500085e39012c57442bbc99b6542f807c0fa7ab88aae34"
+      },
+      "binary_bytes": 18152,
+      "binary_sha256": "1d690e42b42e3f0f13e357340aafda7bb3bbc9dbc8b19c055932fe24b9ea833e",
+      "build_ns": 714244041,
+      "native_compile_ns": 681796302,
+      "export_ns": 32447739,
+      "generated": {
+        "bytes": 3896,
+        "lines": 113,
+        "tokens": 1390,
+        "sha256": "8736060c3f21bbb7637cb2bba025cdb31a7dd0c32c40af936e23cd41e2541dbb"
+      },
+      "plan": {
+        "name": "RangeSum",
+        "instance": "data",
+        "line": 15,
+        "requested": "Fast",
+        "selected": "TwoFenwick",
+        "reason": "explicit plan: two moments of additive differences",
+        "evidence": "CHECKED_CONSTRUCTION",
+        "state": "a",
+        "update": "add",
+        "query": "sum",
+        "reference": "Direct",
+        "candidates": [
+          {
+            "name": "PrefixSum",
+            "build": "O(N)",
+            "update": "-",
+            "query": "O(1)",
+            "space": "O(N)",
+            "eligible": false,
+            "reason": "requires immutable sums in the additive group"
+          },
+          {
+            "name": "SparseTable",
+            "build": "O(N log N)",
+            "update": "-",
+            "query": "O(1)",
+            "space": "O(N log N)",
+            "eligible": false,
+            "reason": "requires immutable idempotent minimum"
+          },
+          {
+            "name": "Fenwick",
+            "build": "O(N)",
+            "update": "O(log N)",
+            "query": "O(log N)",
+            "space": "O(N)",
+            "eligible": false,
+            "reason": "requires point assignment via delta or range add via differences"
+          },
+          {
+            "name": "TwoFenwick",
+            "build": "O(N)",
+            "update": "O(log N)",
+            "query": "O(log N)",
+            "space": "O(N)",
+            "eligible": true,
+            "reason": "two moments of additive differences"
+          },
+          {
+            "name": "LazySegmentTree",
+            "build": "O(N)",
+            "update": "O(log N)",
+            "query": "O(log N)",
+            "space": "O(N)",
+            "eligible": true,
+            "reason": "length distributes over range addition"
+          },
+          {
+            "name": "SegmentTree",
+            "build": "O(N)",
+            "update": "O(log N)",
+            "query": "O(log N)",
+            "space": "O(N)",
+            "eligible": false,
+            "reason": "requires associative reduction with single writes"
+          },
+          {
+            "name": "Direct",
+            "build": "O(N)",
+            "update": "O(N)",
+            "query": "O(N)",
+            "space": "O(N)",
+            "eligible": true,
+            "reason": "element-wise semantics"
+          }
+        ]
+      },
+      "costs": [
+        {
+          "line": 5,
+          "instance": "data",
+          "metric": "update",
+          "declared": "O(log N)",
+          "derived": "O(log N)",
+          "status": "PROVEN_WITHIN_BOUND",
+          "reason": "worst-case upper bound of TwoFenwick"
+        },
+        {
+          "line": 6,
+          "instance": "data",
+          "metric": "query",
+          "declared": "O(log N)",
+          "derived": "O(log N)",
+          "status": "PROVEN_WITHIN_BOUND",
+          "reason": "worst-case upper bound of TwoFenwick"
+        },
+        {
+          "line": 7,
+          "instance": "data",
+          "metric": "space",
+          "declared": "O(N)",
+          "derived": "O(N)",
+          "status": "PROVEN_WITHIN_BOUND",
+          "reason": "tight storage of TwoFenwick"
+        }
+      ]
+    },
+    "manual": {
+      "path": "solutions/boj/10999/manual.ez",
+      "source": {
+        "bytes": 1783,
+        "lines": 54,
+        "tokens": 568,
+        "sha256": "ca6dc2df5b3c80023b11744adeaa9398038036551addd3901f47c47d332a5339"
+      },
+      "binary_bytes": 17968,
+      "binary_sha256": "88f25efc40f93067415a81f40a03064fb9a54b1711d69a06f08bb928721167c5",
+      "build_ns": 711791955,
+      "native_compile_ns": 679507415,
+      "export_ns": 32284540,
+      "generated": {
+        "bytes": 6480,
+        "lines": 141,
+        "tokens": 2244,
+        "sha256": "ae2173a3f2367ee1806908841c4b31a88e8af996ef31d3b627fb2a57359724e4"
+      }
+    },
+    "lazy": {
+      "path": "solutions/extra/10999/lazy.ez",
+      "source": {
+        "bytes": 469,
+        "lines": 22,
+        "tokens": 117,
+        "sha256": "2ae780d7256762e358be79defb5b0df21d225b45f43c995ffb730d1f2cb95b80"
+      },
+      "binary_bytes": 18280,
+      "binary_sha256": "3e85f360061068efa3ad568fbc9ab1bc9f0af500c1c0ab478c5948ccad2b5798",
+      "build_ns": 714158238,
+      "native_compile_ns": 681601593,
+      "export_ns": 32556645,
+      "generated": {
+        "bytes": 3978,
+        "lines": 112,
+        "tokens": 1482,
+        "sha256": "cf4d89be28eb4ceb441858c61678427f1a9daf4e69ec4ef17dcfa937cafed64c"
+      },
+      "plan": {
+        "name": "RangeSum",
+        "instance": "data",
+        "line": 15,
+        "requested": "LazySegmentTree",
+        "selected": "LazySegmentTree",
+        "reason": "explicit plan: length distributes over range addition",
+        "evidence": "CHECKED_CONSTRUCTION",
+        "state": "a",
+        "update": "add",
+        "query": "sum",
+        "reference": "Direct",
+        "candidates": [
+          {
+            "name": "PrefixSum",
+            "build": "O(N)",
+            "update": "-",
+            "query": "O(1)",
+            "space": "O(N)",
+            "eligible": false,
+            "reason": "requires immutable sums in the additive group"
+          },
+          {
+            "name": "SparseTable",
+            "build": "O(N log N)",
+            "update": "-",
+            "query": "O(1)",
+            "space": "O(N log N)",
+            "eligible": false,
+            "reason": "requires immutable idempotent minimum"
+          },
+          {
+            "name": "Fenwick",
+            "build": "O(N)",
+            "update": "O(log N)",
+            "query": "O(log N)",
+            "space": "O(N)",
+            "eligible": false,
+            "reason": "requires point assignment via delta or range add via differences"
+          },
+          {
+            "name": "TwoFenwick",
+            "build": "O(N)",
+            "update": "O(log N)",
+            "query": "O(log N)",
+            "space": "O(N)",
+            "eligible": true,
+            "reason": "two moments of additive differences"
+          },
+          {
+            "name": "LazySegmentTree",
+            "build": "O(N)",
+            "update": "O(log N)",
+            "query": "O(log N)",
+            "space": "O(N)",
+            "eligible": true,
+            "reason": "length distributes over range addition"
+          },
+          {
+            "name": "SegmentTree",
+            "build": "O(N)",
+            "update": "O(log N)",
+            "query": "O(log N)",
+            "space": "O(N)",
+            "eligible": false,
+            "reason": "requires associative reduction with single writes"
+          },
+          {
+            "name": "Direct",
+            "build": "O(N)",
+            "update": "O(N)",
+            "query": "O(N)",
+            "space": "O(N)",
+            "eligible": true,
+            "reason": "element-wise semantics"
+          }
+        ]
+      },
+      "costs": [
+        {
+          "line": 5,
+          "instance": "data",
+          "metric": "update",
+          "declared": "O(log N)",
+          "derived": "O(log N)",
+          "status": "PROVEN_WITHIN_BOUND",
+          "reason": "worst-case upper bound of LazySegmentTree"
+        },
+        {
+          "line": 6,
+          "instance": "data",
+          "metric": "query",
+          "declared": "O(log N)",
+          "derived": "O(log N)",
+          "status": "PROVEN_WITHIN_BOUND",
+          "reason": "worst-case upper bound of LazySegmentTree"
+        },
+        {
+          "line": 7,
+          "instance": "data",
+          "metric": "space",
+          "declared": "O(N)",
+          "derived": "O(N)",
+          "status": "PROVEN_WITHIN_BOUND",
+          "reason": "tight storage of LazySegmentTree"
+        }
+      ]
+    },
+    "cpp_lazy": {
+      "path": "solutions/boj/10999/reference.cpp",
+      "source": {
+        "bytes": 2140,
+        "lines": 75,
+        "tokens": 753,
+        "sha256": "4c4ba7da626dd9520513df92805e7a0d1b87d775082ada685c090894929ee6da"
+      },
+      "binary_bytes": 17288,
+      "binary_sha256": "36c499cce37aac3613506b46351ccaa118187fe8041e02c97ea28178bdbe5949",
+      "build_ns": 576110988,
+      "native_compile_ns": 576110988,
+      "export_ns": 0
+    },
+    "cpp_two": {
+      "path": "solutions/extra/10999/two.cpp",
+      "source": {
+        "bytes": 1461,
+        "lines": 57,
+        "tokens": 522,
+        "sha256": "465f823bf18024707ef2419aab8217424f43210302dc0b1a96d1580336f444a5"
+      },
+      "binary_bytes": 17104,
+      "binary_sha256": "8d8beb63c3d5d535fd2b24746d7c4faf08a97697b2bfbeb7f8d9c8fb4e70d3c4",
+      "build_ns": 574832283,
+      "native_compile_ns": 574832283,
+      "export_ns": 0
+    },
+    "auto": {
+      "path": "solutions/extra/10999/auto.ez",
+      "source": {
+        "bytes": 458,
+        "lines": 22,
+        "tokens": 117,
+        "sha256": "fb4455d78929a324a44d80e0f050125792ab92527e00b83c254c7bacb5ea2b9d"
+      },
+      "binary_bytes": 18152,
+      "binary_sha256": "8b539337d11fe7d8f44fa87f40ac8dc93433ee8d9b4b2a66efe5be3439d8ad6d",
+      "build_ns": 766132490,
+      "native_compile_ns": 733794479,
+      "export_ns": 32338011,
+      "generated": {
+        "bytes": 3896,
+        "lines": 113,
+        "tokens": 1390,
+        "sha256": "8736060c3f21bbb7637cb2bba025cdb31a7dd0c32c40af936e23cd41e2541dbb"
+      },
+      "plan": {
+        "name": "RangeSum",
+        "instance": "data",
+        "line": 15,
+        "requested": "auto",
+        "selected": "TwoFenwick",
+        "reason": "first eligible online plan: two moments of additive differences",
+        "evidence": "CHECKED_CONSTRUCTION",
+        "state": "a",
+        "update": "add",
+        "query": "sum",
+        "reference": "Direct",
+        "candidates": [
+          {
+            "name": "PrefixSum",
+            "build": "O(N)",
+            "update": "-",
+            "query": "O(1)",
+            "space": "O(N)",
+            "eligible": false,
+            "reason": "requires immutable sums in the additive group"
+          },
+          {
+            "name": "SparseTable",
+            "build": "O(N log N)",
+            "update": "-",
+            "query": "O(1)",
+            "space": "O(N log N)",
+            "eligible": false,
+            "reason": "requires immutable idempotent minimum"
+          },
+          {
+            "name": "Fenwick",
+            "build": "O(N)",
+            "update": "O(log N)",
+            "query": "O(log N)",
+            "space": "O(N)",
+            "eligible": false,
+            "reason": "requires point assignment via delta or range add via differences"
+          },
+          {
+            "name": "TwoFenwick",
+            "build": "O(N)",
+            "update": "O(log N)",
+            "query": "O(log N)",
+            "space": "O(N)",
+            "eligible": true,
+            "reason": "two moments of additive differences"
+          },
+          {
+            "name": "LazySegmentTree",
+            "build": "O(N)",
+            "update": "O(log N)",
+            "query": "O(log N)",
+            "space": "O(N)",
+            "eligible": true,
+            "reason": "length distributes over range addition"
+          },
+          {
+            "name": "SegmentTree",
+            "build": "O(N)",
+            "update": "O(log N)",
+            "query": "O(log N)",
+            "space": "O(N)",
+            "eligible": false,
+            "reason": "requires associative reduction with single writes"
+          },
+          {
+            "name": "Direct",
+            "build": "O(N)",
+            "update": "O(N)",
+            "query": "O(N)",
+            "space": "O(N)",
+            "eligible": true,
+            "reason": "element-wise semantics"
+          }
+        ]
+      },
+      "costs": [
+        {
+          "line": 5,
+          "instance": "data",
+          "metric": "update",
+          "declared": "O(log N)",
+          "derived": "O(log N)",
+          "status": "PROVEN_WITHIN_BOUND",
+          "reason": "worst-case upper bound of TwoFenwick"
+        },
+        {
+          "line": 6,
+          "instance": "data",
+          "metric": "query",
+          "declared": "O(log N)",
+          "derived": "O(log N)",
+          "status": "PROVEN_WITHIN_BOUND",
+          "reason": "worst-case upper bound of TwoFenwick"
+        },
+        {
+          "line": 7,
+          "instance": "data",
+          "metric": "space",
+          "declared": "O(N)",
+          "derived": "O(N)",
+          "status": "PROVEN_WITHIN_BOUND",
+          "reason": "tight storage of TwoFenwick"
+        }
+      ]
+    }
+  },
+  "build_order": [
+    "library",
+    "fenwick",
+    "two",
+    "manual",
+    "lazy",
+    "cpp_lazy",
+    "cpp_two",
+    "auto"
+  ],
+  "warmups": 2,
+  "trials": 10,
+  "sample_columns": [
+    "wall_ns",
+    "user_us",
+    "system_us",
+    "peak_bytes"
+  ],
+  "small_cases": {
+    "i64": 1,
+    "pairs": 1,
+    "small": 6,
+    "random": 64
+  },
+  "cases": [
+    {
+      "n": 32768,
+      "updates": 10000,
+      "queries": 10000,
+      "input_sha256": "9aca39028964090b96ab43c2a14db894b1cc21c72925be7838862d79609d6862",
+      "output_sha256": "2eacd1908b01e3df7992799ca8f003089cb770cb25f3f0eec5c72f48204db20d",
+      "input_bytes": 709943,
+      "correct": true,
+      "loadavg_before": [
+        1.0419921875,
+        1.052734375,
+        0.84033203125
+      ],
+      "loadavg_after": [
+        1.0419921875,
+        1.052734375,
+        0.84033203125
+      ],
+      "schedule": [
+        [
+          "two",
+          "auto",
+          "manual",
+          "lazy",
+          "fenwick",
+          "cpp_two",
+          "cpp_lazy",
+          "library"
+        ],
+        [
+          "library",
+          "cpp_lazy",
+          "cpp_two",
+          "fenwick",
+          "lazy",
+          "manual",
+          "auto",
+          "two"
+        ],
+        [
+          "cpp_two",
+          "manual",
+          "auto",
+          "library",
+          "two",
+          "cpp_lazy",
+          "lazy",
+          "fenwick"
+        ],
+        [
+          "fenwick",
+          "lazy",
+          "cpp_lazy",
+          "two",
+          "library",
+          "auto",
+          "manual",
+          "cpp_two"
+        ],
+        [
+          "cpp_lazy",
+          "two",
+          "cpp_two",
+          "fenwick",
+          "auto",
+          "library",
+          "manual",
+          "lazy"
+        ],
+        [
+          "lazy",
+          "manual",
+          "library",
+          "auto",
+          "fenwick",
+          "cpp_two",
+          "two",
+          "cpp_lazy"
+        ],
+        [
+          "cpp_lazy",
+          "lazy",
+          "library",
+          "cpp_two",
+          "fenwick",
+          "two",
+          "manual",
+          "auto"
+        ],
+        [
+          "auto",
+          "manual",
+          "two",
+          "fenwick",
+          "cpp_two",
+          "library",
+          "lazy",
+          "cpp_lazy"
+        ],
+        [
+          "manual",
+          "cpp_two",
+          "fenwick",
+          "lazy",
+          "two",
+          "cpp_lazy",
+          "library",
+          "auto"
+        ],
+        [
+          "auto",
+          "library",
+          "cpp_lazy",
+          "two",
+          "lazy",
+          "fenwick",
+          "cpp_two",
+          "manual"
+        ],
+        [
+          "auto",
+          "lazy",
+          "manual",
+          "two",
+          "library",
+          "cpp_lazy",
+          "cpp_two",
+          "fenwick"
+        ],
+        [
+          "fenwick",
+          "cpp_two",
+          "cpp_lazy",
+          "library",
+          "two",
+          "manual",
+          "lazy",
+          "auto"
+        ]
+      ],
+      "results": {
+        "library": {
+          "samples": [
+            [
+              8974332,
+              8629,
+              0,
+              5537792
+            ],
+            [
+              8735896,
+              8398,
+              0,
+              5640192
+            ],
+            [
+              9222681,
+              8877,
+              0,
+              5636096
+            ],
+            [
+              9660861,
+              2056,
+              0,
+              5603328
+            ],
+            [
+              9283788,
+              0,
+              1159,
+              5640192
+            ],
+            [
+              10244625,
+              2292,
+              0,
+              5537792
+            ],
+            [
+              10325135,
+              1297,
+              0,
+              5644288
+            ],
+            [
+              10793565,
+              2608,
+              0,
+              5607424
+            ],
+            [
+              10509607,
+              4394,
+              0,
+              5570560
+            ],
+            [
+              9407723,
+              0,
+              1474,
+              5640192
+            ],
+            [
+              10489670,
+              0,
+              1402,
+              5722112
+            ],
+            [
+              10231613,
+              873,
+              0,
+              5500928
+            ]
+          ],
+          "wall_ns": {
+            "median": 10238119.0,
+            "mad": 413467.0
+          },
+          "cpu_us": {
+            "median": 1765.0,
+            "mad": 566.5
+          },
+          "peak_bytes": {
+            "median": 5621760.0,
+            "mad": 20480.0
+          },
+          "max_peak_bytes": 5722112,
+          "baseline": "cpp_lazy",
+          "time_ratio": 0.8804957998912079,
+          "memory_ratio": 1.0018248175182483,
+          "max_memory_ratio": 1.0043134435657801,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true,
+          "max_memory_goal_1_2": true
+        },
+        "fenwick": {
+          "samples": [
+            [
+              4845580,
+              4459,
+              0,
+              4562944
+            ],
+            [
+              5790896,
+              0,
+              1517,
+              4616192
+            ],
+            [
+              5025203,
+              0,
+              4792,
+              4472832
+            ],
+            [
+              5712266,
+              5145,
+              0,
+              4608000
+            ],
+            [
+              5540388,
+              5295,
+              0,
+              4558848
+            ],
+            [
+              5732329,
+              5286,
+              0,
+              4472832
+            ],
+            [
+              6024265,
+              950,
+              0,
+              4616192
+            ],
+            [
+              5841621,
+              0,
+              0,
+              4513792
+            ],
+            [
+              5360147,
+              0,
+              0,
+              4493312
+            ],
+            [
+              6354113,
+              0,
+              1486,
+              4608000
+            ],
+            [
+              6198008,
+              0,
+              0,
+              4542464
+            ],
+            [
+              6087888,
+              0,
+              0,
+              4558848
+            ]
+          ],
+          "wall_ns": {
+            "median": 5786975.0,
+            "mad": 273750.0
+          },
+          "cpu_us": {
+            "median": 1218.0,
+            "mad": 1218.0
+          },
+          "peak_bytes": {
+            "median": 4550656.0,
+            "mad": 57344.0
+          },
+          "max_peak_bytes": 4616192,
+          "baseline": "cpp_two",
+          "time_ratio": 0.834352609432118,
+          "memory_ratio": 1.13773681515617,
+          "max_memory_ratio": 1.1326633165829145,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true,
+          "max_memory_goal_1_2": true
+        },
+        "two": {
+          "samples": [
+            [
+              3755696,
+              3538,
+              0,
+              4042752
+            ],
+            [
+              3742340,
+              0,
+              3541,
+              4071424
+            ],
+            [
+              3686348,
+              0,
+              0,
+              3883008
+            ],
+            [
+              3962257,
+              3751,
+              0,
+              4014080
+            ],
+            [
+              4268943,
+              0,
+              0,
+              3915776
+            ],
+            [
+              3799987,
+              430,
+              0,
+              3878912
+            ],
+            [
+              6142687,
+              5868,
+              0,
+              4022272
+            ],
+            [
+              4670082,
+              2955,
+              0,
+              4100096
+            ],
+            [
+              4145974,
+              3909,
+              0,
+              4100096
+            ],
+            [
+              4858796,
+              0,
+              0,
+              4042752
+            ],
+            [
+              4742230,
+              0,
+              0,
+              3973120
+            ],
+            [
+              4917949,
+              0,
+              0,
+              4071424
+            ]
+          ],
+          "wall_ns": {
+            "median": 4469512.5,
+            "mad": 418860.0
+          },
+          "cpu_us": {
+            "median": 215.0,
+            "mad": 215.0
+          },
+          "peak_bytes": {
+            "median": 4018176.0,
+            "mad": 67584.0
+          },
+          "max_peak_bytes": 4100096,
+          "baseline": "cpp_two",
+          "time_ratio": 0.6444039273134011,
+          "memory_ratio": 1.0046082949308757,
+          "max_memory_ratio": 1.0060301507537688,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true,
+          "max_memory_goal_1_2": true
+        },
+        "manual": {
+          "samples": [
+            [
+              7470371,
+              0,
+              1010,
+              5550080
+            ],
+            [
+              7573261,
+              5979,
+              0,
+              5644288
+            ],
+            [
+              7774251,
+              0,
+              0,
+              5697536
+            ],
+            [
+              8650266,
+              8309,
+              0,
+              5570560
+            ],
+            [
+              8762594,
+              0,
+              8426,
+              5644288
+            ],
+            [
+              9046838,
+              2716,
+              0,
+              5722112
+            ],
+            [
+              9405091,
+              5732,
+              0,
+              5537792
+            ],
+            [
+              9998009,
+              4279,
+              0,
+              5668864
+            ],
+            [
+              9570386,
+              7840,
+              0,
+              5693440
+            ],
+            [
+              9599126,
+              9225,
+              0,
+              5697536
+            ],
+            [
+              9134402,
+              8782,
+              0,
+              5632000
+            ],
+            [
+              10806998,
+              3015,
+              0,
+              5664768
+            ]
+          ],
+          "wall_ns": {
+            "median": 9269746.5,
+            "mad": 418266.0
+          },
+          "cpu_us": {
+            "median": 6786.0,
+            "mad": 2217.5
+          },
+          "peak_bytes": {
+            "median": 5666816.0,
+            "mad": 30720.0
+          },
+          "max_peak_bytes": 5722112,
+          "baseline": "cpp_lazy",
+          "time_ratio": 0.7972141034213632,
+          "memory_ratio": 1.0098540145985402,
+          "max_memory_ratio": 1.0043134435657801,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true,
+          "max_memory_goal_1_2": true
+        },
+        "lazy": {
+          "samples": [
+            [
+              6937613,
+              0,
+              6630,
+              5533696
+            ],
+            [
+              7236656,
+              4232,
+              0,
+              5599232
+            ],
+            [
+              6936346,
+              0,
+              0,
+              5505024
+            ],
+            [
+              7398853,
+              0,
+              0,
+              5550080
+            ],
+            [
+              7826368,
+              732,
+              0,
+              5603328
+            ],
+            [
+              7610656,
+              0,
+              1746,
+              5636096
+            ],
+            [
+              7705178,
+              210,
+              0,
+              5554176
+            ],
+            [
+              7268749,
+              486,
+              0,
+              5595136
+            ],
+            [
+              8049599,
+              0,
+              2003,
+              5685248
+            ],
+            [
+              8545644,
+              8186,
+              0,
+              5603328
+            ],
+            [
+              8907996,
+              7787,
+              0,
+              5644288
+            ],
+            [
+              8729522,
+              768,
+              0,
+              5644288
+            ]
+          ],
+          "wall_ns": {
+            "median": 7765773.0,
+            "mad": 431972.0
+          },
+          "cpu_us": {
+            "median": 750.0,
+            "mad": 750.0
+          },
+          "peak_bytes": {
+            "median": 5603328.0,
+            "mad": 40960.0
+          },
+          "max_peak_bytes": 5685248,
+          "baseline": "cpp_lazy",
+          "time_ratio": 0.66786980200255,
+          "memory_ratio": 0.9985401459854014,
+          "max_memory_ratio": 0.9978432782171099,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true,
+          "max_memory_goal_1_2": true
+        },
+        "cpp_lazy": {
+          "samples": [
+            [
+              10159697,
+              1995,
+              0,
+              5693440
+            ],
+            [
+              10680591,
+              10283,
+              0,
+              5578752
+            ],
+            [
+              10625074,
+              1154,
+              0,
+              5632000
+            ],
+            [
+              11857867,
+              9683,
+              0,
+              5570560
+            ],
+            [
+              12196092,
+              8474,
+              0,
+              5558272
+            ],
+            [
+              11230561,
+              0,
+              5437,
+              5644288
+            ],
+            [
+              11697034,
+              3071,
+              0,
+              5697536
+            ],
+            [
+              12495020,
+              11638,
+              0,
+              5611520
+            ],
+            [
+              11558316,
+              7190,
+              0,
+              5611520
+            ],
+            [
+              11409034,
+              5262,
+              5262,
+              5611520
+            ],
+            [
+              12340264,
+              9345,
+              0,
+              5591040
+            ],
+            [
+              11347858,
+              3609,
+              0,
+              5595136
+            ]
+          ],
+          "wall_ns": {
+            "median": 11627675.0,
+            "mad": 338465.5
+          },
+          "cpu_us": {
+            "median": 7832.0,
+            "mad": 2543.5
+          },
+          "peak_bytes": {
+            "median": 5611520.0,
+            "mad": 20480.0
+          },
+          "max_peak_bytes": 5697536
+        },
+        "cpp_two": {
+          "samples": [
+            [
+              5640322,
+              5370,
+              0,
+              4018176
+            ],
+            [
+              6247898,
+              0,
+              0,
+              4018176
+            ],
+            [
+              6469745,
+              0,
+              0,
+              4018176
+            ],
+            [
+              6162162,
+              5740,
+              0,
+              4018176
+            ],
+            [
+              5813993,
+              5568,
+              0,
+              3973120
+            ],
+            [
+              6829806,
+              0,
+              0,
+              4075520
+            ],
+            [
+              7223527,
+              0,
+              0,
+              3981312
+            ],
+            [
+              6219930,
+              0,
+              0,
+              3969024
+            ],
+            [
+              7100957,
+              0,
+              0,
+              4014080
+            ],
+            [
+              7210491,
+              0,
+              3701,
+              3915776
+            ],
+            [
+              7917564,
+              5789,
+              0,
+              4022272
+            ],
+            [
+              7041967,
+              2049,
+              0,
+              3985408
+            ]
+          ],
+          "wall_ns": {
+            "median": 6935886.5,
+            "mad": 376891.0
+          },
+          "cpu_us": {
+            "median": 1024.5,
+            "mad": 1024.5
+          },
+          "peak_bytes": {
+            "median": 3999744.0,
+            "mad": 20480.0
+          },
+          "max_peak_bytes": 4075520
+        },
+        "auto": {
+          "samples": [
+            [
+              4175064,
+              0,
+              0,
+              4014080
+            ],
+            [
+              4203176,
+              4003,
+              0,
+              4100096
+            ],
+            [
+              3714027,
+              3514,
+              0,
+              4050944
+            ],
+            [
+              4193206,
+              924,
+              0,
+              4042752
+            ],
+            [
+              3908227,
+              0,
+              0,
+              4009984
+            ],
+            [
+              4338039,
+              0,
+              787,
+              4022272
+            ],
+            [
+              4252405,
+              0,
+              0,
+              4071424
+            ],
+            [
+              3987219,
+              0,
+              0,
+              3952640
+            ],
+            [
+              4432777,
+              4185,
+              0,
+              3878912
+            ],
+            [
+              4142154,
+              0,
+              0,
+              4075520
+            ],
+            [
+              4865470,
+              4623,
+              0,
+              4075520
+            ],
+            [
+              4581408,
+              0,
+              842,
+              4075520
+            ]
+          ],
+          "wall_ns": {
+            "median": 4222805.5,
+            "mad": 222779.0
+          },
+          "cpu_us": {
+            "median": 814.5,
+            "mad": 814.5
+          },
+          "peak_bytes": {
+            "median": 4046848.0,
+            "mad": 28672.0
+          },
+          "max_peak_bytes": 4075520,
+          "baseline": "cpp_two",
+          "time_ratio": 0.6088342852784572,
+          "memory_ratio": 1.0117767537122375,
+          "max_memory_ratio": 1.0,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true,
+          "max_memory_goal_1_2": true
+        }
+      }
+    },
+    {
+      "n": 1000000,
+      "updates": 10000,
+      "queries": 10000,
+      "input_sha256": "1afb20aad241dabc1dd7c0ad8916df48fec78663a09a526888a314456e62df52",
+      "output_sha256": "48203763cbc5885d8bd2a448e4ba486016f8a93a7654417818ae6b0ffc653c31",
+      "input_bytes": 10826110,
+      "correct": true,
+      "loadavg_before": [
+        1.0419921875,
+        1.052734375,
+        0.84033203125
+      ],
+      "loadavg_after": [
+        1.119140625,
+        1.06884765625,
+        0.8466796875
+      ],
+      "schedule": [
+        [
+          "fenwick",
+          "library",
+          "cpp_two",
+          "two",
+          "manual",
+          "cpp_lazy",
+          "auto",
+          "lazy"
+        ],
+        [
+          "lazy",
+          "auto",
+          "cpp_lazy",
+          "manual",
+          "two",
+          "cpp_two",
+          "library",
+          "fenwick"
+        ],
+        [
+          "cpp_lazy",
+          "two",
+          "library",
+          "lazy",
+          "cpp_two",
+          "fenwick",
+          "manual",
+          "auto"
+        ],
+        [
+          "auto",
+          "manual",
+          "fenwick",
+          "cpp_two",
+          "lazy",
+          "library",
+          "two",
+          "cpp_lazy"
+        ],
+        [
+          "lazy",
+          "two",
+          "auto",
+          "manual",
+          "fenwick",
+          "library",
+          "cpp_lazy",
+          "cpp_two"
+        ],
+        [
+          "cpp_two",
+          "cpp_lazy",
+          "library",
+          "fenwick",
+          "manual",
+          "auto",
+          "two",
+          "lazy"
+        ],
+        [
+          "auto",
+          "fenwick",
+          "manual",
+          "library",
+          "cpp_two",
+          "cpp_lazy",
+          "two",
+          "lazy"
+        ],
+        [
+          "lazy",
+          "two",
+          "cpp_lazy",
+          "cpp_two",
+          "library",
+          "manual",
+          "fenwick",
+          "auto"
+        ],
+        [
+          "lazy",
+          "fenwick",
+          "cpp_two",
+          "cpp_lazy",
+          "manual",
+          "two",
+          "library",
+          "auto"
+        ],
+        [
+          "auto",
+          "library",
+          "two",
+          "manual",
+          "cpp_lazy",
+          "cpp_two",
+          "fenwick",
+          "lazy"
+        ],
+        [
+          "auto",
+          "cpp_two",
+          "cpp_lazy",
+          "library",
+          "lazy",
+          "manual",
+          "fenwick",
+          "two"
+        ],
+        [
+          "two",
+          "fenwick",
+          "manual",
+          "lazy",
+          "library",
+          "cpp_lazy",
+          "cpp_two",
+          "auto"
+        ]
+      ],
+      "results": {
+        "library": {
+          "samples": [
+            [
+              73303925,
+              42950,
+              25770,
+              75149312
+            ],
+            [
+              55836384,
+              44915,
+              8983,
+              75014144
+            ],
+            [
+              59919230,
+              37368,
+              18684,
+              75055104
+            ],
+            [
+              55617829,
+              43127,
+              10781,
+              75251712
+            ],
+            [
+              51727462,
+              40105,
+              10026,
+              75153408
+            ],
+            [
+              52345007,
+              41702,
+              8340,
+              75030528
+            ],
+            [
+              53752483,
+              41689,
+              10422,
+              75075584
+            ],
+            [
+              54733297,
+              42462,
+              10615,
+              75120640
+            ],
+            [
+              58374527,
+              47149,
+              9429,
+              75345920
+            ],
+            [
+              54310520,
+              37782,
+              9445,
+              75079680
+            ],
+            [
+              55707356,
+              35881,
+              17940,
+              75374592
+            ],
+            [
+              53834170,
+              41366,
+              8273,
+              75145216
+            ]
+          ],
+          "wall_ns": {
+            "median": 54521908.5,
+            "mad": 1140684.0
+          },
+          "cpu_us": {
+            "median": 52594.0,
+            "mad": 2507.5
+          },
+          "peak_bytes": {
+            "median": 75132928.0,
+            "mad": 67584.0
+          },
+          "max_peak_bytes": 75374592,
+          "baseline": "cpp_lazy",
+          "time_ratio": 0.6268766520329282,
+          "memory_ratio": 1.000136310351408,
+          "max_memory_ratio": 1.001360396147358,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true,
+          "max_memory_goal_1_2": true
+        },
+        "fenwick": {
+          "samples": [
+            [
+              58971264,
+              24888,
+              24888,
+              43241472
+            ],
+            [
+              41625288,
+              9207,
+              27623,
+              43122688
+            ],
+            [
+              42266544,
+              33669,
+              0,
+              43118592
+            ],
+            [
+              41308481,
+              25115,
+              8371,
+              43270144
+            ],
+            [
+              39918062,
+              14669,
+              14669,
+              43233280
+            ],
+            [
+              37215270,
+              36025,
+              0,
+              43167744
+            ],
+            [
+              36787444,
+              35610,
+              0,
+              43151360
+            ],
+            [
+              36594394,
+              15825,
+              15825,
+              43192320
+            ],
+            [
+              51408573,
+              25652,
+              17101,
+              43048960
+            ],
+            [
+              38297180,
+              22285,
+              7428,
+              43237376
+            ],
+            [
+              39674022,
+              25184,
+              8394,
+              43110400
+            ],
+            [
+              39714280,
+              28853,
+              9617,
+              43212800
+            ]
+          ],
+          "wall_ns": {
+            "median": 39694151.0,
+            "mad": 2046605.5
+          },
+          "cpu_us": {
+            "median": 33623.5,
+            "mad": 2194.0
+          },
+          "peak_bytes": {
+            "median": 43180032.0,
+            "mad": 55296.0
+          },
+          "max_peak_bytes": 43270144,
+          "baseline": "cpp_two",
+          "time_ratio": 0.6139661089955375,
+          "memory_ratio": 1.5886075949367089,
+          "max_memory_ratio": 1.5845207739613019,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": false,
+          "max_memory_goal_1_2": false
+        },
+        "two": {
+          "samples": [
+            [
+              32244670,
+              26534,
+              0,
+              27254784
+            ],
+            [
+              31567518,
+              30556,
+              0,
+              27181056
+            ],
+            [
+              37016448,
+              26883,
+              8961,
+              27242496
+            ],
+            [
+              31543940,
+              19578,
+              9789,
+              27140096
+            ],
+            [
+              30668100,
+              29662,
+              0,
+              27226112
+            ],
+            [
+              31829733,
+              17551,
+              8775,
+              27344896
+            ],
+            [
+              29139213,
+              28106,
+              0,
+              27308032
+            ],
+            [
+              29138170,
+              8184,
+              16368,
+              27131904
+            ],
+            [
+              30950588,
+              26898,
+              0,
+              27136000
+            ],
+            [
+              30558524,
+              22149,
+              0,
+              27234304
+            ],
+            [
+              32579456,
+              15083,
+              7541,
+              27262976
+            ],
+            [
+              33254471,
+              28045,
+              0,
+              27226112
+            ]
+          ],
+          "wall_ns": {
+            "median": 31247264.0,
+            "mad": 1010466.0
+          },
+          "cpu_us": {
+            "median": 27471.5,
+            "mad": 2043.0
+          },
+          "peak_bytes": {
+            "median": 27230208.0,
+            "mad": 55296.0
+          },
+          "max_peak_bytes": 27344896,
+          "baseline": "cpp_two",
+          "time_ratio": 0.4833145592366073,
+          "memory_ratio": 1.0018083182640145,
+          "max_memory_ratio": 1.0013499325033748,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true,
+          "max_memory_goal_1_2": true
+        },
+        "manual": {
+          "samples": [
+            [
+              61092598,
+              34479,
+              17239,
+              75124736
+            ],
+            [
+              52942935,
+              41239,
+              8247,
+              75165696
+            ],
+            [
+              51496009,
+              40996,
+              8199,
+              75124736
+            ],
+            [
+              69748093,
+              27374,
+              36499,
+              75149312
+            ],
+            [
+              48844876,
+              23682,
+              15788,
+              75120640
+            ],
+            [
+              47734099,
+              34706,
+              11568,
+              75051008
+            ],
+            [
+              46286233,
+              26127,
+              17418,
+              74981376
+            ],
+            [
+              48442468,
+              24718,
+              16478,
+              75120640
+            ],
+            [
+              49985361,
+              38772,
+              9693,
+              75366400
+            ],
+            [
+              51409890,
+              40936,
+              8187,
+              75124736
+            ],
+            [
+              49305411,
+              35352,
+              8838,
+              75116544
+            ],
+            [
+              50757092,
+              39397,
+              9849,
+              75173888
+            ]
+          ],
+          "wall_ns": {
+            "median": 49645386.0,
+            "mad": 1483711.0
+          },
+          "cpu_us": {
+            "median": 47369.5,
+            "mad": 2528.0
+          },
+          "peak_bytes": {
+            "median": 75122688.0,
+            "mad": 16384.0
+          },
+          "max_peak_bytes": 75366400,
+          "baseline": "cpp_lazy",
+          "time_ratio": 0.5708078499226125,
+          "memory_ratio": 1.0,
+          "max_memory_ratio": 1.0012515644555695,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true,
+          "max_memory_goal_1_2": true
+        },
+        "lazy": {
+          "samples": [
+            [
+              49517503,
+              33128,
+              8282,
+              75165696
+            ],
+            [
+              51045638,
+              39605,
+              9901,
+              75350016
+            ],
+            [
+              56742164,
+              27247,
+              27247,
+              74985472
+            ],
+            [
+              51704693,
+              41148,
+              8229,
+              75407360
+            ],
+            [
+              51354529,
+              37891,
+              9472,
+              74981376
+            ],
+            [
+              48818035,
+              34109,
+              8527,
+              75214848
+            ],
+            [
+              46910061,
+              26642,
+              17761,
+              75120640
+            ],
+            [
+              50662575,
+              29476,
+              19651,
+              75378688
+            ],
+            [
+              47475924,
+              41845,
+              0,
+              75128832
+            ],
+            [
+              50309123,
+              39139,
+              0,
+              75231232
+            ],
+            [
+              50744983,
+              37249,
+              9312,
+              75173888
+            ],
+            [
+              47547334,
+              23036,
+              23036,
+              75030528
+            ]
+          ],
+          "wall_ns": {
+            "median": 50485849.0,
+            "mad": 1443329.0
+          },
+          "cpu_us": {
+            "median": 46316.5,
+            "mad": 2935.5
+          },
+          "peak_bytes": {
+            "median": 75151360.0,
+            "mad": 100352.0
+          },
+          "max_peak_bytes": 75407360,
+          "baseline": "cpp_lazy",
+          "time_ratio": 0.5804712429712536,
+          "memory_ratio": 1.0003816689839427,
+          "max_memory_ratio": 1.0017957229145127,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true,
+          "max_memory_goal_1_2": true
+        },
+        "cpp_lazy": {
+          "samples": [
+            [
+              90674928,
+              70450,
+              17612,
+              75124736
+            ],
+            [
+              90910765,
+              78464,
+              9808,
+              75296768
+            ],
+            [
+              96243826,
+              73570,
+              18392,
+              75051008
+            ],
+            [
+              86692114,
+              65702,
+              9386,
+              75124736
+            ],
+            [
+              83482132,
+              63951,
+              9135,
+              75014144
+            ],
+            [
+              86887334,
+              58324,
+              19441,
+              75165696
+            ],
+            [
+              81521026,
+              79153,
+              0,
+              75173888
+            ],
+            [
+              80692911,
+              63482,
+              9068,
+              75120640
+            ],
+            [
+              105330684,
+              71609,
+              30689,
+              75272192
+            ],
+            [
+              87898900,
+              66190,
+              18911,
+              75042816
+            ],
+            [
+              90623097,
+              78185,
+              9773,
+              75051008
+            ],
+            [
+              87060470,
+              74036,
+              9254,
+              75124736
+            ]
+          ],
+          "wall_ns": {
+            "median": 86973902.0,
+            "mad": 3570482.5
+          },
+          "cpu_us": {
+            "median": 81221.5,
+            "mad": 6435.0
+          },
+          "peak_bytes": {
+            "median": 75122688.0,
+            "mad": 61440.0
+          },
+          "max_peak_bytes": 75272192
+        },
+        "cpp_two": {
+          "samples": [
+            [
+              66135782,
+              45451,
+              18180,
+              27172864
+            ],
+            [
+              65994998,
+              52873,
+              8812,
+              27267072
+            ],
+            [
+              71017930,
+              56090,
+              9348,
+              27181056
+            ],
+            [
+              69041689,
+              51235,
+              8539,
+              27181056
+            ],
+            [
+              63154809,
+              51047,
+              10209,
+              27222016
+            ],
+            [
+              63554881,
+              53744,
+              0,
+              27156480
+            ],
+            [
+              60509888,
+              39149,
+              19574,
+              27308032
+            ],
+            [
+              62268550,
+              40289,
+              20144,
+              27115520
+            ],
+            [
+              62981894,
+              59193,
+              0,
+              27148288
+            ],
+            [
+              65749165,
+              63497,
+              0,
+              27242496
+            ],
+            [
+              65825907,
+              54178,
+              9029,
+              27115520
+            ],
+            [
+              66326794,
+              55434,
+              0,
+              27246592
+            ]
+          ],
+          "wall_ns": {
+            "median": 64652023.0,
+            "mad": 1672450.0
+          },
+          "cpu_us": {
+            "median": 60103.5,
+            "mad": 2242.0
+          },
+          "peak_bytes": {
+            "median": 27181056.0,
+            "mad": 51200.0
+          },
+          "max_peak_bytes": 27308032
+        },
+        "auto": {
+          "samples": [
+            [
+              33918556,
+              27473,
+              0,
+              27185152
+            ],
+            [
+              33438105,
+              32396,
+              0,
+              27090944
+            ],
+            [
+              33932667,
+              26796,
+              0,
+              27332608
+            ],
+            [
+              34198561,
+              30807,
+              0,
+              27111424
+            ],
+            [
+              30845964,
+              14864,
+              7432,
+              27185152
+            ],
+            [
+              30744477,
+              28609,
+              0,
+              27250688
+            ],
+            [
+              29035312,
+              18723,
+              9361,
+              27283456
+            ],
+            [
+              29902498,
+              15823,
+              7911,
+              27250688
+            ],
+            [
+              32443263,
+              20925,
+              10462,
+              27185152
+            ],
+            [
+              30984148,
+              6869,
+              13739,
+              27185152
+            ],
+            [
+              31624139,
+              9170,
+              18341,
+              27283456
+            ],
+            [
+              31763984,
+              28243,
+              0,
+              27123712
+            ]
+          ],
+          "wall_ns": {
+            "median": 31304143.5,
+            "mad": 849393.0
+          },
+          "cpu_us": {
+            "median": 27797.5,
+            "mad": 2005.5
+          },
+          "peak_bytes": {
+            "median": 27217920.0,
+            "mad": 49152.0
+          },
+          "max_peak_bytes": 27332608,
+          "baseline": "cpp_two",
+          "time_ratio": 0.48419433835813613,
+          "memory_ratio": 1.0013562386980108,
+          "max_memory_ratio": 1.00089995500225,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true,
+          "max_memory_goal_1_2": true
+        }
+      }
+    }
+  ]
+}

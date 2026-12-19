@@ -1,0 +1,11 @@
+# Explicitly enumerate all non-empty intervals. For small inputs only.
+read n: int
+read a: int[n]
+prefix: int[n+1] = 0
+for i in indices(a):
+    prefix[i+1] = prefix[i]+a[i]
+answer = a[0]
+for l in indices(a):
+    candidate = max(prefix[r]-prefix[l] for r in l+1..=n)
+    maximize answer, candidate
+print answer

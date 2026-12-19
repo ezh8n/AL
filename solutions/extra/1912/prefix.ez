@@ -1,0 +1,12 @@
+# For the current right endpoint, use the smallest STRICTLY earlier prefix.
+read n: int
+read first: int
+total = first
+least = min(0,first)
+best = first
+repeat n-1:
+    read x: int
+    total += x
+    maximize best, total-least
+    minimize least, total
+print best
