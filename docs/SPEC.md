@@ -1,5 +1,28 @@
 # ez Core 0.9.0 개발 명세
 
+## 알고리즘 중심 개발판의 추가 규칙
+
+구체적인 문법과 거부 조건은 [함수 타입·상수 인자](STATIC_FUNCTIONS.md), [선택값·결과값](OUTCOMES.md), [연산 선언](STRATEGY.md), [상태 버전](STATE_MANAGEMENT.md), [정렬 근거](CONTRACTS.md), [점화식](DP_STRATEGIES.md)에 정의한다.
+
+```ez
+algorithm Totals:
+    state a: int[] wrapping
+    update set(i, x)
+    query sum(l, r)
+    cost query log
+    verify reference Direct
+
+strategy Fast for Totals:
+    implement using Fenwick
+
+a: int[4] = 2
+collection t = Totals(a) using Fast
+set(t, 2, 8)
+print sum(t, 0, 4)
+```
+
+위 결과는 14다. 최상위 선언은 상태 하나, 선택적인 갱신 하나, 필수 조회 하나와 비용·검증 조건을 갖는다. 인수 이름은 서명 안의 자리 표시자이며 연산의 의미는 등록된 종류로 결정된다. 자유 형식 연산 본문은 아직 허용하지 않는다. collection은 원본 배열을 한 번 읽어 소유 상태를 구축한다. 값을 공유하거나 원본을 변경하지 않는다. 과거 선언은 버전별로 아래에 보존한다.
+
 ## 실행 가능한 의사코드 개발판
 
 이 절과 연결된 문서가 아래의 M8 규칙을 확장한다. 입력 타입과 블록 들여쓰기는 필수다. 산술 평가와 진단의 순서를 유지한다.

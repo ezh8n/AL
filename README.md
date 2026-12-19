@@ -1,5 +1,20 @@
 # ez
 
+**Think in algorithms. Write executable mathematics.**
+
+ez는 [Algorithm-Oriented Programming](docs/ALGORITHM_ORIENTED_PROGRAMMING.md)을 지향하는 알고리즘 문제 풀이용 AOT 언어다. 명세와 전략을 분리하고, 비용 목표와 검증 방법을 같은 코드에 남긴다. 아래 명령은 저장소의 [구간 덧셈 예제](examples/algorithm/range.ez)를 사용한다.
+
+```sh
+ezc plan examples/algorithm/range.ez
+echo "3 1 1 1 2 3 1 1 2 7 2 1 3" | ezc compare examples/algorithm/range.ez --json
+ezc stress examples/algorithm/check.ez --trials 64 --boundary --shrink array
+ezc export examples/algorithm/range.ez --target cpp -o submission.cpp
+```
+
+직접 계산과 자동 선택된 두 펜윅 트리가 모두 20을 출력한다. [Studio](docs/STUDIO.md)에서는 Complexity의 New RangeSum demo를 열고 Ctrl+Shift+A로 계획을, Ctrl+Shift+K로 두 실행의 결과를 확인한다. [정적 함수와 람다](docs/STATIC_FUNCTIONS.md), [Optional과 Result](docs/OUTCOMES.md), [상태 버전](docs/STATE_MANAGEMENT.md), [배낭과 선형 점화식](docs/DP_STRATEGIES.md)을 함께 제공한다.
+
+현재 기준은 [M9~M20 로드맵](docs/ROADMAP.md)과 [검증 상태](docs/STATUS.md)다. 아래의 기존 개발 이력과 0.9.0 호환 번호는 보존한다. 320문제 기록은 로컬 검사 결과다.
+
 ez는 알고리즘 문제를 풀고 검증하며 독립 C++20 제출본을 생성하는 정적 타입 AOT 언어다.
 
 **Think in algorithms. Write executable mathematics.** 문제의 제약과 계산을 기술하면 컴파일러가 증명할 수 있는 반복과 저장, 상태 복원을 맡는다. [설계 원칙](docs/PHILOSOPHY.md) · [현재 구현과 한계](docs/STATUS.md) · [M9~M17 로드맵](docs/ROADMAP.md)

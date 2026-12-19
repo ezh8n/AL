@@ -1,5 +1,11 @@
 # 실행 가능한 의사코드
 
+## Algorithm-Oriented Programming
+
+**Think in algorithms. Write executable mathematics.** 알고리즘을 생각하고, 실행 가능한 수학을 작성한다.
+
+ez에서 풀이를 이해하려면 구현을 모두 읽기 전에 무엇이 상태인지, 무엇이 불변인지, 어떤 결과가 관측되는지 알 수 있어야 한다. 명세를 바꾸지 않고 구현만 바꿨을 때 같은 입력으로 결과와 비용을 비교할 수 있어야 한다. [독립 언어로서의 판단 기준](ALGORITHM_ORIENTED_PROGRAMMING.md)에 언어·라이브러리·도구 사이의 경계와 채택하지 않은 기능을 정리했다.
+
 **Think in algorithms. Write executable mathematics.**
 
 프로그래머가 문제의 제약과 원하는 계산, 정답의 수학적 근거를 결정한다. 컴파일러는 이 명세로부터 증명할 수 있는 반복, 저장 배치, 상태 복원과 실행 전략 선택을 맡는다.

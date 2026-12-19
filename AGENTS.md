@@ -1,5 +1,13 @@
 # ez 개발 규칙
 
+## Algorithm-Oriented Programming 개발 규약
+
+[현재 M9~M20](docs/ROADMAP.md)의 단계 번호와 과거 산출물 이름을 구별한다. [설계 판단](docs/ALGORITHM_ORIENTED_PROGRAMMING.md)과 [실행 계획](docs/EXECUTION_PLAN.md)을 먼저 확인한다. 언어 추가 시 함수나 라이브러리로 같은 검증이 가능한지, 명시할 비용과 기각해야 할 조건을 기록한다.
+
+- 명세와 전략은 별도 심벌로 유지한다. 신규 연산에 Direct 의미, 음성 입력, 비용 목표, 반례와 후보 탈락 검사를 추가한다. 사용자 가정이나 유한 테스트로 검사를 제거하지 않는다.
+- DP와 범위 변환은 변수의 종류, 소유자, 차원과 변경 가능성을 확인한다. 정수 ID만 비교해 다른 필드의 근거를 쓰지 않는다. 참조 강제, 관측된 이전 상태, 0과 극단값을 포함한다.
+- [검사 목록](docs/TEST_REPORT.md)에 맞춰 GCC와 Clang, 독립 제출본, 최신 334개 지문과 본문 없는 근거 파일을 확인한다. Windows는 Ctrl+Shift+A, Ctrl+Shift+K에서 후보, 비용, 실제 비교와 진단이 일치해야 한다. 코드 기준은 Git 트리와 패키지 SHA로 특정한다.
+
 ## 실행 가능한 의사코드 개발
 
 - [원칙](docs/PHILOSOPHY.md)과 [M9~M17](docs/ROADMAP.md)에 따라 언어 기능, 참조 의미론, 증명된 변환, 경험적 성능을 분리한다. M0~M8 자료는 버전별로 보존한다.

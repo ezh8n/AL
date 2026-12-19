@@ -1,0 +1,49 @@
+{
+  "ezc_sha256": "cc144c97f562e981a09bb4156233470429f98ba123b04ec766392510bb4120a4",
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "results": [
+    {
+      "case": "matrix",
+      "cpp_sha256": "5deee0af1b75071fda7c9413464f27836526e6e82a4b70dab97a4dea18fe470c",
+      "answers": 147550
+    },
+    {
+      "case": "history",
+      "cpp_sha256": "a207e16a583f12fca087b32ba12a2b0e2a9fc6e258d905b96d9b3aab579b71a7",
+      "answers": 100
+    },
+    {
+      "case": "history-direct",
+      "cpp_sha256": "80cfef16e60e62978034b8bba189e115ec7df72a3b9194e5ad4bb326e2c32376",
+      "answers": 100
+    },
+    {
+      "case": "rolling",
+      "cpp_sha256": "779f1d241d67224ebb321f78c3d8c7b3036db575ecd034b55fa05d95a68cd487",
+      "answers": 1
+    },
+    {
+      "case": "descending",
+      "cpp_sha256": "7c4110945d8c069b209ddf14dd90295ac380d6c902f4e14c5e84837b4b17e831",
+      "answers": 1
+    },
+    {
+      "case": "auto",
+      "cpp_sha256": "7c4110945d8c069b209ddf14dd90295ac380d6c902f4e14c5e84837b4b17e831",
+      "answers": 1
+    },
+    {
+      "case": "reference",
+      "cpp_sha256": "ccfba1d74471f3c4dc234ffeaf319415ffb69cf0075effae69ce0317cf0b7cc0",
+      "answers": 1
+    }
+  ],
+  "flags": [
+    "-std=c++20",
+    "-O1",
+    "-fno-omit-frame-pointer",
+    "-no-pie",
+    "-fsanitize=address,undefined",
+    "-fno-sanitize-recover=all"
+  ]
+}

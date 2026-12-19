@@ -1,5 +1,13 @@
 # Windows x64 배포본 만들기
 
+## Algorithm-Oriented Programming 개발판
+
+[Windows 11 배포 검사](../benchmarks/results/m20-distribution.json)와 [파일별 SHA-256](../benchmarks/results/m20-sha256.txt)을 함께 확인한다. 호환 번호 0.9.0을 유지한다. NSIS 설치본은 99,873,149바이트, Portable은 105,061,159바이트다. Lite와 CLI는 각각 4,714,983바이트와 1,196,148바이트이며 네이티브 컴파일에 별도 도구가 필요하다.
+
+일반 사용자 권한과 시스템 경로만 남긴 PATH에서 번들 LLVM-MinGW Clang 23.1.8로 검사했다. 한글과 Ω가 든 별도 폴더에서 설치, 창 열기, 재설치, 템플릿 복구, 제거 후 프로젝트와 세션 보존을 확인했다. 첫 창은 설치형 1,624ms, Portable 2,026ms였다. 누락된 컴파일러·DLL 진단과 명시한 도구 경로도 확인했다. [추가 전략 검사](../benchmarks/results/m20-native.json) 및 [Studio 측정](STUDIO.md)은 같은 앱을 사용했다.
+
+오프라인 옵션을 썼지만 네트워크를 물리적으로 끊거나 새 가상 머신에서 검증하지 않았다. 서명된 정식 배포본으로 간주하지 않는다.
+
 일반 사용자는 **ez-Setup-x64.exe**를 실행한다. 기본 경로는 `%LOCALAPPDATA%\Programs\ez Studio`다. 설치 위치를 바꾸거나 바탕화면 바로가기와 .ez 연결을 선택할 수 있다. Full 설치본과 Portable은 필요한 C++20 컴파일러까지 포함한다. 압축을 푼 경우 `ez-studio.exe`를 실행하고 처음 열리는 예제에서 F5를 누른다. 샘플 합계는 15다.
 
 |파일|내용|대상|

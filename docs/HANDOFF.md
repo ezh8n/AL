@@ -1,4 +1,14 @@
-# ez 실행 가능한 의사코드 개발판 인계
+# ez Algorithm-Oriented Programming 개발판 인계
+
+## 현 개발판의 시작점
+
+1. [상태](STATUS.md), [명세](SPEC.md), [단계별 잔여 범위](ROADMAP.md)와 [한계](LANGUAGE_GAPS.md)를 먼저 읽는다. 기준선 f9eccb3의 334개 제출본을 보존했다. 현재 컴파일러 트리는 15de58fe69f7c521ca9e9472d2c443f663d42e71, Studio 기능 커밋은 d7b9ab9다.
+2. [실행 계획](EXECUTION_PLAN.md)의 예제로 전략·참조·비용을 확인한다. [의도한 오답](../tests/test_plan_verification.py)과 [상태 버전](../tests/test_history.py)을 함께 실행한다. DP 항목의 전제는 배열 심벌과 축을 모두 확인해야 한다. 임의 구조체 필드에 근거를 재사용하지 않는다.
+3. 각 도구에서 make test test-cross, Linux에서 make test-ps, python -B tools/plan_exports.py --ezc build/ezc를 실행한다. [증거 생성기](../tools/boj_progress.py)의 --write로 문서를 갱신하고 --check로 일치를 확인한다. 고정 문제 목록을 변경하지 않는다.
+4. 배포 준비 중인 폴더에 Rust 검사를 먼저 연결하지 않는다. 번들 doctor에서 버전, C++20, i128 및 실행 성공을 확인한 뒤 [Studio 검사](STUDIO.md)와 tests/test_windows_math.py, tests/test_windows_plans.py를 별도 작업 폴더로 실행한다. API 입력에 실제 실행 시간이 포함되는 경우 컴퓨터의 동시 부하도 기록한다.
+5. 다음 단계는 사용자 정의 연산의 순수성·대수 조건을 유지하는 명세 본문, 임의 함수 쌍의 검증, 비용 차원과 의존 DAG 확장이다. [표준 라이브러리](PS_LIBRARY.md)의 실전 증거가 부족한 119항목을 개별 확인하고, [성능](PERFORMANCE_PS.md)의 목표 초과도 미해결로 둔다. 별도 클린 OS와 네트워크 차단 검증이 필요하다.
+
+아래는 이전 개발판의 이력이다.
 
 ## 확인 순서
 
