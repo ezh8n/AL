@@ -17,8 +17,10 @@ struct Expr {
     std::vector<Expr> args{};
     // Proof witness: the induction variable bound to this array's exact domain.
     int domainIndex = -1;
+    int coordinate = -1;
 };
 enum class Kind {
+    Domain,
     Read,
     FinishInput,
     Let,
@@ -44,6 +46,7 @@ struct Stmt {
     int field = -1;
     int valueRule = -1;
     bool closed = false;
+    std::vector<int> axes{};
 };
 using Block = std::vector<Stmt>;
 struct Function {

@@ -32,7 +32,21 @@ struct Problem {
     };
     vector<Budget> budgets{};
 };
-enum class Kind { Read, Decl, Print, Assert, If, While, For, Repeat, Break, Continue, Store, Return };
+enum class Kind {
+    Domain,
+    Read,
+    Decl,
+    Print,
+    Assert,
+    If,
+    While,
+    For,
+    Repeat,
+    Break,
+    Continue,
+    Store,
+    Return
+};
 enum class Shape { None, Size, Closed, HalfOpen, Indices };
 struct Stmt {
     Kind kind;
@@ -280,7 +294,13 @@ class Parser {
             fail(t.here().span, "problem must appear once at file start");
         if (startsFunction(t))
             fail(s.head.span, "functions must be top-level");
-        if (startsReturn(t)) {
+        if (t.at("domain") && t.here(1).kind == TokenKind::Name) {
+            t.next();
+            s.kind = Kind::Domain;
+            s.names.push_back(name(t));
+            t.need("=");
+            domain(t, s, false);
+        } else if (startsReturn(t)) {
             t.need("return");
             s.kind = Kind::Return;
             s.args.push_back(expr(t));
@@ -324,6 +344,9 @@ class Parser {
                 s.shape = Shape::Indices;
                 s.args.push_back(expr(t));
                 t.need(")");
+            } else if (t.here().kind == TokenKind::Name && t.here(1).text == ":") {
+                s.shape = Shape::Size;
+                s.args.push_back(expr(t));
             } else
                 domain(t, s, false);
             s.body = child(t);

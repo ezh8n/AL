@@ -117,6 +117,9 @@ class CppEmitter {
                 if (groupComparison)
                     code = "(" + code + ")";
             }
+        } else if (op == "index") {
+            runtime.use("index");
+            code = a[0] + ".index(" + a[1] + ", " + line + ")";
         } else if (op == "lo" || op == "end")
             code = a[0] + (op == "lo" ? ".lo" : ".hi");
         else if (op == "len")
@@ -158,6 +161,12 @@ class CppEmitter {
                 return rule + ".next(" + line + ")";
             };
             switch (s.kind) {
+            case K::Domain: {
+                auto lo = arg(0), hi = arg(1);
+                emit("const " + runtime.use("Domain") + " " + v + "{" + lo + ", " + hi + ", " + line + "};",
+                     l);
+                break;
+            }
             case K::FinishInput:
                 emit(runtime.use("finish_input") + "(" + line + ");", l);
                 break;

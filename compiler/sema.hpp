@@ -19,8 +19,23 @@ struct Expr {
     int id = -1;
     bool place = false;
     vector<Expr> args{};
+    int coordinate = -1;
 };
-enum class Kind { Read, Let, Print, Assert, If, While, For, Repeat, Break, Continue, Store, Return };
+enum class Kind {
+    Domain,
+    Read,
+    Let,
+    Print,
+    Assert,
+    If,
+    While,
+    For,
+    Repeat,
+    Break,
+    Continue,
+    Store,
+    Return
+};
 struct Stmt {
     Kind kind;
     Span span;
@@ -29,6 +44,7 @@ struct Stmt {
     ast::Shape shape = ast::Shape::None;
     vector<Expr> args{};
     vector<Stmt> body{}, other{};
+    vector<int> axes{};
 };
 using Block = vector<Stmt>;
 struct Function {
@@ -46,6 +62,8 @@ struct Program {
 };
 
 inline string tn(Type t) {
+    if (t == Type::Domain)
+        return "domain";
     return t == Type::Int ? "int" : t == Type::Bool ? "bool" : "int array";
 }
 inline void expect(const Expr &e, Type t) {
@@ -61,9 +79,26 @@ class Analyzer {
         Type type;
         int id;
         bool mut;
+        int coordinate;
     };
     vector<std::map<string, Symbol>> scopes{{}};
     int uid = 0;
+    std::map<int, Token> domains;
+    std::map<int, vector<int>> arrays;
+    string describe(int id) const {
+        if (id < 0)
+            return "plain int";
+        const auto &d = domains.at(id);
+        return "'" + d.text + "' at " + std::to_string(d.span.line) + ":" + std::to_string(d.span.column);
+    }
+    void requireCoordinate(const Expr &x, int target) const {
+        expect(x, Type::Int);
+        if (target >= 0 && x.coordinate != target)
+            fail(x.span, "expected index of " + describe(target) + ", got " + describe(x.coordinate));
+    }
+    static Expr edge(const Expr &d, const string &which) {
+        return {Op::Builtin, Type::Int, d.span, which, -1, false, {d}};
+    }
     int loops = 0;
     bool hasSpec = false;
     struct Signature {
@@ -82,11 +117,11 @@ class Analyzer {
         }
         return {};
     }
-    int declare(const Token &name, Type type, bool mut = true) {
+    int declare(const Token &name, Type type, bool mut = true, int coordinate = -1) {
         if (scopes.back().contains(name.text))
             fail(name.span, "duplicate declaration '" + name.text + "'");
         int id = ++uid;
-        scopes.back().emplace(name.text, Symbol{type, id, mut});
+        scopes.back().emplace(name.text, Symbol{type, id, mut, coordinate});
         return id;
     }
     Expr apply(const Token &name, vector<Expr> args) {
@@ -95,6 +130,14 @@ class Analyzer {
             if (args.size() != k)
                 fail(name.span, n + " expects " + std::to_string(k) + " arguments");
         };
+        if (n == "index" && !args.empty() && args[0].type == Type::Domain) {
+            arity(2);
+            expect(args[1], Type::Int);
+            int domain = args[0].id;
+            if (args[1].coordinate >= 0)
+                requireCoordinate(args[1], domain);
+            return {Op::Builtin, Type::Int, name.span, n, -1, false, std::move(args), domain};
+        }
         if (auto it = signatures.find(n); it != signatures.end()) {
             const auto &sig = it->second;
             arity(sig.types.size());
@@ -110,6 +153,8 @@ class Analyzer {
             arity(n == "abs" ? 1 : 2);
             for (auto &arg : args)
                 expect(arg, Type::Int);
+            if (args.size() == 2 && args[0].coordinate >= 0 && args[1].coordinate >= 0)
+                requireCoordinate(args[1], args[0].coordinate);
         } else
             fail(name.span, "unknown function '" + n + "'");
         return {Op::Builtin, Type::Int, name.span, n, -1, false, std::move(args)};
@@ -125,7 +170,7 @@ class Analyzer {
             auto sym = lookup(s);
             if (!sym)
                 fail(at, "unknown variable '" + s + "'");
-            return {Op::Var, sym->type, at, s, sym->id, sym->mut};
+            return {Op::Var, sym->type, at, s, sym->id, sym->mut, {}, sym->coordinate};
         }
         if (x.form == Form::Number) {
             try {
@@ -149,7 +194,7 @@ class Analyzer {
             return apply(token, std::move(a));
         if (x.form == Form::Index) {
             expect(a[0], Type::Array);
-            expect(a[1], Type::Int);
+            requireCoordinate(a[1], arrays.at(a[0].id)[0]);
             return {Op::Index, Type::Int, at, "[]", -1, a[0].place, std::move(a)};
         }
         if (x.form == Form::Unary) {
@@ -158,8 +203,10 @@ class Analyzer {
             return {Op::Unary, ty, at, s, -1, false, std::move(a)};
         }
         int p = ast::prec(s);
+        if (a[0].coordinate >= 0 && a[1].coordinate >= 0)
+            requireCoordinate(a[1], a[0].coordinate);
         if (p == 3) {
-            if (a[0].type != a[1].type || a[0].type == Type::Array)
+            if (a[0].type != a[1].type || a[0].type == Type::Array || a[0].type == Type::Domain)
                 fail(at, "equality requires matching scalar types");
         } else {
             Type required = p <= 2 ? Type::Bool : Type::Int;
@@ -195,9 +242,11 @@ class Analyzer {
                     if (ast::reserved(name.text))
                         fail(name.span, "expected a variable name, got '" + name.text + "'");
                     auto init = expr(x.args[1]);
+                    if (init.type == Type::Domain)
+                        fail(init.span, "cannot copy a domain");
                     if (init.type == Type::Array)
                         fail(init.span, "array copy not supported");
-                    s.id = declare(name, init.type);
+                    s.id = declare(name, init.type, true, init.coordinate);
                     s.args.push_back(std::move(init));
                     out.push_back(std::move(s));
                     continue;
@@ -207,23 +256,44 @@ class Analyzer {
                 s.args.push_back(expr(arg));
             auto &a = s.args;
             switch (x.kind) {
+            case A::Domain:
+                for (auto &v : a)
+                    expect(v, Type::Int);
+                s.kind = Kind::Domain;
+                s.id = declare(x.names.front(), Type::Domain, false);
+                domains.emplace(s.id, x.names.front());
+                break;
             case A::Decl:
             case A::Read: {
                 Type ty = Type::Array;
                 if (x.shape == ast::Shape::None) {
                     ty = scalar(x.type);
                     expect(a.front(), ty);
-                } else
+                } else {
+                    int id = -1;
+                    if (x.shape == ast::Shape::Size && a[0].type == Type::Domain) {
+                        auto d = a[0];
+                        id = d.id;
+                        a[0] = edge(d, "lo");
+                        a.insert(a.begin() + 1, edge(d, "end"));
+                        s.shape = ast::Shape::HalfOpen;
+                    }
                     for (auto &v : a)
                         expect(v, Type::Int);
+                    s.axes.push_back(id);
+                }
                 s.kind = x.kind == A::Read ? Kind::Read : Kind::Let;
                 s.id = declare(x.names.front(), ty);
+                if (ty == Type::Array)
+                    arrays.emplace(s.id, s.axes);
                 break;
             }
             case A::Print:
                 s.kind = Kind::Print;
                 for (auto &v : a)
-                    if (v.type == Type::Array)
+                    if (v.type == Type::Domain)
+                        fail(v.span, "cannot print a domain");
+                    else if (v.type == Type::Array)
                         fail(v.span, "print array elements using a loop");
                 break;
             case A::Assert:
@@ -235,17 +305,28 @@ class Analyzer {
             case A::For:
             case A::Repeat: {
                 bool loop = x.kind != A::If;
+                int coordinate = -1;
                 if (x.kind == A::If || x.kind == A::While) {
                     s.kind = loop ? Kind::While : Kind::If;
                     expect(a[0], Type::Bool);
                 } else {
                     s.kind = x.kind == A::For ? Kind::For : Kind::Repeat;
-                    for (auto &arg : a)
-                        expect(arg, x.shape == ast::Shape::Indices ? Type::Array : Type::Int);
+                    if (x.shape == ast::Shape::Size) {
+                        expect(a[0], Type::Domain);
+                        auto d = a[0];
+                        coordinate = d.id;
+                        a = {edge(d, "lo"), edge(d, "end")};
+                        s.shape = ast::Shape::HalfOpen;
+                    } else if (x.shape == ast::Shape::Indices) {
+                        expect(a[0], Type::Array);
+                        coordinate = arrays.at(a[0].id)[0];
+                    } else
+                        for (auto &arg : a)
+                            expect(arg, Type::Int);
                 }
                 scopes.emplace_back();
                 if (s.kind == Kind::For)
-                    s.id = declare(x.names[0], Type::Int, false);
+                    s.id = declare(x.names[0], Type::Int, false, coordinate);
                 if (s.kind == Kind::Repeat)
                     s.id = ++uid;
                 if (loop)
@@ -276,6 +357,11 @@ class Analyzer {
                     fail(a[0].span, "expected mutable scalar target");
                 if (op != "=")
                     expect(a[0], Type::Int);
+                if (a[0].coordinate >= 0) {
+                    if (op != "=")
+                        fail(at, "arithmetic cannot preserve a nominal coordinate");
+                    requireCoordinate(a[1], a[0].coordinate);
+                }
                 expect(a[1], a[0].type);
                 s.kind = Kind::Store;
                 s.op = op;
@@ -324,8 +410,11 @@ class Analyzer {
         if (p.problem) {
             hasSpec = true;
             result.spec = schema::resolve(*p.problem);
-            for (auto &f : result.spec->fields)
+            for (auto &f : result.spec->fields) {
                 f.symbol = declare(f.name, f.axes.empty() ? Type::Int : Type::Array);
+                if (!f.axes.empty())
+                    arrays[f.symbol] = vector<int>(f.axes.size(), -1);
+            }
         }
         result.main = block(p.main);
         return result;

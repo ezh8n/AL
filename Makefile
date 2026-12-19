@@ -19,6 +19,7 @@ test: build/alc
 	python3 tests/test_differential.py --alc build/alc --cxx "$(CXX)"
 	python3 tests/test_problem.py --alc build/alc --cxx "$(CXX)"
 	python3 tests/test_generate.py --alc build/alc
+	python3 tests/test_domains.py --alc build/alc --cxx "$(CXX)"
 clean:
 	rm -rf build
 

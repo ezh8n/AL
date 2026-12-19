@@ -42,6 +42,7 @@ inline ir::Expr lower(const hir::Expr &x) {
     if (op == ir::Op::Binary && text == "or")
         text = "||";
     ir::Expr result{op, x.type, x.span, text, x.id};
+    result.coordinate = x.coordinate;
     for (const auto &arg : x.args)
         result.args.push_back(lower(arg));
     return result;
@@ -59,7 +60,11 @@ inline ir::Block lower(const hir::Block &block, bool debug) {
             continue;
         ir::Stmt r{K::Let, s.span, s.id, s.op};
         const bool array = s.shape != ast::Shape::None;
+        r.axes = s.axes;
         switch (s.kind) {
+        case H::Domain:
+            r.kind = K::Domain;
+            break;
         case H::Read:
             r.kind = array ? K::ReadArray : K::Read;
             break;
@@ -127,6 +132,7 @@ inline ir::Block inputs(const problem::ProblemSpec &p) {
     for (const auto &f : p.fields) {
         ir::Stmt s{f.axes.empty() ? ir::Kind::Read : ir::Kind::ReadArray, f.name.span, f.symbol};
         s.field = f.id;
+        s.axes.assign(f.axes.size(), -1);
         for (const auto &axis : f.axes) {
             s.args.push_back(boundary(axis.lo, p));
             auto end = boundary(axis.hi, p);

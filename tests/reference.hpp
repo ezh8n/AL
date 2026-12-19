@@ -77,6 +77,7 @@ struct Array {
 struct Frame {
     std::map<int, I> scalar;
     std::map<int, Array> arrays;
+    std::map<int,std::pair<I,I>> domains;
 };
 
 struct Flow {
@@ -109,6 +110,14 @@ class Interpreter {
         const auto &name = e.text;
         const auto &arg = e.args.at(0);
         const int line = e.span.line;
+        if(arg.type==Type::Domain) {
+            const auto [lo,hi]=f.domains.at(arg.id);
+            if(name=="lo") return lo;
+            if(name=="end") return hi;
+            I value=eval(e.args.at(1),f);
+            if(value<lo || value>=hi) throw Failure{line,"coordinate outside domain"};
+            return value;
+        }
         if (arg.type == Type::Array) {
             const auto &a = f.arrays.at(arg.id);
             if (name == "lo") return a.lo;
@@ -191,6 +200,12 @@ class Interpreter {
                 return v;
             };
             switch (s.kind) {
+            case Kind::Domain: {
+                I lo=arg(0),hi=arg(1);
+                if(hi<lo) throw Failure{line,"reversed domain"};
+                f.domains[s.id]={lo,hi};
+                break;
+            }
             case Kind::FinishInput:
                 input >> std::ws;
                 if(!input.eof()) throw Failure{line,"extra input"};
