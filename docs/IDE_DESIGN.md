@@ -1,6 +1,6 @@
 # ez Studio 사용법과 설계
 
-[ez Studio](../studio/src/main.rs) 0.7.0은 한 폴더에서 ez와 C++20 풀이, 팀 헤더, 샘플과 반례를 관리한다. M5에서 Rust와 eframe/egui로 편집기와 실행 화면을 구현했고, M6에서 두 ez 풀이의 관측값과 계약 검사 결과를 비교하는 **Trace**를 추가했다. 판정은 [공통 CLI](EXECUTION.md)인 `ezc`에 맡긴다. 폴더를 열 때 프로그램을 빌드하거나 실행하지 않는다. 실행할 때는 신뢰하는 로컬 코드와 도구만 사용한다.
+[ez Studio](../studio/src/main.rs)는 한 폴더에서 ez와 C++20 풀이, 팀 헤더, 샘플과 반례를 관리한다. M5에서 Rust와 eframe/egui로 편집기와 실행 화면을 구현했고, M6에서 두 ez 풀이의 관측값과 계약 검사 결과를 비교하는 **Trace**를 추가했다. M7에서는 **Complexity**로 연산 횟수를 분석하고 **Interactive**로 로컬 채점기와 대화하는 풀이를 검사한다. 판정은 [공통 CLI](EXECUTION.md)인 `ezc`에 맡긴다. 폴더를 열 때 프로그램을 빌드하거나 실행하지 않는다. 실행할 때는 신뢰하는 로컬 코드와 도구만 사용한다.
 
 ## 첫 실행
 
@@ -24,6 +24,9 @@
 |F10 / F11|현재 ez 풀이와 선택한 비교 대상의 실행 기록 수집 / **Trace**에서 첫 차이로 이동|
 |Space / ← / →|**Trace** 재생·일시 정지 / 이전 위치 / 다음 위치|
 |Home / End|**Trace**의 현재 이동 모드에서 처음 / 끝으로 이동|
+|Ctrl+Shift+P|**Complexity**에서 현재 ez 풀이와 선택한 샘플로 비용 측정|
+|Ctrl+Shift+I|**Interactive**에서 현재 풀이와 설정으로 로컬 채점 시작|
+|Ctrl+Shift+L|**Interactive**에서 마지막 대화 기록과 현재 풀이로 재생|
 |Ctrl+Shift+E|현재 풀이에서 Release C++20 제출본 생성|
 |Esc|열린 대화상자가 있으면 닫고, 없으면 실행 중인 작업을 취소|
 
@@ -74,6 +77,38 @@
 
 [재생기](../studio/src/playback.rs)는 실행마다 현재 상태 하나를 보관한다. 256개 이하의 이벤트를 이동할 때는 변경된 항목만 적용하거나 되돌린다. 더 멀리 이동할 때는 [이벤트별 변경 이력](../studio/src/trace.rs)을 조회해 상태를 복원한다. [화면](../studio/src/timeline.rs)은 긴 목록에서 보이는 행만 문자열로 만든다.
 
+## Complexity Explorer로 상계와 실측값 비교하기
+
+1. [examples/m7](../examples/m7)을 작업 공간으로 열고 [cost.ez](../examples/m7/cost.ez)를 선택한다. **Samples**에 [cost.in](../examples/m7/cost.in)의 내용을 넣는다.
+2. 상단 **Complexity**에서 **Static only**를 누른다. `ezc profile --static`은 풀이를 실행하지 않고 **Static upper**에 정적 상계를 표시한다. 이 예제에서 `n`은 최대 4이므로 `iterations`는 최대 4회, `array_cells`는 최대 8칸이다. **Actual**에는 **Not measured**가 표시된다.
+3. 해당 **Sample**을 선택하고 **Measure sample** 또는 **Ctrl+Shift+P**를 누른다. 입력 배열은 3행 2열이므로 6칸을 할당한다. 둘째 행의 첫 값이 −1이라 `break`가 실행되어 반복문에 진입한 횟수는 2회다. **Share of upper**에 각각 상계의 75%, 50%가 나타난다. 두 측정값은 이 입력 한 건에 해당한다.
+
+[비용 분석](../compiler/cost.hpp)은 정상 실행을 가정해 Release IR의 논리 연산을 센다. **Assumptions**에서 적용한 제약과 분석 근거를 확인한다. 상계를 구하지 못한 항목은 `unknown`이다. 예를 들어 제약을 모르는 반복 횟수나 외부 함수의 비용이 여기에 해당할 수 있다. 상계가 0인 행은 **Show … zero bounds**를 켜면 펼쳐진다. 상계가 없거나 0일 때, 또는 실측값이 없을 때는 비율을 비워 둔다. 이 표의 수치로 CPU 명령 수, 실행 시간이나 점근 복잡도를 단정할 수 없다.
+
+정적 분석과 샘플 측정은 모두 `.ez`에만 지원한다. **Tools**의 IR 최적화 설정은 두 작업에 함께 적용한다. 상단 **Debug**와 샘플의 기대 출력은 비용 분석에 쓰지 않는다. 측정과 아래 대화형 실행의 시간·메모리 설정은 **Editor → Verify**에서 조절한다.
+
+## Interactive로 로컬 채점기와 대화하기
+
+[Interactive 화면](../studio/src/explorer.rs)은 활성 탭의 `.ez`, `.cpp`, `.cc`, `.cxx` 풀이를 지원한다. **Run judge** 또는 **Ctrl+Shift+I**를 누르면 풀이와 로컬 채점기를 실행한다. 입력은 채점기와 주고받는 메시지로 정해진다. **Samples**의 입력과 기대 출력은 사용하지 않는다.
+
+|프로토콜과 예제|설정과 확인 방법|
+|---|---|
+|**CF 1167B** · [lost.cpp](../examples/m7/lost.cpp) 또는 [lost.ez](../examples/m7/lost.ez)|**Hidden**에 `4,8,15,16,23,42`를 넣고 실행한다. 첫 질의 `? 1 2`에 대한 응답은 `32`다. 최대 네 번 질의한 뒤 여섯 수의 순열을 답한다.|
+|**ICPC Sphinx** · [sphinx.cpp](../examples/m7/sphinx.cpp)|**Hidden**에 `1,2,3`을 넣고 실행한다. 반드시 다섯 번 질의한 뒤 세 값을 답한다. **Override one reply**를 켜고 **Turn** 2, **Reply** 7을 지정하면 두 번째 실제 답 2를 7로 바꿔 보낼 수 있다.|
+
+- **Hidden**을 비우면 **Seed**로 숨은 값을 생성한다. 새 작업 공간의 기본 시드는 32다. 직접 지정할 때는 공백 없이 쉼표로 구분한다. CF 1167B는 정해진 여섯 값의 순열, Sphinx는 음이 아닌 정수 세 개를 받는다. Sphinx에서 응답을 바꿀 수 있는 회차는 1~5, 값은 0~100,000이다. 실제 답과 같은 값을 거짓 응답으로 지정하면 `JUDGE_ERROR`가 발생한다.
+- **Delay (ms)**는 채점기 응답을 지연시키는 시간으로 기본 0, 범위 0~60,000이다. **Idle (ms)**는 통신이 멈췄을 때의 제한으로 기본 1,000, 범위 1~60,000이다. 응답 지연을 크게 설정하면 `IDLE` 또는 전체 시간 제한에 걸릴 수 있다. C++ 풀이에서는 한 줄씩 메시지를 보내고 출력 버퍼를 비운 후 응답을 읽는다.
+- 실행이 끝나면 판정, 종료 이유, 질의 수와 한도, 메시지 수를 확인한다. **Transcript**에는 회차, 보낸 쪽, 줄바꿈이 표시된 메시지, 바이트 수, 시각과 전달 소요 시간(µs)이 나온다. 전달이 확인되지 않은 메시지에는 전달 시간 대신 대시가 표시된다. **Judge state, limits and process exits**를 펼치면 숨은 값과 적용된 한도, 각 프로세스의 종료 코드와 자원 사용량을 볼 수 있다.
+- `AC`와 `WA`는 로컬 프로토콜과 해당 숨은 상태에 대한 판정이다. `PROTOCOL_ERROR`는 대화 규칙 위반, `JUDGE_ERROR`는 채점기 쪽 오류, `INCOMPLETE`는 불완전한 기록이나 전달을 나타낸다. **Truncated**로 표시된 기록은 뒷부분을 확인할 수 없다. 한 번의 실행으로 다른 숨은 상태나 온라인 저지의 결과까지 확인할 수는 없다.
+
+### 현재 코드로 마지막 대화 재생하기
+
+**Run judge**로 [lost.cpp](../examples/m7/lost.cpp)를 실행하고 **Recorded** 옆에 표시된 파일과 프로토콜을 확인한다. **Editor**에서 첫 질의가 `? 2 2`가 되도록 수정하고 저장 전 **Ctrl+Shift+L** 또는 **Interactive → Replay last**를 누른다. 현재 코드를 새로 빌드해 대화 기록과 대조한다. 첫 질의에서 `MISMATCH`가 나면 **First difference**에서 회차와 **Expected**, **Actual**을 나란히 확인한다. 다른 질의 순서를 쓰는 올바른 풀이도 기존 기록과 다를 수 있으므로 새 전략의 판정은 **Run judge**로 확인한다.
+
+재생은 기록에 담긴 프로토콜과 메시지를 사용한다. 공백과 줄바꿈을 포함해 풀이가 보낸 각 줄의 바이트를 비교한다. 잘리거나 중단된 기록은 재생 전에 `INCOMPLETE`로 거부될 수 있다. 화면에서 새로 고른 프로토콜, 시드, 숨은 값, 응답 변경과 지연 설정은 다음 **Run judge**에 적용된다. 현재의 **Idle**과 자원 한도는 재생에도 적용된다. **Replay last**는 대화 기록을 교체하지 않는다. **F9**는 저장한 반례 입력으로 다시 채점하고 **Trace**는 이미 수집한 상태를 탐색한다.
+
+Studio는 작업 중 임시 폴더에서 기록 파일을 주고받고 현재 프로젝트의 마지막 대화 기록 한 개만 메모리에 보관한다. 최대 크기는 4 MiB다. 취소했거나 실행 도중 소스·설정이 바뀐 작업은 기록을 교체하지 않는다. 프로젝트 전환이나 종료 시 기록이 사라지며, **Hidden**을 비롯한 채점 설정은 세션에 저장된다. 기록을 파일로 보관하거나 외부 파일에서 재생하려면 CLI의 `ezc interact`에 각각 `--record`와 `--replay`를 사용한다. **Output → JSON**의 화면 보고서와 재생 파일은 형식이 다르다.
+
 ## 저장, 복구와 안전한 종료
 
 - `*`는 미저장, `!`는 외부 변경 충돌이다. 저장은 현재 탭의 원본만 교체한다. 임시 파일을 만든 뒤 교체 직전에도 원본 내용을 대조한다. 새 파일은 기존 경로를 덮어쓰지 않도록 같은 폴더의 임시 파일에서 하드 링크를 만든다. 파일시스템이 이를 지원해야 한다. 다른 편집기의 동시 쓰기를 잠그지는 않는다.
@@ -101,10 +136,12 @@ $env:EZ_M5_EZC = (Resolve-Path 'build/ezc.exe').Path
 $env:CXX = 'g++'
 cargo test --workspace --locked --offline -- --ignored native_engine_sample_and_export
 cargo test --workspace --locked --offline -- --ignored native_trace_prefix_replay_and_rejoin
+cargo test --workspace --locked --offline -- --ignored native_profile_and_interaction_replay
 ```
+
+[Windows GUI 검사](../benchmarks/m5_gui.ps1)는 `.\benchmarks\m5_gui.ps1 -Ezc build\ezc.exe -Offline`으로 실행한다. 임시 폴더의 `comparison.png`, `complexity.png`, `interactive.png`에서 각각 첫 관측 차이, 샘플 비용, 대화 기록을 확인한다. 실행 단계는 `steps.log`, 재시작 결과는 `restart.log`에 기록된다.
 
 실제 창에서는 한글·공백 경로, 두 언어의 키보드 편집과 실행, 반례 축소와 재시작, 빌드 중 변경·취소, 도구 누락과 쓰기 실패를 별도로 점검한다. `EZ_STUDIO_TIMINGS`에 새 CSV 경로를 주면 편집 입력에서 다음 프레임 진입까지의 시간과 작업 중 여부를 기록한다. 물리 키 입력부터 모니터에 픽셀이 나타날 때까지의 전체 지연과 구분한다. 측정 조건과 결과는 [검사 기록](TEST_REPORT.md), 통과 기준은 [로드맵](ROADMAP.md)을 따른다.
 
-- **M7**의 Complexity Explorer는 정적 상계·가정·동적 카운터와 `unknown`을 나눠 표시한다. 상호작용 패널은 양방향 메시지, 질의 한도, 종료 이유와 재생을 다룬다.
 - **M9**의 [선택형 C++ JIT](CPP_INTEGRATION.md)는 별도 세션으로 계획한다. 기본 빌드와 판정에는 JIT가 필요 없다.
 - 프런트엔드의 범위·심벌 정보에 기반한 코드 완성, 팀노트 색인과 생성 C++에서 ez 원본으로의 정밀한 위치 매핑은 후속 작업이다.

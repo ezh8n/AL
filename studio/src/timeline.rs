@@ -16,7 +16,6 @@ enum Inspector {
 
 #[derive(Default)]
 pub struct Panel {
-    pub open: bool,
     pub pin: Option<Arc<Capture>>,
     next: Option<Instant>,
     inspector: Inspector,
@@ -485,7 +484,7 @@ impl Studio {
             let mut capture = false;
             ui.horizontal_wrapped(|ui| {
                 if ui.button("Editor").clicked() {
-                    self.trace_panel.open = false;
+                    self.view = View::Editor;
                     self.trace_panel.pause();
                 }
                 ui.heading("Trace");

@@ -88,7 +88,7 @@ try {
     $studio = (Get-Item -LiteralPath (Join-Path $target 'release\ez-studio.exe')).FullName
 
     # The probe itself creates this directory and its isolated session on first launch.
-    $runRoot = Join-Path ([IO.Path]::GetTempPath()) ('ez M6 GUI ' + [Guid]::NewGuid().ToString('N'))
+    $runRoot = Join-Path ([IO.Path]::GetTempPath()) ('ez M7 GUI ' + [Guid]::NewGuid().ToString('N'))
     if ($runRoot.StartsWith(($repo + '\'), [StringComparison]::OrdinalIgnoreCase)) {
         throw 'Choose a TEMP directory outside the repository.'
     }
@@ -96,8 +96,10 @@ try {
     Write-Output "Probe files retained in $runRoot"
     $env:EZ_M5_EZC = $compiler
     Invoke-StudioProbe -Executable $studio -RunRoot $runRoot
-    if (-not (Test-Path -LiteralPath (Join-Path $runRoot 'comparison.png') -PathType Leaf)) {
-        throw 'No rendered first-difference frame'
+    foreach ($image in @('comparison.png', 'complexity.png', 'interactive.png')) {
+        if (-not (Test-Path -LiteralPath (Join-Path $runRoot $image) -PathType Leaf)) {
+            throw "No rendered frame for $image"
+        }
     }
     Invoke-StudioProbe -Executable $studio -RunRoot $runRoot -Restart
     Show-StudioTimings -Csv (Join-Path $runRoot 'frames.csv')

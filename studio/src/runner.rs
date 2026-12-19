@@ -3,6 +3,7 @@
 #[path = "process.rs"]
 mod process;
 
+use crate::analysis::{Interaction, Judge, Profile, Protocol, Recording, RECORD_LIMIT};
 use serde::Deserialize;
 use serde_json::Value;
 use std::{
@@ -24,6 +25,10 @@ pub enum Action {
     Replay,
     Export,
     Trace,
+    Profile,
+    StaticProfile,
+    Interact,
+    ReplayInteraction,
 }
 
 impl Action {
@@ -35,6 +40,10 @@ impl Action {
             Self::Replay => "replay",
             Self::Export => "export",
             Self::Trace => "trace",
+            Self::Profile => "profile",
+            Self::StaticProfile => "static profile",
+            Self::Interact => "interact",
+            Self::ReplayInteraction => "interaction replay",
         }
     }
 }
@@ -64,6 +73,8 @@ pub struct Job {
     pub boundary: bool,
     pub trace_limit: u64,
     pub reference: Option<crate::playback::Reference>,
+    pub judge: Judge,
+    pub recording: Option<Recording>,
 }
 
 impl Default for Job {
@@ -92,6 +103,8 @@ impl Default for Job {
             boundary: false,
             trace_limit: 10_000,
             reference: None,
+            judge: Judge::default(),
+            recording: None,
         }
     }
 }
@@ -107,6 +120,9 @@ pub struct Report {
     pub directory: Option<PathBuf>,
     pub json: Value,
     pub timeline: Option<Box<crate::playback::Session>>,
+    pub profile: Option<Profile>,
+    pub interaction: Option<Box<Interaction>>,
+    pub recording: Option<Recording>,
 }
 
 fn invalid(msg: impl Into<String>) -> io::Error {
@@ -358,17 +374,70 @@ struct Request {
     preview: bool,
 }
 
+fn interactive_args(cmd: &mut Command, j: &Job, scratch: &Scratch, replay: bool) -> io::Result<()> {
+    let judge = &j.judge;
+    if !(1..=60_000).contains(&judge.idle_ms) {
+        return Err(invalid("Idle timeout must be 1–60000 ms"));
+    }
+    cmd.arg("--idle-ms").arg(judge.idle_ms.to_string());
+    if replay {
+        let log = j
+            .recording
+            .as_ref()
+            .ok_or_else(|| invalid("Run a local judge first"))?;
+        if log.data.is_empty() || log.data.len() > RECORD_LIMIT {
+            return Err(invalid("Invalid replay length (maximum 4 MiB)"));
+        }
+        fs::write(scratch.0.join("replay.log"), &log.data)?;
+        cmd.arg("--replay").arg(scratch.arg("replay.log"));
+        return Ok(());
+    }
+    cmd.arg("--protocol")
+        .arg(judge.protocol.name())
+        .arg("--seed")
+        .arg(judge.seed.to_string())
+        .arg("--delay-ms")
+        .arg(judge.delay_ms.to_string())
+        .arg("--record")
+        .arg(scratch.arg("interaction.log"));
+    if !judge.hidden.trim().is_empty() {
+        cmd.arg("--hidden").arg(judge.hidden.trim());
+    }
+    if judge.protocol == Protocol::Sphinx && judge.lie {
+        cmd.arg("--lie-at")
+            .arg(judge.lie_at.to_string())
+            .arg("--lie-value")
+            .arg(judge.lie_value.to_string());
+    }
+    Ok(())
+}
+
 fn request(j: &Job, action: Action, scratch: &Scratch) -> io::Result<Request> {
-    source_path(&j.root, &j.source, action == Action::Trace)?;
+    let profile = matches!(action, Action::Profile | Action::StaticProfile);
+    let dialogue = matches!(action, Action::Interact | Action::ReplayInteraction);
+    source_path(&j.root, &j.source, action == Action::Trace || profile)?;
     let mut cmd = Command::new(tool_path(&j.compiler)?);
     cmd.current_dir(&j.root)
-        .arg(if action == Action::Sample {
-            "run"
-        } else {
-            action.label()
+        .arg(match action {
+            Action::Sample => "run",
+            Action::StaticProfile => "profile",
+            Action::ReplayInteraction => "interact",
+            _ => action.label(),
         })
         .arg(&j.source);
-    if action != Action::Trace {
+    if action == Action::StaticProfile {
+        cmd.args(["--static", "--json"]);
+        if j.opt {
+            cmd.arg("--opt");
+        }
+        return Ok(Request {
+            cmd,
+            save: None,
+            compare: false,
+            preview: false,
+        });
+    }
+    if action != Action::Trace && !profile && !dialogue {
         cmd.arg(if action != Action::Export && j.debug {
             "--debug"
         } else {
@@ -396,15 +465,22 @@ fn request(j: &Job, action: Action, scratch: &Scratch) -> io::Result<Request> {
     if let Some(mib) = j.memory_mib {
         cmd.arg("--memory-mib").arg(mib.to_string());
     }
-    if matches!(action, Action::Sample | Action::Verify | Action::Trace) {
+    if matches!(
+        action,
+        Action::Sample | Action::Verify | Action::Trace | Action::Profile
+    ) {
         cmd.arg("--input").arg(scratch.data("sample.in", &j.input)?);
     }
-    if action == Action::Trace {
-        cmd.arg("--trace-limit").arg(j.trace_limit.to_string());
+    if dialogue || profile || action == Action::Trace {
+        if dialogue {
+            interactive_args(&mut cmd, j, scratch, action == Action::ReplayInteraction)?;
+        } else if action == Action::Trace {
+            cmd.arg("--trace-limit").arg(j.trace_limit.to_string());
+        }
         return Ok(Request {
             cmd,
             save: None,
-            compare: false,
+            compare: dialogue,
             preview: false,
         });
     }
@@ -495,6 +571,9 @@ fn decode(bytes: &[u8], exit: Option<i32>, action: Action, compare: bool) -> io:
     let valid = match (verdict, exit) {
         ("AC", Some(0)) | ("WA", Some(1)) => compare,
         ("OK", Some(0)) => !compare,
+        ("PROTOCOL_ERROR" | "IDLE" | "MISMATCH" | "INCOMPLETE" | "JUDGE_ERROR", Some(1)) => {
+            matches!(action, Action::Interact | Action::ReplayInteraction)
+        }
         ("CE" | "RE" | "TLE" | "OLE" | "MLE", Some(1))
         | ("TOOL_ERROR", Some(2))
         | ("CANCELLED", Some(130)) => true,
@@ -536,7 +615,15 @@ fn cancelled(action: Action, debug: bool) -> Report {
 }
 
 pub fn execute(j: Job, action: Action, cancel: Arc<AtomicBool>) -> io::Result<Report> {
-    let debug = action != Action::Export && j.debug;
+    let debug = match action {
+        Action::Trace => true,
+        Action::Export
+        | Action::Profile
+        | Action::StaticProfile
+        | Action::Interact
+        | Action::ReplayInteraction => false,
+        _ => j.debug,
+    };
     if cancel.load(Ordering::Acquire) {
         return Ok(cancelled(action, debug));
     }
@@ -582,6 +669,48 @@ pub fn execute(j: Job, action: Action, cancel: Arc<AtomicBool>) -> io::Result<Re
     if action == Action::Replay {
         report.directory = j.case;
     }
+    if matches!(action, Action::Profile | Action::StaticProfile)
+        && (report.verdict == "OK" || !report.json["profile"].is_null())
+    {
+        report.profile = Some(Profile::decode(
+            &report.json["profile"],
+            action == Action::StaticProfile,
+        )?);
+    }
+    if matches!(action, Action::Interact | Action::ReplayInteraction)
+        && (matches!(report.verdict.as_str(), "AC" | "WA" | "MISMATCH")
+            || !report.json["interaction"].is_null())
+    {
+        let replay = action == Action::ReplayInteraction;
+        let protocol = if replay {
+            j.recording
+                .as_ref()
+                .ok_or_else(|| invalid("Missing replay"))?
+                .protocol
+        } else {
+            j.judge.protocol
+        };
+        report.interaction = Some(Box::new(Interaction::decode(
+            &report.json["interaction"],
+            protocol,
+            replay,
+        )?));
+        if !replay {
+            // Only inspect our own path. An interrupted dialogue may have
+            // useful turns even when no replay file could be finalized.
+            let path = scratch.0.join("interaction.log");
+            if let Ok(info) = fs::symlink_metadata(&path) {
+                if info.is_file() && (1..=RECORD_LIMIT as u64).contains(&info.len()) {
+                    report.recording = Some(Recording {
+                        data: process::read_limited(&path, RECORD_LIMIT as u64)?.into(),
+                        protocol,
+                        source: j.source.to_string_lossy().into_owned(),
+                        verdict: report.verdict.clone(),
+                    });
+                }
+            }
+        }
+    }
     let cpp = scratch.0.join("submission.cpp");
     if preview && (output.status.success() || (action == Action::Sample && cpp.is_file())) {
         let data = process::read_limited(&cpp, 64 * 1024 * 1024)?;
@@ -623,6 +752,121 @@ mod tests {
             .get_args()
             .map(|a| a.to_string_lossy().into_owned())
             .collect()
+    }
+
+    #[test]
+    fn static_and_sample_profiles_have_distinct_inputs() {
+        let (_temp, mut j) = fixture();
+        let scratch = Scratch::create(&j.root).unwrap();
+        j.time_ms = Some(900);
+        j.exact = true;
+        j.oracle = Some("answer.cpp".into());
+        let analysis = args(&j, Action::StaticProfile, &scratch);
+        assert_eq!(analysis, ["profile", "main.ez", "--static", "--json"]);
+        j.opt = true;
+        assert!(args(&j, Action::StaticProfile, &scratch)
+            .iter()
+            .any(|a| a == "--opt"));
+        assert!(!scratch.0.join("sample.in").exists());
+        let measured = args(&j, Action::Profile, &scratch);
+        assert!(measured.iter().any(|a| a == "--opt"));
+        assert_eq!(&measured[..2], ["profile", "main.ez"]);
+        assert!(measured.windows(2).any(|a| a == ["--time-ms", "900"]));
+        assert_eq!(
+            fs::read_to_string(scratch.0.join("sample.in")).unwrap(),
+            j.input
+        );
+        assert!(!measured.iter().any(|a| matches!(
+            a.as_str(),
+            "--static" | "--expected" | "--exact" | "--against" | "--release" | "--debug"
+        )));
+        j.source = "answer.cpp".into();
+        for action in [Action::Profile, Action::StaticProfile] {
+            assert!(request(&j, action, &scratch).is_err());
+        }
+    }
+
+    #[test]
+    fn replay_only_supplies_record_bytes_to_the_current_source() {
+        let (_temp, mut j) = fixture();
+        let scratch = Scratch::create(&j.root).unwrap();
+        j.source = "answer.cpp".into();
+        j.oracle = Some("answer.cpp".into());
+        j.judge = Judge {
+            protocol: Protocol::Sphinx,
+            seed: 98,
+            delay_ms: 10,
+            idle_ms: 1300,
+            hidden: "1,2,3".into(),
+            lie: true,
+            lie_at: 3,
+            lie_value: 50,
+        };
+        let live = args(&j, Action::Interact, &scratch);
+        assert_eq!(&live[..2], ["interact", "answer.cpp"]);
+        for pair in [
+            ["--seed", "98"],
+            ["--protocol", "sphinx"],
+            ["--delay-ms", "10"],
+            ["--idle-ms", "1300"],
+            ["--hidden", "1,2,3"],
+            ["--lie-at", "3"],
+            ["--lie-value", "50"],
+        ] {
+            assert!(live.windows(2).any(|a| a == pair));
+        }
+        assert!(live.iter().any(|a| a == "--record"));
+        assert!(!scratch.0.join("interaction.log").exists());
+        assert!(request(&j, Action::ReplayInteraction, &scratch).is_err());
+        let data = b"recorded bytes:\r\n\x00\xff";
+        j.recording = Some(Recording {
+            data: data.as_slice().into(),
+            source: "old.cpp".into(),
+            verdict: "AC".into(),
+            protocol: Protocol::Cf1167b,
+        });
+        j.source = "main.ez".into();
+        let replay = args(&j, Action::ReplayInteraction, &scratch);
+        assert_eq!(&replay[..2], ["interact", "main.ez"]);
+        assert!(replay.windows(2).any(|a| a == ["--idle-ms", "1300"]));
+        assert!(replay.iter().any(|a| a == "--replay"));
+        assert_eq!(fs::read(scratch.0.join("replay.log")).unwrap(), data);
+        assert!(!replay.iter().any(|a| matches!(
+            a.as_str(),
+            "--record"
+                | "--seed"
+                | "--protocol"
+                | "--hidden"
+                | "--delay-ms"
+                | "--lie-at"
+                | "--lie-value"
+                | "old.cpp"
+        )));
+        assert!(!live.iter().chain(replay.iter()).any(|a| matches!(
+            a.as_str(),
+            "--expected" | "--input" | "--exact" | "--against" | "--debug" | "--release"
+        )));
+        j.recording.as_mut().unwrap().data = vec![1; RECORD_LIMIT + 1].into();
+        assert!(request(&j, Action::ReplayInteraction, &scratch).is_err());
+    }
+
+    #[test]
+    fn protocol_verdicts_require_interaction_and_matching_exit() {
+        for verdict in [
+            "PROTOCOL_ERROR",
+            "MISMATCH",
+            "IDLE",
+            "INCOMPLETE",
+            "JUDGE_ERROR",
+        ] {
+            let json = serde_json::json!({"verdict": verdict, "stdout": "", "stderr":"",
+                "wall_us":1, "peak_bytes":22, "cases":1})
+            .to_string();
+            let bytes = json.as_bytes();
+            assert!(decode(bytes, Some(1), Action::ReplayInteraction, true).is_ok());
+            assert!(decode(bytes, Some(0), Action::ReplayInteraction, true).is_err());
+            assert!(decode(bytes, Some(1), Action::Verify, true).is_err());
+        }
     }
 
     #[test]
@@ -845,6 +1089,53 @@ mod tests {
         assert!(r.is_none());
         thread::sleep(Duration::from_secs(1));
         assert!(!dir.0.join("escaped").exists());
+    }
+
+    #[test]
+    #[ignore = "set EZ_M5_EZC to the ezc executable and optionally CXX"]
+    fn native_profile_and_interaction_replay() {
+        let (_temp, mut job) = fixture();
+        job.compiler = std::env::var("EZ_M5_EZC").expect("set EZ_M5_EZC");
+        job.cxx = std::env::var("CXX").unwrap_or_else(|_| "g++".into());
+        let run = |j: &Job, action| execute(j.clone(), action, Arc::default()).unwrap();
+        fs::write(
+            job.root.join("main.ez"),
+            "read n: int\nfor i in 0..<3:\n    print n\n",
+        )
+        .unwrap();
+        for action in [Action::StaticProfile, Action::Profile] {
+            let report = run(&job, action);
+            assert_eq!(report.verdict, "OK", "{report:?}");
+            let p = report.profile.unwrap();
+            let loops = p.metrics.iter().find(|m| m.name == "iterations").unwrap();
+            assert_eq!(loops.upper, Some(3));
+            assert_eq!(loops.actual, (action == Action::Profile).then_some(3));
+        }
+        job.source = "answer.cpp".into();
+        fs::write(
+            job.root.join(&job.source),
+            include_str!("../../examples/m7/lost.cpp"),
+        )
+        .unwrap();
+        let live = run(&job, Action::Interact);
+        assert_eq!(live.verdict, "AC", "{live:?}");
+        assert_eq!(live.interaction.as_ref().unwrap().queries, 4);
+        job.recording = live.recording;
+        // Replay must use the recorded protocol and only the current solution.
+        job.judge.protocol = Protocol::Sphinx;
+        let same = run(&job, Action::ReplayInteraction);
+        assert_eq!(same.verdict, "AC", "{same:?}");
+        assert!(same.interaction.as_ref().unwrap().replay);
+        fs::write(
+            job.root.join(&job.source),
+            "#include <iostream>\nint main(){std::cout << \"? 2 2\" << std::endl;int x;std::cin>>x;}\n",
+        )
+        .unwrap();
+        let changed = run(&job, Action::ReplayInteraction);
+        assert_eq!(changed.verdict, "MISMATCH", "{changed:?}");
+        let difference = changed.interaction.unwrap();
+        assert_eq!(difference.turn, 1);
+        assert_ne!(difference.expected, difference.actual);
     }
 
     #[test]

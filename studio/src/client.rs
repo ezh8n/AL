@@ -48,6 +48,7 @@ pub struct Settings {
     pub tab: usize,
     pub trace_peer: String,
     pub trace_limit: u64,
+    pub judge: crate::analysis::Judge,
 }
 
 impl Default for Settings {
@@ -83,6 +84,7 @@ impl Default for Settings {
             tab: 0,
             trace_peer: String::new(),
             trace_limit: 10_000,
+            judge: Default::default(),
             case: String::new(),
             samples: vec![Sample::default()],
         }
@@ -120,6 +122,8 @@ impl Settings {
             boundary: self.boundary,
             trace_limit: self.trace_limit,
             reference: optional(&self.trace_peer).map(crate::playback::Reference::File),
+            judge: self.judge.clone(),
+            recording: None,
         }
     }
 }
@@ -296,11 +300,18 @@ impl Drop for Task {
         self.cancel();
     }
 }
+#[derive(Debug)]
+struct Stale;
+
+impl std::fmt::Display for Stale {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Workspace changed. Previous result discarded.")
+    }
+}
+impl std::error::Error for Stale {}
+
 fn stale() -> io::Error {
-    io::Error::new(
-        io::ErrorKind::InvalidData,
-        "Workspace changed. Previous result discarded.",
-    )
+    io::Error::other(Stale)
 }
 fn cancelled() -> Report {
     Report {
@@ -312,7 +323,7 @@ fn cancelled() -> Report {
 fn failure(err: io::Error) -> Report {
     Report {
         status: err.to_string(),
-        verdict: if err.kind() == io::ErrorKind::InvalidData {
+        verdict: if err.get_ref().is_some_and(|e| e.is::<Stale>()) {
             "STALE"
         } else {
             "TOOL_ERROR"
@@ -488,12 +499,24 @@ mod tests {
     }
 
     #[test]
-    fn stale_results_and_cancelled_exports_never_publish() {
-        for stop in [false, true] {
+    fn invalid_engine_output_is_a_tool_failure() {
+        let data = io::Error::new(io::ErrorKind::InvalidData, "unexpected response");
+        assert_eq!(failure(data).verdict, "TOOL_ERROR");
+        assert_eq!(failure(stale()).verdict, "STALE");
+    }
+
+    #[test]
+    fn stale_and_cancelled_exports_and_recordings_never_publish() {
+        for (action, stop) in [
+            (Action::Export, false),
+            (Action::Export, true),
+            (Action::Interact, false),
+            (Action::Interact, true),
+        ] {
             let (tx, rx) = mpsc::channel();
             let task = Task {
                 revision: 3,
-                action: Action::Export,
+                action,
                 started: Instant::now(),
                 stop: Arc::new(AtomicBool::new(stop)),
                 rx,
@@ -501,11 +524,18 @@ mod tests {
             assert!(task.poll(4).is_none());
             tx.send(Ok(Report {
                 cpp: "outdated".into(),
+                recording: Some(crate::analysis::Recording {
+                    data: b"unpublished".as_slice().into(),
+                    source: "previous.cpp".into(),
+                    verdict: "AC".into(),
+                    protocol: Default::default(),
+                }),
                 ..Default::default()
             }))
             .unwrap();
             let report = task.poll(4).unwrap();
             assert!(report.cpp.is_empty());
+            assert!(report.recording.is_none());
             assert_eq!(report.verdict, if stop { "CANCELLED" } else { "STALE" });
         }
     }

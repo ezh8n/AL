@@ -92,13 +92,31 @@ impl Studio {
                             self.start(ctx, act, false);
                         }
                     }
-                    if ui
-                        .selectable_label(self.trace_panel.open, "Trace")
-                        .on_hover_text("Inspect states and contracts  ·  F10 captures a trace")
-                        .clicked()
-                    {
-                        self.trace_panel.open = !self.trace_panel.open;
-                        self.trace_panel.pause();
+                    for (view, title, hint) in [
+                        (View::Trace, "Trace", "Inspect states and contracts  ·  F10"),
+                        (
+                            View::Complexity,
+                            "Complexity",
+                            "Explore bounds and measure a sample  ·  Ctrl+Shift+P",
+                        ),
+                        (
+                            View::Interactive,
+                            "Interactive",
+                            "Run a local judge  ·  Ctrl+Shift+I",
+                        ),
+                    ] {
+                        if ui
+                            .selectable_label(self.view == view, title)
+                            .on_hover_text(hint)
+                            .clicked()
+                        {
+                            self.view = if self.view == view {
+                                View::Editor
+                            } else {
+                                view
+                            };
+                            self.trace_panel.pause();
+                        }
                     }
                     if ui
                         .add_enabled(

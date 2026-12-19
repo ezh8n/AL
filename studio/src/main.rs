@@ -1,6 +1,8 @@
 #![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
+mod analysis;
 mod client;
 mod editor;
+mod explorer;
 mod metrics;
 mod panels;
 mod playback;
@@ -29,6 +31,14 @@ const PANEL: Color32 = Color32::from_rgb(22, 31, 46);
 const ALERT: Color32 = Color32::from_rgb(255, 163, 127);
 const BLUE: Color32 = Color32::from_rgb(122, 190, 254);
 
+#[derive(PartialEq, Eq, Clone, Copy)]
+enum View {
+    Editor,
+    Trace,
+    Complexity,
+    Interactive,
+}
+
 struct Studio {
     ws: Workspace,
     cfg: Settings,
@@ -37,6 +47,9 @@ struct Studio {
     revision: u64,
     task: Option<Task>,
     trace_panel: timeline::Panel,
+    view: View,
+    last_recording: Option<analysis::Recording>,
+    show_zero_metrics: bool,
     pending_exit: bool,
     discard_session: bool,
     #[cfg(feature = "gui-tests")]
@@ -173,6 +186,9 @@ impl Studio {
             result: Default::default(),
             task: None,
             trace_panel: Default::default(),
+            view: View::Editor,
+            last_recording: None,
+            show_zero_metrics: false,
             revision: 0,
             pending_exit: false,
             discard_session: false,
@@ -211,6 +227,8 @@ impl Studio {
         self.ws = ws;
         self.cfg = cfg;
         self.trace_panel = Default::default();
+        self.view = View::Editor;
+        self.last_recording = None;
         self.folder = native_path(&self.ws.root);
         self.cases = client::cases(&self.ws.root);
         self.case = Default::default();
@@ -280,8 +298,25 @@ impl Studio {
             return;
         };
         let mut job = self.cfg.job(source, &self.ws.root);
+        self.trace_panel.pause();
+        self.view = match action {
+            Action::Trace => View::Trace,
+            Action::Profile | Action::StaticProfile => View::Complexity,
+            Action::Interact | Action::ReplayInteraction => View::Interactive,
+            _ => View::Editor,
+        };
+        if self.view == View::Complexity && !source.ends_with(".ez") {
+            self.note = "Select an ez source to profile".into();
+            return;
+        }
+        if action == Action::ReplayInteraction {
+            let Some(log) = &self.last_recording else {
+                self.note = "Run the local judge before replaying".into();
+                return;
+            };
+            job.recording = Some(log.clone());
+        }
         if action == Action::Trace {
-            self.trace_panel.open = true;
             if !source.ends_with(".ez") {
                 self.note = "Select an ez source to trace".into();
                 return;
@@ -296,10 +331,7 @@ impl Studio {
                 self.note = "Choose a different reference file or a single run".into();
                 return;
             }
-        } else {
-            self.trace_panel.open = false;
         }
-        self.trace_panel.pause();
         let batch = all.then(|| self.cfg.samples.clone());
         self.task = Some(Task::start(
             ctx,
@@ -317,7 +349,7 @@ impl Studio {
             Action::Verify | Action::Stress => 1,
             Action::Replay => 2,
             Action::Export => 3,
-            Action::Trace => self.cfg.tab,
+            _ => self.cfg.tab,
         };
     }
     fn poll(&mut self, ctx: &egui::Context) {
@@ -354,7 +386,12 @@ impl Studio {
             });
         }
         if let Some(t) = &self.task {
-            if let Some(r) = t.poll(self.revision) {
+            if let Some(mut r) = t.poll(self.revision) {
+                // Only a current job can publish a new recording. Keep the
+                // previous one across edits or failed attempts to compile.
+                if t.action == Action::Interact && r.interaction.is_some() {
+                    self.last_recording = r.recording.take();
+                }
                 self.logs.push(format!(
                     "{:?}    {}    {:.2}s",
                     t.action,
@@ -402,6 +439,16 @@ impl Studio {
         }
         let c = Modifiers::CTRL;
         let shift = c | Modifiers::SHIFT;
+        // Match Ctrl+Shift+P before the less specific Ctrl+P.
+        for (button, action) in [
+            (Key::P, Action::Profile),
+            (Key::I, Action::Interact),
+            (Key::L, Action::ReplayInteraction),
+        ] {
+            if key(shift, button) {
+                self.start(ctx, action, false);
+            }
+        }
         if key(c, Key::S) {
             self.save();
         }
@@ -448,18 +495,18 @@ impl Studio {
         if key(Modifiers::NONE, Key::F10) {
             self.start(ctx, Action::Trace, false);
         }
-        if self.trace_panel.open {
+        if self.view == View::Trace {
             if let Some(session) = self.result.timeline.as_deref_mut() {
                 self.trace_panel.shortcuts(ctx, session);
             }
         }
         if key(shift, Key::T) {
-            self.trace_panel.open = false;
+            self.view = View::Editor;
             self.trace_panel.pause();
             self.cfg.tab = 1;
         }
         if key(shift, Key::R) {
-            self.trace_panel.open = false;
+            self.view = View::Editor;
             self.trace_panel.pause();
             self.cfg.tab = 2;
         }
@@ -503,12 +550,16 @@ impl eframe::App for Studio {
         if self.show_files {
             self.files(ctx);
         }
-        if !self.trace_panel.open {
+        if self.view == View::Editor {
             self.tools(ctx);
         }
         egui::CentralPanel::default().show(ctx, |ui| {
-            if self.trace_panel.open {
+            if self.view == View::Trace {
                 self.trace_view(ui);
+            } else if self.view == View::Complexity {
+                self.complexity_view(ui);
+            } else if self.view == View::Interactive {
+                self.interactive_view(ui);
             } else if let Some(b) = self.ws.active_mut() {
                 if self.edit.show(ui, &b.path, &mut b.text) {
                     self.metrics.edited(ctx);

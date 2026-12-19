@@ -91,6 +91,14 @@ pub fn setup() -> io::Result<Option<(Workspace, Settings, String)>> {
         .replace("x = a[i]", "x = a[i]\n    if i == 1:\n        x += 1")
         .replace("print n", "observe tail, n, 0\nprint n");
     fs::write(project.join("right.ez"), peer)?;
+    fs::write(
+        project.join("count.ez"),
+        "read n: int\nread a: int[n]\ntotal = 0\nfor i in 0..<3:\n    total += a[i]\nprint total\n",
+    )?;
+    fs::write(
+        project.join("lost.cpp"),
+        include_str!("../../examples/m7/lost.cpp"),
+    )?;
     let compiler = std::env::var("EZ_M5_EZC").map_err(|_| io::Error::other("Set EZ_M5_EZC"))?;
     let cfg = Settings {
         compiler,
@@ -164,9 +172,29 @@ impl Probe {
     }
     // Only the synthetic workspace is captured, never the user's desktop.
     pub fn capture_frame(&self, ctx: &egui::Context) {
-        if self.phase == 31 {
+        if matches!(self.phase, 31 | 39 | 42) {
             ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(Default::default()));
         }
+    }
+    fn screenshot(&self, raw: &RawInput, name: &str) -> bool {
+        let Some(image) = raw.events.iter().find_map(|event| {
+            if let Event::Screenshot { image, .. } = event {
+                Some(image)
+            } else {
+                None
+            }
+        }) else {
+            return false;
+        };
+        let pixels: Vec<_> = image.pixels.iter().flat_map(|p| p.to_array()).collect();
+        let output = fs::File::create_new(self.dir.join(name)).unwrap();
+        let mut encoder = png::Encoder::new(output, image.width() as u32, image.height() as u32);
+        encoder.set_color(png::ColorType::Rgba);
+        encoder.set_depth(png::BitDepth::Eight);
+        let mut writer = encoder.write_header().unwrap();
+        writer.write_image_data(&pixels).unwrap();
+        writer.finish().unwrap();
+        true
     }
     fn record(&mut self, line: &str) {
         self.events.push(format!("{} {}", self.phase, line));
@@ -369,24 +397,9 @@ impl Probe {
                 key(raw, Key::F11, none);
             }
             31 => {
-                let Some(image) = raw.events.iter().find_map(|event| {
-                    if let Event::Screenshot { image, .. } = event {
-                        Some(image)
-                    } else {
-                        None
-                    }
-                }) else {
+                if !self.screenshot(raw, "comparison.png") {
                     return;
-                };
-                let pixels: Vec<_> = image.pixels.iter().flat_map(|p| p.to_array()).collect();
-                let output = fs::File::create_new(self.dir.join("comparison.png")).unwrap();
-                let mut encoder =
-                    png::Encoder::new(output, image.width() as u32, image.height() as u32);
-                encoder.set_color(png::ColorType::Rgba);
-                encoder.set_depth(png::BitDepth::Eight);
-                let mut writer = encoder.write_header().unwrap();
-                writer.write_image_data(&pixels).unwrap();
-                writer.finish().unwrap();
+                }
                 let s = app.result.timeline.as_ref().unwrap();
                 assert_eq!(s.cursor, 2);
                 assert_eq!(s.states[0].as_ref().unwrap().tracks["values"][&1], -11);
@@ -441,10 +454,73 @@ impl Probe {
                 assert_eq!(s.left.trace.contracts[0].checks, 1);
                 self.record("Trace evidence without events");
                 app.cfg.trace_limit = 10_000;
-                app.trace_panel.open = false;
-                app.select("team.hpp");
+                app.select("count.ez");
+                key(raw, Key::P, ctrl | Modifiers::SHIFT);
             }
             38 => {
+                self.expect(app, "OK");
+                let profile = app.result.profile.as_ref().unwrap();
+                assert!(app.view == View::Complexity && !profile.static_only);
+                let loops = profile
+                    .metrics
+                    .iter()
+                    .find(|m| m.name == "iterations")
+                    .unwrap();
+                assert_eq!((loops.upper, loops.actual), (Some(3), Some(3)));
+                self.record("Complexity · known loop bound and sample count");
+            }
+            39 => {
+                if !self.screenshot(raw, "complexity.png") {
+                    return;
+                }
+                app.start(ctx, Action::StaticProfile, false);
+            }
+            40 => {
+                self.expect(app, "OK");
+                let profile = app.result.profile.as_ref().unwrap();
+                assert!(profile.static_only && profile.metrics.iter().all(|m| m.actual.is_none()));
+                self.record("Static only · no execution counters");
+                app.select("lost.cpp");
+                key(raw, Key::I, ctrl | Modifiers::SHIFT);
+            }
+            41 => {
+                self.expect(app, "AC");
+                let report = app.result.interaction.as_ref().unwrap();
+                assert!(app.view == View::Interactive && !report.replay);
+                assert_eq!((report.queries, report.limit), (4, 4));
+                assert!(report.messages.iter().any(|m| m.from == "judge"));
+                assert!(report.messages.iter().any(|m| m.from == "solution"));
+                assert!(app.last_recording.is_some());
+                self.record("Interactive · CF 1167B · four queries and both directions");
+            }
+            42 => {
+                if !self.screenshot(raw, "interactive.png") {
+                    return;
+                }
+                key(raw, Key::L, ctrl | Modifiers::SHIFT);
+            }
+            43 => {
+                self.expect(app, "AC");
+                assert!(app.result.interaction.as_ref().unwrap().replay);
+                self.record("Interactive · replay of current C++ solution");
+                app.ws.active_mut().unwrap().text =
+                    "#include <iostream>\nint main(){std::cout << \"? 2 2\" << std::endl;int x;std::cin>>x;}\n"
+                        .into();
+                app.changed();
+                key(raw, Key::L, ctrl | Modifiers::SHIFT);
+            }
+            44 => {
+                self.expect(app, "MISMATCH");
+                let report = app.result.interaction.as_ref().unwrap();
+                assert_eq!(report.turn, 1);
+                assert_ne!(report.expected, report.actual);
+                self.record("Interactive · first changed request in unsaved solution");
+                app.ws.active_mut().unwrap().text =
+                    include_str!("../../examples/m7/lost.cpp").into();
+                app.view = View::Editor;
+                app.select("team.hpp");
+            }
+            45 => {
                 assert!(app.ws.active().unwrap().dirty());
                 assert!(app.case.reduced.contains("-1"));
                 self.record("PASS");
