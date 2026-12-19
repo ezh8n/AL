@@ -1,0 +1,7 @@
+read n: int
+read a: int[n]
+require_sorted(a)
+read m: int
+repeat m:
+    read x: int
+    print contains_sorted(a,x)

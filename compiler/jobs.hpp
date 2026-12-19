@@ -291,6 +291,15 @@ struct Config {
                 throw Error("unknown option or missing value: " + k);
         }
         if (shrinking && !has("--shrink")) opt["--shrink"]="array";
+        if ((cmd=="verify" || cmd=="stress" || cmd=="replay") && !has("--reference") &&
+            !has("--against") && !has("--expected") && !has("--checker") &&
+            fs::path(source).extension()==".ez" && fs::is_regular_file(source) && fs::canonical(source).extension()==".ez") {
+            driver::Translation unit(read(source),fs::canonical(source),false,false);
+            const auto &plans=unit.program.plans;
+            if (!plans.declarations.empty() && std::all_of(plans.declarations.begin(),plans.declarations.end(),
+                [&](const auto &entry){return plans.spec(entry.second.owner).verify;}))
+                opt["--reference"]="1";
+        }
         if (has("--reference")) {
             if (has("--against") || has("--expected") || fs::canonical(source).extension()!=".ez")
                 throw Error("use --reference on ez without --expected or --against");

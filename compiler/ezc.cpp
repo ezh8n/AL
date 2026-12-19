@@ -206,6 +206,7 @@ int main(int argc, char **argv) {
                 cout << "{\"id\":" << jobs::quote(c.id) << ",\"kind\":" << jobs::quote(c.kind)
                      << ",\"line\":" << c.span.line << ",\"column\":" << c.span.column
                      << ",\"static_status\":\"" << (c.proven ? "proven" : "unknown")
+                     << "\",\"evidence_kind\":\"" << (c.proven?"STATIC_PROOF":"UNKNOWN")
                      << "\",\"status\":\"not_run\",\"checks\":0}";
             }
             for (const auto &[id,span]: program.assumed) {
@@ -213,7 +214,7 @@ int main(int argc, char **argv) {
                 first=false;
                 cout << "{\"id\":" << jobs::quote(id) << ",\"kind\":\"assume\",\"line\":" << span.line
                      << ",\"column\":" << span.column
-                     << ",\"static_status\":\"assumed\",\"status\":\"not_run\",\"checks\":0}";
+                     << ",\"static_status\":\"assumed\",\"evidence_kind\":\"USER_ASSUMPTION\",\"status\":\"not_run\",\"checks\":0}";
             }
             cout << "]}\n";
         }

@@ -1,6 +1,6 @@
 #pragma once
 
-enum class Type { Int, Bool, String, Strings, Real, Array, Domain, View, MutView, Void, Collection, DSU, Fenwick, SegTree,
+enum class Type { Int, Bool, String, Strings, Real, Array, Domain, View, MutView, Void, Snapshot, Collection, DSU, Fenwick, SegTree,
                   I8, I16, I32, I64, I128, U8, U16, U32, U64, U128, F32, F64, Char };
 #include "numbers.hpp"
 
@@ -12,7 +12,7 @@ inline bool isView(Type t) {
 }
 
 inline bool isStructure(Type t) {
-    return t == Type::Collection || t == Type::DSU || t == Type::Fenwick || t == Type::SegTree;
+    return t == Type::Snapshot || t == Type::Collection || t == Type::DSU || t == Type::Fenwick || t == Type::SegTree;
 }
 
 // Above the builtin range each nominal integer record has a stable tag

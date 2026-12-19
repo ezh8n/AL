@@ -1,0 +1,14 @@
+algorithm Ledger:
+    state a: int[] wrapping
+    update set(i, value)
+    query sum(l, r)
+    versions
+    verify reference Direct
+a: int[-1..=1] = 2
+collection data = Ledger(a) using auto
+origin = snapshot(data)
+set(data, 0, 5)
+left = snapshot(data)
+restore(data, origin)
+set(data, -1, 8)
+print sum_at(data, origin, -1, 2), sum_at(data, left, -1, 2), sum(data, -1, 2)

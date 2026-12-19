@@ -10,7 +10,58 @@ inline string emit(const Specification &s, const Instance &i) {
     bool point=s.query.text=="get", minimum=s.query.text=="min";
     bool add=s.update.text=="add", set=s.update.text=="set";
     string fields, init, helpers, update, query;
-    if (plan=="Direct") {
+    if (s.versions) {
+        if (plan=="PersistentTree") {
+            fields="struct Node { U left, right, total; };\n    std::deque<Node> pool;\n    U root;";
+            init="root=n?build(src,0,n):0;";
+            helpers=R"ez(    U save(Node v) { pool.push_back(v); return pool.size()-1; }
+    U build(const Arr &a,U lo,U hi) {
+        if (hi-lo==1) return save({0,0,U(a.v[lo])});
+        U m=(lo+hi)/2;
+        U l=build(a,lo,m), r=build(a,m,hi);
+        return save({l,r,pool[l].total+pool[r].total});
+    }
+    U write(U v,U lo,U hi,U j,U x) {
+        if (hi-lo==1) return save({0,0,x});
+        U m=(lo+hi)/2;
+        Node copy=pool[v];
+        if (j<m) copy.left=write(copy.left,lo,m,j,x);
+        else copy.right=write(copy.right,m,hi,j,x);
+        copy.total=pool[copy.left].total+pool[copy.right].total;
+        return save(copy);
+    }
+    U read(U v,U a,U b,U l,U r) const {
+        if (r<=a || b<=l) return 0;
+        if (l<=a && b<=r) return pool[v].total;
+        U m=(a+b)/2;
+        return read(pool[v].left,a,m,l,r)+read(pool[v].right,m,b,l,r);
+    }
+)ez";
+            update="root=write(root,0,n,l,U(x));";
+        } else {
+            fields="struct Edit { U parent, pos, value; };\n    std::deque<Edit> edits;\n    std::vector<I> initial;\n    U root=0;";
+            init="initial=src.v;";
+            helpers=R"ez(    U read(U v,U,U,U l,U r) const {
+        U total=0;
+        for (;l<r;++l) {
+            U k=v;
+            while (k && edits[k-1].pos!=l) k=edits[k-1].parent;
+            total+=k?edits[k-1].value:U(initial[l]);
+        }
+        return total;
+    }
+)ez";
+            update="edits.push_back({root,l,U(x)}); root=edits.size();";
+        }
+        helpers+=R"ez(    U snapshot(int) const { return root; }
+    void restore(U version,int) { root=version; }
+    I sum_at(U version,I first,I last,int line) const {
+        if (first<lo || last>hi || first>last) die(line,"invalid collection range");
+        return I(read(version,0,n,U(first)-U(lo),U(last)-U(lo)));
+    }
+)ez";
+        query="return I(read(root,0,n,l,r));";
+    } else if (plan=="Direct") {
         fields="std::vector<U> a;";
         init="a.assign(src.v.begin(),src.v.end());";
         if (add) update="for (; l<r; ++l) a[l] += U(x);";
@@ -127,6 +178,8 @@ inline string cpp(const Program &p) {
     string result="#include <algorithm>\n";
     for (const auto &[_,i]:p.declarations)
         if (i.selected=="SparseTable") { result+="#include <bit>\n"; break; }
+    for (const auto &[_,i]:p.declarations)
+        if (p.spec(i.owner).versions) { result+="#include <deque>\n"; break; }
     result+="namespace ez {\n";
     for (const auto &[_,i]:p.declarations) result+=emit(p.spec(i.owner),i);
     return result+"}\n";

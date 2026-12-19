@@ -6,6 +6,7 @@
 #include "sema.hpp"
 #include "dp.hpp"
 #include "folds.hpp"
+#include "refinements.hpp"
 
 namespace lowering {
 inline ir::Expr lower(const hir::Expr &x) {
@@ -187,6 +188,8 @@ inline ir::Program compile_ir(std::istream &input, bool debug, bool optimize, bo
     templates.run(ast);
     auto typed = hir::Analyzer().analyze(ast,&templates,&plans);
     ir::Program program;
+    for (const auto &f:typed.functions) refinement::block(f.body,program);
+    refinement::block(typed.main,program);
     plans.select(reference);
     program.plans=std::move(plans);
     program.composites = std::move(typed.composites);

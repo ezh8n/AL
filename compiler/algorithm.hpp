@@ -14,7 +14,7 @@ struct Cost {
 struct Specification {
     Token name, state, update, query;
     vector<Cost> costs;
-    bool verify = false;
+    bool verify = false, versions = false;
 };
 struct Strategy {
     Token owner, implementation;
@@ -94,7 +94,10 @@ inline Specification specification(const Token &name, const vector<Line> &lines,
         } else if (t.eat("update")) operation(t,s.update,true);
         else if (t.eat("query")) operation(t,s.query,false);
         else if (t.eat("cost")) cost(t,s.costs,false);
-        else if (t.eat("verify")) {
+        else if (t.eat("versions")) {
+            if (s.versions) fail(t.l.t.front().span,"duplicate versions");
+            s.versions=true;
+        } else if (t.eat("verify")) {
             if (s.verify) fail(t.here().span,"duplicate reference");
             t.need("reference"); t.need("Direct");
             s.verify=true;
@@ -104,6 +107,8 @@ inline Specification specification(const Token &name, const vector<Line> &lines,
     if (s.state.text.empty() || s.query.text.empty()) fail(name.span,"expected state and query");
     if ((s.query.text=="sum" || s.update.text=="add") && !wrap)
         fail(s.state.span,"sum and add require explicit wrapping state");
+    if (s.versions && (s.query.text!="sum" || s.update.text!="set"))
+        fail(name.span,"versions require set and sum");
     if (s.query.text=="min" && s.update.text=="add")
         fail(s.update.span,"wrapping addition is not order preserving");
     for (const auto &c:s.costs)
@@ -163,6 +168,10 @@ inline vector<Candidate> alternatives(const Specification &s) {
     const bool add=s.update.text=="add", set=s.update.text=="set", frozen=s.update.text.empty();
     const bool sum=s.query.text=="sum", get=s.query.text=="get", minimum=s.query.text=="min";
     string point="O(1)", log="O(log N)", linear="O(N)", none="-";
+    if (s.versions) return {
+        {"PersistentTree",log,log,"O(N + U log N)","path copying, immutable version roots",true},
+        {"Direct",point,"O(N * (U+1))","O(N + U)","latest applicable write per point",true}
+    };
     return {
         {"PrefixSum",none,point,linear,"immutable sums in the additive group",frozen && sum},
         {"SparseTable",none,point,"O(N log N)","immutable idempotent minimum",frozen && minimum},

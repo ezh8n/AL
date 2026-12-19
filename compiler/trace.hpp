@@ -99,7 +99,7 @@ class Log {
     using Fields = std::vector<string_view>;
     std::map<std::tuple<bool, string, I>, I> last;
     std::set<string> contracts;
-    string events, summaries;
+    string events, summaries, evidenceKinds;
     std::uint64_t limit, count = 0;
     bool header = false, truncated = false, ended = false, normal = false;
 
@@ -144,6 +144,8 @@ class Log {
         }
         if (!contracts.emplace(f[1]).second)
             return false;
+        if (!evidenceKinds.empty()) evidenceKinds+=",";
+        evidenceKinds+="\""+string(f[1])+"\":\""+(checks==0?"UNKNOWN":f[6]=="finite"?"TEST_EVIDENCE":"RUNTIME_VALIDATION")+"\"";
         if (!summaries.empty())
             summaries += ',';
         summaries += "{\"id\":\"" + string(f[1]) + "\",\"kind\":\"" + string(f[2]) +
@@ -208,7 +210,7 @@ class Log {
         return "{\"version\":1,\"run_id\":" + quotedRunId + ",\"events\":[" + events +
                "],\"truncated\":" + (truncated ? "true" : "false") +
                ",\"complete\":" + (success && !truncated ? "true" : "false") +
-               ",\"limit\":" + to_string(limit) + ",\"contracts\":[" + summaries + "]}";
+               ",\"limit\":" + to_string(limit) + ",\"contracts\":[" + summaries + "],\"evidence_kinds\":{" + evidenceKinds + "}}";
     }
 };
 } // namespace tracing

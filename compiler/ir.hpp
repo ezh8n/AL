@@ -95,6 +95,7 @@ struct Program {
     std::vector<std::pair<std::string,Span>> assumed{};
     composite::Table composites{};
     algorithm::Program plans{};
+    std::vector<std::pair<Span,Span>> ordered{};
     std::map<int,Type> storage{}; // immutable, checked ProblemSpec inputs only
 };
 } // namespace ir

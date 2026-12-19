@@ -84,6 +84,7 @@ class CppEmitter {
         out << '\n';
     }
     string type(Type t) {
+        if (t==Type::Snapshot) return "std::size_t";
         if (numeric_type::is(t)) { numeric(); return numeric_type::cpp(t); }
         if (composite::is(t)) return compositeType(t);
         if (isRecord(t)) {
@@ -356,6 +357,12 @@ class CppEmitter {
                 auto sign=op=="num:bit_and"?" & ":op=="num:bit_or"?" | ":" ^ ";
                 code="static_cast<"+type(e.type)+">("+(a.size()==1?"~"+a[0]:a[0]+sign+a[1])+")";
             }
+        } else if (op=="require_sorted" || op=="contains_sorted") {
+            runtime.use("algorithm");
+            const auto range=a[0]+".v.begin(), "+a[0]+".v.end()";
+            if (op=="require_sorted")
+                code="([&]{ if (!std::is_sorted("+range+")) "+runtime.use("die")+"("+line+", \"expected sorted input\"); }())";
+            else code="std::binary_search("+range+", "+a[1]+")";
         } else if (!e.args.empty() && isStructure(e.args[0].type)) {
             code = a[0] + "." + op + "(";
             for (size_t i = 1; i < a.size(); ++i)

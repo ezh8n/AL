@@ -1,5 +1,20 @@
 # ez 0.9.0 알고리즘 계약
 
+## 검증 근거의 수명
+
+[정렬 탐색](../examples/algorithm/search.ez)에서 require_sorted(a)는 소유한 1차원 int 배열의 비감소 순서를 양쪽 프로필에서 O(N)에 검사한다. 실패하면 탐색 전 중단한다. contains_sorted(a,x)는 해당 검사에 지배되는 경로에서만 O(log N) 탐색으로 내린다. 호출의 효과를 확인할 수 없거나 배열이 변경되면 증거를 폐기한다. 반복 본문의 쓰기는 다음 회차를 고려해 진입 시에도 반영한다. 분기 안에서만 얻은 사실을 밖으로 유출하지 않는다. 명시적 재검사가 필요할 수 있다.
+
+| 종류 | 생성과 한계 |
+|---|---|
+| STATIC_PROOF | 변경되지 않은 ProblemSpec 범위와 상수로 확인한 식 |
+| CHECKED_CONSTRUCTION | 연산 표에 맞는 전략 선택, 또는 필수 검사와 사용 사이의 유효한 경로 |
+| RUNTIME_VALIDATION | 해당 실행의 검사가 관측됨. 성공 여부는 status로 확인 |
+| TEST_EVIDENCE | 유한 표본에 대한 법칙 검사. 실패 여부는 별도로 확인 |
+| USER_ASSUMPTION | assume의 작성자 진술. 최적화 증거로 사용하지 않음 |
+| UNKNOWN | 정적 증거 없음 또는 실행되지 않은 검사 |
+
+check --contracts의 evidence_kind, plan의 evidence 및 trace의 evidence_kinds를 구분한다. 추적 v1 내부 계약 레코드와 기존 evidence 값은 유지한다. 고정된 조건을 검사하는 제한적 기능이다. 일반 의존 타입이나 증명 탐색기는 제공하지 않는다.
+
 계약은 풀이가 의존하는 조건을 소스의 특정 위치에 붙인다. [이분 탐색 예제](../examples/m6/binary_search.ez)에서 가장 먼저 참이 되는 위치를 찾으려면 입력 순서, 두 경계의 관계와 구간이 줄어드는지를 각각 검사할 수 있다.
 
 ```ez

@@ -189,9 +189,11 @@ struct Expansion {
     // ProblemSpec arrays. Both one field per attribute and fixed columns work.
     std::int64_t attribute(const Expr &e, int rowCount, const Fields &inputs,
                            const problem::ProblemSpec &spec) const {
-        if (e.op != Op::Index || !inputs.contains(e.args[0].id) || !lag(e.args[1], 1)) return -1;
+        if (e.op != Op::Index || e.text!="[]" || e.args[0].op!=Op::Var ||
+            e.args[0].type!=Type::Array || !inputs.contains(e.args[0].id) || !lag(e.args[1], 1)) return -1;
         const auto &f = *inputs.at(e.args[0].id);
-        if (!f.values || f.axes.empty() || f.axes.size() > 2) return -1;
+        if (!f.values || f.axes.empty() || f.axes.size() > 2 || e.args.size()!=f.axes.size()+1)
+            return -1;
         const auto &axis = f.axes[0];
         if (axis.closed || axis.lo.op != "int" || axis.lo.value != 0 || axis.hi.op != "field" ||
             spec.fields.at(axis.hi.field).symbol != rowCount) return -1;
@@ -203,6 +205,7 @@ struct Expansion {
         }
         const auto &r = *f.values;
         if (r.lo.op != "int" || r.hi.op != "int" || r.lo.value < 0) return -1;
+        if (r.hi.value < 0) return -1;
         return r.hi.value - !r.closed;
     }
     struct Item { Expr weight, value; };

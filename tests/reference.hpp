@@ -109,6 +109,7 @@ struct Frame {
     }
     std::map<int,std::pair<I,I>> domains;
     std::map<int, Structure> structures;
+    std::map<int,std::vector<std::map<I,I>>> snapshots;
 };
 
 struct Flow {
@@ -225,8 +226,19 @@ class Interpreter {
         const int line = e.span.line;
         if (arg.type == Type::Collection) {
             auto &s=f.structures.at(arg.id);
-            auto l=eval(e.args.at(1),f);
-            auto r=name=="get"?0:eval(e.args.at(2),f);
+            auto &history=f.snapshots[arg.id];
+            if (name=="snapshot") {
+                history.push_back(s.cells);
+                return I(history.size()-1);
+            }
+            if (name=="restore") {
+                s.cells=history.at(eval(e.args.at(1),f));
+                return 0;
+            }
+            int start=name=="sum_at"?2:1;
+            auto &cells=start==2?history.at(eval(e.args.at(1),f)):s.cells;
+            auto l=eval(e.args.at(start),f);
+            auto r=name=="get"?0:eval(e.args.at(start+1),f);
             if (name=="get" || name=="set") {
                 if (!s.cells.contains(l)) throw Failure{line,"collection index out of bounds"};
                 if (name=="set") s.cells[l]=r;
@@ -237,7 +249,7 @@ class Interpreter {
             if (name=="min" && l==r) throw Failure{line,"empty minimum"};
             I result=name=="min"?s.cells.at(l):0;
             for (I k=l;k<r;++k) {
-                auto &v=s.cells.at(k);
+                auto &v=cells.at(k);
                 if (name=="add") v=I(std::uint64_t(v)+std::uint64_t(delta));
                 else if (name=="min") result=std::min(result,v);
                 else result=I(std::uint64_t(result)+std::uint64_t(v));
@@ -256,6 +268,19 @@ class Interpreter {
         }
         if (arg.type == Type::Array) {
             const auto &a = f.array(arg.id);
+            if (name=="require_sorted") {
+                I last=INT64_MIN;
+                for (const auto &[_,v]:a.cells) {
+                    if (v<last) throw Failure{line,"expected sorted input"};
+                    last=v;
+                }
+                return 0;
+            }
+            if (name=="contains_sorted") {
+                auto key=eval(e.args.at(1),f);
+                for (const auto &[_,v]:a.cells) if (v==key) return 1;
+                return 0;
+            }
             if (name == "lo") return a.lo.front();
             if (name == "end") return a.end.front();
             if (name == "len") return static_cast<I>(a.cells.size());

@@ -91,6 +91,7 @@ inline string tn(Type t) {
     if (t == Type::String) return "string";
     if (t == Type::Strings) return "string array";
     if (t == Type::Real) return "real";
+    if (t == Type::Snapshot) return "state version";
     if (t == Type::Collection) return "algorithm collection";
     if (t == Type::DSU)
         return "dsu";
@@ -121,6 +122,7 @@ inline Type scalar(const string &name) {
 
 class Analyzer {
     algorithm::Program *plans = nullptr;
+    std::map<int,int> versions;
     composite::Catalog catalog;
     ast::Specializer *templates = nullptr;
     std::deque<ast::Function> deferred;
@@ -210,11 +212,27 @@ class Analyzer {
         }
         if (!args.empty() && isStructure(args[0].type)) {
             auto ty = args[0].type;
+            if (ty==Type::Snapshot) fail(name.span,"expected a collection before the version");
             int axis = arrays.at(args[0].id).front();
             Type result = Type::Int;
             int coordinate = -1;
             if (ty == Type::Collection) {
                 const auto &spec=plans->spec(plans->binding(args[0].id).owner);
+                if (spec.versions && n=="snapshot") {
+                    arity(1);
+                    return {Op::Builtin,Type::Snapshot,name.span,n,-1,false,std::move(args)};
+                }
+                if (spec.versions && (n=="restore" || n=="sum_at")) {
+                    arity(n=="restore"?2:4);
+                    if (args[1].type!=Type::Snapshot || args[1].op!=Op::Var ||
+                        versions.at(args[1].id)!=args[0].id)
+                        fail(args[1].span,"expected a bound version of the same collection");
+                    for (size_t k=2;k<args.size();++k) {
+                        expect(args[k],Type::Int);
+                        if (args[k].coordinate>=0) requireCoordinate(args[k],axis);
+                    }
+                    return {Op::Builtin,n=="restore"?Type::Void:Type::Int,name.span,n,-1,false,std::move(args)};
+                }
                 const bool write=n==spec.update.text;
                 if (!write && n!=spec.query.text) fail(name.span,"operation not declared for "+spec.name.text);
                 arity(n=="add"?4:n=="get"?2:3);
@@ -317,6 +335,14 @@ class Analyzer {
                 expect(args[1], Type::String);
                 return {Op::Builtin, Type::Int, name.span, n + "_text", -1, false, std::move(args)};
             }
+        }
+        if (n=="require_sorted" || n=="contains_sorted") {
+            arity(n=="require_sorted"?1:2);
+            expect(args[0],Type::Array);
+            if (args[0].op!=Op::Var || arrays.at(args[0].id).size()!=1)
+                fail(args[0].span,"expected one-dimensional owned array");
+            if (args.size()==2) expect(args[1],Type::Int);
+            return {Op::Builtin,n=="require_sorted"?Type::Void:Type::Bool,name.span,n,-1,false,std::move(args)};
         }
         if (n == "eof") {
             arity(0);
@@ -774,7 +800,7 @@ class Analyzer {
     // A self read must be a direct load from a strictly earlier coordinate.
     // Reject whole-array reads (including views), which would hide dependencies.
     static void dependencies(const Expr &e, int id, const Expr *prior, const Expr *second = nullptr) {
-        if (e.op == Op::Index && e.args[0].id == id) {
+        if (e.op == Op::Index && e.args[0].op==Op::Var && e.args[0].id == id) {
             if (!prior || (!same(e.args[1], *prior) && (!second || !same(e.args[1], *second))))
                 fail(e.span, "cyclic or unproven DP dependency");
             for (size_t k = 2; k < e.args.size(); ++k)
@@ -935,6 +961,13 @@ class Analyzer {
                     }
                     auto init = expr(x.args[1]);
                     own(init);
+                    if (init.type==Type::Snapshot && init.op==Op::Builtin && init.text=="snapshot") {
+                        s.id=declare(name,Type::Snapshot,false);
+                        versions.emplace(s.id,init.args[0].id);
+                        s.args.push_back(std::move(init));
+                        out.push_back(std::move(s));
+                        continue;
+                    }
                     if (isStructure(init.type))
                         fail(init.span, "cannot copy a data structure");
                     if (init.type == Type::Domain)

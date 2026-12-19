@@ -64,6 +64,13 @@ struct Plans {
             }
             algorithms+="]}";
         }
+        for (const auto &[use,guard]:p.ordered) {
+            const string msg="sorted lookup O(log N), requires successful O(N) validation at line "+to_string(guard.line);
+            lines+="line "+to_string(use.line)+" "+msg+"\n";
+            if (diagnostics.size()>1) diagnostics+=",";
+            diagnostics+="{\"line\":"+to_string(use.line)+",\"reason\":"+quote(msg)+
+                ",\"evidence\":\"CHECKED_CONSTRUCTION\",\"validation_line\":"+to_string(guard.line)+"}";
+        }
         algorithms+="]";
         costs+="]";
         diagnose(p.main,0);

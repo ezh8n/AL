@@ -105,6 +105,27 @@ def main(j):
         out = subprocess.check_output([exe],input=text.encode(),timeout=60)
         assert out.split() == [str(answer).encode()]*times, (exe.name,text[:100],answer,out[:120])
 
+    # Member slot 3 is not the input symbol with ID 3. A rejected take
+    # must not speculatively read a value from the empty nested vector.
+    member = """problem:
+    n: int in 1..=10
+    cap: int in 0..=10
+    item: int[n]
+    each(item) in 0..=1000
+struct Box<T>:
+    x: int
+    y: int
+    z: int
+    values: T
+b = Box(0,0,0,Vector[int]())
+dp d[i: n+1, j: cap+1] = 0 then when(j >= item[i-1], max(d[i-1,j], d[i-1,j-item[i-1]] + b.values[i-1]), d[i-1,j]) using descending
+print d[n,cap]
+"""
+    assert decisions(member) == ["reference"]
+    verify(build(member,"member"), "1 1 2", 0)
+    assert decisions(member.replace("using descending","using auto")) == ["rolling"]
+    verify(build(member.replace("using descending","using auto"),"member_rolling"), "1 1 2", 0)
+
     # Both source files keep their BOJ bounds. The test copy includes empty cases.
     table = combine(a.replace("in 1..=", "in 0..="), "best", ("reference","rolling","descending","auto"))
     line = combine(b.replace("in 1..=", "in 0..="), "tiles", ("reference","rolling","matrix_power","auto"))
