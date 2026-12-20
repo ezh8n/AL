@@ -1,5 +1,13 @@
 # Windows x64 배포본 만들기
 
+## 후속판 4049ad9
+
+[해시 목록](../benchmarks/results/next-sha256.txt)과 [용량](../benchmarks/results/next-sizes.json)은 같은 소스로 만든 네 가지 배포본에 대응한다. 설치형(100,169,089바이트)과 Portable(105,389,248바이트)은 LLVM-MinGW와 함께 제공한다. Lite(5,043,072바이트)와 CLI(1,401,955바이트)는 네이티브 빌드에 외부 도구가 필요하다.
+
+저장된 의존성으로 Windows x64 Release를 빌드했다. 포장과 검사를 분리해 배포 경로의 [번들 검사](../benchmarks/results/next-native.json), [기존 실행 파일 대조](../benchmarks/results/next-windows.json), [Studio 동선](TEST_REPORT.md)을 따로 수행했다. 네이티브 빌드 33회에는 외부 C++ 도구가 검색되지 않도록 시스템 PATH만 사용했다. 배포판 내부 문서는 빌드 시점의 사본이다. 이번 결과는 새 가상 머신 또는 네트워크를 차단한 상태의 시험을 포함하지 않는다.
+
+[격리한 설치 시험](../benchmarks/results/next-distribution.json)은 Windows 11 x64 일반 사용자로 설치·재설치·제거, 설정과 프로젝트 보존, 한글 경로와 Portable 실행을 검사했다. 설치형 첫 창 1,698ms, Portable 첫 창 5,019ms를 기록했다. 동일한 예제를 세 번 컴파일하는 데 각 11,046ms, 6,404ms, 5,314ms가 걸렸다. 이 시험은 실행 결과와 파일 보존을 검사하며 이 시간을 속도 목표의 통과 근거로 사용하지 않는다.
+
 ## 합성 개편판 9d5e44f
 
 [파일 지문](../benchmarks/results/composition-sha256.txt), [용량](../benchmarks/results/composition-sizes.json),

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "checked": true,
+  "accepted_boj": false,
+  "os": "Windows",
+  "platform_release": "11",
+  "machine": "AMD64",
+  "ezc": "ezc 0.9.0",
+  "ezc_sha256": "2d0daa40824930645105d6ae914f23103438b1020dd32e70c06e8393df92c457",
+  "normalized_crlf": 334,
+  "ordered_sha256": "30eebd2312290e80898788d9c634adf8428e7039002c3e85d4728f26f3dd7da6",
+  "compiler": "x86_64-w64-mingw32-g++-posix (GCC) 13-posix",
+  "target": "x86_64-w64-mingw32",
+  "flags": [
+    "-std=c++20",
+    "-O2",
+    "-static"
+  ],
+  "checks_sha256": "861b1cd92e030b5dee117bc8b1c53bede32ef1e4449372ee2a33cd2ccf15b91b",
+  "judge_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+  "seed": 32010999,
+  "interval_seed": 1099901,
+  "problems": 320,
+  "variants": 334,
+  "cases": {
+    "sample": 502,
+    "boundary": 318,
+    "random": 318,
+    "exhaustive": 2
+  },
+  "executions": {
+    "sample": 521,
+    "boundary": 332,
+    "random": 332,
+    "exhaustive": 2
+  },
+  "total_executions": 1187,
+  "full_report_sha256": "d262f2a519e05dba757e49f9c2bd29e66cc1da723a38f9fd51a13e8643b4ad7f",
+  "compiler_tree": "475eeee9a3e9e9c28f3692fd1d423abf50eccb0d",
+  "studio_tree": "2f45751c5d00b66770a31f62b895dfc6660b9f77",
+  "studio_sha256": "7132787d4d467f2669e0161f19986e09feb1487d1b89660776aa473f4f5c220e"
+}

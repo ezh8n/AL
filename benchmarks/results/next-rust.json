@@ -1,0 +1,68 @@
+{
+  "command": "cargo test --workspace --offline --locked -- --include-ignored --test-threads=1",
+  "tests": 83,
+  "runs": [
+    {
+      "trial": 1,
+      "compiler_override": null,
+      "passed": 82,
+      "failed": [
+        "runner::tests::native_profile_and_interaction_replay"
+      ],
+      "ignored": 0,
+      "elapsed_seconds": 179.83
+    },
+    {
+      "trial": 2,
+      "compiler_override": null,
+      "passed": 80,
+      "failed": [
+        "runner::tests::native_engine_sample_and_export",
+        "runner::tests::native_profile_and_interaction_replay",
+        "runner::tests::native_starters_doctor_and_executable"
+      ],
+      "ignored": 0,
+      "elapsed_seconds": 351.13
+    },
+    {
+      "trial": 3,
+      "compiler_override": null,
+      "passed": 82,
+      "failed": [
+        "runner::tests::native_engine_sample_and_export"
+      ],
+      "ignored": 0,
+      "elapsed_seconds": 185.74
+    },
+    {
+      "trial": 4,
+      "compiler_override": null,
+      "passed": 81,
+      "failed": [
+        "runner::tests::native_engine_sample_and_export",
+        "runner::tests::native_profile_and_interaction_replay"
+      ],
+      "ignored": 0,
+      "elapsed_seconds": 218.07
+    },
+    {
+      "trial": 5,
+      "compiler_override": null,
+      "passed": 81,
+      "failed": [
+        "runner::tests::native_profile_and_interaction_replay",
+        "trace::tests::native_trace_prefix_replay_and_rejoin"
+      ],
+      "ignored": 0,
+      "elapsed_seconds": 204.01
+    },
+    {
+      "trial": 6,
+      "compiler_override": "g++ 15.2.0",
+      "passed": 83,
+      "failed": [],
+      "ignored": 0,
+      "elapsed_seconds": 155.22
+    }
+  ]
+}

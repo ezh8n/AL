@@ -1,0 +1,11 @@
+{
+  "version": "0.9.0",
+  "full_unpacked_bytes": 367338436,
+  "toolchain_bytes": 337904731,
+  "packages": {
+    "ez-Setup-x64.exe": 100169089,
+    "ez-Portable-x64.zip": 105389248,
+    "ez-Lite-x64.zip": 5043072,
+    "ez-CLI-x64.zip": 1401955
+  }
+}
