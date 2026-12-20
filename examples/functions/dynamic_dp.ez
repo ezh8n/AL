@@ -1,0 +1,7 @@
+problem:
+    h: int in 1..=1000
+    w: int in 1..=10000
+    k: int in 1..=h
+    p: int in 1..=h
+dp best[i: h, j: w] = j then max(max(best[i-1,j]+1,when(i>=k and j+1<w,best[i-k,j+1]+k+1,0)),when(i>=p and j>0,best[i-p,j-1]+p+2,0)) using auto
+print best[h-1,0]

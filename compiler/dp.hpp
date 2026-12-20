@@ -18,6 +18,8 @@ struct Expansion {
     int target;
     const vector<Expr> &a;
     std::int64_t period = 2;
+    int periodId = -1;
+    std::optional<Expr> runtimePeriod;
 
     Expansion(int &uid, const Stmt &s)
         : last(uid), source(s), d(*s.dp), at(s.span), target(s.id), a(s.args) {}
@@ -140,9 +142,28 @@ struct Expansion {
         return x.op == Op::Binary && x.text == "-" && sameHeight(x.args[0], a[0]) &&
                literal(x.args[1], 1);
     }
+    Expr ringSize() const { return periodId < 0 ? num(period) : var(periodId); }
+    struct RowSlots {
+        Block prefix;
+        std::map<std::pair<int,std::int64_t>, int> ids;
+    };
+    // The row number and all distances are immutable for the entire row.
+    // i-k cannot overflow for i>=0 and 1<=k<=INT64_MAX. Only precompute this
+    // arithmetic, never the loads, column expressions or branch predicates.
+    Expr slot(const Expr &index, RowSlots &slots) const {
+        const auto &k = index.args[1];
+        auto key = std::make_pair(k.id, k.op == Op::Int ? std::stoll(k.text) : 0);
+        auto [it, fresh] = slots.ids.try_emplace(key, -1);
+        if (fresh) {
+            it->second = ++last;
+            slots.prefix.push_back(let(it->second, op("%", index, ringSize())));
+        }
+        return var(it->second);
+    }
     // Use symbol identity even when a later nested block shadows the names.
     // Inspect every path, including assertions, unused branches and trace-only reads.
-    bool uses(Expr &e, bool rewrite, bool step = false, bool compact = false, bool single = false) const {
+    bool uses(Expr &e, bool rewrite, bool step = false, bool compact = false, bool single = false,
+              RowSlots *slots = nullptr) const {
         if (e.op == Op::Index && variable(e.args[0], target)) {
             if (!step && !finalRow(e.args[1])) return false;
             if (source.op == "series") {
@@ -153,16 +174,17 @@ struct Expansion {
             // final column access when its bound is proven at this use.
             if (compact && !literal(e.args[2], 0) && !sameHeight(e.args[2], a[1].args[0]))
                 return false;
-            if (!uses(e.args[2], rewrite, step, compact, single)) return false;
+            if (!uses(e.args[2], rewrite, step, compact, single, slots)) return false;
             if (rewrite) {
                 if (compact) e.args.erase(e.args.begin() + 1);
-                else e.args[1] = single ? num(0) : op("%", e.args[1], num(period));
+                else if (slots) e.args[1] = slot(e.args[1], *slots);
+                else e.args[1] = single ? num(0) : op("%", e.args[1], ringSize());
             }
             return true;
         }
         if (variable(e, target)) return false;
         for (auto &arg : e.args)
-            if (!uses(arg, rewrite, step, compact, single)) return false;
+            if (!uses(arg, rewrite, step, compact, single, slots)) return false;
         return true;
     }
     bool suffix(Block &b, size_t pos, bool rewrite, bool compact = false, bool single = false) const {
@@ -365,40 +387,103 @@ struct Expansion {
             (shift(col.args[0], col.args[1]) || shift(col.args[1], col.args[0])));
     }
     struct Window {
-        std::int64_t oldest = 1;
+        std::int64_t oldest = 0;
         bool forward = true;
+        struct Input { string name; bool forward = true; };
+        std::map<int, Input> inputs;
     };
-    bool dependencies(const Expr &e, Window &live) const {
+    void dependencies(const Expr &e, Window &live, const Bounds &lags) const {
         if (e.op == Op::Index && variable(e.args[0], target)) {
-            if (e.args.size() != 3) return false;
-            const auto distance = rowDistance(e.args[1], d.row);
-            if (!distance) return false;
-            if (distance > live.oldest) live = {distance, true};
-            if (distance == live.oldest && !forwardColumn(e.args[2])) live.forward = false;
+            const auto *k = rowLag(e.args[1], d.row);
+            if (e.args.size() != 3 || !k) fail(e.span, "cyclic or unproven DP dependency");
+            if (k->op == Op::Var) {
+                if (!lags.contains(k->id))
+                    fail(k->span, "cyclic or unproven DP dependency: expected a positive immutable problem input");
+                auto &input = live.inputs[k->id];
+                input.name = k->text;
+                input.forward &= forwardColumn(e.args[2]);
+            } else {
+                const auto distance = std::stoll(k->text);
+                if (distance > live.oldest) {
+                    live.oldest = distance;
+                    live.forward = true;
+                }
+                if (distance == live.oldest && !forwardColumn(e.args[2])) live.forward = false;
+            }
             // The column can itself read even older rows.
-            return dependencies(e.args[2], live);
+            dependencies(e.args[2], live, lags);
+            return;
         }
-        if (variable(e, target)) return false;
-        for (const auto &arg : e.args)
-            if (!dependencies(arg, live)) return false;
-        return true;
+        if (variable(e, target)) fail(e.span, "unproven DP row dependence");
+        for (const auto &arg : e.args) dependencies(arg, live, lags);
+    }
+    // A lag k can share the destination iff k==R and all its reads are
+    // forward. Enforce R>=k for such terms and R>=k+1 otherwise. Taking
+    // their maximum also handles ties and changes in the oldest lag.
+    string dynamicRing(const Window &live, const Bounds &lags, bool separate, string &reason) {
+        vector<Expr> terms;
+        string formula;
+        std::int64_t upper = 0;
+        auto add = [&](Expr distance, string name, std::int64_t limit, bool forward) {
+            if (separate || !forward) {
+                if (limit == INT64_MAX) return false;
+                distance = op("+", distance, num(1));
+                ++limit;
+                name += "+1";
+            }
+            upper = std::max(upper, limit);
+            if (!formula.empty()) formula += ",";
+            formula += name;
+            terms.push_back(std::move(distance));
+            return true;
+        };
+        const string overflow = "runtime ring period may exceed i64";
+        if (live.oldest && !add(num(live.oldest), std::to_string(live.oldest), live.oldest, live.forward))
+            return overflow;
+        for (const auto &[id, input] : live.inputs)
+            if (!add(var(id), input.name, lags.at(id), input.forward)) return overflow;
+        if (terms.size() > 1) formula = "max(" + formula + ")";
+        while (terms.size() > 1) {
+            vector<Expr> next;
+            for (std::size_t k = 0; k < terms.size(); k += 2) {
+                if (k + 1 == terms.size()) next.push_back(std::move(terms[k]));
+                else next.push_back({Op::Builtin, Type::Int, at, "max", -1, false, {terms[k],terms[k+1]}});
+            }
+            terms = std::move(next);
+        }
+        periodId = ++last;
+        runtimePeriod = std::move(terms.front());
+        reason = "immutable positive lags, bounded shape, final row only, ring_rows=" +
+                 formula + ", ring_rows_upper=" + std::to_string(upper);
+        return {};
     }
     // The transition runs only for i >= 1. For every load i-k, 1-k > -period.
     // Signed remainder thus leaves any invalid negative coordinate unchanged.
     // Use the proven period even when the actual height is smaller.
     Block rows(bool rolling, bool single=false) {
-
         int height = ++last, width = ++last;
         auto h = var(height), w = var(width), i = var(d.row), j = var(d.column);
-        Expr extent = h, transition = a[3];
+        Block setup{let(height, a[0]), let(width, a[1])};
+        RowSlots slots;
+        Expr extent = h, transition = a[3], dest = i;
         if (rolling) {
-            extent = {Op::Builtin, Type::Int, at, "min", -1, false, {h, num(single ? 1 : period)}};
-            if (!uses(transition, true, true, false, single)) throw std::logic_error("invalid row proof");
+            if (runtimePeriod) setup.push_back(let(periodId, std::move(*runtimePeriod)));
+            extent = {Op::Builtin, Type::Int, at, "min", -1, false, {h, single ? num(1) : ringSize()}};
+            if (!uses(transition, true, true, false, single, runtimePeriod ? &slots : nullptr))
+                throw std::logic_error("invalid row proof");
+            dest = single ? num(0) : op("%", i, ringSize());
+            if (runtimePeriod) {
+                auto id = ++last;
+                slots.prefix.push_back(let(id, std::move(dest)));
+                dest = var(id);
+            }
         }
-        auto dst = cell(target, {single ? num(0) : rolling ? op("%", i, num(period)) : i, j});
+        auto dst = cell(target, {dest, j});
         auto step = branch(op("==", i, num(0)), {set(dst, a[2])}, {set(dst, transition)});
-        return {let(height, a[0]), let(width, a[1]), array(target, {num(0), extent, num(0), w}),
-                loop(d.row, num(0), h, {loop(d.column, num(0), w, {std::move(step)})})};
+        slots.prefix.push_back(loop(d.column, num(0), w, {std::move(step)}));
+        setup.push_back(array(target, {num(0), extent, num(0), w}));
+        setup.push_back(loop(d.row, num(0), h, std::move(slots.prefix)));
+        return setup;
     }
 };
 
@@ -407,7 +492,7 @@ struct Expansion {
 struct Planner {
     int last;
     std::vector<ir::Decision> &decisions;
-    Bounds maxima;
+    Bounds maxima, lags;
     Fields inputs;
     const problem::ProblemSpec *spec;
     bool forceReference;
@@ -422,7 +507,10 @@ struct Planner {
         for (const auto &s : body) {
             if (s.kind == K::Store || s.kind == K::Scope) {
                 const auto &lhs = s.args[0];
-                if (lhs.op == Op::Var) maxima.erase(lhs.id);
+                if (lhs.op == Op::Var) {
+                    maxima.erase(lhs.id);
+                    lags.erase(lhs.id);
+                }
                 if (lhs.op == Op::Index) inputs.erase(lhs.args[0].id);
             }
             for (const auto &e : s.args) discardEscape(e);
@@ -441,6 +529,18 @@ struct Planner {
                 if (r.lo.op == "int" && r.hi.op == "int" && r.lo.value >= 0 &&
                     (r.lo.value < r.hi.value || (r.closed && r.lo.value == r.hi.value)))
                     maxima[f.symbol] = r.hi.value - !r.closed;
+                if (r.lo.op == "int" && r.lo.value > 0) {
+                    // A validated lower bound proves positivity independently
+                    // of the form of the upper bound. Narrow the latter only
+                    // for constants or references to previously checked fields.
+                    std::int64_t hi = INT64_MAX;
+                    if (r.hi.op == "int") hi = r.hi.value;
+                    if (r.hi.op == "field") {
+                        int limit = spec->fields.at(r.hi.field).symbol;
+                        if (maxima.contains(limit)) hi = maxima.at(limit);
+                    }
+                    if (hi > 0) lags[f.symbol] = hi - !r.closed;
+                }
             }
             discardWrites(program.main);
         }
@@ -463,6 +563,10 @@ struct Planner {
             Expansion x(last, s);
             const auto &requested = x.d.strategy;
             const bool rows = s.op == "rows", series = s.op == "series";
+            Expansion::Window live;
+            // The dependency check is part of the language, even if a
+            // caller requests the full table or the table can escape.
+            if (rows) x.dependencies(x.a[3], live, lags);
             Expansion::Item item{};
             Expansion::Matrix matrix{};
             string selected = "reference", reason = "ordered reference expansion";
@@ -494,10 +598,20 @@ struct Planner {
                 }
             } else if ((requested == "rolling" || requested == "auto" || requested == "descending" || requested == "in_place") && rows) {
                 reason = x.rollingProof(block, pos + 1, maxima);
-                Expansion::Window live;
-                if (reason.empty() && !x.dependencies(x.a[3], live))
-                    reason = "unproven row dependence";
-                if (reason.empty() && live.oldest > 1) {
+                if (reason.empty() && !live.inputs.empty()) {
+                    if (requested != "auto" && requested != "rolling")
+                        reason = "a single row is unproven for input-dependent distances";
+                    else {
+                        string explanation;
+                        reason = x.dynamicRing(live, lags, requested == "rolling", explanation);
+                        if (reason.empty()) {
+                            selected = "ring";
+                            reason = std::move(explanation);
+                            if (!x.suffix(block, pos + 1, true))
+                                throw std::logic_error("invalid dynamic row lifetime proof");
+                        }
+                    }
+                } else if (reason.empty() && live.oldest > 1) {
                     const bool reuse = requested == "auto" && live.forward;
                     if (requested != "auto" && requested != "rolling")
                         reason = "a single row cannot retain multiple predecessor rows";

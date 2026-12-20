@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "correct": true,
+  "source": "examples/functions/dynamic_dp.ez",
+  "h": 1000,
+  "w": 10000,
+  "k": 7,
+  "p": 3,
+  "expected": 1298,
+  "oracle": "enumerate counts of feasible jumps",
+  "extra_shapes_per_mode": 6,
+  "input_sha256": "48a124b0e20af995c6993be3b5eb90ec601042b283ebff92fa4ed44744fab8c0",
+  "output_sha256": "f8dbdda71ea554d0c6d6234820e90209df9e6027db41d6e74f1bf7dd67edd757",
+  "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+  "flags": [
+    "-std=c++20",
+    "-O2"
+  ],
+  "ez_flags": [
+    "--release",
+    "--opt"
+  ],
+  "machine": "x86_64",
+  "kernel": "5.15.167.4-microsoft-standard-WSL2",
+  "python": "3.12.3",
+  "ezc_sha256": "dd593ca3725f6c5a4bc7dc9c1946c87e231f4983e75ba76b1fa7ce19f547f6d7",
+  "launcher_sha256": "ad01d1392d05487c6858f1f11b1f16d58d9cdf0f59e0c735d35b53e9d053b768",
+  "script_sha256": "9279453550a00cf42fab73513c28f8aeb38672add16e3b52c0cd899d0730b3da",
+  "common_sha256": "2ae52abff7643b36f4ec2b7dc5ff22306629df083ba26a724360cf43fb72a1c6",
+  "builds": {
+    "auto": {
+      "plan": {
+        "name": "best",
+        "line": 6,
+        "requested": "auto",
+        "selected": "ring",
+        "reason": "immutable positive lags, bounded shape, final row only, ring_rows=max(1,k,p+1), ring_rows_upper=1001"
+      },
+      "planned_table_cells": 70000,
+      "source_sha256": "64b2e470e4d360469d2692c5e9163440abd8429899e10bc86e24f9393b8c3684",
+      "cpp_sha256": "dc744fcf713a8caa2dcd3129a3b6b3b5d9eb989379374e07af753e62a274589b",
+      "cpp_bytes": 5127,
+      "binary_sha256": "b0025eaf11fc7f5f21a2600fda52632e6fc735881dbae86646fe1da5714cde53",
+      "binary_bytes": 17800,
+      "emit_ns": 3488763,
+      "compile_ns": 1364826915
+    },
+    "rolling": {
+      "plan": {
+        "name": "best",
+        "line": 6,
+        "requested": "rolling",
+        "selected": "ring",
+        "reason": "immutable positive lags, bounded shape, final row only, ring_rows=max(1+1,k+1,p+1), ring_rows_upper=1001"
+      },
+      "planned_table_cells": 80000,
+      "source_sha256": "3f02ac8f698de7c413be21d3c58ca6dcad10ee726b14ca8f6f1aa7df40442078",
+      "cpp_sha256": "672083291e1eb2a908efff44587d821f4d510e80bacd656fda9a46353a19946b",
+      "cpp_bytes": 5144,
+      "binary_sha256": "03cfc77133932d4c71d245d6d7897f0ac39e18bd9a5a5a3022cc113ccc1b3805",
+      "binary_bytes": 17800,
+      "emit_ns": 3853659,
+      "compile_ns": 1318455012
+    },
+    "reference": {
+      "plan": {
+        "name": "best",
+        "line": 6,
+        "requested": "reference",
+        "selected": "reference",
+        "reason": "ordered reference expansion"
+      },
+      "planned_table_cells": 10000000,
+      "source_sha256": "cb1eb43eec1533181157c7b53efcc1b5ff2fbf3644683f1869dce4a43cb8a6ee",
+      "cpp_sha256": "19688a12fd7cd19411578acf7e0a53a11139c9b9a546eaa8e5a1dbd9aa321aa5",
+      "cpp_bytes": 4644,
+      "binary_sha256": "3d96998beca7d2435cca8920928324772cf555d988be7c5ad8d256959181ead7",
+      "binary_bytes": 17800,
+      "emit_ns": 3285265,
+      "compile_ns": 1170016969
+    }
+  },
+  "warmups": 2,
+  "trials": 6,
+  "order": [
+    [
+      "auto",
+      "rolling",
+      "reference"
+    ],
+    [
+      "reference",
+      "rolling",
+      "auto"
+    ],
+    [
+      "auto",
+      "rolling",
+      "reference"
+    ],
+    [
+      "auto",
+      "reference",
+      "rolling"
+    ],
+    [
+      "rolling",
+      "auto",
+      "reference"
+    ],
+    [
+      "rolling",
+      "reference",
+      "auto"
+    ],
+    [
+      "reference",
+      "auto",
+      "rolling"
+    ],
+    [
+      "reference",
+      "rolling",
+      "auto"
+    ]
+  ],
+  "load_before": [
+    2.61328125,
+    2.52001953125,
+    1.52294921875
+  ],
+  "load_after": [
+    2.61328125,
+    2.52001953125,
+    1.52294921875
+  ],
+  "sample_columns": [
+    "wall_ns",
+    "user_us",
+    "system_us",
+    "peak_bytes"
+  ],
+  "note": "First two rows are warmups, excluded from summaries. Wall and peak RSS include process startup and I/O under shared host load. Table cells inferred from plan.",
+  "results": {
+    "auto": {
+      "wall_ns": {
+        "median": 86907887.0,
+        "mad": 3716764.0,
+        "minimum": 80122441,
+        "maximum": 98146071
+      },
+      "peak_bytes": {
+        "median": 3717120.0,
+        "mad": 59392.0,
+        "minimum": 3657728,
+        "maximum": 3833856
+      },
+      "samples": [
+        [
+          74635516,
+          65933,
+          0,
+          3866624
+        ],
+        [
+          75434571,
+          72196,
+          0,
+          3772416
+        ],
+        [
+          80122441,
+          58477,
+          8353,
+          3657728
+        ],
+        [
+          87632443,
+          77582,
+          0,
+          3727360
+        ],
+        [
+          86183331,
+          73827,
+          0,
+          3776512
+        ],
+        [
+          92740277,
+          85371,
+          0,
+          3706880
+        ],
+        [
+          98146071,
+          90416,
+          0,
+          3657728
+        ],
+        [
+          85306749,
+          78582,
+          0,
+          3833856
+        ]
+      ]
+    },
+    "rolling": {
+      "wall_ns": {
+        "median": 83487751.0,
+        "mad": 1731634.5,
+        "minimum": 81365485,
+        "maximum": 90547018
+      },
+      "peak_bytes": {
+        "median": 3786752.0,
+        "mad": 20480.0,
+        "minimum": 3739648,
+        "maximum": 3878912
+      },
+      "samples": [
+        [
+          70051329,
+          68920,
+          0,
+          3723264
+        ],
+        [
+          72691582,
+          64044,
+          0,
+          3805184
+        ],
+        [
+          81365485,
+          65761,
+          8220,
+          3801088
+        ],
+        [
+          83664589,
+          68515,
+          8564,
+          3772416
+        ],
+        [
+          81560653,
+          68724,
+          0,
+          3813376
+        ],
+        [
+          85023922,
+          78212,
+          0,
+          3878912
+        ],
+        [
+          90547018,
+          74065,
+          9258,
+          3739648
+        ],
+        [
+          83310913,
+          69877,
+          0,
+          3772416
+        ]
+      ]
+    },
+    "reference": {
+      "wall_ns": {
+        "median": 100599977.5,
+        "mad": 3450051.0,
+        "minimum": 91150033,
+        "maximum": 111558651
+      },
+      "peak_bytes": {
+        "median": 83298304.0,
+        "mad": 36864.0,
+        "minimum": 82944000,
+        "maximum": 83361792
+      },
+      "samples": [
+        [
+          111480521,
+          80976,
+          30366,
+          83324928
+        ],
+        [
+          86450209,
+          64461,
+          18417,
+          83435520
+        ],
+        [
+          99397448,
+          82386,
+          9154,
+          83361792
+        ],
+        [
+          91150033,
+          65315,
+          18661,
+          82944000
+        ],
+        [
+          98612290,
+          76286,
+          8476,
+          83283968
+        ],
+        [
+          111558651,
+          93428,
+          9342,
+          83357696
+        ],
+        [
+          105512392,
+          85903,
+          8590,
+          83312640
+        ],
+        [
+          101802507,
+          76763,
+          17058,
+          83283968
+        ]
+      ]
+    }
+  }
+}

@@ -26,14 +26,15 @@ struct Expr {
     int coordinate = -1;
     int foldIndex = -1;
 };
-// A rows transition can only name an earlier row of this same binder.
-// A positive distance is a dependency fact, not permission to skip bounds checks.
-inline std::int64_t rowDistance(const Expr &x, int row) {
+// A rows transition can only name this same binder minus a distance.
+// Input symbols also need a whole-program positivity and immutability
+// proof in dp::Planner, including in forced reference mode.
+inline const Expr *rowLag(const Expr &x, int row) {
     if (x.op != Op::Binary || x.text != "-" || x.args.size() != 2 ||
-        x.args[0].op != Op::Var || x.args[0].id != row || x.args[1].op != Op::Int)
-        return 0;
-    const auto distance = std::stoll(x.args[1].text);
-    return distance > 0 ? distance : 0;
+        x.args[0].op != Op::Var || x.args[0].id != row) return nullptr;
+    const auto &k = x.args[1];
+    if (k.op == Op::Var && k.type == Type::Int) return &k;
+    return k.op == Op::Int && std::stoll(k.text) > 0 ? &k : nullptr;
 }
 
 enum class Kind {
@@ -889,7 +890,7 @@ class Analyzer {
     static void dependencies(const Expr &e, int id, const Expr *prior, const Expr *second = nullptr,
                              int row = -1) {
         if (e.op == Op::Index && e.args[0].op==Op::Var && e.args[0].id == id) {
-            if (row >= 0 ? !rowDistance(e.args[1], row)
+            if (row >= 0 ? !rowLag(e.args[1], row)
                          : !prior || (!same(e.args[1], *prior) && (!second || !same(e.args[1], *second))))
                 fail(e.span, "cyclic or unproven DP dependency");
             for (size_t k = 2; k < e.args.size(); ++k)

@@ -58,7 +58,7 @@ def test(job):
                     example.replace("i-3", "i-9223372036854775807"),
                     "read h,w: int\n"+example[example.index("dp best"):]):
         assert selected(variant) == "reference"
-    for bad in ("i", "i+1", "i-0", "i-(-1)", "i-w", "j-3", "i-1-1"):
+    for bad in ("i", "i+1", "i-0", "i-(-1)", "i-(w+1)", "j-3", "i-1-1"):
         result = subprocess.run([job.ezc, "check", job.file("bad.ez", example.replace("i-3", bad))],
                                 capture_output=True, timeout=30)
         assert result.returncode == 1 and b"cyclic or unproven DP dependency" in result.stderr, (bad, result)

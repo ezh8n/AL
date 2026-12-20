@@ -30,6 +30,7 @@ test: build/ezc
 	python3 -B tests/test_multi_yield.py --ezc build/ezc --verify benchmarks/results/multi-yield-gcc.json
 	python3 -B tests/test_multi_yield.py --ezc build/ezc --verify benchmarks/results/multi-yield-clang.json
 	python3 -B tests/test_multi_yield.py --ezc build/ezc --cxx "$(CXX)"
+	python3 -B tests/test_dynamic_dp.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_window_dp.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_forward_dp.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_perf_next.py --ezc build/ezc --cxx "$(CXX)"
