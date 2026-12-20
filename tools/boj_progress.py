@@ -187,6 +187,11 @@ def render(prog,cov):
         raise ValueError("inconsistent cross-platform evidence")
     tree=gcc["revision"].removeprefix("compiler-tree-")
     out=["# BOJ 실전 검증 320", "",
+         "## 합성형 풀이와 원본의 구분", "",
+         "[대표 25문제](COMPOSITION_CASES.md)는 기존 목록에 속한 19문제와 추가 6문제를 다룬다. "
+         "[탐색](TRAVERSAL.md)·[집계](AGGREGATION.md)·[DP](SCHEDULES.md)의 추가 변형과 "
+         "[배낭](KNAPSACK_COMPOSED.md)은 solutions/extra에 둔다. 원본 목록의 문제 수와 검사 수를 바꾸지 않는다. "
+         "[최신 검사 절차](TEST_REPORT.md)와 아래 초기 기준 기록을 구분한다.", "",
          "## M18 재검사", "",
          f"컴파일러 트리 {tree}에서 [Linux 보고서](../benchmarks/results/m18-regression.json)는 "
          f"GCC와 Clang 각각 {gcc['verified_local']}문제·{gcc['sources']}변형·{gcc['cases']:,}개 입력"

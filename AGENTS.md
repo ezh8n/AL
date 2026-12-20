@@ -1,8 +1,17 @@
 # ez 개발 규칙
 
+## 합성 기능 변경 기준
+
+[새 M9~M23](docs/ROADMAP.md)을 사용한다. 과거 번호를 가진 스크립트와 검증 기록의 의미는 보존한다.
+읽기·쓰기 권한과 순서를 바꾸는 규칙은 최소한의 잘못된 예제, 원본 위치, Debug 및 Release의
+추적 유무를 확인한다. 문제별 정책은 순수 ez 모듈에서 시작한다. 새 모듈은 stdlib/catalog.json에
+등록하고 tools/embed_stdlib.py, tools/algorithm_coverage.py --write, tools/boj_progress.py --write를 실행한다.
+두 C++ 도구로 make test, make test-cross와 make test-composition을 구분해 실행한다.
+증거가 없는 시간·공간, 자동 최적화, 설치 환경을 완료로 표기하지 않는다.
+
 ## Algorithm-Oriented Programming 개발 규약
 
-[현재 M9~M20](docs/ROADMAP.md)의 단계 번호와 과거 산출물 이름을 구별한다. [설계 판단](docs/ALGORITHM_ORIENTED_PROGRAMMING.md)과 [실행 계획](docs/EXECUTION_PLAN.md)을 먼저 확인한다. 언어 추가 시 함수나 라이브러리로 같은 검증이 가능한지, 명시할 비용과 기각해야 할 조건을 기록한다.
+[이전 M9~M20](docs/ROADMAP.md)의 단계 번호와 과거 산출물 이름을 구별한다. [설계 판단](docs/ALGORITHM_ORIENTED_PROGRAMMING.md)과 [실행 계획](docs/EXECUTION_PLAN.md)을 먼저 확인한다. 언어 추가 시 함수나 라이브러리로 같은 검증이 가능한지, 명시할 비용과 기각해야 할 조건을 기록한다.
 
 - [재귀·캡처·연산·비용·DP](docs/FOLLOWUP.md) 변경 시 소유권 투영, 초기식 평가, 참조 강제, 미확인 비용의 전파와 관측 순서를 검사한다. 측정한 소스와 생성물 지문은 `python3 -B tools/check_followup.py --ezc build/ezc --corpus`로 확인한다. 컴파일러를 교체할 때 기존 회귀 실행과 같은 경로를 재사용하지 않는다.
 - 명세와 전략은 별도 심벌로 유지한다. 신규 연산에 Direct 의미, 음성 입력, 비용 목표, 반례와 후보 탈락 검사를 추가한다. 사용자 가정이나 유한 테스트로 검사를 제거하지 않는다.

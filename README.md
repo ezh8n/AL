@@ -1,5 +1,20 @@
 # ez
 
+**Small Core. Powerful Composition. Zero-Cost Algorithms.**
+
+탐색의 상태와 전이, 구간 갱신을 합치는 규칙, DP 계산 순서를 ez 함수로 작성하고 교체할 수 있다.
+[25개 실제 문제](docs/COMPOSITION_CASES.md)에서 각각의 교체 지점과 검증 범위를 확인할 수 있다.
+다음은 [함수 두 개를 연결하는 예제](examples/functions/adapters.ez)다.
+
+```sh
+echo 10 | ezc run examples/functions/adapters.ez --release
+ezc plan examples/functions/adapters.ez --opt --json
+```
+
+첫 명령은 35를 출력한다. 두 번째는 호출별 상계와 전개한 함수의 근거를 보여 준다.
+[개발 현황](docs/STATUS.md)과 [수기 C++ 대비 비용](docs/COMPOSITION_BENCHMARKS.md)에
+목표를 충족한 경우와 더 느려진 경우를 모두 공개한다.
+
 **Think in algorithms. Write executable mathematics.**
 
 ez는 [Algorithm-Oriented Programming](docs/ALGORITHM_ORIENTED_PROGRAMMING.md)을 지향하는 알고리즘 문제 풀이용 AOT 언어다. 명세와 전략을 분리하고, 비용 목표와 검증 방법을 같은 코드에 남긴다. 아래 명령은 저장소의 [구간 덧셈 예제](examples/algorithm/range.ez)를 사용한다.

@@ -1,0 +1,325 @@
+{
+  "baseline": "5c69f604a87da82e2c9ac45f3b2644b588b70a54",
+  "online_submissions": 0,
+  "stages": [
+    {
+      "id": "fixed2",
+      "commit": "e241e19a5c18af484457436edb1483e8fa846f04",
+      "compiler_tree": "13ca2cfc7776c2bd3a6f1d065fcbe9ef284579bf",
+      "pair": [
+        {
+          "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+          "revision": "fixed2",
+          "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "ezc_sha256": "54cc6b9e1f1cadfeea68ff3a721f33f88f197d91065e749a058c11b160031340",
+          "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+          "seed": 32010999,
+          "verified_local": 320,
+          "sources": 334,
+          "cases": 2507,
+          "samples": 502,
+          "report_sha256": "e16f08c5088c95f27530f7685a3dd09d3012b680ceb2eb13e419e5e6b124ad6d",
+          "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
+        },
+        {
+          "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+          "revision": "fixed2",
+          "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "ezc_sha256": "54cc6b9e1f1cadfeea68ff3a721f33f88f197d91065e749a058c11b160031340",
+          "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+          "seed": 32010999,
+          "verified_local": 320,
+          "sources": 334,
+          "cases": 2507,
+          "samples": 502,
+          "report_sha256": "9e88cfa7089a1367842b23c72724bae35f9fda5734c995c813bdfec053ace742",
+          "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
+        }
+      ]
+    },
+    {
+      "id": "callbacks",
+      "commit": "096cf184d8a0936215183740e33ff57a4458495d",
+      "compiler_tree": "e0e8978277970e076180acfaef95332fd33f8977",
+      "pair": [
+        {
+          "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+          "revision": "callbacks",
+          "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "ezc_sha256": "9f7232a7737a8054c4e0cb86ee65d053b258a34b11947e605b38b037eba3b42f",
+          "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+          "seed": 32010999,
+          "verified_local": 320,
+          "sources": 334,
+          "cases": 2507,
+          "samples": 502,
+          "report_sha256": "fd2f6c2ab68075921cdb9cb7ea53ee2faa0b2d82f6f0738d14478bce826746ad",
+          "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
+        },
+        {
+          "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+          "revision": "callbacks",
+          "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "ezc_sha256": "9f7232a7737a8054c4e0cb86ee65d053b258a34b11947e605b38b037eba3b42f",
+          "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+          "seed": 32010999,
+          "verified_local": 320,
+          "sources": 334,
+          "cases": 2507,
+          "samples": 502,
+          "report_sha256": "f396cddf3e96dbe20ce918d65ea73573f2dfced9c63179c0143cae87b7306925",
+          "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
+        }
+      ]
+    },
+    {
+      "id": "choices",
+      "commit": "5f18820bebad9dcf36bd57fb74c847336fd23b27",
+      "compiler_tree": "fcf327d4252bce102704c5d1e0072a3fe758ab3e",
+      "pair": [
+        {
+          "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+          "revision": "choices",
+          "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "ezc_sha256": "2f776bbf762b4a0163a825b2e1b9aa5af6f905ee041dfaca1bdb180139844fa9",
+          "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+          "seed": 32010999,
+          "verified_local": 320,
+          "sources": 334,
+          "cases": 2507,
+          "samples": 502,
+          "report_sha256": "b01947a8d3e81e76c82a25ffe516de8d68b06f233f0071773f3149f640711782",
+          "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
+        },
+        {
+          "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+          "revision": "choices",
+          "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "ezc_sha256": "2f776bbf762b4a0163a825b2e1b9aa5af6f905ee041dfaca1bdb180139844fa9",
+          "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+          "seed": 32010999,
+          "verified_local": 320,
+          "sources": 334,
+          "cases": 2507,
+          "samples": 502,
+          "report_sha256": "b71651eea3f25ef1ec59a1fcc53627701cd53c6ace41d8ec538f79349b22145e",
+          "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
+        }
+      ]
+    },
+    {
+      "id": "streams",
+      "commit": "b36d69744aed1a3e5283f4644ebe8e05c33b2150",
+      "compiler_tree": "6539ffb0abcbcc1ea05e0a0e9cea3599d0bb4677",
+      "pair": [
+        {
+          "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+          "revision": "streams",
+          "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "ezc_sha256": "561f8e72d591d07ccc800909c91b42630a697c4fbaabc5f609d42f428c76dad4",
+          "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+          "seed": 32010999,
+          "verified_local": 320,
+          "sources": 334,
+          "cases": 2507,
+          "samples": 502,
+          "report_sha256": "4c52d68eba36a8a03f21f3d942f8adfd08f31ae2cfb74a74d504696a892c47c4",
+          "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
+        },
+        {
+          "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+          "revision": "streams",
+          "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "ezc_sha256": "561f8e72d591d07ccc800909c91b42630a697c4fbaabc5f609d42f428c76dad4",
+          "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+          "seed": 32010999,
+          "verified_local": 320,
+          "sources": 334,
+          "cases": 2507,
+          "samples": 502,
+          "report_sha256": "70a68ebd2b9f96d0a8a023e2e9b1c67c76e8a25f66c168380b04bfac71188037",
+          "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
+        }
+      ]
+    },
+    {
+      "id": "modules",
+      "commit": "1f5a30e2f7410267b5fb120440ebd40c2ba20b7e",
+      "compiler_tree": "a139601b79ff65fd7d131a1ef0204c9de8102e44",
+      "pair": [
+        {
+          "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+          "revision": "modules",
+          "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "ezc_sha256": "5b189d423ac7d13ac88eb67babb8133a6d76f036cc2f7b4eb3cbb4669ebe4c6d",
+          "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+          "seed": 32010999,
+          "verified_local": 320,
+          "sources": 334,
+          "cases": 2507,
+          "samples": 502,
+          "report_sha256": "04bd49c5ca7aa03d3cff5959026c73c4a514f5ff5d1a6281dbf60eacad2f75ce",
+          "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
+        },
+        {
+          "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+          "revision": "modules",
+          "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "ezc_sha256": "5b189d423ac7d13ac88eb67babb8133a6d76f036cc2f7b4eb3cbb4669ebe4c6d",
+          "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+          "seed": 32010999,
+          "verified_local": 320,
+          "sources": 334,
+          "cases": 2507,
+          "samples": 502,
+          "report_sha256": "67392ad89bc170012594056cbc9c0a108cf157c092609eed941b42a73ab78874",
+          "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
+        }
+      ]
+    },
+    {
+      "id": "scopes",
+      "commit": "1f9561b64b616fa8c0f6a8331c411024e6acf612",
+      "compiler_tree": "b9d3c3e507782d826249cf93d3dc4f868886de5f",
+      "pair": [
+        {
+          "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+          "revision": "scopes",
+          "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "ezc_sha256": "ad055bf0081c7cffc799b32df8f7c3574bda758d54c31bbc4e415e43eacfcea9",
+          "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+          "seed": 32010999,
+          "verified_local": 320,
+          "sources": 334,
+          "cases": 2507,
+          "samples": 502,
+          "report_sha256": "82f6a68d76d201641aff5c1df1852b350a8fe2a6a1c659cc4416e0b34d3d85db",
+          "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
+        },
+        {
+          "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+          "revision": "scopes",
+          "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "ezc_sha256": "ad055bf0081c7cffc799b32df8f7c3574bda758d54c31bbc4e415e43eacfcea9",
+          "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+          "seed": 32010999,
+          "verified_local": 320,
+          "sources": 334,
+          "cases": 2507,
+          "samples": 502,
+          "report_sha256": "0a7046dcfe2058532770ac12062ae08e862e7779cfdc9bff260c8ba99af7371f",
+          "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
+        }
+      ]
+    },
+    {
+      "id": "plans",
+      "commit": "af27188ac2c3fa1ff4f350f5cde9e7723f2dc911",
+      "compiler_tree": "3d30f60e85d56c5ae69922024152cb52c5abb42e",
+      "pair": [
+        {
+          "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+          "revision": "plans",
+          "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "ezc_sha256": "148704cb8d73c670e47e1651c847ffaf59420ab3d498ae591f1e6ea80fd328be",
+          "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+          "seed": 32010999,
+          "verified_local": 320,
+          "sources": 334,
+          "cases": 2507,
+          "samples": 502,
+          "report_sha256": "d6810938feffd71e334933ba7c737eeaedea16712ed687c80b1b77e3d0594e26",
+          "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
+        },
+        {
+          "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+          "revision": "plans",
+          "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "ezc_sha256": "148704cb8d73c670e47e1651c847ffaf59420ab3d498ae591f1e6ea80fd328be",
+          "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+          "seed": 32010999,
+          "verified_local": 320,
+          "sources": 334,
+          "cases": 2507,
+          "samples": 502,
+          "report_sha256": "fb5e4bb975ce8df7a8f90a90c3eda0759cc392fd0cafd217a8c0c229893acd6a",
+          "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
+        }
+      ]
+    }
+  ],
+  "retry": {
+    "clang": {
+      "id": 12844,
+      "status": "LIMIT_TESTED",
+      "cases": {
+        "sample": 1,
+        "pairs": 1,
+        "small": 6,
+        "random": 20,
+        "limit": 1
+      },
+      "correct": true,
+      "maximum": {
+        "n": 500000,
+        "operations": 500000,
+        "queries": 250000,
+        "stdin_bytes": 11966752,
+        "stdin_sha256": "480f10884e1938660e4d3ecdd599b9ed1bcf305bcbfdb9de5fed6581e62f1528",
+        "stdout_sha256": "49a09f3984e30966bb7b1670dbcc2059416fe4142b1f543ae39ef948203ad7ff",
+        "runs": {
+          "manual-release": {
+            "wall_ns": 3305048326,
+            "peak_bytes": 39272448,
+            "user_us": 2528368,
+            "system_us": 535904,
+            "within_time": false,
+            "within_memory": true
+          }
+        }
+      },
+      "corpus_sha256": "06c56d9dd3b29b00a1c32abeeb20af7d3c74836e98679f0a3a70701820d3d273",
+      "report_sha256": "23a13affa4999b6f0eb1f40843652f1b333d455b904ffabc7f7ffc3333eb3923"
+    },
+    "clang-repeat": {
+      "id": 12844,
+      "status": "VERIFIED_LOCAL",
+      "cases": {
+        "sample": 1,
+        "pairs": 1,
+        "small": 6,
+        "random": 20,
+        "limit": 1
+      },
+      "correct": true,
+      "maximum": {
+        "n": 500000,
+        "operations": 500000,
+        "queries": 250000,
+        "stdin_bytes": 11966752,
+        "stdin_sha256": "480f10884e1938660e4d3ecdd599b9ed1bcf305bcbfdb9de5fed6581e62f1528",
+        "stdout_sha256": "49a09f3984e30966bb7b1670dbcc2059416fe4142b1f543ae39ef948203ad7ff",
+        "runs": {
+          "manual-release": {
+            "wall_ns": 459893131,
+            "peak_bytes": 39247872,
+            "user_us": 412942,
+            "system_us": 28809,
+            "within_time": true,
+            "within_memory": true
+          }
+        }
+      },
+      "corpus_sha256": "06c56d9dd3b29b00a1c32abeeb20af7d3c74836e98679f0a3a70701820d3d273",
+      "report_sha256": "fb5e4bb975ce8df7a8f90a90c3eda0759cc392fd0cafd217a8c0c229893acd6a"
+    }
+  },
+  "release_gcc": {
+    "compiler_sha256": "34dd4247b8d3e5326111a621881eb0704903f742d5832fef25e9325cb7887264",
+    "ordered_sha256": "30eebd2312290e80898788d9c634adf8428e7039002c3e85d4728f26f3dd7da6"
+  },
+  "release_clang": {
+    "compiler_sha256": "0b96df3cce174db1ebcc363533a54d5f5941df038e19f7b9485837b674a739dc",
+    "ordered_sha256": "30eebd2312290e80898788d9c634adf8428e7039002c3e85d4728f26f3dd7da6"
+  }
+}

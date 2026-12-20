@@ -1,5 +1,13 @@
 # ez 검증과 재현
 
+## 조합별 검사
+
+`make test-composition CXX=g++`와 `make test-composition CXX=clang++`은
+[세 모듈](COMPOSITION_CASES.md)을 대상으로 독립 정답, 난수·경계, 오류 사례와 최대 규모를 검사한다.
+make test에는 정적 타입·호출·분기·복원·전개 단위 검사가 들어 있다. 순수 ez 구현이라도
+하나의 정답기를 공유한 두 전략의 일치만으로 정확성을 확정하지 않는다.
+별도로 기존 코퍼스의 소스와 내보내기 지문 및 입력 종류별 개수를 대조한다.
+
 ## 틀린 갱신을 찾아 줄이기
 
 [추가 검사](../tests/test_plan_verification.py)는 [배열 명세](../examples/algorithm/check.ez)에서 덧셈 인자를 1 증가시킨 오답과 원본을 비교한다. 두 제출본을 빌드한 뒤 10토큰 입력을 5회 검사로 2토큰까지 줄였다. 오답을 재생하면 원본과 축소본에서 모두 WA, 올바른 구현으로 재생하면 둘 다 AC였다. 참조 전개도 축소본에서 일치했다. 빌드부터 실패 확인과 축소까지 [GCC](../benchmarks/results/plan-shrink-gcc.json) 약 2.38초, [Clang](../benchmarks/results/plan-shrink-clang.json) 약 3.72초였다. 이미 실패하는 입력에서 시작한 단일 실험이며 임의 오답 발견률이나 최소 반례 보장을 제공하지 않는다.

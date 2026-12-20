@@ -1,5 +1,15 @@
 # ez Core 0.9.0 개발 명세
 
+## 합성 확장 문법과 실행 순서
+
+- [차원 인자](GENERICS.md)는 타입의 일부다. `Fixed<Fixed<i32,3>,2>`의 저장 크기는 여섯 칸이다. `x.f(y)`는 수신자를 첫 인자로 넣은 호출이다.
+- [함수 합성](FUNCTIONS.md)에서 `f >> g`는 f의 반환값을 g의 입력으로 전달한다. 부분 적용 인자와 값 캡처의 초기식은 바인딩 시점에 실행한다.
+- [trait와 enum](TRAITS.md)은 각각 구체적인 함수 사전과 닫힌 선택지 집합이다. match는 대상을 한 번 평가하며 바인딩은 해당 분기에서만 읽을 수 있다.
+- [Generator](ITERATORS.md)의 인자를 왼쪽부터 평가한 뒤 하나의 범위 루프를 실행한다. 소비자는 도달한 원소만 읽는다.
+- [사용자 정의 rollback](STATE_MANAGEMENT.md)은 진입에 토큰을 얻고 범위를 떠날 때 복원한다. 토큰을 만드는 함수는 상태를 읽고 복원 함수는 같은 상태를 변경할 수 있어야 한다.
+
+명시하지 않은 반환 타입 추론, 런타임 함수 컨테이너, 다중 yield와 일반 중첩 패턴은 이 규격에 들어 있지 않다.
+
 ## 알고리즘 중심 개발판의 추가 규칙
 
 구체적인 문법과 거부 조건은 [함수 타입·상수 인자](STATIC_FUNCTIONS.md), [값 캡처](CAPTURES.md), [재귀 자료형](RECURSIVE_TYPES.md), [선택값·결과값](OUTCOMES.md), [연산 선언](STRATEGY.md), [상태 버전](STATE_MANAGEMENT.md), [정렬 근거](CONTRACTS.md), [점화식](DP_STRATEGIES.md)에 정의한다.

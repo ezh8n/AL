@@ -1,5 +1,14 @@
 # ez 벤치마크 설계와 초기 문제 목록
 
+## 합성형의 비교 대상
+
+동일한 알고리즘을 사용한 [함수·trait·선택지·순회](COMPOSITION_BENCHMARKS.md),
+[경로 복원](RESTORE_COST.md), [정수 어댑터](ADAPTER_COST.md)에서는 직접 구현, 정적 조합,
+검사 방식과 도구를 분리한다. [탐색](TRAVERSAL.md), [구간](AGGREGATION.md),
+[스케줄](SCHEDULES.md), [배낭](KNAPSACK_COMPOSED.md)은 입력 규모, 자료 표현과 방문
+상태 수를 함께 본다. 실행 시간이 짧을수록 과정 시작과 입출력, 동시 빌드의 영향이 크다.
+결과가 같은 경우에만 비교하고 별도 빌드에서의 시간 비율을 서로 곱하지 않는다.
+
 ## 재귀·캡처·연산·비용·점화식
 
 [결과와 조건](PERFORMANCE_PS.md)을 함께 읽는다. [소유권과 값 캡처](../benchmarks/ownership.py), [사용자 연산](../benchmarks/operation_bodies.py), [DP](../benchmarks/dp_expansion.py)는 같은 입력에서 실행 순서를 바꾸어 측정한다. 캡처 재측정은 Linux에서 `taskset -c 2 python3 -B benchmarks/ownership.py --feature captures --repetitions 31 --ezc build/ezc --cxx g++ --out capture.json`을 사용했다. 비용 모델과 측정용 생성 코드의 일치 여부는 [검사 도구](../tools/check_followup.py)로 별도 검증한다.

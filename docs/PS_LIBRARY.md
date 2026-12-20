@@ -1,5 +1,17 @@
 # 문제 풀이용 표준 라이브러리
 
+## 교체할 수 있는 세 모듈
+
+| 가져오기 | 바꿀 수 있는 연산 | 적용 사례 |
+|---|---|---|
+| `import ez.traversal` | 상태 번호, 전이, 허용 판정, 목표 | [격자, 가중치, 다중 시작점](TRAVERSAL.md) |
+| `import ez.aggregation` | 항등원, 노드 병합, 구간 작용, 갱신 합성 | [기본 트리와 지연 갱신](AGGREGATION.md) |
+| `import ez.schedules` | 초기값, 후보 수, 선행 상태, 결합, 실행 순서 | [표와 메모이제이션](SCHEDULES.md) |
+
+[기존 목록](TEAMNOTE_COVERAGE.md) 139행과 새로운 조합의 검증 통계를 분리한다.
+19개 기존 번호와 별도 6개 번호의 [적용 범위](COMPOSITION_CASES.md)를 기존 라이브러리의
+실전 검증 수에 일괄 합산하지 않는다.
+
 ## 적용과 증거
 
 [139항목](TEAMNOTE_COVERAGE.md)의 기존 여섯 단계와 순수 구현만 세는 기준을 유지한다. TESTED 119개, VERIFIED 18개, NOT_STARTED 2개다. 실행 계획이 내부에서 트리를 생성해도 그 결과를 특정 순수 ez 모듈의 사용 실적으로 추가하지 않는다. API 검색과 코드 삽입은 [Studio](STUDIO.md)의 모듈 색인을 사용한다. [새 풀이](PS_STRATEGIES.md)는 고정 문제 집계와 분리한다.
