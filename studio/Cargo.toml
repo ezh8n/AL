@@ -10,6 +10,8 @@ serde_json = "1"
 png = { version = "0.18", optional = true }
 
 [target.'cfg(windows)'.dependencies]
+eframe = { version = "=0.32.0", features = ["wgpu"] }
+wgpu = { version = "=25.0.2", default-features = false, features = ["dx12"] }
 windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_System_Diagnostics_ToolHelp"] }
 
 [target.'cfg(unix)'.dependencies]

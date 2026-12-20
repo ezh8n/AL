@@ -757,6 +757,64 @@ fn style(ctx: &egui::Context) {
         ctx.set_fonts(fonts);
     }
 }
+#[cfg(windows)]
+fn windows_renderer(mut opts: eframe::NativeOptions, mode: &str) -> eframe::NativeOptions {
+    use eframe::{egui_wgpu::WgpuSetupCreateNew, Renderer};
+
+    if mode.eq_ignore_ascii_case("glow") {
+        opts.renderer = Renderer::Glow;
+        return opts;
+    }
+    // Normal DX12 selection ranks surface-compatible GPUs ahead of CPU
+    // adapters. Use Windows' FXC without requiring extra DXC libraries.
+    opts.renderer = Renderer::Wgpu;
+    let mut setup = WgpuSetupCreateNew::default();
+    setup.instance_descriptor.backends = wgpu::Backends::DX12;
+    setup
+        .instance_descriptor
+        .backend_options
+        .dx12
+        .shader_compiler = wgpu::Dx12Compiler::Fxc;
+    setup.power_preference = wgpu::PowerPreference::HighPerformance;
+    if mode.eq_ignore_ascii_case("software") {
+        // An explicit software test must not silently pass on real GPU hardware.
+        setup.native_adapter_selector = Some(std::sync::Arc::new(|adapters, surface| {
+            adapters
+                .iter()
+                .find(|a| {
+                    a.get_info().device_type == wgpu::DeviceType::Cpu
+                        && surface.is_none_or(|s| a.is_surface_supported(s))
+                })
+                .cloned()
+                .ok_or_else(|| "No compatible DX12 software adapter".into())
+        }));
+    }
+    opts.wgpu_options.wgpu_setup = setup.into();
+    opts
+}
+
+#[cfg(all(test, windows))]
+#[test]
+fn windows_renderer_modes() {
+    use eframe::{egui_wgpu::WgpuSetup, Renderer};
+
+    let options = |mode| windows_renderer(eframe::NativeOptions::default(), mode);
+    assert!(matches!(options("glow").renderer, Renderer::Glow));
+    for mode in ["", "software"] {
+        let opts = options(mode);
+        assert!(matches!(opts.renderer, Renderer::Wgpu));
+        let WgpuSetup::CreateNew(setup) = opts.wgpu_options.wgpu_setup else {
+            panic!("expected eframe to create a new device");
+        };
+        assert_eq!(setup.instance_descriptor.backends, wgpu::Backends::DX12);
+        let selector = setup.native_adapter_selector;
+        assert_eq!(selector.is_some(), mode == "software");
+        if let Some(select) = selector {
+            assert!(select(&[], None).is_err());
+        }
+    }
+}
+
 fn main() -> eframe::Result {
     let (ws, cfg, note) = initial().map_err(|e| eframe::Error::AppCreation(Box::new(e)))?;
     let opts = eframe::NativeOptions {
@@ -765,10 +823,27 @@ fn main() -> eframe::Result {
             .with_min_inner_size([920., 590.]),
         ..Default::default()
     };
+    #[cfg(windows)]
+    let opts = windows_renderer(
+        opts,
+        &std::env::var("EZ_STUDIO_RENDERER").unwrap_or_default(),
+    );
     eframe::run_native(
         "ez Studio",
         opts,
         Box::new(move |cc| {
+            #[cfg(windows)]
+            if std::env::var_os("EZ_STUDIO_RENDERER_DIAGNOSTICS").is_some() {
+                if let Some(state) = &cc.wgpu_render_state {
+                    let info = state.adapter.get_info();
+                    eprintln!(
+                        "EZ_STUDIO_RENDERER={:?}/{:?}",
+                        info.backend, info.device_type
+                    );
+                } else {
+                    eprintln!("EZ_STUDIO_RENDERER=Glow");
+                }
+            }
             style(&cc.egui_ctx);
             Ok(Box::new(Studio::new(ws, cfg, note)))
         }),

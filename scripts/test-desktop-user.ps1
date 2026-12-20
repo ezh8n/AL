@@ -13,7 +13,9 @@ function Test-Window([bool]$First) {
     $argsForStudio = @{}
     if ($First) { $argsForStudio.ArgumentList = '"' + $source + '"' }
     $watch = [Diagnostics.Stopwatch]::StartNew()
-    $p = Start-Process -FilePath $app -WorkingDirectory $env:TEMP -PassThru @argsForStudio
+    $log = Join-Path $env:TEMP "render-$First.log"
+    $env:EZ_STUDIO_RENDERER_DIAGNOSTICS = '1'
+    $p = Start-Process -FilePath $app -WorkingDirectory $env:TEMP -PassThru -RedirectStandardError $log @argsForStudio
     try {
         while ($watch.Elapsed.TotalSeconds -lt 90) {
             $p.Refresh()
@@ -27,6 +29,13 @@ function Test-Window([bool]$First) {
                 $p.Refresh()
                 if (!$p.Responding -or $p.MainWindowTitle -ne 'ez Studio' -or !$p.CloseMainWindow() -or
                     !$p.WaitForExit(30000) -or $p.ExitCode -ne 0) { throw 'Window did not exit cleanly' }
+                $p.WaitForExit()
+                # Publish only the renderer type, without device names or log text.
+                $diagnostic = [IO.File]::ReadAllText($log)
+                if ($diagnostic -match '(?m)^EZ_STUDIO_RENDERER=(Dx12/[A-Za-z]+|Glow)\r?$') {
+                    if ($First) { $r.renderer = $Matches[1] }
+                    elseif ($r.renderer -ne $Matches[1]) { throw 'Renderer changed on restart' }
+                }
                 return $ms
             }
             Start-Sleep -Milliseconds 100
