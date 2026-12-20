@@ -27,7 +27,11 @@ try {
         }
     }
     if ($MingwBin) { $env:PATH = (Resolve-Path -LiteralPath $MingwBin).Path + ';' + $oldPath }
-    $gcc = (Get-Command 'g++.exe' -CommandType Application).Source
+    $gcc = if ($MingwBin) {
+        (Resolve-Path -LiteralPath (Join-Path $MingwBin 'g++.exe')).Path
+    } else {
+        (Get-Command 'g++.exe' -CommandType Application | Select-Object -First 1).Source
+    }
     $windres = Join-Path ([IO.Path]::GetDirectoryName($gcc)) 'windres.exe'
     $target = & $gcc -dumpmachine
     if ($LASTEXITCODE -ne 0 -or $target -ne 'x86_64-w64-mingw32') { throw 'Use a Windows x64 MinGW-w64 compiler.' }

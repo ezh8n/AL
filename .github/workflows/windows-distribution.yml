@@ -6,6 +6,13 @@ on:
     paths:
       - '.github/workflows/windows-distribution.yml'
       - 'scripts/test-vm.ps1'
+      - 'scripts/build-release.ps1'
+      - 'scripts/collect-cli-licenses.ps1'
+      - 'scripts/package-windows.ps1'
+      - 'scripts/get-windows-tools.ps1'
+      - 'scripts/test-distribution.ps1'
+      - 'scripts/test-installer.ps1'
+      - 'scripts/test-editions.ps1'
 permissions:
   contents: read
 

@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$Destination)
 $ErrorActionPreference = 'Stop'
-$compiler = (Get-Command g++.exe -CommandType Application).Source
+$compiler = (Get-Command g++.exe -CommandType Application | Select-Object -First 1).Source
 $prefix = Split-Path -Parent (Split-Path -Parent $compiler)
 $base = Join-Path $prefix 'share\licenses'
 # Static GCC runtime notices come from the same MSYS2 installation as the compiler.
