@@ -1,5 +1,12 @@
 # ez Studio로 실행 계획 비교하기
 
+## Library에서 조합 확인하기
+
+[조합 검색 안내](STUDIO_COMPOSITION.md)에 현재 파일 및 직접 가져온 모듈의 trait, 구현,
+선택지, 함수별 인자와 실제로 연결한 정책으로 이동하는 절차를 정리했다.
+Go to L은 소스 위치를 사용한다. 완전한 타입 검사와 비용 분석은 공유하는 ezc가 담당한다.
+추천 목록은 모든 타입·효과 제약을 통과했다는 보장이 없다.
+
 ## 사용자 본문과 비용 · 2026-12-20
 
 [사용자 연산](ALGORITHM_BODIES.md)이 있는 파일에서 Ctrl+Shift+A로 계획을 열면 Operation body에 산술 방식과 연산 분류가 표시된다. Static resource bounds에서 전체 시간과 추가 공간을 확인한다. Calls, storage and operation costs를 펼치면 호출, 동시 프레임, 생성한 배열과 원소 수 및 개별 컨테이너 연산의 비용이 나온다. [추론 범위](COST_INFERENCE.md) 밖의 값은 미확인으로 남긴다. Ctrl+Shift+K로 참조 실행과 선택 실행의 결과를 비교한다.

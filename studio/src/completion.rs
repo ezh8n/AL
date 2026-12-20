@@ -1,7 +1,8 @@
 //! The completion window is a source index. Type errors and scope remain the
 //! compiler's responsibility. Build a local index only when opening the window.
 use super::Item;
-use std::collections::BTreeSet;
+#[path = "composition_index.rs"]
+mod composition_index;
 
 const NODES: &str = include_str!("../../examples/functions/nodes.ez");
 const CAPTURES: &str = include_str!("../../examples/functions/captures.ez");
@@ -12,6 +13,13 @@ const DAG: &str = include_str!("../../examples/m15/critical_path.ez");
 const TREE: &str = include_str!("../../examples/m15/subtrees.ez");
 const INTERVAL: &str = include_str!("../../examples/m15/adjacent_merge.ez");
 const SUBSETS: &str = include_str!("../../examples/m15/assignment.ez");
+const TRAITS: &str = include_str!("../../examples/functions/traits.ez");
+const CHOICES: &str = include_str!("../../examples/functions/commands.ez");
+const COMPOSITION: &str = include_str!("../../examples/functions/composition.ez");
+const MATRIX: &str = include_str!("../../examples/m9/matrix.ez");
+const SEQUENCES: &str = include_str!("../../examples/m10/sequences.ez");
+const MAZE: &str = include_str!("../../solutions/extra/2178/traversal.ez");
+const AFFINE: &str = include_str!("../../solutions/extra/13925/aggregation.ez");
 
 fn symbol(label: String, token: &str, source: &str, notes: &str) -> Item {
     Item {
@@ -30,6 +38,19 @@ pub(super) fn language() -> Vec<Item> {
         ("fn","fn identity<T>(x: T) -> T","fn identity<T>(x: T) -> T:\n    return x\nprint identity(7), identity[bool](false)"),
         ("struct","struct Entry<T>","struct Entry<T>:\n    value: T\nprint Entry(7).value"),
         ("Box","Box<T> · recursive owner",NODES),
+        ("Fixed","Fixed<T,N> · fixed length, Fixed[int,4]()",MATRIX),
+        ("const","const N: int · generic dimension",MATRIX),
+        ("trait","trait Combine<T> · static method signatures",TRAITS),
+        ("impl","impl Combine<int> · method bindings",TRAITS),
+        ("::","T::combine(a,b) · trait method",TRAITS),
+        ("enum","enum Command<T> · Put(int,T) · Add(T) · Reset",CHOICES),
+        ("match","match command · bind enum fields",CHOICES),
+        ("partial","partial(multiply,2) · bind leading arguments",COMPOSITION),
+        (">>","add >> square · static composition",COMPOSITION),
+        ("|>","x |> fun · pipeline",COMPOSITION),
+        ("=>","x => x*x · typed lambda",COMPOSITION),
+        ("collect","collect(term for x in a where test) · Vector",SEQUENCES),
+        ("distinct","distinct(term for x in a) · Set",SEQUENCES),
         ("unbox","unbox(box) · check empty first",NODES),
         ("swap_boxes","swap_boxes(left, right) · distinct writable owners",NODES),
         ("lambda","lambda[bias: int](x: int) -> int: x+bias · capture by value",CAPTURES),
@@ -104,6 +125,35 @@ pub(super) fn language() -> Vec<Item> {
     for (title, source) in [
         ("Recursive Box · linked nodes", NODES),
         ("Lambda captures · scalar and vector", CAPTURES),
+        (
+            "Composition · partial · lambda · add >> double >> square · |> pipeline",
+            COMPOSITION,
+        ),
+        ("Trait and impl · generic reducer · T::combine", TRAITS),
+        ("Enum and match · generic commands and payloads", CHOICES),
+        ("Fixed matrix · const dimensions · method calls", MATRIX),
+        (
+            "Sequence · collect, distinct and index/value pairs",
+            SEQUENCES,
+        ),
+        (
+            "Aggregation · custom nodes · maximum subarray",
+            include_str!("../../solutions/extra/16993/aggregation.ez"),
+        ),
+        ("Aggregation · lazy tree · affine actions", AFFINE),
+        ("Traversal · flood · maze transitions and goal", MAZE),
+        (
+            "Traversal · weighted · graph and frontier",
+            include_str!("../../solutions/extra/1753/traversal.ez"),
+        ),
+        (
+            "Generic fold · callback and scalar accumulator",
+            include_str!("../../examples/functions/fold.ez"),
+        ),
+        (
+            "Numeric widths · i128 and nested keys",
+            include_str!("../../examples/m9/widths.ez"),
+        ),
         ("Optional and Result · checked lookup", OUTCOMES),
         ("Operation body · range add and sum", RANGE_BODY),
         ("Operation body · Direct sum of squares", ENERGY),
@@ -149,94 +199,175 @@ fn identifier(s: &str) -> Option<&str> {
 }
 
 pub(super) fn local(text: &str) -> Vec<Item> {
-    let mut result = Vec::new();
-    let mut seen = BTreeSet::new();
-    for (i, raw) in text.lines().enumerate() {
-        if result.len() >= 1024 {
-            break;
-        }
-        let line = raw.trim();
-        if line.is_empty() || line.starts_with('#') || line.len() > 1024 {
-            continue;
-        }
-        let mut add = |name: &str, kind: &str| {
-            if let Some(token) = identifier(name) {
-                if seen.insert(token.to_owned()) {
-                    let heading = if matches!(kind, "fn" | "struct" | "operation" | "dp") {
-                        line
-                    } else {
-                        token
-                    };
-                    let mut item = symbol(
-                        format!("Local    {heading}  ·  L{}", i + 1),
-                        token,
-                        line,
-                        "Active file · source declaration, scope checked on compile",
-                    );
-                    item.definition = Some(i + 1);
-                    result.push(item);
-                }
-            }
-        };
-        let line = line.strip_prefix("extern cpp ").unwrap_or(line);
-        if let Some(rest) = line.strip_prefix("fn ") {
-            add(rest, "fn");
-            if let Some((_, params)) = rest.split_once('(') {
-                for param in params.split(')').next().unwrap_or_default().split(',') {
-                    if let Some((name, _)) = param.split_once(':') {
-                        add(name, "parameter");
-                    }
-                }
-            }
-        } else if let Some(rest) = line.strip_prefix("struct ") {
-            add(rest, "struct");
-        } else if let Some(rest) = line.strip_prefix("algorithm ") {
-            add(rest, "algorithm");
-        } else if let Some(rest) = line.strip_prefix("operation ") {
-            add(rest, "operation");
-            if let Some((_, params)) = rest.split_once('(') {
-                for p in params.split(')').next().unwrap_or_default().split(',') {
-                    add(p, "parameter");
-                }
-            }
-        } else if let Some(rest) = line.strip_prefix("dp ") {
-            add(rest, "dp");
-            if let Some((_, axes)) = rest.split_once('[') {
-                for name in axes.split(':').next().unwrap_or_default().split(',') {
-                    add(name, "axis");
-                }
-            }
-        } else if let Some(rest) = line.strip_prefix("state ") {
-            add(rest, "state");
-        } else if let Some(rest) = line.strip_prefix("collection ") {
-            add(rest, "collection");
-        } else if let Some(rest) = line.strip_prefix("strategy ") {
-            if rest.contains(" for ") {
-                add(rest, "strategy");
-            }
-        } else if let Some(rest) = line.strip_prefix("read ") {
-            for name in rest.split(':').next().unwrap_or_default().split(',') {
-                add(name, "read");
-            }
-        } else if let Some(rest) = line
-            .strip_prefix("for ")
-            .or_else(|| line.strip_prefix("forall "))
-            .or_else(|| line.strip_prefix("domain "))
-        {
-            add(rest, "local");
-        } else if let Some(token) = identifier(line) {
-            let rest = line[token.len()..].trim_start();
-            if rest.starts_with(':') || rest.starts_with('=') && !rest.starts_with("==") {
-                add(token, "local");
-            }
-        }
-    }
-    result
+    composition_index::local(text)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn at<'a>(items: &'a [Item], symbol: &str, line: usize) -> &'a Item {
+        items
+            .iter()
+            .find(|i| i.symbol == symbol && i.definition == Some(line))
+            .unwrap_or_else(|| panic!("missing {symbol} on L{line}"))
+    }
+
+    #[test]
+    fn trait_signatures_and_implementation_targets_have_separate_jumps() {
+        let src = "\
+trait Order<T>:
+    fn less(a: T, b: T) -> bool
+impl Order<int>:
+    less = below  # actual target is declared below
+fn below(x: int, y: int) -> bool:
+    return x < y
+fn choose<T: Order>(a: T, b: T) -> T:
+    return when(T::less(a,b),a,b)";
+        let entries = local(src);
+        assert!(at(&entries, "Order", 1).label.contains("trait Order<T>"));
+        assert!(at(&entries, "Order", 3).label.contains("impl Order<int>"));
+        let method = at(&entries, "less", 2);
+        assert!(method.label.contains("Order::less"));
+        assert!(method.source.contains("fn less(a: T, b: T) -> bool"));
+        let binding = at(&entries, "less", 4);
+        assert!(binding.label.contains("Order<int>"));
+        assert_eq!(binding.source, "less = below");
+        assert!(binding.notes.contains("L5  fn below"));
+        assert!(at(&entries, "choose", 7).source.contains("<T: Order>"));
+        let mut text = String::from("# 한글\nT::le");
+        let end = text.len();
+        let pos = super::super::insert(&mut text, end, method);
+        assert_eq!(text, "# 한글\nT::less");
+        assert_eq!(pos, (2, text.len()));
+    }
+
+    #[test]
+    fn generic_parameters_ignore_nested_commas_and_arrows() {
+        let entries = local(
+            "fn update<K,V,const N: int>(m: Map<K,Vector<Pair<K,V>>>, transform: fn(K,V) -> V, tail: Fixed<int,4>) -> V:\n    return tail[0]",
+        );
+        for symbol in ["K", "V", "N", "m", "transform", "tail"] {
+            at(&entries, symbol, 1);
+        }
+        assert_eq!(entries.len(), 7);
+        let matrix = local(MATRIX);
+        for symbol in ["Matrix", "T", "R", "C"] {
+            at(&matrix, symbol, 1);
+        }
+        assert!(at(&matrix, "data", 2)
+            .source
+            .contains("Fixed<Fixed<T,C>,R>"));
+        assert!(local("fn in_progress<T>(t: T, f: fn(T,T) -> T, draft: ")
+            .iter()
+            .any(|i| i.symbol == "draft"));
+    }
+
+    #[test]
+    fn enum_constructors_and_match_bindings_do_not_replace_each_other() {
+        let source = "enum Event<T>:\n    Put(T,int)\n    Reset\nmatch v:\n    Put(value,pos):\n        print value\n    Reset:\n        print 0";
+        let entries = local(source);
+        assert!(at(&entries, "Put", 2).label.contains("Event::Put"));
+        assert_eq!(at(&entries, "Reset", 3).source, "Reset");
+        for name in ["value", "pos"] {
+            at(&entries, name, 5);
+        }
+        assert_eq!(entries.iter().filter(|x| x.symbol == "Put").count(), 1);
+        assert!(!entries.iter().any(|x| x.symbol == "match"));
+    }
+
+    #[test]
+    fn composition_points_to_both_the_binding_and_its_stages() {
+        let src =
+            format!("{COMPOSITION}\nanswer = 2 |> score\n# skipped = 1\ns = \"#\" # no fake = 1\n");
+        let entries = local(&src);
+        let chain = at(&entries, "score", 14);
+        assert!(chain.label.contains("add >> double >> square"));
+        for name in ["add:", "double:", "square:"] {
+            assert!(chain.notes.contains(name), "{}", chain.notes);
+        }
+        assert!(at(&entries, "double", 12).notes.contains("fn multiply"));
+        assert!(at(&entries, "square", 13).label.contains("lambda"));
+        assert!(entries
+            .iter()
+            .any(|i| i.symbol == "answer" && i.label.contains("pipeline")));
+        assert!(!entries
+            .iter()
+            .any(|i| matches!(i.symbol.as_str(), "skipped" | "fake")));
+        assert_eq!(
+            entries.iter().find(|i| i.symbol == "s").unwrap().source,
+            "s = \"#\""
+        );
+        assert_eq!(
+            local(&(0..1200).map(|i| format!("x{i} = 1\n")).collect::<String>()).len(),
+            1024
+        );
+    }
+
+    #[test]
+    fn callback_roles_are_linked_to_actual_definitions_from_source_signatures() {
+        for (text, role, target, other) in [
+            (MAZE, "flood.step", "next_cell", "goal  →  finish"),
+            (AFFINE, "range_apply.compose", "compose", "apply  →  apply"),
+            ("fn next(x: int) -> int:\n    return x+1\nfn pair(g: fn(int) -> int, x: int) -> int:\n    return g(g(x))\nprint pair(next,2)", "pair.g", "next", "g  →  next")
+        ] {
+            let entries = local(text);
+            let row = entries.iter().find(|i| i.label.contains(role)).unwrap();
+            assert_eq!(row.symbol, target);
+            let original = text.lines().nth(row.definition.unwrap() - 1).unwrap();
+            assert_eq!(row.source, original);
+            assert!(row.notes.contains(other), "{}", row.notes);
+        }
+        assert!(!local("answer = flood(s,m,d,k,f,g,h,i)")
+            .iter()
+            .any(|i| i.label.contains("Stage")));
+    }
+
+    #[test]
+    fn operator_completion_and_bundled_modules_use_the_real_import_path() {
+        let items = super::super::items();
+        for name in [
+            "trait", "impl", "::", "enum", "match", "partial", ">>", "|>", "=>", "Fixed",
+            "collect", "distinct",
+        ] {
+            let item = items
+                .iter()
+                .find(|i| i.symbol == name && i.module.is_none())
+                .unwrap();
+            let mut text = String::from("# 조합\n");
+            let at = text.len();
+            super::super::insert(&mut text, at, item);
+            assert_eq!(text, format!("# 조합\n{name}"));
+        }
+        for (module, name) in [("ez.aggregation", "lazy_tree"), ("ez.traversal", "search")] {
+            let item = items
+                .iter()
+                .find(|i| i.module == Some(module) && i.symbol == name)
+                .unwrap();
+            assert!(item.source.starts_with(&format!("fn {name}<")));
+            let mut text = String::from(&name[..2]);
+            for _ in 0..2 {
+                let at = text.len();
+                super::super::insert(&mut text, at, item);
+            }
+            assert_eq!(text, format!("import {module}\n{name}"));
+        }
+        for &(module, source) in super::super::SOURCES {
+            if !module.starts_with("ez.") {
+                continue;
+            }
+            for sig in source.lines().filter_map(|line| line.strip_prefix("fn ")) {
+                let name = identifier(sig).unwrap();
+                assert_eq!(
+                    items
+                        .iter()
+                        .any(|i| i.module == Some(module) && i.symbol == name),
+                    !name.starts_with('_'),
+                    "{module}.{name}"
+                );
+            }
+        }
+    }
+
     #[test]
     fn local_types_signatures_and_fields_share_the_active_index() {
         let entries=local("struct Node<T>:\n    cost: T\nfn solve<K,V>(m: Map<K,V>, target: K) -> bool:\n    return true\nread a,b: int\n# fake: int = 1");
@@ -342,6 +473,8 @@ mod tests {
                 index + 1,
                 if item.symbol.is_empty() {
                     "example"
+                } else if identifier(&item.symbol).is_none() {
+                    "operator"
                 } else {
                     &item.symbol
                 }
