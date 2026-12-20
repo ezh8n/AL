@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/windows-distribution.yml'
       - 'scripts/test-vm.ps1'
+      - 'scripts/test-desktop*.ps1'
       - 'scripts/build-release.ps1'
       - 'scripts/collect-cli-licenses.ps1'
       - 'scripts/package-windows.ps1'
@@ -104,5 +105,33 @@ jobs:
         with:
           name: ez-windows-vm-report
           path: build/vm-report.json
+          if-no-files-found: error
+          retention-days: 7
+
+  desktop:
+    if: github.ref == 'refs/heads/main' && github.repository == 'ezh8n/ez'
+    needs: package
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/download-artifact@v5
+        with:
+          name: ez-windows-x64
+          path: build/dist
+      - name: Verify normal installation and two native launches as a standard user
+        shell: pwsh
+        env:
+          MANIFEST_SHA256: ${{ needs.package.outputs.manifest }}
+          EZ_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          ./scripts/test-desktop.ps1 -DistributionDir build/dist -ExpectedManifestSha256 $env:MANIFEST_SHA256 -ReportPath build/desktop-report.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ez-windows-desktop-report
+          path: build/desktop-report.json
           if-no-files-found: error
           retention-days: 7
