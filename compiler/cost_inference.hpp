@@ -228,6 +228,7 @@ struct Analysis {
     std::set<string> notes, operations;
     int remaining=40000;
     std::map<int,unsigned> axes;
+    std::set<int> rowTables;
     string axisRows, axisText;
     Usage total;
 
@@ -248,8 +249,14 @@ struct Analysis {
         }
         // Recurrence planners may introduce specialised kernels without
         // explicit loop or allocation statements. Never infer from a stub.
-        if (!p.decisions.empty()) total=reject(p.decisions.front().span,"separate DP plan, no whole-program rule");
-        else total=block(p.main,Environment(p.main));
+        for (const auto &d:p.decisions) {
+            if (d.rowArray<0) {
+                total=reject(d.span,"separate DP plan, no whole-program rule");
+                return;
+            }
+            rowTables.insert(d.rowArray);
+        }
+        total=block(p.main,Environment(p.main));
     }
     void note(Span where,const string &reason) {
         if (notes.size()<128) notes.insert("line "+to_string(where.line)+": "+reason);
@@ -442,11 +449,27 @@ struct Analysis {
                 }
                 Shape shape{env.size(a[0]),env.size(a[1]),env.width(a[0],a[1])};
                 if (s.kind!=K::Domain) {
-                    for (size_t i=1;i<s.axes.size();++i)
-                        shape.cells=shape.cells*env.width(a[2*i],a[2*i+1]);
+                    Amount initialization=shape.cells;
+                    // The planner allocates min(height,period) nonnegative
+                    // rows. Charge initialization to height and live cells
+                    // to the period. Both share the tighter numeric cap.
+                    const auto &end=a[1];
+                    if (rowTables.contains(s.id) && literal(a[0],"0") &&
+                        end.op==Op::Builtin && end.text=="min" && end.args.size()==2) {
+                        initialization=env.size(end.args[0]);
+                        shape.cells=env.size(end.args[1]);
+                        auto cap=initialization.upper;
+                        if (shape.cells.upper && (!cap || *shape.cells.upper<*cap)) cap=shape.cells.upper;
+                        shape.cells.upper=initialization.upper=cap;
+                    }
+                    for (size_t i=1;i<s.axes.size();++i) {
+                        auto width=env.width(a[2*i],a[2*i+1]);
+                        shape.cells=shape.cells*width;
+                        initialization=initialization*width;
+                    }
                     total.cells=total.cells+shape.cells;
                     total.arrays=total.arrays+one();
-                    total.work=total.work+shape.cells;
+                    total.work=total.work+initialization;
                     if (s.kind==K::Array) total.auxiliary=total.auxiliary+shape.cells;
                 }
                 if (!shape.cells.known()) note(s.span,"unresolved array or domain extent");

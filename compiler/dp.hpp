@@ -656,7 +656,8 @@ struct Planner {
             const bool boundedRows = rows && selected == "rolling" &&
                                      x.descendingProof(maxima, inputs, spec, item).empty();
             if (boundedRows) reason += ", bounded item columns in ascending order";
-            decisions.push_back({x.d.name, requested, selected, reason, s.span});
+            const int rowArray = rows && selected != "descending" && !boundedRows ? x.target : -1;
+            decisions.push_back({x.d.name, requested, selected, reason, s.span, rowArray});
             Block steps;
             if (selected == "tails") steps = x.tails();
             else if (selected == "descending") steps = x.descending(item);

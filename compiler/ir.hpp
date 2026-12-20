@@ -78,6 +78,8 @@ struct Contract {
 struct Decision {
     std::string name, requested, selected, reason;
     Span span;
+    // The complete row loop and its allocation are explicit in this IR.
+    int rowArray = -1;
 };
 struct AggregateDecision {
     std::string operation, requested, selected, reason, time, space;

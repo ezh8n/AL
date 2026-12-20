@@ -53,6 +53,20 @@ def test(job):
         return plan["selected"]
 
     source = (ROOT/"examples/functions/dynamic_dp.ez").read_text(encoding="utf8")
+    def resources(path, *flags):
+        cmd = [job.ezc, "plan", path, "--json", *flags]
+        return json.loads(subprocess.check_output(cmd, timeout=30))["resources"]
+
+    example = ROOT/"examples/functions/dynamic_dp.ez"
+    auto, full = resources(example), resources(example, "--strategy", "reference")
+    for result in (auto, full):
+        assert result["worst"] == "O(N*M)" and result["iterations"]["upper"] == 10001000
+        assert result["array_cells"]["upper"] == 10000000
+    assert auto["extra_space"] == "O(M*K + M*Q)"
+    assert full["extra_space"] == "O(N*M)"
+    assert resources(ROOT/"examples/functions/window_dp.ez")["array_cells"] == {
+        "growth": "O(M)", "upper": 30000}
+    assert resources(ROOT/"examples/m8/lis.ez")["worst"] == "UNKNOWN"
     assert selected(source) == "ring"
     assert selected(source, "--strategy", "reference") == "reference"
     assert selected(source.replace("i-k", "i-w")) == "ring"
@@ -111,6 +125,7 @@ def test(job):
         report = job.invoke("OK", "profile", path, data=b"12 6 7 3\n")["profile"]
         metric = next(m for m in report["metrics"] if m["name"] == "array_cells")
         assert (metric["actual"], metric["upper"]) == counts, (mode, metric, counts)
+        assert resources(path)["array_cells"]["upper"] == metric["upper"]
 
     for mode in ("auto", "reference"):
         text = source.replace("using auto", "using "+mode)+"observe score, 0, best[h-1,0]\n"
