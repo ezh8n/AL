@@ -104,6 +104,14 @@ function Show-StudioTimings {
     Write-Output "input_to_next_frame_us n=$n active=$active p50=$p50 p95=$p95 max=$($sorted[-1])"
     if ($MetricsPath) {
         $metrics = [ordered]@{ samples=$n; active=$active; p50_us=$p50; p95_us=$p95; max_us=$sorted[-1] }
+        foreach ($busy in 'true','false') {
+            $group = @($rows | Where-Object { $_.worker_active -ceq $busy } |
+                ForEach-Object { [long]$_.input_to_next_frame_us } | Sort-Object)
+            if ($group.Count) {
+                $key = if ($busy -eq 'true') { 'active_p95_us' } else { 'idle_p95_us' }
+                $metrics[$key] = $group[[int][Math]::Ceiling(0.95 * $group.Count) - 1]
+            }
+        }
         [IO.File]::WriteAllText($MetricsPath, ($metrics | ConvertTo-Json -Compress))
     }
     if ($n -lt 60 -or $active -eq 0 -or $p95 -gt 50000) {

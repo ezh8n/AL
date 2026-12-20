@@ -772,6 +772,11 @@ fn windows_renderer(mut opts: eframe::NativeOptions, mode: &str) -> eframe::Nati
     // Normal DX12 selection ranks surface-compatible GPUs ahead of CPU
     // adapters. Use Windows' FXC without requiring extra DXC libraries.
     opts.renderer = Renderer::Wgpu;
+    // DX12 supports mailbox presentation. Prefer the newest completed
+    // edit over queueing stale frames. The editor uses mostly solid fills,
+    // so skip per-pixel noise in the fragment shader, including on WARP.
+    opts.wgpu_options.present_mode = wgpu::PresentMode::Mailbox;
+    opts.dithering = false;
     let mut setup = WgpuSetupCreateNew::default();
     setup.instance_descriptor.backends = wgpu::Backends::DX12;
     setup
@@ -807,6 +812,8 @@ fn windows_renderer_modes() {
     for mode in ["", "software"] {
         let opts = options(mode);
         assert!(matches!(opts.renderer, Renderer::Wgpu));
+        assert_eq!(opts.wgpu_options.present_mode, wgpu::PresentMode::Mailbox);
+        assert!(!opts.dithering);
         let WgpuSetup::CreateNew(setup) = opts.wgpu_options.wgpu_setup else {
             panic!("expected eframe to create a new device");
         };
