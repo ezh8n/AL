@@ -4,6 +4,7 @@ use crate::analysis::Decision;
 use crate::{egui, RichText, ALERT, BLUE, INK, MINT, SOFT};
 use serde::Deserialize;
 use std::io;
+mod call_graph;
 mod plan;
 pub use plan::Execution;
 
@@ -39,6 +40,8 @@ pub struct Explanation {
     pub algorithms: Vec<plan::Algorithm>,
     pub costs: Vec<plan::Cost>,
     #[serde(default)]
+    composition: Option<call_graph::Graph>,
+    #[serde(default)]
     resources: Option<plan::Resources>,
     #[serde(default)]
     pub input_widths: Vec<plan::Width>,
@@ -55,6 +58,7 @@ impl Explanation {
             || result.default_int.is_empty()
             || result.algorithms.iter().any(|a| !a.valid())
             || result.costs.iter().any(|c| !c.valid())
+            || result.composition.as_ref().is_some_and(|g| !g.valid())
             || result.resources.as_ref().is_some_and(|r| !r.valid())
             || result
                 .diagnostics
@@ -145,8 +149,15 @@ pub struct Comparison {
     pub first_change: Option<usize>,
     pub opt: bool,
     pub execution: Option<Execution>,
+    source: Option<call_graph::Source>,
 }
 impl Comparison {
+    #[cfg(feature = "gui-tests")]
+    pub(crate) fn has_role(&self, name: &str) -> bool {
+        self.selected.analysis.composition.as_ref().zip(self.source.as_ref())
+            .is_some_and(|(graph, source)| graph.has_role(source, name))
+    }
+
     pub fn new(reference: Version, selected: Version, opt: bool) -> Self {
         let n = reference.code.starts.len().max(selected.code.starts.len());
         let first_change = (0..n).find(|&i| reference.code.line(i) != selected.code.line(i));
@@ -156,7 +167,18 @@ impl Comparison {
             first_change,
             opt,
             execution: None,
+            source: None,
         }
+    }
+
+    pub(crate) fn bind_source(&mut self, path: &std::path::Path, source: String) {
+        self.source = Some(call_graph::Source::new(path, source));
+    }
+
+    pub(crate) fn allows_jump(&self, path: &str, text: &str, line: usize) -> bool {
+        self.source
+            .as_ref()
+            .is_some_and(|s| s.matches(path, text, line))
     }
 
     pub fn attach(&mut self, execution: Execution) -> io::Result<()> {
@@ -302,6 +324,9 @@ pub fn show(ui: &mut egui::Ui, comparison: &Comparison) -> Option<usize> {
         execution.show(ui);
     }
     let selected = &versions[1].analysis;
+    if let Some(graph) = &selected.composition {
+        graph.show(ui, comparison.source.as_ref(), &mut jump);
+    }
     plan::algorithms(ui, &selected.algorithms, &mut jump);
     plan::costs(ui, "Source cost declarations", &selected.costs, &mut jump);
     if let Some(resources) = &selected.resources {

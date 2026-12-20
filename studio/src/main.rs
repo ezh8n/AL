@@ -290,6 +290,7 @@ impl Studio {
     }
     fn changed(&mut self) {
         self.revision += 1;
+        self.edit.dismiss_completion();
         self.trace_panel.pause();
         self.result = Report::default();
         self.note = if self.task.is_some() {
@@ -704,6 +705,7 @@ impl eframe::App for Studio {
                     self.metrics.edited(ctx);
                     self.changed();
                 }
+                self.edit.library.poll(ctx, &self.ws, &self.cfg, self.revision);
             } else {
                 ui.vertical_centered(|ui| {
                     ui.add_space(90.);

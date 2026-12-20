@@ -6,6 +6,9 @@ use std::collections::{BTreeMap, BTreeSet};
 const MAX_ITEMS: usize = 1024;
 const MAX_LINE: usize = 1024;
 
+#[path = "callbacks.rs"]
+pub(in crate::library) mod callbacks;
+
 fn declaration(raw: &str) -> &str {
     if raw.len() > MAX_LINE {
         return "";

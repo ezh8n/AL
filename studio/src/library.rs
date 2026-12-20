@@ -1,4 +1,11 @@
 //! Local source browser. Only an explicit edit changes the in-memory document.
+use crate::{
+    client::{Settings, Task},
+    runner::Action,
+    workspace::Workspace,
+};
+pub(crate) use callbacks::Roles;
+use completion::composition_index::callbacks::{self, Slot};
 use eframe::egui::{self, Key, Modifiers};
 use std::sync::OnceLock;
 include!(concat!(env!("OUT_DIR"), "/sources.rs"));
@@ -11,6 +18,27 @@ pub struct Browser {
     selected: usize,
     pub cursor: usize,
     local: Vec<Item>,
+    slot: Option<Slot>,
+    signatures: bool,
+    check: Option<Check>,
+}
+
+struct Check {
+    token: String,
+    running: Option<Task>,
+    message: Option<String>,
+}
+
+fn replace_slot(text: &mut String, slot: &Slot, token: &str) -> Option<(usize, usize)> {
+    let old = text.get(slot.span.clone())?;
+    if !old.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+        || !slot.candidates.iter().any(|i| i.symbol == token)
+    {
+        return None;
+    }
+    let line = 1 + text[..slot.span.start].matches('\n').count();
+    text.replace_range(slot.span.clone(), token);
+    Some((line, slot.span.start + token.len()))
 }
 
 struct Item {
@@ -134,8 +162,80 @@ fn insert(text: &mut String, at: usize, item: &Item) -> (usize, usize) {
 }
 
 impl Browser {
+    #[cfg(feature = "gui-tests")]
+    pub(crate) fn has_candidate(&self, role: &str, symbol: &str) -> bool {
+        self.open && self.signatures && self.slot.as_ref().is_some_and(|s| {
+            s.hint.starts_with(role) && s.candidates.iter().any(|i| i.symbol == symbol)
+        })
+    }
+
     pub fn dismiss(&mut self) -> bool {
+        self.check = None;
+        self.slot = None;
         std::mem::take(&mut self.open)
+    }
+
+    // Reuse the ordinary background worker with an overlay. Never change the
+    // active document, publish an execution report or execute the candidate.
+    pub fn poll(&mut self, ctx: &egui::Context, ws: &Workspace, cfg: &Settings, revision: u64) {
+        if !self.open {
+            self.check = None;
+            return;
+        }
+        let (Some(check), Some(slot), Some(active)) = (&mut self.check, &self.slot, ws.active())
+        else {
+            return;
+        };
+        if check.message.is_some() {
+            return;
+        }
+        if let Some(task) = &check.running {
+            if let Some(report) = task.poll(revision) {
+                check.message = Some(if report.verdict == "OK" {
+                    "ezc check accepted this draft. Algorithm laws remain unchecked.".into()
+                } else {
+                    format!(
+                        "{} · {}",
+                        report.verdict,
+                        report
+                            .stderr
+                            .lines()
+                            .next()
+                            .unwrap_or(&report.status)
+                            .chars()
+                            .take(300)
+                            .collect::<String>()
+                    )
+                });
+                check.running = None;
+                ctx.request_repaint();
+            }
+            return;
+        }
+        if ws.tabs.iter().any(|b| b.conflict) {
+            check.message = Some("Resolve external edits before checking.".into());
+            return;
+        }
+        let mut snapshot = ws.snapshot();
+        if snapshot
+            .buffers
+            .iter_mut()
+            .find(|(name, _)| *name == active.path)
+            .and_then(|(_, text)| replace_slot(text, slot, &check.token))
+            .is_none()
+        {
+            check.message = Some("Reopen completion for the current buffer.".into());
+            return;
+        }
+        check.running = Some(Task::start(
+            ctx,
+            revision,
+            Action::CheckCallback,
+            snapshot,
+            ws.fingerprint,
+            cfg.job(&active.path, &ws.root),
+            None,
+        ));
     }
 
     pub fn button(&mut self, ui: &mut egui::Ui, src: &str) {
@@ -147,7 +247,10 @@ impl Browser {
                 .clicked()
         {
             self.local = completion::local(src);
-            self.query = if hot {
+            self.check = None;
+            self.slot = hot.then(|| callbacks::find(src, self.cursor)).flatten();
+            self.signatures = self.slot.as_ref().is_some_and(|s| !s.candidates.is_empty());
+            self.query = if hot && !self.signatures {
                 let name = prefix(src, self.cursor);
                 if name.starts_with("ez.") {
                     name
@@ -181,6 +284,30 @@ impl Browser {
                 let up = pressed(Key::ArrowUp);
                 let down = pressed(Key::ArrowDown);
                 let confirm = pressed(Key::Enter);
+                if let Some(slot) = &self.slot {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.strong(&slot.hint);
+                        if slot.candidates.is_empty() {
+                            ui.small("No local signature matches · showing all symbols");
+                        } else {
+                            if ui
+                                .selectable_value(
+                                    &mut self.signatures,
+                                    true,
+                                    format!("Signature matches ({})", slot.candidates.len()),
+                                )
+                                .changed()
+                                | ui.selectable_value(&mut self.signatures, false, "All symbols")
+                                    .changed()
+                            {
+                                self.selected = 0;
+                                self.query.clear();
+                                self.fresh = true;
+                                self.check = None;
+                            }
+                        }
+                    });
+                }
                 let filter = ui.add(
                     egui::TextEdit::singleline(&mut self.query)
                         .hint_text(
@@ -195,10 +322,12 @@ impl Browser {
                     self.selected = 0;
                 }
                 let key = self.query.to_ascii_lowercase();
-                let mut matches: Vec<_> = self
-                    .local
+                let slot = self.slot.as_ref().filter(|_| self.signatures);
+                let local = slot.map_or(self.local.as_slice(), |s| s.candidates.as_slice());
+                let rest = if slot.is_some() { &[][..] } else { items() };
+                let mut matches: Vec<_> = local
                     .iter()
-                    .chain(items())
+                    .chain(rest)
                     .filter(|x| x.label.to_ascii_lowercase().contains(&key))
                     .collect();
                 if !key.is_empty() {
@@ -254,9 +383,31 @@ impl Browser {
                     },
                 );
                 let item = matches[self.selected];
+                if self.check.as_ref().is_some_and(|v| v.token != item.symbol) {
+                    self.check = None;
+                }
                 ui.separator();
                 ui.horizontal_wrapped(|ui| {
-                    if item.module.is_some() || !item.symbol.is_empty() {
+                    if let Some(slot) = slot {
+                        if ui.button("Use callback").clicked() || confirm {
+                            if let Some((line, caret)) = replace_slot(text, slot, &item.symbol) {
+                                edit = Some((line, Some(caret)));
+                            }
+                        }
+                        if ui
+                            .button("Check replacement")
+                            .on_hover_text(
+                                "Run ezc check on a separate draft. No edit or execution.",
+                            )
+                            .clicked()
+                        {
+                            self.check = Some(Check {
+                                token: item.symbol.clone(),
+                                running: None,
+                                message: None,
+                            });
+                        }
+                    } else if item.module.is_some() || !item.symbol.is_empty() {
                         let label = if item.module.is_none() {
                             "Complete symbol"
                         } else if item.symbol.is_empty() {
@@ -293,7 +444,13 @@ impl Browser {
                         matches.len()
                     ));
                 });
-                if !item.notes.is_empty() {
+                if let Some(check) = &self.check {
+                    ui.label(format!(
+                        "{} · {}",
+                        check.token,
+                        check.message.as_deref().unwrap_or("Checking draft…")
+                    ));
+                } else if !item.notes.is_empty() {
                     ui.label(&item.notes);
                 }
                 egui::ScrollArea::both()
@@ -302,12 +459,15 @@ impl Browser {
                         ui.monospace(&item.source);
                     });
             });
-        if edit.is_some() {
-            self.open = false;
+        if edit.is_some() || !self.open {
+            self.dismiss();
         }
         edit
     }
 }
+#[cfg(test)]
+#[path = "callback_tests.rs"]
+mod callback_tests;
 #[cfg(test)]
 mod tests {
     use super::*;

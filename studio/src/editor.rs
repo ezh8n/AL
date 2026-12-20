@@ -67,7 +67,7 @@ pub struct Editor {
     pub focus: bool,
     pub cursor: usize,
     pub nonce: u64,
-    library: crate::library::Browser,
+    pub(crate) library: crate::library::Browser,
     completion_caret: Option<usize>,
 }
 impl Editor {
@@ -218,6 +218,7 @@ impl Editor {
         });
         if changed {
             text.replace_range(span, &piece);
+            self.library.dismiss();
         }
         if path.ends_with(".ez") {
             if let Some((line, caret)) = self.library.show(ui.ctx(), text) {

@@ -188,7 +188,7 @@ impl Probe {
     }
     // Only the synthetic workspace is captured, never the user's desktop.
     pub fn capture_frame(&self, ctx: &egui::Context) {
-        if matches!(self.phase, 31 | 39 | 42 | 62 | 69 | 71 | 73 | 76 | 82 | 84) {
+        if matches!(self.phase, 31 | 39 | 42 | 62 | 69 | 71 | 73 | 76 | 82 | 84 | 87 | 90) {
             ctx.send_viewport_cmd(egui::ViewportCommand::Screenshot(Default::default()));
         }
     }
@@ -755,6 +755,46 @@ impl Probe {
             }
             84 => {
                 if !self.screenshot(raw, "algorithm-compare.png") {
+                    return;
+                }
+                let src = include_str!("../../solutions/extra/2178/traversal.ez");
+                app.ws.create("maze-callback.ez", src.into()).unwrap();
+                app.changed();
+                app.edit.reset();
+                app.view = View::Editor;
+                let at = src.rfind("next_cell").unwrap();
+                app.edit.jump(src[..at].lines().count());
+            }
+            85 => {
+                let source = &app.ws.active().unwrap().text;
+                app.edit.library.cursor = source.rfind("next_cell").unwrap();
+                key(raw, Key::Space, ctrl);
+            }
+            86 => {
+                assert!(app.edit.library.has_candidate("flood.step", "next_cell"));
+                self.record("Ctrl+Space · flood.step · next_cell signature match");
+            }
+            87 => {
+                if !self.screenshot(raw, "callback-matches.png") {
+                    return;
+                }
+                key(raw, Key::Escape, none);
+            }
+            88 => {
+                assert!(!app.edit.library.has_candidate("flood.step", "next_cell"));
+                key(raw, Key::A, ctrl | Modifiers::SHIFT);
+            }
+            89 => {
+                self.expect(app, "OK");
+                let pair = app.result.comparison.as_ref().unwrap();
+                assert!(app.view == View::Complexity && pair.has_role("step → next_cell"));
+                let b = app.ws.active().unwrap();
+                assert!(pair.allows_jump(&b.path, &b.text, 1));
+                assert!(b.dirty() && !app.ws.root.join(&b.path).exists());
+                self.record("Composition graph · compiler call linked to local callback");
+            }
+            90 => {
+                if !self.screenshot(raw, "composition-graph.png") {
                     return;
                 }
                 self.record("PASS");

@@ -2,7 +2,7 @@
 //! compiler's responsibility. Build a local index only when opening the window.
 use super::Item;
 #[path = "composition_index.rs"]
-mod composition_index;
+pub(super) mod composition_index;
 
 const NODES: &str = include_str!("../../examples/functions/nodes.ez");
 const CAPTURES: &str = include_str!("../../examples/functions/captures.ez");

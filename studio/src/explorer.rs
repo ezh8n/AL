@@ -407,7 +407,9 @@ impl Studio {
                 if !self.result.stderr.is_empty() {
                     ui.collapsing("Run diagnostics", |ui| {ui.monospace(&self.result.stderr);});
                 }
-                if let Some(line)=strategy::show(ui,pair){
+                if let Some(line)=strategy::show(ui,pair).filter(|&line| self.ws.active().is_some_and(|b| {
+                    !b.conflict && pair.allows_jump(&b.path,&b.text,line)
+                })){
                     self.view=View::Editor;
                     self.edit.jump(line);
                 }

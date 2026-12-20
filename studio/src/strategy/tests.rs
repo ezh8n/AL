@@ -28,6 +28,111 @@ fn fixture() -> Value {
 fn decode(v: &Value) -> io::Result<Explanation> {
     Explanation::decode(&serde_json::to_vec(v).unwrap())
 }
+
+#[test]
+fn graph_tracks_call_context_costs_and_source_ownership() {
+    let mut src = fixture();
+    let text = "fn twice(v: int) -> int:\n    return v+v\nprint twice(3)\n";
+    let invocation = json!({"caller":"<main>","callee":"twice","line":3,"column":7,"recursive_edge":false,
+                          "per_invocation":{"worst":"O(1)","extra_space":"UNKNOWN"}});
+    src["composition"] = json!({"calls":[invocation,invocation,
+        {"caller":"twice","callee":"twice","line":2,"column":12,"recursive_edge":true,"per_invocation":null}],
+        "truncated":true,"inlined":[{"callee":"twice","line":3,"column":7,"reason":"single-use"}]});
+    let mut pair = comparison();
+    pair.selected.analysis = decode(&src).unwrap();
+    pair.bind_source(std::path::Path::new("sample.ez"), text.into());
+    assert!(pair.allows_jump("sample.ez", text, 3));
+    assert!(!pair.allows_jump("other.ez", text, 3));
+    assert!(!pair.allows_jump("sample.ez", "changed", 3));
+    assert!(!pair.allows_jump("sample.ez", text, 4));
+    for (pointer, value) in [
+        ("/composition/calls/0/column", json!(0)),
+        ("/composition/calls/0/caller", json!(" ")),
+        ("/composition/calls/0/per_invocation", Value::Null),
+        ("/composition/calls/2/recursive_edge", json!(false)),
+        ("/composition/inlined/0/line", json!(0)),
+    ] {
+        let mut bad = src.clone();
+        *bad.pointer_mut(pointer).unwrap() = value;
+        assert!(decode(&bad).is_err(), "{pointer}");
+    }
+    for width in [660., 1110.] {
+        let ctx = egui::Context::default();
+        let (labels, _) = render(&ctx, &pair, width, vec![]);
+        for label in [
+            "Composition graph",
+            "3 call sites",
+            "Partial graph",
+            "extra space UNKNOWN",
+            "Inlined twice",
+            "print twice(3)",
+        ] {
+            assert!(
+                labels.iter().any(|(s, _)| s.contains(label)),
+                "missing {label}: {labels:?}"
+            );
+        }
+        let click = |pos, pressed| {
+            vec![
+                Event::PointerMoved(pos),
+                Event::PointerButton {
+                    pos,
+                    button: PointerButton::Primary,
+                    pressed,
+                    modifiers: Modifiers::NONE,
+                },
+            ]
+        };
+        for (line, label) in [(1, "Definition L1"), (3, "Go to call L3")] {
+            let pos = labels.iter().find(|(s, _)| s == label).unwrap().1;
+            render(&ctx, &pair, width, click(pos, true));
+            assert_eq!(render(&ctx, &pair, width, click(pos, false)).1, Some(line));
+        }
+        let pos = labels.iter().find(|(s, _)| s == "twice · L3").unwrap().1;
+        render(&ctx, &pair, width, click(pos, true));
+        render(&ctx, &pair, width, click(pos, false));
+        let (new_labels, _) = render(&ctx, &pair, width, vec![]);
+        assert!(new_labels.iter().any(|(s, _)| s == "<main> · L3"));
+    }
+    src["composition"]["calls"] = json!([{"caller":"_$special$2","callee":"twice","line":3,"column":7,"recursive_edge":true,"per_invocation":null}]);
+    src["composition"]["inlined"] = json!([]);
+    pair.selected.analysis = decode(&src).unwrap();
+    pair.bind_source(
+        std::path::Path::new("sample.ez"),
+        format!("import ez.graph\n{text}"),
+    );
+    let (labels, _) = render(&egui::Context::default(), &pair, 850., vec![]);
+    assert!(labels.iter().any(|(s, _)| s == "Call source unresolved"));
+}
+
+#[test]
+#[ignore = "set EZ_M5_EZC to a compiler with composition plan metadata"]
+fn native_composition_graph() {
+    let bin = std::env::var("EZ_M5_EZC").unwrap();
+    let samples = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../examples/functions");
+    for opt in [false, true] {
+        let source = samples.join("adapters.ez");
+        let mut cmd = std::process::Command::new(&bin);
+        cmd.arg("plan").arg(&source).arg("--json");
+        if opt {
+            cmd.arg("--opt");
+        }
+        let report = cmd.output().unwrap();
+        assert!(report.status.success());
+        let mut pair = comparison();
+        pair.selected.analysis = Explanation::decode(&report.stdout).unwrap();
+        pair.bind_source(&source, std::fs::read_to_string(&source).unwrap());
+        let (labels, _) = render(&egui::Context::default(), &pair, 900., vec![]);
+        for target in [
+            "Composition graph",
+            "Go to call L19",
+            "total += steps(next(i))",
+        ] {
+            assert!(labels.iter().any(|(s, _)| s.contains(target)), "{labels:?}");
+        }
+        assert_eq!(labels.iter().any(|(s, _)| s.starts_with("Inlined ")), opt);
+    }
+}
 fn executed() -> Value {
     json!({"verdict":"AC",
         "reference":{"status":"OK","strategy":"Direct","stdout":"20\n","wall_us":1450,"peak_bytes":1048576},

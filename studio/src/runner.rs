@@ -28,6 +28,7 @@ pub enum Action {
     Profile,
     StaticProfile,
     Explain,
+    CheckCallback,
     Compare,
     Interact,
     ReplayInteraction,
@@ -47,6 +48,7 @@ impl Action {
             Self::Profile => "profile",
             Self::StaticProfile => "static profile",
             Self::Explain => "plan",
+            Self::CheckCallback => "check",
             Self::Compare => "compare",
             Self::Interact => "interact",
             Self::ReplayInteraction => "interaction replay",
@@ -544,7 +546,8 @@ fn compare_strategies(
     }
     let selected = pair.pop().unwrap();
     let reference = pair.pop().unwrap();
-    let pair = Comparison::new(reference, selected, j.opt);
+    let mut pair = Comparison::new(reference, selected, j.opt);
+    pair.bind_source(&j.source, fs::read_to_string(j.root.join(&j.source))?);
     if action == Action::Compare {
         let cmd = compare_command(j, scratch)?;
         let Some(output) = process::run(cmd, &scratch.0, cancel)? else {
@@ -842,6 +845,24 @@ pub fn execute(j: Job, action: Action, cancel: Arc<AtomicBool>) -> io::Result<Re
     let scratch = Scratch::create(&j.root)?;
     if matches!(action, Action::Explain | Action::Compare) {
         return compare_strategies(&j, action, &scratch, &cancel);
+    }
+    if action == Action::CheckCallback {
+        source_path(&j.root, &j.source, true)?;
+        let mut cmd = compiler_command(&j)?;
+        cmd.arg("check").arg(&j.source);
+        let Some(output) = process::run(cmd, &scratch.0, &cancel)? else {
+            return Ok(cancelled(action, false));
+        };
+        let verdict = match output.status.code() {
+            Some(0) => "OK",
+            Some(1) => "CE",
+            _ => "TOOL_ERROR",
+        };
+        return Ok(Report {
+            verdict: verdict.into(),
+            stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
+            ..Default::default()
+        });
     }
     let Request {
         cmd,
