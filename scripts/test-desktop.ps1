@@ -5,6 +5,7 @@
 param(
     [Parameter(Mandatory)][string]$DistributionDir,
     [Parameter(Mandatory)][ValidatePattern('^[0-9a-fA-F]{64}$')][string]$ExpectedManifestSha256,
+    [Parameter(Mandatory)][ValidatePattern('^[0-9a-fA-F]{64}$')][string]$ProbeSha256,
     [Parameter(Mandatory)][string]$ReportPath
 )
 $ErrorActionPreference = 'Stop'
@@ -31,6 +32,10 @@ $setup = Join-Path $root 'ez-Setup-x64.exe'
 Copy-Item -LiteralPath "$dist\ez-Setup-x64.exe" -Destination $setup
 if ((Get-FileHash -LiteralPath $setup).Hash -ne $digest) { throw 'Installer mismatch' }
 Copy-Item -LiteralPath "$PSScriptRoot\test-desktop-user.ps1" -Destination $root
+$probe = Join-Path $root 'ez-studio-probe.exe'
+Copy-Item -LiteralPath "$dist\..\ez-studio-probe.exe" -Destination $probe
+if ((Get-FileHash -LiteralPath $probe).Hash -ne $ProbeSha256) { throw 'GUI probe mismatch' }
+Copy-Item -LiteralPath "$PSScriptRoot\..\benchmarks\m5_gui.ps1" -Destination $root
 $out = New-Item -ItemType Directory -Path "$root\result"
 $pw = ConvertTo-SecureString ([guid]::NewGuid().ToString('N')+'aA7!') -AsPlainText -Force
 Import-Module Microsoft.PowerShell.LocalAccounts
@@ -66,6 +71,7 @@ try {
         !$data.gui_tested -or !$data.restored -or !$data.uninstall_preserved_project) {
         throw "Profile test failed at $($data.stage), line $($data.line), type $($data.error_type), code $($data.code)"
     }
+    $data.probe_sha256 = $ProbeSha256
     $data.manifest_sha256 = $ExpectedManifestSha256
     $data.installer_sha256 = $digest
     $data.github_hosted = $true

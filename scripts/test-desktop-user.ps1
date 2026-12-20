@@ -134,6 +134,12 @@ try {
     $r.restored = $true
     $r.gui_tested = $true
     $savedHash = (Get-FileHash -LiteralPath $session).Hash
+    # Use the ordinary installed compiler with a separate test-only renderer.
+    # The release windows and their real session were already checked above.
+    $r.stage = 'GUI regression'
+    $metrics = "$PSScriptRoot\result\metrics.json"
+    & "$PSScriptRoot\m5_gui.ps1" -CleanPath -Ezc $cli -ProbeExecutable "$PSScriptRoot\ez-studio-probe.exe" -MetricsPath $metrics | Out-Null
+    $r.edits = Get-Content -LiteralPath $metrics -Raw | ConvertFrom-Json
     $r.stage = 'uninstall'
     Invoke-Setup "$installed\Uninstall.exe"
     for ($i=0; $i -lt 300 -and (Test-Path -LiteralPath $installed); $i++) { Start-Sleep -Milliseconds 100 }
@@ -149,6 +155,21 @@ try {
 } catch {
     $r.line = $_.InvocationInfo.ScriptLineNumber
     $r.error_type = $_.Exception.GetType().Name
+    if ($r.stage -eq 'GUI regression') {
+        if (Test-Path -LiteralPath $metrics) {
+            $r.code = (Get-Content -LiteralPath $metrics -Raw | ConvertFrom-Json).p95_us
+            $r.stage = 'GUI p95 in microseconds'
+        } else {
+            # Only log the numerical probe phase or panic location.
+            $logs = Get-ChildItem -LiteralPath $env:TEMP -Filter 'ez M8 GUI *.stderr' -File
+            foreach ($log in $logs) {
+                if ([IO.File]::ReadAllText($log.FullName) -match 'probe\.rs:(\d+)') {
+                    $r.code = [int]$Matches[1]
+                    $r.stage = 'GUI probe Rust line'
+                }
+            }
+        }
+    }
 } finally {
     [IO.File]::WriteAllText("$PSScriptRoot\result\check.json",($r | ConvertTo-Json -Compress))
 }

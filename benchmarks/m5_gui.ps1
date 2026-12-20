@@ -7,7 +7,10 @@ param(
     [string]$TargetDir,
     [string]$Ezc = 'build\ezc.exe',
     [ValidateRange(1, 3600)]
-    [int]$TimeoutSeconds = 720
+    [int]$TimeoutSeconds = 720,
+    [switch]$WindowsMsvc,
+    [string]$ProbeExecutable,
+    [string]$MetricsPath
 )
 
 Set-StrictMode -Version Latest
@@ -99,6 +102,10 @@ function Show-StudioTimings {
     $p50 = $sorted[[int][Math]::Ceiling(0.50 * $n) - 1]
     $p95 = $sorted[[int][Math]::Ceiling(0.95 * $n) - 1]
     Write-Output "input_to_next_frame_us n=$n active=$active p50=$p50 p95=$p95 max=$($sorted[-1])"
+    if ($MetricsPath) {
+        $metrics = [ordered]@{ samples=$n; active=$active; p50_us=$p50; p95_us=$p95; max_us=$sorted[-1] }
+        [IO.File]::WriteAllText($MetricsPath, ($metrics | ConvertTo-Json -Compress))
+    }
     if ($n -lt 60 -or $active -eq 0 -or $p95 -gt 50000) {
         throw 'GUI gate failed. Require n >= 60, active > 0 and nearest-rank p95 <= 50000 us.'
     }
@@ -112,14 +119,23 @@ Push-Location -LiteralPath $repo
 try {
     if (-not (Test-Path -LiteralPath $Ezc -PathType Leaf)) { throw "Build ezc first. Missing $Ezc" }
     $compiler = (Get-Item -LiteralPath $Ezc).FullName
-    $targetBase = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { 'target' }
-    $target = if ($TargetDir) { $TargetDir } else { Join-Path $targetBase 'gui-tests' }
-    $cargoArgs = @('build', '--release', '--locked', '-p', 'ez-studio', '--features', 'gui-tests',
-                   '--target-dir', $target)
-    if ($Offline) { $cargoArgs += '--offline' }
-    & cargo @cargoArgs
-    if ($LASTEXITCODE -ne 0) { throw "Cargo build failed with exit code $LASTEXITCODE" }
-    $studio = (Get-Item -LiteralPath (Join-Path $target 'release\ez-studio.exe')).FullName
+    if ($ProbeExecutable) {
+        $studio = (Get-Item -LiteralPath $ProbeExecutable).FullName
+    } else {
+        $targetBase = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { 'target' }
+        $target = if ($TargetDir) { $TargetDir } else { Join-Path $targetBase 'gui-tests' }
+        $cargoArgs = @('build', '--release', '--locked', '-p', 'ez-studio', '--features', 'gui-tests',
+                       '--target-dir', $target)
+        if ($WindowsMsvc) {
+            # Match build-release.ps1's target layout.
+            $cargoArgs += @('--target', 'x86_64-pc-windows-msvc')
+            $target = Join-Path $target 'x86_64-pc-windows-msvc'
+        }
+        if ($Offline) { $cargoArgs += '--offline' }
+        & cargo @cargoArgs
+        if ($LASTEXITCODE -ne 0) { throw "Cargo build failed with exit code $LASTEXITCODE" }
+        $studio = (Get-Item -LiteralPath (Join-Path $target 'release\ez-studio.exe')).FullName
+    }
 
     # The probe itself creates this directory and its isolated session on first launch.
     $runRoot = Join-Path ([IO.Path]::GetTempPath()) ('ez M8 GUI ' + [Guid]::NewGuid().ToString('N'))
