@@ -1,0 +1,12 @@
+from policy import splits
+
+fn product(a: int, b: int) -> int:
+    return a*b
+
+read n: int
+dim: int[n+1] = 0
+for i in 0..<n:
+    read a, b: int
+    dim[i] = a
+    dim[i+1] = b
+print splits(dim,product,product)

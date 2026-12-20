@@ -1,0 +1,22 @@
+# Minimum cost of binary splits at a sequence of boundary values.
+fn splits(a: int[], prepare: fn(int,int) -> int, weight: fn(int,int) -> int) -> int:
+    m = len(a)
+    if m < 3:
+        return 0
+    # Copy once to normalize caller-provided domains.
+    v: int[m] = 0
+    for i in 0..<m:
+        v[i] = a[i+lo(a)]
+    # Adjacent boundaries have zero cost. Mirror each completed cell
+    # so both subinterval reads follow increasing k in contiguous rows.
+    table: int[m,m] = 0
+    for width in 2..<m:
+        for l in 0..<m-width:
+            r = l+width
+            param = prepare(v[l],v[r])
+            best = 9223372036854775807
+            for k in l+1..<r:
+                minimize best, table[l,k]+table[r,k]+weight(param,v[k])
+            table[l,r] = best
+            table[r,l] = best
+    return table[0,m-1]

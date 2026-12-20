@@ -1,0 +1,381 @@
+{
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "flags": [
+    "-std=c++20",
+    "-O2"
+  ],
+  "ez_flags": [
+    "--release",
+    "--opt"
+  ],
+  "checks": {
+    "matrix_cases": 66,
+    "adjacent_cases": 159
+  },
+  "input_sha256": "90aca2d2c5b6fb4b2b7b974451d661ccf7fef4313f37876c164e855c0c1f3481",
+  "n": 500,
+  "expected": 499,
+  "warmups": 1,
+  "rows": {
+    "hand": {
+      "exe_bytes": 17192,
+      "cpp_bytes": 688,
+      "cpp_sha256": "483325b2c39248eab548143a04056f36a9ecfe4cc3c93a04905108737453fca1",
+      "trials": [
+        {
+          "ns": 27429314,
+          "user_us": 24797,
+          "system_us": 0,
+          "peak_bytes": 5046272
+        },
+        {
+          "ns": 34676743,
+          "user_us": 33395,
+          "system_us": 0,
+          "peak_bytes": 5120000
+        },
+        {
+          "ns": 27562545,
+          "user_us": 26257,
+          "system_us": 0,
+          "peak_bytes": 5120000
+        },
+        {
+          "ns": 26675671,
+          "user_us": 26519,
+          "system_us": 0,
+          "peak_bytes": 5017600
+        },
+        {
+          "ns": 28070701,
+          "user_us": 27925,
+          "system_us": 0,
+          "peak_bytes": 5107712
+        },
+        {
+          "ns": 32310516,
+          "user_us": 25471,
+          "system_us": 0,
+          "peak_bytes": 5173248
+        },
+        {
+          "ns": 34400278,
+          "user_us": 22825,
+          "system_us": 7608,
+          "peak_bytes": 5042176
+        },
+        {
+          "ns": 32814994,
+          "user_us": 28012,
+          "system_us": 0,
+          "peak_bytes": 5120000
+        },
+        {
+          "ns": 38490382,
+          "user_us": 30052,
+          "system_us": 0,
+          "peak_bytes": 5042176
+        },
+        {
+          "ns": 31500837,
+          "user_us": 25511,
+          "system_us": 0,
+          "peak_bytes": 5038080
+        }
+      ],
+      "ms": 31.9057,
+      "mad_ms": 3.303,
+      "max_kib": 5052,
+      "time_ratio": 1.0,
+      "rss_ratio": 1.0
+    },
+    "mirror": {
+      "exe_bytes": 17312,
+      "cpp_bytes": 909,
+      "cpp_sha256": "74692644ee1567b68265407c7ffa82731ed83759ea188cc99b968de304afeb07",
+      "trials": [
+        {
+          "ns": 19648926,
+          "user_us": 17717,
+          "system_us": 0,
+          "peak_bytes": 5423104
+        },
+        {
+          "ns": 35449609,
+          "user_us": 35168,
+          "system_us": 0,
+          "peak_bytes": 5369856
+        },
+        {
+          "ns": 19350524,
+          "user_us": 16944,
+          "system_us": 0,
+          "peak_bytes": 5365760
+        },
+        {
+          "ns": 19715961,
+          "user_us": 15424,
+          "system_us": 0,
+          "peak_bytes": 5439488
+        },
+        {
+          "ns": 19922652,
+          "user_us": 16585,
+          "system_us": 0,
+          "peak_bytes": 5054464
+        },
+        {
+          "ns": 23579741,
+          "user_us": 23369,
+          "system_us": 0,
+          "peak_bytes": 5029888
+        },
+        {
+          "ns": 25523508,
+          "user_us": 24283,
+          "system_us": 0,
+          "peak_bytes": 5300224
+        },
+        {
+          "ns": 24476571,
+          "user_us": 22972,
+          "system_us": 0,
+          "peak_bytes": 5046272
+        },
+        {
+          "ns": 26482083,
+          "user_us": 26268,
+          "system_us": 0,
+          "peak_bytes": 5054464
+        },
+        {
+          "ns": 24230016,
+          "user_us": 14588,
+          "system_us": 7294,
+          "peak_bytes": 5013504
+        }
+      ],
+      "ms": 23.9049,
+      "mad_ms": 3.2797,
+      "max_kib": 5312,
+      "time_ratio": 0.7492,
+      "rss_ratio": 1.0515
+    },
+    "direct": {
+      "exe_bytes": 17600,
+      "cpp_bytes": 5002,
+      "cpp_sha256": "91532f6a2af489931f846916e06ca03305f2e3d87dc25a019584889cd5e8f71d",
+      "trials": [
+        {
+          "ns": 32477505,
+          "user_us": 26431,
+          "system_us": 0,
+          "peak_bytes": 5095424
+        },
+        {
+          "ns": 35014318,
+          "user_us": 34818,
+          "system_us": 0,
+          "peak_bytes": 4984832
+        },
+        {
+          "ns": 33754679,
+          "user_us": 25916,
+          "system_us": 0,
+          "peak_bytes": 5054464
+        },
+        {
+          "ns": 36736608,
+          "user_us": 33472,
+          "system_us": 0,
+          "peak_bytes": 5447680
+        },
+        {
+          "ns": 34843458,
+          "user_us": 25011,
+          "system_us": 0,
+          "peak_bytes": 4984832
+        },
+        {
+          "ns": 42328105,
+          "user_us": 33662,
+          "system_us": 8415,
+          "peak_bytes": 5120000
+        },
+        {
+          "ns": 47809502,
+          "user_us": 32930,
+          "system_us": 8232,
+          "peak_bytes": 5390336
+        },
+        {
+          "ns": 46012876,
+          "user_us": 36318,
+          "system_us": 0,
+          "peak_bytes": 5447680
+        },
+        {
+          "ns": 44064405,
+          "user_us": 32833,
+          "system_us": 8208,
+          "peak_bytes": 5402624
+        },
+        {
+          "ns": 38722209,
+          "user_us": 38504,
+          "system_us": 0,
+          "peak_bytes": 5398528
+        }
+      ],
+      "ms": 37.7294,
+      "mad_ms": 4.2867,
+      "max_kib": 5320,
+      "time_ratio": 1.1825,
+      "rss_ratio": 1.053
+    },
+    "tabulate": {
+      "exe_bytes": 18040,
+      "cpp_bytes": 7369,
+      "cpp_sha256": "cdc30117c30736c5279743122c4cc377e80c787da05cea2e5a5b25ff8d43a32e",
+      "trials": [
+        {
+          "ns": 240862969,
+          "user_us": 240702,
+          "system_us": 0,
+          "peak_bytes": 5120000
+        },
+        {
+          "ns": 267958979,
+          "user_us": 257843,
+          "system_us": 9917,
+          "peak_bytes": 5029888
+        },
+        {
+          "ns": 286116545,
+          "user_us": 285853,
+          "system_us": 0,
+          "peak_bytes": 5120000
+        },
+        {
+          "ns": 245627297,
+          "user_us": 244270,
+          "system_us": 0,
+          "peak_bytes": 5025792
+        },
+        {
+          "ns": 273786304,
+          "user_us": 268199,
+          "system_us": 0,
+          "peak_bytes": 5120000
+        },
+        {
+          "ns": 304110676,
+          "user_us": 303945,
+          "system_us": 0,
+          "peak_bytes": 5099520
+        },
+        {
+          "ns": 321951978,
+          "user_us": 317652,
+          "system_us": 0,
+          "peak_bytes": 5091328
+        },
+        {
+          "ns": 308550297,
+          "user_us": 296780,
+          "system_us": 9892,
+          "peak_bytes": 5193728
+        },
+        {
+          "ns": 307300891,
+          "user_us": 304835,
+          "system_us": 0,
+          "peak_bytes": 5120000
+        },
+        {
+          "ns": 302634634,
+          "user_us": 295279,
+          "system_us": 0,
+          "peak_bytes": 5115904
+        }
+      ],
+      "ms": 294.3756,
+      "mad_ms": 17.382,
+      "max_kib": 5072,
+      "time_ratio": 9.2264,
+      "rss_ratio": 1.004
+    },
+    "chain": {
+      "exe_bytes": 17816,
+      "cpp_bytes": 5278,
+      "cpp_sha256": "887e2cf8e2a31d9d87152483ba53a5956b4131c6300214f00460e5e45145af06",
+      "trials": [
+        {
+          "ns": 42405496,
+          "user_us": 42226,
+          "system_us": 0,
+          "peak_bytes": 5464064
+        },
+        {
+          "ns": 41644629,
+          "user_us": 41447,
+          "system_us": 0,
+          "peak_bytes": 5095424
+        },
+        {
+          "ns": 42085323,
+          "user_us": 41888,
+          "system_us": 0,
+          "peak_bytes": 5025792
+        },
+        {
+          "ns": 44368520,
+          "user_us": 35366,
+          "system_us": 8841,
+          "peak_bytes": 5394432
+        },
+        {
+          "ns": 54783719,
+          "user_us": 52288,
+          "system_us": 0,
+          "peak_bytes": 5029888
+        },
+        {
+          "ns": 51672533,
+          "user_us": 49354,
+          "system_us": 0,
+          "peak_bytes": 5386240
+        },
+        {
+          "ns": 52039497,
+          "user_us": 44598,
+          "system_us": 0,
+          "peak_bytes": 4988928
+        },
+        {
+          "ns": 55588974,
+          "user_us": 55329,
+          "system_us": 0,
+          "peak_bytes": 5124096
+        },
+        {
+          "ns": 56058635,
+          "user_us": 48039,
+          "system_us": 0,
+          "peak_bytes": 5095424
+        },
+        {
+          "ns": 52438534,
+          "user_us": 41876,
+          "system_us": 8375,
+          "peak_bytes": 4997120
+        }
+      ],
+      "ms": 51.856,
+      "mad_ms": 3.9678,
+      "max_kib": 5336,
+      "time_ratio": 1.6253,
+      "rss_ratio": 1.0562
+    }
+  }
+}

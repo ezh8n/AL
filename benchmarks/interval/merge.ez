@@ -1,0 +1,14 @@
+from policy import splits
+
+fn total(left: int, right: int) -> int:
+    return right-left
+
+fn charge(size: int, pivot: int) -> int:
+    return size
+
+read n: int
+prefix: int[1..=n+1] = 0
+for i in 1..=n:
+    read size: int
+    prefix[i+1] = prefix[i]+size
+print splits(prefix,total,charge)
