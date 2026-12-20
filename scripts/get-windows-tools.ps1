@@ -42,7 +42,12 @@ $llvm = Get-PinnedArchive "$archive.zip" "https://github.com/mstorsjo/llvm-mingw
 $nsis = Get-PinnedArchive 'nsis.zip' 'https://downloads.sourceforge.net/project/nsis/NSIS%203/3.11/nsis-3.11.zip' 'c7d27f780ddb6cffb4730138cd1591e841f4b7edb155856901cdf5f214394fa1'
 $src = Get-PinnedArchive $source "https://codeload.github.com/mingw-w64/mingw-w64/tar.gz/$mingw" '923B77197FC91A1E16EAC5130D64FB205AF626BC55E469B0038CFCA4B7662E04'
 $wrapper = Get-PinnedArchive 'llvm-mingw-20261215.tar.gz' 'https://codeload.github.com/mstorsjo/llvm-mingw/tar.gz/refs/tags/20261215' 'CBDCA5D38CE3538351244668EDE36B9000F3A09B8B38C51A17840C813DB4DD1C'
-$lgpl = Get-PinnedArchive 'LGPL-2.1.txt' 'https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt' '20E50FE7AAE3E56378EBF0417D9DE904F55A0E61E4DF315333E632A4D3555D95'
+# Keep the exact text from https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
+# with the installer so packaging does not depend on that host being online.
+$lgpl = Join-Path $PSScriptRoot '..\installer\LGPL-2.1.txt'
+if ((Get-FileHash -LiteralPath $lgpl -Algorithm SHA256).Hash -ne '20E50FE7AAE3E56378EBF0417D9DE904F55A0E61E4DF315333E632A4D3555D95') {
+    throw 'LGPL-2.1.txt does not match the pinned distribution notice'
+}
 foreach ($path in $src,$wrapper,$lgpl) { Copy-Item -LiteralPath $path -Destination $notices }
 $licenses = @{
     'clang' = 'EBCD9BBF783A73D05C53BA4D586B8D5813DCDF3BBEC50265860CCC885E606F47'
