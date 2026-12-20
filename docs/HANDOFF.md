@@ -1,6 +1,33 @@
 # ez Algorithm-Oriented Programming 개발판 인계
 
-## 최신 인계 · 2026-12-20
+## 합성 개편 인계 · 2026-12-20
+
+1. [현황](STATUS.md), [남은 완료 조건](ROADMAP.md), [대표 25개 사례](COMPOSITION_CASES.md)를 먼저 본다.
+   컴파일러 9d5e44f의 트리는 `c60ec952bb412313f9992c14b2453af9968cead5`,
+   Studio db5c837의 트리는 `d1e6b8a24c9326cef3b8b969aa810c0d5ab934c3`이다.
+   이전 0.9.0과 버전 문자열이 같아 패키지와 소스 지문으로 구별한다.
+2. 언어 코어는 사용자 정의 구현의 타입 확인과 실행 의미를 맡는다. 특수화와 도달성 제거 전에
+   항목당 실행 순서를 보존한다. 새 전이와 구간 작용, DP 선행 관계는 각각
+   [traversal](TRAVERSAL.md), [aggregation](AGGREGATION.md), [schedules](SCHEDULES.md)를 우선 사용한다.
+   변경 내용은 `python3 -B tools/embed_stdlib.py`로 반영하고 카탈로그와 코퍼스 생성기도 함께 확인한다.
+3. 처음에 새 모듈 세 개를 등록하지 않아 목록 검사가 실패했다. stdlib/catalog.json의 modules와
+   roadmap 양쪽을 갱신했다. 첫 생성기 구현에서는 yield를 함수명으로 쓰는 코드 및 Generator 구조체가
+   거절됐고, each가 0이 아닌 하한을 무시했다. [호환 예제](../examples/functions/iterator_compat.ez)와
+   [검사](../tests/test_streams.py)를 유지한다. Clang 12844 첫 한도 미달과 Windows 동시 실행 실패는
+   [검사 기록](TEST_REPORT.md)에 남겨 두었다.
+4. 다음 순서는 (a) 조각별 타입 제약·소유권과 트레이트 공개 범위, (b) 소비자 조기 종료를 유지하는
+   다중 yield와 검사한 저장소의 교체, (c) 11049의 상태 번호·분할 순회 특수화, (d) 신규 IR의
+   호출 문맥별 별칭·비용과 Studio 상호 탐색, (e) 추가 문제와 독립 환경의 배포 시험이다.
+   11049는 단순 구간별 C++와 같은 점화식을 두고 먼저 전이 횟수, 나눗셈, 경계 검사와 데이터 배치를
+   분리해 측정한다. 근거 없는 검사 제거를 피한다. 12865의 작은 입력과 함수 합성·복원도 계속 비교한다.
+5. 사설 입력 없이 공개 환경에서 `make test`, `make test-cross`, `make test-composition`을
+   GCC와 Clang으로 각각 실행한다. 사설 입력과 별도 빌드 경로가 있는 환경에서만 전체 쌍 대조를 추가한다.
+   `python3 -B tools/composition_report.py --out build/composition.html`로 비교표를 만든다.
+   원문·세션·설치 파일과 로컬 경로가 포함된 로그는 버전 관리에서 제외한다.
+
+아래는 개편 이전의 인계다.
+
+## 이전 인계 · 5c69f60
 
 1. [상태](STATUS.md), [실행 예제](FOLLOWUP.md), [검사 기록](TEST_REPORT.md)을 먼저 확인한다. 컴파일러 디렉터리 Git 트리는 `8751de748930174629fbd59861a93fd9610ef395`, Studio는 `28b7b5a9fffdad7aecd565fae6d404d034a5ae75`이다. 버전 0.9.0은 호환 번호다. 소스 및 패키지 해시로 개발판을 구별한다.
 2. [Box](RECURSIVE_TYPES.md)는 포인터 경계로 재귀를 끊고, [캡처](CAPTURES.md)는 바인딩 위치에서 값을 한 번 평가한다. 컨테이너 원소의 소유권을 취할 때 인덱스와 front/back/top을 동일하게 다룬다. 바깥 콜백의 환경이 필요한 경우 호출 지점에 진단한다. 사용자 재귀와 깊은 복제의 스택 한도는 남았다.

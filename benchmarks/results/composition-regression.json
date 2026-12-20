@@ -35,7 +35,8 @@
           "report_sha256": "9e88cfa7089a1367842b23c72724bae35f9fda5734c995c813bdfec053ace742",
           "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
         }
-      ]
+      ],
+      "cache_permitted": true
     },
     {
       "id": "callbacks",
@@ -70,7 +71,8 @@
           "report_sha256": "f396cddf3e96dbe20ce918d65ea73573f2dfced9c63179c0143cae87b7306925",
           "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
         }
-      ]
+      ],
+      "cache_permitted": true
     },
     {
       "id": "choices",
@@ -105,7 +107,8 @@
           "report_sha256": "b71651eea3f25ef1ec59a1fcc53627701cd53c6ace41d8ec538f79349b22145e",
           "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
         }
-      ]
+      ],
+      "cache_permitted": true
     },
     {
       "id": "streams",
@@ -140,7 +143,8 @@
           "report_sha256": "70a68ebd2b9f96d0a8a023e2e9b1c67c76e8a25f66c168380b04bfac71188037",
           "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
         }
-      ]
+      ],
+      "cache_permitted": true
     },
     {
       "id": "modules",
@@ -175,7 +179,8 @@
           "report_sha256": "67392ad89bc170012594056cbc9c0a108cf157c092609eed941b42a73ab78874",
           "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
         }
-      ]
+      ],
+      "cache_permitted": true
     },
     {
       "id": "scopes",
@@ -210,7 +215,8 @@
           "report_sha256": "0a7046dcfe2058532770ac12062ae08e862e7779cfdc9bff260c8ba99af7371f",
           "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
         }
-      ]
+      ],
+      "cache_permitted": true
     },
     {
       "id": "plans",
@@ -243,6 +249,79 @@
           "cases": 2507,
           "samples": 502,
           "report_sha256": "fb5e4bb975ce8df7a8f90a90c3eda0759cc392fd0cafd217a8c0c229893acd6a",
+          "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
+        }
+      ],
+      "cache_permitted": true
+    },
+    {
+      "id": "uncached",
+      "commit": "af27188ac2c3fa1ff4f350f5cde9e7723f2dc911",
+      "compiler_tree": "3d30f60e85d56c5ae69922024152cb52c5abb42e",
+      "cache_permitted": false,
+      "pair": [
+        {
+          "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+          "revision": "af27188",
+          "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "ezc_sha256": "34dd4247b8d3e5326111a621881eb0704903f742d5832fef25e9325cb7887264",
+          "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+          "seed": 32010999,
+          "verified_local": 320,
+          "sources": 334,
+          "cases": 2507,
+          "samples": 502,
+          "report_sha256": "adcec95ff10164b2ea3d58d26c3f16f901cfdb55eeebd0489b272f2e4e23c143",
+          "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
+        },
+        {
+          "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+          "revision": "af27188",
+          "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "ezc_sha256": "34dd4247b8d3e5326111a621881eb0704903f742d5832fef25e9325cb7887264",
+          "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+          "seed": 32010999,
+          "verified_local": 320,
+          "sources": 334,
+          "cases": 2507,
+          "samples": 502,
+          "report_sha256": "fb16457051e73a2e2cccc0e3eae72b1998d33df586e25b1f3cdbb62ee5fe033f",
+          "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
+        }
+      ]
+    },
+    {
+      "id": "compat",
+      "commit": "9d5e44f1012624d2acd4e933c06b6ff8fa996a6a",
+      "compiler_tree": "c60ec952bb412313f9992c14b2453af9968cead5",
+      "cache_permitted": true,
+      "pair": [
+        {
+          "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+          "revision": "9d5e44f",
+          "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "ezc_sha256": "9b1cfe0d8171262fbc5eef1ebea6cf6ce9f3721fafed32890decb76fc4230085",
+          "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+          "seed": 32010999,
+          "verified_local": 320,
+          "sources": 334,
+          "cases": 2507,
+          "samples": 502,
+          "report_sha256": "24b1c8729467f8cad99865ea5f29d35726d8a6dadb6a749130b3af1830b37a15",
+          "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
+        },
+        {
+          "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+          "revision": "9d5e44f",
+          "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+          "ezc_sha256": "9b1cfe0d8171262fbc5eef1ebea6cf6ce9f3721fafed32890decb76fc4230085",
+          "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+          "seed": 32010999,
+          "verified_local": 320,
+          "sources": 334,
+          "cases": 2507,
+          "samples": 502,
+          "report_sha256": "e4cc17705998771b300d9a923b46a822cf3cd10ebe435dade0722e00dfda7add",
           "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
         }
       ]

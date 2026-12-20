@@ -1,5 +1,21 @@
 # Windows x64 배포본 만들기
 
+## 합성 개편판 9d5e44f
+
+[파일 지문](../benchmarks/results/composition-sha256.txt), [용량](../benchmarks/results/composition-sizes.json),
+[실행 기록](../benchmarks/results/composition-distribution.json)을 함께 확인한다.
+Windows x64 설치본은 100,074,275바이트, Portable은 105,292,351바이트다.
+두 패키지는 Studio와 LLVM-MinGW Clang 23.1.8을 포함한다. Lite 4,946,175바이트와
+CLI 1,365,271바이트는 네이티브 빌드에 별도 C++ 도구가 필요하다.
+
+`scripts/build-release.ps1 -Offline`으로 저장한 의존성을 사용해 새 작업 디렉터리에서 빌드했다.
+시스템 PATH만 남긴 일반 사용자 환경에서 설치본 창이 1,580ms, Portable 창이 1,487ms에 열렸다.
+같은 예제 세 번의 컴파일은 4,001ms, 2,993ms, 2,853ms였다. 한글·Ω 경로, 재설치, 템플릿 복구,
+세션·프로젝트 보존, 부분 설치와 컴파일러 부재, verify·stress·재생·추적·프로파일·로컬 대화와
+제출 코드의 독립 실행을 검사했다. [새 네이티브 검사](../benchmarks/results/composition-native.json)는
+23개 사례를 28회 빌드한다. 이 결과는 독립 VM, 네트워크 차단 또는 모든 Windows 버전의 증거가 아니다.
+패키지 안의 안내는 포장 시점의 스냅샷이다. 최신 측정은 이 저장소의 표와 지문에 남긴다.
+
 ## 2026-12-20 · 재귀와 DP 확장판
 
 [최종 파일 지문](../benchmarks/results/follow-sha256.txt)과 [배포 검사](../benchmarks/results/follow-distribution.json)를 함께 확인한다. ezc 0.9.0은 호환 번호다. Windows x64 설치본은 100,005,498바이트, Portable은 105,208,532바이트다. 둘 다 Studio와 LLVM-MinGW Clang 23.1.8을 포함한다. Lite 4,862,356바이트와 CLI 1,298,769바이트는 네이티브 빌드에 별도 C++ 도구가 필요하다.

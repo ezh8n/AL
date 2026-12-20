@@ -1,5 +1,13 @@
 # ez Studio로 실행 계획 비교하기
 
+## 합성 개편판의 Windows 실측
+
+[편집 타이밍 원자료](../benchmarks/results/composition-frames.csv) 86개 중 24개는 작업이 실행 중이었다.
+입력에서 다음 프레임까지 p50 8.523ms, p95 11.666ms, 최대 15.009ms로 기존 50ms 기준을 통과했다.
+번들 도구를 지정한 `benchmarks/m5_gui.ps1 -CleanPath -Offline`에서 첫 실행, Ctrl+Space,
+취소, 편집과 저장, 전략 비교, 추적 탐색, 대화 재생과 첫 불일치, 제출 실행 파일 분리와 재시작을 검사했다.
+역할·구현별 연결은 별도의 Rust 테스트로 확인했다. 모든 조합을 실제 창에서 선택해 본 것은 아니다.
+
 ## Library에서 조합 확인하기
 
 [조합 검색 안내](STUDIO_COMPOSITION.md)에 현재 파일 및 직접 가져온 모듈의 trait, 구현,

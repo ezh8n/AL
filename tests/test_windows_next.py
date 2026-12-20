@@ -30,11 +30,25 @@ def verify(ezc):
         ("m15/subtrees", None, "1 3 1 2 1 6", "topological"),
         ("m15/adjacent_merge", None, "300", "packed"),
         ("m15/assignment", None, "9", "set_bits"),
+        ("m9/matrix", "", "6 41 3 0", None),
+        ("m9/widths", "", "42 1 7 18446744073709551617 50", None),
+        ("functions/composition", "", "100 100 22", None),
+        ("functions/traits", "", "13", None),
+        ("functions/commands", "", "10 13 0", None),
+        ("functions/streams", "", "39 3 5", None),
+        ("functions/iterator_compat", "", "1 3 7 4 7 7 7 7 9 9 9", None),
+        ("functions/rollback", "", "2 1 2 2 1 11", None),
+        ("functions/adapters", "10\n", "35", None),
+        ("solutions/extra/2178/traversal", "3 3\n101\n111\n001\n", "5", None),
+        ("solutions/extra/13925/aggregation", "3\n1 2 3\n4\n1 1 3 2\n2 2 3 4\n3 3 3 1\n4 1 3\n", "20", None),
+        ("solutions/extra/11049/schedule", "3\n5 3\n3 2\n2 6\n", "90", None),
+        ("solutions/extra/12865/composed", "4 7\n6 13\n4 8\n3 6\n5 12\n", "14", None),
     ]
     rows = []
     with tempfile.TemporaryDirectory(prefix="ez 검증 ") as tmp:
         for name, data, expected, strategy in cases:
-            source = ROOT/"examples"/(name+".ez")
+            base = ROOT if name.startswith("solutions/") else ROOT/"examples"
+            source = base/(name+".ez")
             if data is None:
                 data = source.with_suffix(".in").read_text(encoding="utf8")
             cmd = "compare" if strategy else "run"
