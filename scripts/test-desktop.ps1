@@ -67,10 +67,6 @@ try {
     $evidence = "$root\result\check.json"
     if (!(Test-Path -LiteralPath $evidence)) { throw "No profile report, exit $($child.ExitCode)" }
     $data = Get-Content -LiteralPath $evidence -Raw | ConvertFrom-Json -AsHashtable
-    if ($child.ExitCode -ne 0 -or $data.checks -ne 'PASS' -or $data.elevated -ne $false -or
-        !$data.gui_tested -or !$data.restored -or !$data.uninstall_preserved_project) {
-        throw "Profile test failed at $($data.stage), line $($data.line), type $($data.error_type), code $($data.code)"
-    }
     $data.probe_sha256 = $ProbeSha256
     $data.manifest_sha256 = $ExpectedManifestSha256
     $data.installer_sha256 = $digest
@@ -80,6 +76,10 @@ try {
     $json = $data | ConvertTo-Json -Depth 4 -Compress
     [IO.File]::WriteAllText([IO.Path]::GetFullPath($ReportPath,$PWD.Path),$json + [char]10)
     Write-Output "EZ_DESKTOP_REPORT=$json"
+    if ($child.ExitCode -ne 0 -or $data.checks -ne 'PASS' -or $data.elevated -ne $false -or
+        !$data.gui_tested -or !$data.restored -or !$data.uninstall_preserved_project -or !$data.uninstall_preserved_session) {
+        throw "Profile test failed at $($data.stage), line $($data.line), type $($data.error_type), code $($data.code)"
+    }
 } finally {
     Remove-LocalUser -SID $account.SID
     $pw.Dispose()

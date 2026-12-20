@@ -62,6 +62,7 @@ try {
         'S-1-5-32-545' -notin $groups -or [Environment]::UserName -ne (Split-Path $PSScriptRoot -Leaf) -or
         [Environment]::UserName -cnotmatch '^eztest[a-f0-9]{10}$') { throw 'Expected standard test account' }
     $r.interactive = [Environment]::UserInteractive
+    if (!$r.interactive) { throw 'Expected an interactive desktop' }
     $r.stage = 'fresh profile'
     $env:USERPROFILE = [Environment]::GetFolderPath('UserProfile')
     $env:LOCALAPPDATA = [Environment]::GetFolderPath('LocalApplicationData')
@@ -138,10 +139,16 @@ try {
     # The release windows and their real session were already checked above.
     $r.stage = 'GUI regression'
     $metrics = "$PSScriptRoot\result\metrics.json"
-    & "$PSScriptRoot\m5_gui.ps1" -CleanPath -Ezc $cli -ProbeExecutable "$PSScriptRoot\ez-studio-probe.exe" -MetricsPath $metrics | Out-Null
-    $r.edits = Get-Content -LiteralPath $metrics -Raw | ConvertFrom-Json
-    if ($r.edits.samples -lt 60 -or $r.edits.active -le 0 -or $r.edits.p95_us -gt 50000) {
-        throw 'Invalid GUI evidence'
+    # Keep the original probe failure, but still check cleanup and user data.
+    $probeFailure = $null
+    try {
+        & "$PSScriptRoot\m5_gui.ps1" -CleanPath -Ezc $cli -ProbeExecutable "$PSScriptRoot\ez-studio-probe.exe" -MetricsPath $metrics | Out-Null
+        $r.edits = Get-Content -LiteralPath $metrics -Raw | ConvertFrom-Json
+        if ($r.edits.samples -lt 60 -or $r.edits.active -le 0 -or $r.edits.p95_us -gt 50000) {
+            throw 'Invalid GUI evidence'
+        }
+    } catch {
+        $probeFailure = $_
     }
     $r.stage = 'uninstall'
     Invoke-Setup "$installed\Uninstall.exe"
@@ -153,6 +160,10 @@ try {
         (Get-FileHash -LiteralPath $session).Hash -ne $savedHash) { throw 'User files changed' }
     $r.uninstall_preserved_project = $true
     $r.uninstall_preserved_session = $true
+    if ($probeFailure) {
+        $r.stage = 'GUI regression'
+        throw $probeFailure
+    }
     $r.stage = 'finished'
     $r.checks = 'PASS'
 } catch {
@@ -160,7 +171,8 @@ try {
     $r.error_type = $_.Exception.GetType().Name
     if ($r.stage -eq 'GUI regression') {
         if (Test-Path -LiteralPath $metrics) {
-            $r.code = (Get-Content -LiteralPath $metrics -Raw | ConvertFrom-Json).p95_us
+            $r.edits = Get-Content -LiteralPath $metrics -Raw | ConvertFrom-Json
+            $r.code = $r.edits.p95_us
             $r.stage = 'GUI p95 in microseconds'
         } else {
             # Report phase and verdict, never a workspace path, process log or sample.
