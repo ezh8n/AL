@@ -1,0 +1,10 @@
+{
+  "command": "cargo test --release --target x86_64-pc-windows-msvc --workspace --offline --locked -- --include-ignored --test-threads=1",
+  "host": "Windows 11 x64",
+  "compiler": "ezc with bundled Clang 23.1.8",
+  "ezc_sha256": "8e5f9f3a8fd489c32bd2d0f15762dabeaa7dde27d778bfd923f2272dee6a920c",
+  "passed": 84,
+  "failed": 0,
+  "ignored": 0,
+  "elapsed_seconds": 194.24
+}

@@ -1,5 +1,18 @@
 # Windows x64 배포본 만들기
 
+## 로컬 Windows 11과 독립 VM
+
+설치형과 Portable에는 LLVM-MinGW, Lite에는 외부 도구를 사용하는 Studio와 CLI, CLI판에는 명령줄 도구를 넣었다. [로컬 배포 크기](../benchmarks/results/axes-sizes.json)와 [SHA-256](../benchmarks/results/axes-sha256.txt)으로 같은 버전의 다른 빌드와 구분한다. 로컬 설치 프로그램은 101,827,038바이트, Portable은 107,106,951바이트다. 세 ZIP의 5,656개 항목을 검사했다. ezc와 Studio가 든 압축 파일의 바이너리는 각각 원래 빌드와 동일하며 Portable의 도구 파일도 네이티브 회귀에 사용한 파일과 일치한다. 배포물은 서명되지 않은 개발판이다. [로컬 컴파일러](../benchmarks/results/axes-rust.json)와 같은 폴더에 넣은 Studio의 SHA-256은 `1afc74b5cffe28f93693affda7d8d62299a6a1a90000dd4a95bc7fe520f3ef24`다.
+
+[배포 워크플로](../.github/workflows/windows-distribution.yml)는 사용자에게 제공할 파일을 모두 만든 뒤 테스트 전용 Studio를 별도 아티팩트로 만든다. 설치 프로그램과 계측 프로그램은 각각 빌드 작업에서 전달한 SHA-256과 일치해야 한다. 일반 사용자 VM에서는 기본 설치와 복원을 원본으로 확인한 뒤 설치된 ezc와 계측 프로그램을 사용한다. [GUI 검사](../benchmarks/m5_gui.ps1)는 편집 이벤트를 테스트 창에만 넣는다. 내보낸 실행 파일은 별도 폴더에서 실행해 15를 확인한다. 화면 자료 9개와 마지막 PASS를 확인하고 편집 응답 표본이 60개 이상이며 실행 중 표본을 포함하는지 검사한다. 95백분위 기준은 50ms 이하다.
+
+로컬에서 배포용 Rust 빌드 캐시를 공유하려면 다음 명령을 실행한다. 배포용 실행 파일은 먼저 별도의 폴더에 보관한다. 계측 프로그램을 배포하지 않는다.
+
+```powershell
+$env:RUSTFLAGS = '-C target-feature=+crt-static'
+./benchmarks/m5_gui.ps1 -WindowsMsvc -Offline -CleanPath -TargetDir build/cargo-release -Ezc 'C:\ez\ezc.exe'
+```
+
 ## 일반 사용자로 설치하고 창을 복원하는 검사
 
 [Windows 배포 작업](https://github.com/ezh8n/ez/actions/runs/50631060123)에서 dcca806을 빌드한 뒤 별도 VM 두 대가 같은 [설치 파일](https://github.com/ezh8n/ez/actions/runs/50631060123/artifacts/17367898746)을 받았다. 보관 기간은 7일이다. [원격 기록](../benchmarks/results/axes-vm.json)의 설치 파일 SHA-256은 `75a669731cf5e21ccfdc20c046c268985ce40d08c2df4da9714b80eb9166ba7a`다. 두 작업 모두 빌드 작업에서 따로 전달한 매니페스트 지문과 설치 파일 지문을 대조했다.

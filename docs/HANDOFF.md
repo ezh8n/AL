@@ -9,7 +9,9 @@
 | [b7df0ee](https://github.com/ezh8n/ez/commit/b7df0ee) | [모듈 공개 경계](MODULE_VISIBILITY.md). `examples/visibility/main.ez`가 외부 트레이트 구현을 제공하는 모듈을 직접 가져온다. 파일 하나만 옮기면 의존성이 누락된다. |
 | [291fa58](https://github.com/ezh8n/ez/commit/291fa58) | 명시적 행 루프의 초기화 시간은 높이로, 저장 공간은 순환 주기로 제한한다. 일반 행 전개와 별도 커널을 구분한다. |
 
-[dcca806](https://github.com/ezh8n/ez/commit/dcca806)에서 Windows Studio는 DX12를 기본으로 사용한다. Studio 트리는 `0936e1b55fad2c0629fe361b4001446c543cefe9`이다. [독립 VM](https://github.com/ezh8n/ez/actions/runs/50631060123)에서 별도 일반 계정의 시작 메뉴와 창 두 번, 세션 복원 및 제거를 확인했다. 개발 도구가 사전 설치된 Server 2022로 네트워크를 차단하지 않았다.
+[dcca806](https://github.com/ezh8n/ez/commit/dcca806)에서 Windows Studio는 DX12를 기본으로 사용한다. 로컬 배포용 Studio 트리는 `0936e1b55fad2c0629fe361b4001446c543cefe9`이다. [독립 VM](https://github.com/ezh8n/ez/actions/runs/50631060123)에서 별도 일반 계정의 시작 메뉴와 창 두 번, 세션 복원 및 제거를 확인했다. 개발 도구가 사전 설치된 Server 2022로 네트워크를 차단하지 않았다.
+
+[598e03e](https://github.com/ezh8n/ez/commit/598e03e)에서 계측 코드를 포함하는 Studio 트리 `dfd5ff83801f5a1d415e5de1125f23d8f5a22a65`를 복원했다. 로컬 배포본 이후 Rust 소스 변경은 `gui-tests` 전용이다. [계측 결과와 실패 기록](TEST_REPORT.md#이번-windows-11-개발판)에서 편집 지연을 확인한다. [일반 계정 재검사](https://github.com/ezh8n/ez/actions/runs/50639325244)는 GUI가 실패해도 제거와 사용자 파일 검사를 계속하며 원래 성능 기준을 유지한다. 데스크톱 보고서의 `checks`, `stage`, `edits`를 함께 읽어야 한다. `gui_tested`만으로는 성능 통과를 뜻하지 않는다.
 
 최종 컴파일러 트리는 `d908849ef993615663a8976b79c85b1f38f15c10`이다. 고정 풀이 트리 `f70f0234f7d9dee35320ad7f22e452daecbb47d4`는 aee5d8a와 같다. [전체 검사](TEST_REPORT.md)와 [실행 자료](../benchmarks/results/axes-regression.json)에는 단계별 컴파일러와 재사용한 바이너리 수가 있다. 소스와 입력의 비교 지문은 전 단계가 같다.
 
