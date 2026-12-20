@@ -2,6 +2,8 @@
 
 **Small Core. Powerful Composition. Zero-Cost Algorithms.**
 
+이번 개발판에서 [제네릭 제약](docs/BOUNDS.md), [참조·이동 캡처](docs/LIFETIMES.md), [여러 지점에서 yield하기](docs/MULTI_YIELD.md), [한 행 DP](docs/FORWARD_DP.md)를 써 볼 수 있다. [Studio](docs/STUDIO_TYPES.md)는 콜백 교체안을 검사하고 호출 그래프를 표시한다. [성능 재측정](docs/PERF_NEXT.md)과 [검사 결과](docs/TEST_REPORT.md)에서 검증 범위를 확인할 수 있다.
+
 탐색의 상태와 전이, 구간 갱신을 합치는 규칙, DP 계산 순서를 ez 함수로 작성하고 교체할 수 있다.
 [25개 실제 문제](docs/COMPOSITION_CASES.md)에서 각각의 교체 지점과 검증 범위를 확인할 수 있다.
 다음은 [함수 두 개를 연결하는 예제](examples/functions/adapters.ez)다.

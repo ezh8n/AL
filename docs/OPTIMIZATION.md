@@ -1,5 +1,7 @@
 # 최적화 정책
 
+[Release 루프와 재귀 분기](PERF_NEXT.md)는 정수 상계, 배열 접근, 복원 대상이 확인된 곳에서만 적용한다. Debug·추적·카운터가 활성화된 경로는 원래 명령을 실행한다.
+
 ## 정수 함수의 검증 가능한 전개
 
 [전개 규칙](../compiler/scalar_adapters.hpp)은 Release의 `--opt`에서

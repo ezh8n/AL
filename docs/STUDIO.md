@@ -1,5 +1,7 @@
 # ez Studio로 실행 계획 비교하기
 
+[함수 바꾸기와 호출 관계](STUDIO_TYPES.md)에서 Ctrl+Space로 서명이 맞는 함수를 찾고 교체안을 검사한다. Ctrl+Shift+A로 컴파일러가 선택한 호출과 인라인 전개를 살펴본다.
+
 ## 합성 개편판의 Windows 실측
 
 [편집 타이밍 원자료](../benchmarks/results/composition-frames.csv) 86개 중 24개는 작업이 실행 중이었다.

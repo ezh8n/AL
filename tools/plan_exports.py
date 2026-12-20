@@ -15,11 +15,19 @@ def sha(data):
 
 def verify(ezc):
     programs = {}
+    reports = {}
     for suite in ("range-plans", "dp-plans"):
         for compiler in ("gcc", "clang"):
             record = ROOT/"benchmarks/results"/f"{suite}-{compiler}.json"
             row = json.loads(record.read_bytes())
             cases = [row] if suite == "range-plans" else row["results"]
+            # One measured program was rebuilt in the paired follow-up.
+            # Select its report by input identity before looking at the new C++.
+            update = ROOT/"benchmarks/results"/f"perf-next-{compiler}.json"
+            rebuilt = json.loads(update.read_bytes())["builds"]["knapsack-composed-reference"]
+            if rebuilt["ez_flags"] != ["--release"]:
+                raise ValueError(f"wrong measured profile: {update.name}")
+            replacements = 0
             for case in cases:
                 for item in case["builds"].values():
                     if "generated" not in item:
@@ -32,12 +40,21 @@ def verify(ezc):
                         raise ValueError(f"measured source differs: {src}")
                     data = subprocess.check_output([ezc, "export", src, "--target", "cpp", "--release"], timeout=20)
                     actual = sha(data.replace(b"\r\n", b"\n"))
-                    if actual != item["generated"]["sha256"]:
+                    expected = item["generated"]["sha256"]
+                    measured = record
+                    if rebuilt["source_sha256"] == source:
+                        replacements += 1
+                        expected = rebuilt["generated"]["sha256"]
+                        measured = update
+                    if actual != expected:
                         raise ValueError(f"measured C++ differs: {src}")
                     programs[item["path"]] = actual
+                    reports.setdefault(item["path"], []).append(measured.name)
+            if replacements != int(suite == "dp-plans"):
+                raise ValueError(f"unexpected number of replacement records for {record.name}")
     if not programs:
         raise ValueError("no measured programs")
-    return {"ezc_sha256": sha(ezc.read_bytes()), "exports": programs}
+    return {"ezc_sha256": sha(ezc.read_bytes()), "exports": programs, "reports": reports}
 
 
 if __name__ == "__main__":

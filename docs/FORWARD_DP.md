@@ -15,3 +15,22 @@
 전체 표를 유지한다. 명시적 `using in_place`는 조건이 부족할 때 이유를 붙여 기준 전개를 사용한다.
 `--strategy reference`는 표를 유지한다. [회귀 검사](../tests/test_forward_dp.py)에서 강제 기준과
 자동 선택의 독립 답, 저장 공간, 오류 위치를 대조한다.
+
+## 1,000행과 10,000열 대조
+
+[측정기](../benchmarks/forward_dp.py)는 매 행의 점수 증가 1과 초기 열 번호의 합으로 별도 정답을 구한다. 마지막 열 0으로 오기 위해 한 행에서 왼쪽으로 최대 한 칸 이동할 수 있다. 따라서 정답은 `h-1+min(h-1,w-1)`로 1,998이다. 다른 크기 다섯 개도 같은 방식으로 대조했다.
+
+각 열은 실행 시간 중앙값 ± 중앙절대편차(ms), 실행별 최대 RSS의 중앙값(MiB) 순서다.
+
+| 전략 | 표의 칸 수 | [GCC](../benchmarks/results/forward-dp-gcc.json) | [Clang](../benchmarks/results/forward-dp-clang.json) |
+|---|---:|---:|---:|
+| auto → in_place | 10,000 | 246.95 ± 36.91 / 3.715 | 173.28 ± 30.10 / 3.553 |
+| rolling | 20,000 | 278.75 ± 54.38 / 3.590 | 239.74 ± 57.94 / 3.590 |
+| reference | 10,000,000 | 488.08 ± 168.07 / 79.471 | 292.04 ± 40.43 / 79.410 |
+
+`--release --opt`와 C++20 `-O2`를 사용했다. 예열 두 번 이후 전략 세 가지의 여섯 순열을 한 번씩 실행했다. 메모리 계획은 한 행의 크기를 정확히 줄이지만, 프로세스 RSS에는 라이브러리 등도 포함되어 GCC에서 한 행의 RSS가 두 행보다 약간 높았다. 동시 빌드 중 측정한 한 크기의 결과로 시간 교차점이나 모든 입력의 속도를 판단할 수 없다.
+
+```sh
+python3 -B benchmarks/forward_dp.py --ezc build/ezc --cxx g++ --out build/forward-gcc.json
+python3 -B benchmarks/forward_dp.py --ezc build/ezc --cxx clang++ --out build/forward-clang.json
+```

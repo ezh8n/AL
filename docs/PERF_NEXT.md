@@ -81,6 +81,10 @@ WSL Linux, Intel Core Ultra 5 125H의 논리 CPU 6 하나를 사용했다. GCC 1
 
 메모리 목표는 기존 각 행의 통계를 그대로 사용한다. 함수 합성·배낭은 실행별 최대 RSS의 중앙값을, 어댑터·복원은 최댓값을 수기 구현의 같은 통계로 나눈다. 원자료는 모든 행에 최대 RSS 비율도 별도로 제공한다. [GCC 원자료](../benchmarks/results/perf-next-gcc.json)와 [Clang 원자료](../benchmarks/results/perf-next-clang.json)에 입력 해시, 생성 C++ 크기와 해시, 바이너리 크기와 해시, 실행 순서, 준비 실행과 개별 시간 및 RSS가 있다.
 
+## 측정본과 통합 빌드의 대응
+
+[측정본 검사](../tools/check_measured.py)가 GCC 9개와 Clang 4개의 생성 C++ 지문 및 수기 원본과 [한 행 DP](FORWARD_DP.md)의 세 계획을 대조한다. [기존 18개 계획 검사](../tools/plan_exports.py)는 측정과 동일한 소스의 전체 표 하나에 대해 위의 2차 보고서를 사용한다. 이전 DP 원자료는 그대로 두며 각 소스에 쓰인 보고서 이름도 출력 JSON에 기록한다.
+
 ## 재현
 
 Linux에서 저장소 루트에 `build/ezc`를 준비하고 새 출력 파일을 지정한다. 아래 CPU는 측정 환경에서 사용한 논리 CPU다. 다른 장비에서는 사용할 수 있는 한 번호로 바꾼다.
