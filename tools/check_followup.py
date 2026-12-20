@@ -57,8 +57,15 @@ def check_evidence(report):
     """Match the six historical stages, current exports and actual Windows outputs."""
     check_sweeps(report["exports"])
     records = json.loads((RESULTS / "follow-regression.json").read_bytes())
-    for key in ("exports", "worst", "extra_space"):
-        assert report[key] == records[key], key
+    assert report["exports"] == records["exports"]
+    for key in ("worst", "extra_space"):
+        # The historical census only bound the first scalar. Re-run that
+        # projection in the compiler, and compare current plans separately.
+        assert report["first_axis"][key] == records[key], key
+    current = RESULTS / "axes-plans.json"
+    expected = json.loads(current.read_bytes())
+    for key in ("worst", "extra_space", "programs"):
+        assert report[key] == expected[key], key
     stages = records["stages"]
     assert [row["stage"] for row in stages] == ["rec", "closure", "body", "cost", "integrated", "checked"]
     digest = stages[0]["checks"][0]["comparison_sha256"]
@@ -144,9 +151,11 @@ def verify(cli, corpus):
             data=invoke("plan",path,"--json")
             r=json.loads(data)["resources"]
             rows[path.relative_to(ROOT).as_posix()] = dict(
-                worst=r["worst"], extra_space=r["extra_space"], plan_sha256=sha(data))
+                worst=r["worst"], extra_space=r["extra_space"], plan_sha256=sha(data),
+                first_axis={k:r.get("first_axis",r)[k] for k in ("worst","extra_space")})
         assert len(rows)==334
-    return dict(ezc_sha256=sha(cli.read_bytes()),exports=generated,cost_models=costs,
+    first = {k:dict(Counter(r["first_axis"][k] for r in rows.values())) for k in ("worst","extra_space")}
+    return dict(ezc_sha256=sha(cli.read_bytes()),exports=generated,cost_models=costs,first_axis=first,
                 worst=dict(Counter(r["worst"] for r in rows.values())),
                 extra_space=dict(Counter(r["extra_space"] for r in rows.values())),programs=rows)
 

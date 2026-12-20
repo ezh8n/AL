@@ -1,0 +1,3035 @@
+{
+  "worst": {
+    "O(1)": 21,
+    "O(N)": 26,
+    "UNKNOWN": 272,
+    "O(N + M)": 4,
+    "O(N^3)": 2,
+    "O(N^2)": 2,
+    "O(N*M)": 1,
+    "O(N^2 + M)": 4,
+    "O(M)": 1,
+    "O(N^3 + M)": 1
+  },
+  "extra_space": {
+    "O(1)": 88,
+    "UNKNOWN": 172,
+    "O(N)": 41,
+    "O(M)": 6,
+    "O(N^2)": 11,
+    "O(N + M)": 8,
+    "O(N*M + N^2 + M^2)": 1,
+    "O(M + K)": 1,
+    "O(N*M)": 4,
+    "O(M^2 + K^2)": 1,
+    "O(N*M*K)": 1
+  },
+  "programs": {
+    "solutions/boj/1000/manual.ez": {
+      "worst": "O(1)",
+      "extra_space": "O(1)",
+      "plan_sha256": "f52d5c4b3600d96908ca51288ad9159fda25f95a1db4fbd5d858fa4d3230a6a1",
+      "first_axis": {
+        "worst": "O(1)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/1001/manual.ez": {
+      "worst": "O(1)",
+      "extra_space": "O(1)",
+      "plan_sha256": "f52d5c4b3600d96908ca51288ad9159fda25f95a1db4fbd5d858fa4d3230a6a1",
+      "first_axis": {
+        "worst": "O(1)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/1002/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(1)",
+      "plan_sha256": "151354e120013a2aceb9ff291ef7bdabf1112a2b865fc273e5c1eba23613a6b6",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/10026/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "9426754cd91be2d5b013e1e816221ac99c3039d08892d36c3a9fcafbc156c0e4",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1003/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(1)",
+      "plan_sha256": "752aaf39b5991d290aa6ffb96d65db823b250932dcce067d5d8d4fa35570ec4e",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/10039/manual.ez": {
+      "worst": "O(1)",
+      "extra_space": "O(1)",
+      "plan_sha256": "cd7c407155bb5300db47fef79188cc92625c8458f203aa7d5f7050fce60c76a8",
+      "first_axis": {
+        "worst": "O(1)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/1004/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "ec000ef9ff84084ef89c32685f2a43a721326399631eb298e78c7b99254f2e41",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/1005/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "6f0e60ca6e1e3ee54363ea68293caefac20da1cd9c7987de84d7ac88a2476b69",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/10067/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "398a3dd78cfa4f95936e9c38e2830418fe166fbf8494a644325fcb3122528d60",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1008/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "a649a2ee2ec51898077dd66cfa0f68d2afd2922eec317e711180909b77402ede",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1010/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "632c272e24e268a8115fb74e8306f5fc5317724f4719c718fc77e12f7ad6cca8",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/1012/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "32fcb089b80cf1aa275dc9f4646290556cf9a711776151da7dc8cccaf36b3d75",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1018/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "f1a1eda77b9592cd23ae59f895603c7b1d8f3b23ae60c25e47cd13dbc5684579",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/10250/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(1)",
+      "plan_sha256": "151354e120013a2aceb9ff291ef7bdabf1112a2b865fc273e5c1eba23613a6b6",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/10254/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "2f60480841f815fa99d287599e7ec24fb4b89120361afae9cf91e8efa32a77cb",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1026/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "fed81be94a48ca3a045e6018ebb047118259cb005b699e510059b5c75cfde447",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/10430/manual.ez": {
+      "worst": "O(1)",
+      "extra_space": "O(1)",
+      "plan_sha256": "569c91ee259ae291d51830647511961e2d1b548a0cf20f13e519fffaa59761bf",
+      "first_axis": {
+        "worst": "O(1)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/10531/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "f85feae00318c61ca79574735de4316b6eebdc0bef0d33b7a57314aabcd85636",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1065/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "4eff58be4eae262d7ad3ced300a0374b9f60e1904863eaa3e60f7d184ef80255",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/1067/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "defe721a1d14e002a536f14f08a833b24c4c225cb3eb6bd56b60f3fb3799e333",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1068/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "3c00d03a314304c8e8d68a5afcc91650bffb11196db85d1c909ea8a7e73ff8fc",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/10773/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(N)",
+      "plan_sha256": "de7303e71139781938cf1e83083e3bd3d1a65e30f4c893e9292bf944338f3538",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/10807/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(1)",
+      "plan_sha256": "3802746b45fc68d2b0a78b6339ffb18afa7411e3279317d2770c7e77f7201979",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/10810/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "1ee6487da3b9f0e0f8ec895e60b0e8535b0b43f6e5b362aae596e320c622eb83",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/10811/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "1635c348801454be39e51e1b2b3edf6ee852585a290b58702561de96496eeb1c",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/10813/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "cd7b93f11f37d316f8a7d694ec970d77b2b36e0128f84dfc53d2fd04a3fbc211",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/10814/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "7c6fc38e2538ef70ed0bba54c05c14d1b32ab6effd08bb7c2542bc86033fe2f5",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/10816/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "bb57eadf894e929b0a19efb84ff7b209c5241b2a9bda4d449c9a6a20441c363e",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/10817/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "983ee3b4253e9d6c6f929e69c61219ce8b7331e8b8e9275d1799b75847fa592f",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/10818/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(1)",
+      "plan_sha256": "b4d8548759845c6e735ef5e3b01b6dd6d33ce2897b5a7a865b76f0b749e0468a",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/10828/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "fb8b57615d99a9eb267f182e05ff06bf7c4dc45dac5787e34bf3c159016070e5",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/10830/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "cc7fee97182bb7e1a360061468adda09af34f5750d87d5766f7070514296308f",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/10844/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(N)",
+      "plan_sha256": "de7303e71139781938cf1e83083e3bd3d1a65e30f4c893e9292bf944338f3538",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/10845/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "8b5d0a0110ad5e6756b35d2d2763a11a40f85f6e1c9cea9bd3efd232042b1cea",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1085/manual.ez": {
+      "worst": "O(1)",
+      "extra_space": "O(1)",
+      "plan_sha256": "d875c0b93cb7337d640d67f3cf3dd332e087baa2bb5c997ddef0b442ef5b0fab",
+      "first_axis": {
+        "worst": "O(1)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/10866/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "afa2813ff8f8201a81487612aa976c0040490ae8615124b2ba62efffb66c5c4e",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/10869/manual.ez": {
+      "worst": "O(1)",
+      "extra_space": "O(1)",
+      "plan_sha256": "4739f5554539a57857d939d80a6a0224c7de42559c755323a7480922f2ce5dc2",
+      "first_axis": {
+        "worst": "O(1)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/10871/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "f3bf397105eed84e44605bb4effb09809a3066064b90f0ba8172643b38b0ea7e",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/10950/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(1)",
+      "plan_sha256": "151354e120013a2aceb9ff291ef7bdabf1112a2b865fc273e5c1eba23613a6b6",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/10951/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "75f1798d96b1421e7b0be70e0aad99edb4486acbb130b3483301e2c75f9d3c02",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/10952/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "c877e73af7954b228198de38b11c935d8e1bd4a044208dc0abb6556262b5859e",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/10986/manual.ez": {
+      "worst": "O(N + M)",
+      "extra_space": "O(M)",
+      "plan_sha256": "ea72a440eb59e35282c7bc95a903ac70c85d9c2bb006436d97735439508442d9",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/10998/manual.ez": {
+      "worst": "O(1)",
+      "extra_space": "O(1)",
+      "plan_sha256": "4739f5554539a57857d939d80a6a0224c7de42559c755323a7480922f2ce5dc2",
+      "first_axis": {
+        "worst": "O(1)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/10999/fenwick.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "06593b4f1ec9674b37455a3667fed6fc8158dabf9c438f62ca59e67fc10b6791",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/10999/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "08a05f3c5d3117b878038c30e66ecdcb1930c666674173041bf9a218f9feb58a",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/10999/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "d6d9078ddf3183ed580303fe8239c45e68c95b090ec14fea36256e2e292b7ffb",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/11000/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "1aab4d8ebe525e002e8770bf3d341ce8ba0856a47e3452275f1dc9f4931d3d33",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/11003/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "bd9c65bfb674b9962d8ddfc202e857af2e8b6d219983e9f45bcb525d067cbe1b",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/11021/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "db9f01ac2d2d7616ba5ad56d9077b9cb1165d2b8692b299f555c6e54ec78bad8",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/11022/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "bf6acfbfcaa7f46035ed0dd9eda118536fcce26a17a9320fd640d9e5abc36f9b",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/11047/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(1)",
+      "plan_sha256": "6ef3a68301af62b34cfdd2ea1d524b12e341b289e2e0479105b06d44cfce642b",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/11049/manual.ez": {
+      "worst": "O(N^3)",
+      "extra_space": "O(N^2)",
+      "plan_sha256": "49effa552aa42e54cb441524a1f3d13d953ee0af3a42892946fd3bd56cb96d4c",
+      "first_axis": {
+        "worst": "O(N^3)",
+        "extra_space": "O(N^2)"
+      }
+    },
+    "solutions/boj/11052/manual.ez": {
+      "worst": "O(N^2)",
+      "extra_space": "O(N)",
+      "plan_sha256": "baf61ddc1589936e21cef36864a476a32c99f59caef34d28fdd890496717041d",
+      "first_axis": {
+        "worst": "O(N^2)",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/11053/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "689208aa4c64f4aaece11f49b16a19e765f8b34b6593e0075f29260adc7f8c06",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/11054/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "d75979998bf8664486ab75d20a83b007d582dfcd5caa5b0045b64036da520ccc",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/11066/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "c58c82ed27e5f8ba48bebcd0ec9245dac85af6a8c183721f45eb13f990f214a6",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1120/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "49b0f1f550cace9ec43255cb4c9e545b03ef3693dcef5b54a480d38a75c7e29b",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/11266/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "197660d85c400998eb9804020c98df2b9e2a2d8d2f237cc9521b021521eaa4e9",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/11279/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "e6fb75f041b3159ad691b3ac71502adf1c601df616f15f96b7a71b4df671ca8f",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/11281/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "272ade8dced96c0e35987a24afd0b1cada80a0ac16a7ac0810208bfa2227915d",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/11286/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "aa1f7089c51605f5d12532556db9996c3d13bc7cbb9008d2a0ed76507a09a2da",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/11375/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "e255730517c184d19acf0f2672b47f259b8c388d019526ff163e65eb29ddeaa5",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/11385/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "ff812221f7fb650720db0bfdb0be0b67226c9b93facc21769cbc472dfc8e9ec8",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/11399/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "46b7dd58849dfc5ee78859aa5dc60ea9925cab0635c46a6843cee0a842e1721c",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/11400/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N + M)",
+      "plan_sha256": "0d13a8776ef9e623fac51eda4b05f951c8857a68dff14511568cf4d528e247db",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/11401/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "68b7b184efb530757ad7d0911cb3eb75db855e56456ed8fbc7ed9b7188d480bf",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/11401/manual.ez": {
+      "worst": "O(N + M)",
+      "extra_space": "O(1)",
+      "plan_sha256": "b9f10cdf32fc019b2f4dda541621d7c9cf4960842401f7ee1305f7719b0a2ed5",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/11403/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "4fe61960bb057c85c2f01c7455798ad8c504dfdc6a3488843c48ec89b3f78fe9",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/11404/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "aaec16a6a05c9cdabdbaf02e12f6ecfff5b36e4ae4f6b292f579dd97516bcadf",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/11408/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N*M + N^2 + M^2)",
+      "plan_sha256": "c498642f6deba2aa4e0577edd2283a2db91323e395d3bfa9f45755ba5de61314",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/11437/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "8f8df2a463117ab1bd55b470ecf3dad2bb46024829fad86c9898d91bb29f98b9",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/11438/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "61cdff35bc76e02027d8f617b2cc75d8695c87978fbf57f7a44583330b42c02a",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/11438/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "fe0977ddca31719ef76fba42a3764772179818934de056350efbfc481ff458fe",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/11444/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "ac8bb019f92d9d92070b52a8cf6286c5a20e03576a28a7c3b47354d806ca1522",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/11478/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "bc39c4b2fd7cb68a8f06905d46ab46dca00a7f43745d94e20d663b21f9dea1c3",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1149/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(1)",
+      "plan_sha256": "151354e120013a2aceb9ff291ef7bdabf1112a2b865fc273e5c1eba23613a6b6",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/11505/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "a88e130ff85a33ae95d4752bab9661976c4cd483db4374ad440babf18badd9b7",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/11650/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "bbf7ed1ef2d4f7f831795a37c7554ca42e890e411139ea5ed9fc30ec36e0f299",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/11651/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "bbf7ed1ef2d4f7f831795a37c7554ca42e890e411139ea5ed9fc30ec36e0f299",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/11656/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "ccff1df03785725054b15819867aef4e58e9c02114fbbd8a42ddae010f208d91",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/11657/manual.ez": {
+      "worst": "O(N*M)",
+      "extra_space": "O(N + M)",
+      "plan_sha256": "dee3b45327ee19947202a751ff9b80789f98b111ad83a1b1dedb251a6ffbbe5e",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/11658/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N^2)",
+      "plan_sha256": "904290b0054e82eea47d424dcebf6dddb9585dd151636de5b1011800c6c0f1c6",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N^2)"
+      }
+    },
+    "solutions/boj/11659/manual.ez": {
+      "worst": "O(N + M)",
+      "extra_space": "O(N)",
+      "plan_sha256": "6714395a6986723681a55c97935fe6a2d0a1395b0e638637a962a4eaf463895b",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/11660/manual.ez": {
+      "worst": "O(N^2 + M)",
+      "extra_space": "O(N^2)",
+      "plan_sha256": "eeda06397be5335673df8ba91e3dd6dafbb8c3d7fb6967a22ee32b5f719d5caa",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N^2)"
+      }
+    },
+    "solutions/boj/1167/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "17f6a2fe946f7f450eb0ae0f4343f4feda5cec7a4bc742e340de788c148a8c9c",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/11689/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "493f229dfc4a63107619d7d32b369744eb9971d8452ffb1a44011321bb095f2b",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/11723/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "8192fc2c10bf75459672a7e7ace1534361fe88d5a47b1c263149b78544fea201",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/11724/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "e5bdb7af3ec20bf0b604635f4e6b5d39b911677d977e111f29393c1d0c0d136c",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/11725/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "cc704ddf68d7dec88d9990ec9d53405c05cf4890c90808297a4fc254eedf9628",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/11726/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(1)",
+      "plan_sha256": "151354e120013a2aceb9ff291ef7bdabf1112a2b865fc273e5c1eba23613a6b6",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/11727/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(1)",
+      "plan_sha256": "151354e120013a2aceb9ff291ef7bdabf1112a2b865fc273e5c1eba23613a6b6",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/11758/manual.ez": {
+      "worst": "O(1)",
+      "extra_space": "O(1)",
+      "plan_sha256": "89085699ac6798062f6cb0e5c8d96c6f4aed7d9a44532c366510c47adb97dfc7",
+      "first_axis": {
+        "worst": "O(1)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/11779/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "f8da52f7fb720c0c744e12dff7db284884376a9db73df223fd284541363c2ab1",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1181/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "9f02513942bc64a04b1e885395e0dbfc32791e3a99153ba7d82711daaa63a1fb",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1182/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "fff9d8e5ee25b68239f20e2b1151cc3617cfed615099dde1665996ebaa00d595",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1197/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N + M)",
+      "plan_sha256": "259e9a32ead3f1e82635a1363cd7592cb002e323a5c0351b422120757fdce95d",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/12015/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "0aab6dee3f332003c28151529520f2613482a61fc1ea3594bd0164b79d1aedc4",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/12015/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "444d579f595b00f49a6f8ae1a038cf9e23e210cbfeaf86a4443daaafbe1337c6",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1202/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "2ee05cc583bda837414d0178407c77d9a32f0e5adce0e616f9678f6c32fcf4af",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/1208/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "24c6130fd7b8da0292242be51f80349044865eeeae74e478174c15f73b8104bb",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1213/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "e113a5ca6367ccb4f9c145530d3d33326c1ac389a5a3914af045e19154128246",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1238/manual.ez": {
+      "worst": "O(N^2 + M)",
+      "extra_space": "O(N^2)",
+      "plan_sha256": "2eb96cb0ae30bf0a8358cd5d7070931db771fb6d8649a09fa7f5ef7676f7291f",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N^2)"
+      }
+    },
+    "solutions/boj/1253/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "d36d1b6a7f213db1052dd76ccf3b36bd7b6aff21f80ec80d91e12de7dba1e44c",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/1260/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "978e71a3eea278ed2dd90f636794eff1e25db3bf054c0851069e287a8bfbfacf",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1275/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "f1817c12ac59c40966ed5f145b2034ef9d53719a399e2e3431284c1290ec336d",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/12837/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "8dd4060404a9a30142d1a88164edd333f3d7bc357300eadb86eaf69dfa7d1af2",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/12844/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "bd9b6c63dfa21bd47e946b0253ed4df2b855ac8eda4c0230d64e4362641c7afb",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/12865/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N + M)",
+      "plan_sha256": "42f7882ee5620033a200896cf42898639d74b5586b4054f18ec8c295827af6c5",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/12865/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(M)",
+      "plan_sha256": "e85e958df7b8144a893bce42ff4cf1bf55b157b524e5e3b57351cbf639628bd2",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/12899/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "a6f9bed124e21c2d3420ec5c63bb8b50efc6bfa31bb416afb40386c2016cc7ee",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/1300/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "dab96165a44ce168fa97d2cfbc7372820b15f993a86a106b04f80f30898cb811",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/1302/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "373494ecf373dc6eba4144063c7ceae17d22abaa639ba0571a367e54b0a06858",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1305/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "1be49950962153f32786fd9e8f02b4fb0be353f185529276b8f436338eaf5772",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1311/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "23ceee5e311a78a12ed09441acd2ede39b43538386dc5560c41d45a939e54c8a",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1316/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "aab0bf7388c2f58a922695b38ab1e71b5e0073e1dfffb4a24c2271f66aeecd26",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/13263/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "11e057bfec18e77d4f14d35a7eab71e22efac13b318b51654c984a37017f4b74",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/13275/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "7c9bfaf5ebe77128f2dab585716e45d0c48d31d3b0908424f2c3f8f0085bebfc",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/13275/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "eebd0033d0e43654eee7f83561dc5a3ca5666e8d231fc2e42f07d4a0c60ef60f",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1330/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "42978dc6dc8f669481fbbfcbdf2ee677726624df339203bbf6c05b0d4a2d5d32",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/13305/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(1)",
+      "plan_sha256": "a3848af557d2c6a61734973e720331985ba08150fe3d4eab8994cf86c5a0ae04",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/13306/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "a9271e56efdce0ee306561826a382527dcb9b25d8a5e4d9fe00f863c40e0091a",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/13510/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "7e7a8ec069baad3be2e0e71cc24bdd11edf4663c65191bee6a79cbfde959792c",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/13511/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "cc44aa2ddc64ea74f89fee11fe809ed727486dff4335c04bc3382f8e5eaea903",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/13514/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "0a73ff0f180c5b29ac08e8833b4b17fdc7974c1489ef883a56a6628d3e5f5d88",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/13517/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "57ca815bc100b4255fdd796949c45b678463b3f815cd8e2d928b92d1f2b19d5c",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/13518/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "a917341ae37756f58704fd50ac5ef2ecc2e364102256aefc399bc7bd900a4cd3",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/13537/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "9609cbfde79c9b4cf68f620c06c188f6417af094ba5651b2adea9dcc00e27a30",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/13538/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(N)",
+      "plan_sha256": "440de1ac2ce438978059eca3e706caff2f17583ec1001cb53c0cd729a599b59e",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/13546/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(M + K)",
+      "plan_sha256": "c048ee4db2d0b54c53ea1c6b56fccd5633521b66d9da5c79605cdc14143792a6",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/13547/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "1639ff268ac4f909daf838cf1e285ced00d2602c3156fa5535c4461ba9779c05",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/13548/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N + M)",
+      "plan_sha256": "70011f4c91314afeca6ec90dc16ec12519a163a0b2c9c3add5e75d1c560304c7",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/13549/manual.ez": {
+      "worst": "O(M)",
+      "extra_space": "O(M)",
+      "plan_sha256": "9c0f29aa9b9fd2bedc1ade5e740686b39b3a8b59cf93abdbb9211f8a9694569e",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/13554/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "b0a767351ee25d8eac697441061c0ebe8bbcd0780f357fe9fc666c3b887fa717",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1389/manual.ez": {
+      "worst": "O(N^3 + M)",
+      "extra_space": "O(N^2)",
+      "plan_sha256": "2340f76d638865c10c567b20a0a325c54304be8723c92fb3d62f07b2d0eaedaa",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N^2)"
+      }
+    },
+    "solutions/boj/13925/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "22ae662ae8d55562ee85da0673f60f26f6685f3974aef5b659f7367473075953",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/13926/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "2f9dc8a22a1da2fb09f359f80a40702fa763fac487bf1ebf376bcf93b9703c22",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/1395/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "39313ac0b69e13b07b3d5d74e763859926b0297532ea1c028408c04daea1db39",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1396/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "06d63d4b04ba7afac5b9a576b00e76380579a8e6dcf0f8e9f2e2331d0fee0462",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/13977/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "29bb3ffc5b4c307dfcb0f5fa3fa19204df5cc9063c82728bd35626890fd8a030",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/14003/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "e69b0199a6176f9e9bf8d3a5c00ec9010871b01bf91388e178a704b70fe862c4",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/14245/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "a80d37c189b18dd33f90f8e2fa89037f182e24927e8ea48039363eab987187a2",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/14267/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "4d3ce254d130b0bdca46828e6604d4d8eac7b3f85416e933f6e705dcb0b1ef70",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1436/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "493f229dfc4a63107619d7d32b369744eb9971d8452ffb1a44011321bb095f2b",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/14425/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "cf3fad38c0c8f9f6619ab0907a0270d5eca7b8bd45f85ec39ed4e42c5e05281f",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/14427/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "9366fa64663ec326c1a97f0284c2c99a54876cb19bdb9b9aa66369e66fd27137",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/14428/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "7938a25a2234fa714e473b33921590083ff790d912e70101a5eaaf3f85e1feba",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/14438/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "2b14d436443657b2c7ed8f7d6882916de9f4fb17e49032d629d0f7fd29760c2f",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/14501/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(N)",
+      "plan_sha256": "de7303e71139781938cf1e83083e3bd3d1a65e30f4c893e9292bf944338f3538",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/14502/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N*M)",
+      "plan_sha256": "8d0b497c67d67bb6181c401d188dd0e8ceb135a82d2724f85ed22f1f026d3ef9",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1463/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(N)",
+      "plan_sha256": "de7303e71139781938cf1e83083e3bd3d1a65e30f4c893e9292bf944338f3538",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/14675/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "61661b949e194cccd0a59dcc1425aeb2b48cf91d60d14fc6ca616a11e5c8f88a",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/14681/manual.ez": {
+      "worst": "O(1)",
+      "extra_space": "O(1)",
+      "plan_sha256": "435eee7d4f99d98f5f6b1c27d8c88c55b13f4e355dcd90211af5a70867796f86",
+      "first_axis": {
+        "worst": "O(1)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/14725/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "d01683ae275cc814cdb4ffa478d8b110b0f29c103dde4482f236d43df34cbad1",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/14854/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "beb24c05817dd3e8e2fa767101669cd1168044bb057829da3f64acb6cefcab50",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/14888/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "7a4db1d6c8172d3df7eecaff2a25305705116f49ca2cfaaf5a2d2eabc9c66f31",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/14889/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "5449b585afd978aec385a0548863300b505e60d6cd69dda8809b3c281ab4c901",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1504/manual.ez": {
+      "worst": "O(N^2 + M)",
+      "extra_space": "O(N^2)",
+      "plan_sha256": "b819dc20e58a99f7aa7414dfe8e3f17c69421a1789d7ac02fc62aeb16d864aee",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N^2)"
+      }
+    },
+    "solutions/boj/1517/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "51d5ef10f8a3fc3c439c710f3871984a8f70d4a2daeae97a5f6b176ba1d4c36f",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/1520/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N*M)",
+      "plan_sha256": "0d67897a61cdfc09a6272992172880c955eb4c80aa1084c71d0135a1f65c7037",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1541/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "e10951d3544daa429f5828228a9dd4508f5fc269a2d2adf86d2671c05805eea1",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1543/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "7a54c17e74d58791d06285d921e5f8ed2a5723f0c0d8db83c7b695fe9ac2353f",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1546/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "9238101e5b2cb066969900cd0a82c3819e59616d7be1b30b53592c9a08f5f08a",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/15552/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(1)",
+      "plan_sha256": "151354e120013a2aceb9ff291ef7bdabf1112a2b865fc273e5c1eba23613a6b6",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/15649/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "1c7c18f4b5ccf9ff8cc39e6af7df5d4e21855f3b9b6a471dfcaa61b7564a5fb9",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/15650/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "e4e29a5b45dc39596211b07d7249495a65bef699590741492daaaeaf668fd58b",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/15681/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "3c71a5e590ebccb06eeaca8cd8f0d8d885ab1e59de4f5ddb885e2bfceba055b5",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/15686/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "a57ada96418b1ac67e3517be242f284c8e37d98449fbb1bd00aac68f5c68cb8c",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1629/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "1fde5703e7c850491c616aadc76fc9cd1cb57bbbcca81c96db8882c7bbf80e49",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/1644/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "1229c927e269fbecc3311190d02a60402d2bd4fab41601bd48fbed9c009441d2",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/1647/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N + M)",
+      "plan_sha256": "a5252c86c7c973c978f3c7a9f6396d7ef773336c023464df0cb6054871a8fa19",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1654/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "d1e15aae0b3cbf6dadca8f3848454067ca7c24a71761aa40ddd1d1261003c577",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/1655/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "b22ffa8b124736d53957e4ba4ca136dffbaefbf092dd673d93018fe9a21c34b9",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/1676/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "221f17fda0365cf28dcd968f503a8668f33a4c9fa940f52b4bcad3b8b2dfb608",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/16903/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "a670710ede133ca2806f62dfe7e6252dc837e687705df98a49b9f7d75ec6757e",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/16911/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "5d1f5c5cc8e8cd03fb909aac4e044eca9bbb017eaa17892c60f9cbb3b4c2c7d8",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1697/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "25205d7f1edafdc37adec7438bca04caeafb7bc2333f5c594040e38bf94dbc1b",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/16975/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "3f50700585432d96741eda39843b49df6ee72f4f4b8a559a0827e246098b0682",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/16975/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "f717182c6c8bf04d03e2c3170fe71146e999695eca7b5a5bfdaa49720e365897",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/16978/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "b29bcc5558d9c67f38f7d109805bac27d270e8a3c562d6aab862aa9b363cbbae",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1699/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "b9a8495173b4c061ec40d5bd17b25583ac36b06a054d0ef1df76f0cb57a0a802",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/1700/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N + M)",
+      "plan_sha256": "23f390fb6b4179902ecb35cf542f53f4886702f47870ed59ef8766dca56c39e5",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1701/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "ebf72674664e934cb4a2251514d23695e8010050e3794619be1c9581fd20a52d",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1707/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "41f585009977afbb6d959159e464b6d4e8955277e22ed59ba8d39b0b21f2a7ee",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1708/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "50ad73fef6684716b2d99161096acb9990c1f9680184ff7b8cd8322ed1a2fffb",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1708/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "25175fccf166463a6cb34451152d259972633b1c94ef152fa319ea2498ddea4a",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/17104/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "18705c3790dc0f893b5cf22caa9f13cddf42508887d6870c1cf5ea70c0ea025a",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1715/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "37f658109e62666752a4e8ac34ba1f50fb87e8a674604396c3b3796867b88917",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/1717/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "f95fd40d80c77790a1aed2b317fbb8dfdc1a1cf5b722c6be7adb0ed5a42be872",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/17298/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "f0a2de465139a25674c5e4edd82fa265dd9e365b25815351908e486d99043ed9",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/17386/manual.ez": {
+      "worst": "O(1)",
+      "extra_space": "O(1)",
+      "plan_sha256": "0dad5f4b7bdfd11b967ceb15d9c37291cf1c37459b5a442a98ed3c4e75294873",
+      "first_axis": {
+        "worst": "O(1)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/17387/manual.ez": {
+      "worst": "O(1)",
+      "extra_space": "O(1)",
+      "plan_sha256": "0dad5f4b7bdfd11b967ceb15d9c37291cf1c37459b5a442a98ed3c4e75294873",
+      "first_axis": {
+        "worst": "O(1)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/17408/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "7b9a445d742690d23a8c380c5908aa9859d78d3d9ee5200b3109c411c6e1c63c",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/17410/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "7309260d3a921fc097d5f952938c98af7ea149637809189a103d438d6cc30c71",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/17412/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "952cfda0e9f1a7cd19967c795dfc92433b69ac8d4dc13df1653ecfd92145e0b2",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/17412/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "3e9f616781709c1bfbf77a80b68679e2a4160e4f5ef9be7cf2007e55b25496b5",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/17413/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "b0d2c41a9a8fd3543f1e44b2d75c69de12d219ff1102eb10797c7d0688018836",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/17429/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "956d45711253c57a09977ad024d89ca84be94631d8e28e8f323bc0c23fc55bc1",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1744/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "7645c47acc3c336ce9e26c2a0994f9722ebc703ab0a7ade8127cfdd59749d0a2",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/17474/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "8b57c9eb17fc4e42721293e27441d3e10dd55bc8df82d72661b93e32d37c069f",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/17476/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "89327e6fb09aca4ec8294f40e0e624112dca39408e22273929bd9331af7b01ca",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1753/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "efeb0b0bd8e5cf71650c0e2f48e35444b0468457aaa797fdeb04b5a3863164dc",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1753/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "396837cdb0c57186be037bc794fc22d5619740d74ac709d72fd467fd1fbc83cb",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1759/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "82d5f94b8e5c10f4234008f6e70343245fadcabcf6a9e99113f0b299cc6be0a2",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1761/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "6159a99da80087c6b75defff01bd3b341457a581ba6d7a121f5b7ddad94857dd",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1764/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "d8c61770c972fcdd296d9ffc03908633c349dc184bc8432ad981a96eb1c02114",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1766/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "5ed6077b6543c40398c4f3b97d92654d45c7399220097756dc5aee1113c4c890",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1786/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "3e63f655a6627be43e7c4dab902e2c4de66b8a8c70434c88d5d21733145f92ad",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1786/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "ba96af1b08aa419e195e55f2090840900f68c7a118e6d7de3e304aa417474478",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1789/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "221f17fda0365cf28dcd968f503a8668f33a4c9fa940f52b4bcad3b8b2dfb608",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/1806/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "b69f27b796b6f87c096daca382f90dca53f7c04d3a6e63315302c6f5e4acdbb7",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/18436/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "4d061a73c54194b416b781873b0617706f87e9eb022d10b2c1ef2ab7638d08ba",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1865/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "d5a4f7b67e568beb6d846aa384cba448c6a08c6c26c8d705ef773794e0f19006",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1874/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "09067d3c87d6e45c4f58f98c8cd6bcea47ba9859f0d4bce365236777b8e6ad96",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/18870/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "dded2ffd31068c14ca3f1a42c45840a72ad42353c19d9fcb623f3a9dce64cec0",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1912/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(1)",
+      "plan_sha256": "808f29eda288481f40ec49e1acce63c2611c3f73008a20b4a59ec6a635469a03",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/1916/manual.ez": {
+      "worst": "O(N^2 + M)",
+      "extra_space": "O(N^2)",
+      "plan_sha256": "6d42e1d51e97641451c53be75a8c5b499b33d6382d27d64c039a3ed8b8a143ac",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N^2)"
+      }
+    },
+    "solutions/boj/1918/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "b495027f92a451f51f43bc3278ac1235b7152fd307d199b23798a60a9f2f3678",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1920/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "5be9a094670ab436917b4f0a50bb4b3f4256355659c78a338fd5fcee22279623",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/1926/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N*M)",
+      "plan_sha256": "d758d80532c31a101c78acf2bc3155df5e12abdfec8b448be7cdcdea3ab60291",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1927/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "42b1f2fe421f365f9382bc55be3e86be84b23a9110cceab05a618161384b4e58",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/1929/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(M)",
+      "plan_sha256": "dabb350e6e536a7978417520ea16471de4799e8a847b4f2f230005273e9cc205",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1931/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "bbf7ed1ef2d4f7f831795a37c7554ca42e890e411139ea5ed9fc30ec36e0f299",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/1932/manual.ez": {
+      "worst": "O(N^2)",
+      "extra_space": "O(N)",
+      "plan_sha256": "c20e8c7b8ad6ba8bccca969af25cc309795d395c96d5f854df4bd8eb3d122cda",
+      "first_axis": {
+        "worst": "O(N^2)",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/1937/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N^2)",
+      "plan_sha256": "da3c7130144b67e6233c2a043a2982828c8003bc6f2482a5ab354cf0812c66f4",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N^2)"
+      }
+    },
+    "solutions/boj/1940/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "8abf7c1063f219187c2cff08675d7526a2aff8d060bb9c371a1b19d20a830c39",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/1949/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "5f1230524b7c26116517d1fa3f450e4a0570a857dd2414edb96972654237506d",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/1967/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "051ef30dca314a47fb2ed66be37a8edd18b569115c6abd42d163ca1e5467ad52",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/1976/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "fb03b087b56a1edd5878fce7d02fb78278868872a2900234eab661c831edb2c5",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1978/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "2a5bc42c583dd20df3bad77cedae14e53ca1e26f0a35661f883020e73332ce2a",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/1987/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "43f67a362431f4bcc287c0275e71bc89bd585590a256ab23a83a366f0049eb93",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/1991/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "95d108f02840470defd70d2c065f933694456e1805c3a29fb89aa64cb13914af",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2003/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "b69f27b796b6f87c096daca382f90dca53f7c04d3a6e63315302c6f5e4acdbb7",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/20149/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "843a2203f730130c1d00c4ad5cd097cff0e6320c268c70f864d7cefd649ef675",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2042/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "a88e130ff85a33ae95d4752bab9661976c4cd483db4374ad440babf18badd9b7",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2042/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "84b682732829c8777f814371d65392f76e1cbc4ceebcd5df1298eb4800773de6",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/2098/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "afb9af5e8e328badb8bac2d33dd5ab6e091c349ba0d3b227d77304640b550ff6",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2110/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "c6070598f81c1eb0af38ae1843286ddf1ca6a4bcbfbb2a8033de65e828c5d7bc",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2143/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(M^2 + K^2)",
+      "plan_sha256": "119908b41b06c369768761b286ff43bbe641c8a9b26e3bfa9b3a821e33b30689",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2150/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "32b25034a55c672baeab03c5b80f539f4bdd3d0649f5c892751d5efaa7882c47",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2156/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(1)",
+      "plan_sha256": "151354e120013a2aceb9ff291ef7bdabf1112a2b865fc273e5c1eba23613a6b6",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2162/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "e0038ada2659a0f6cf20a5a616f62ff5483481f7e1a57d4db2bff7034bdb8ed3",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/2164/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "221f17fda0365cf28dcd968f503a8668f33a4c9fa940f52b4bcad3b8b2dfb608",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2166/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "6f2ac87015ffc159d56292162db7c5d3360890fe9d2fbe9d38465082fbdce19f",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2178/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "0dbca1e830660e524d717aec344981d2b13b5f98f1786b5be566991e67529a92",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2188/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "9f6cb5ef123b6c41a30368783026658faaa34c81541e95edf8bb10132c31c45b",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2193/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(1)",
+      "plan_sha256": "151354e120013a2aceb9ff291ef7bdabf1112a2b865fc273e5c1eba23613a6b6",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2206/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "85708d6e918ff5bf7423fbfb4bb81272b1f78d678ae2ac3cfd9cdfe614b398c3",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2213/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "5600a17fa239a4eb831a21d1caf1c8f8645d41df6a43b5ac77a576c519fd16e6",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2217/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(1)",
+      "plan_sha256": "2334e01ed3e8427e5684f0da6e9c4b5b4b554ae630cdbd8ca2df37bdb8bd94bc",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2231/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "b03bc68e3c6c5a4a3dd3b660231df1120835eeb6a38c073a6ebaa5c6f1fc54a0",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2243/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "f20d7d5d8ae398fc998df90006cbc1240db40c25129288833eec0eaa34d0204f",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2252/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "0547cb961dc65b9fb10e049847938a8ad5da84a9bc2da89ac8d1c0709b20f15e",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2261/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "d50b99ee142fb77ba4990769bbaf0b0e45190d974a8bb2bfbf4e6acb06f947d2",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2263/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "99488a67c3abedbfc5302fc5fdd5b2ff6d054c0555f1d1e9cf96ceca2c6f8d6d",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2268/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "69d68fdb7202d24f03db3f8823f6f4ea70e339626885731ac004506a706782c8",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2293/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(M)",
+      "plan_sha256": "48d529c1fef5645c6c9acd01efe6626494d1985fcce9ca7b3df4cd494ec8ad72",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2294/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(M)",
+      "plan_sha256": "0c50557fecd296f1a41e87911020916d0db0829009c514d051b280b93a40619d",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2309/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "9c1063d43319ea38836dd5d261d0edc0ebe66b7f262a93d95ec5baf27d85b417",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2343/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "13f22ffebeb9a762ec6278acdb9633fb3baf96223a6aa2a531503fb3ba8e48a6",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2357/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "61f8bf4b8636c3b7b35323e790d3ff1bc943ddc08f5c905cbf614d00dc2367b8",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2438/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "bf6acfbfcaa7f46035ed0dd9eda118536fcce26a17a9320fd640d9e5abc36f9b",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2439/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "4fb74e759bbc61f838a8c0b5cd7481ccfce862bcdd22e404eadc7e8545bfd9bc",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2467/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "85a87efd685fe153648530fab8a0a67f906494ecdbfcf54bd5dc9f93a892b474",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2468/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N^2)",
+      "plan_sha256": "de88a48accc82326fa36e40ee6ed138cb493095a356a05d26da3d7aebb6c20eb",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N^2)"
+      }
+    },
+    "solutions/boj/2470/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "791359fb148646a5052370154a020c2963d9b8144408e166fdf533c82860bd20",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2477/manual.ez": {
+      "worst": "O(1)",
+      "extra_space": "O(1)",
+      "plan_sha256": "0b075e324444db9394432ab196bea24a29464bd8770c3db20b78c2d2dd476ce2",
+      "first_axis": {
+        "worst": "O(1)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2480/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "983ee3b4253e9d6c6f929e69c61219ce8b7331e8b8e9275d1799b75847fa592f",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2493/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "cd27c4bf0686b853e7663b65ca2742c75faed7eafc7c4ea4255a50f4f29c9992",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/25083/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "259636f8f150e4d62d534a2277e75cad400a5353f6c4836f7614fe2b0220eb31",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2512/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "efef88b85086fbcc2cceccdaae1a76e09cf67d31bb421d7a0152e6005a1daf91",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2525/manual.ez": {
+      "worst": "O(1)",
+      "extra_space": "O(1)",
+      "plan_sha256": "530a0b1d545cb6297265c3198a3da2de2addd9fc3a8464299253cb10c2898934",
+      "first_axis": {
+        "worst": "O(1)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/25304/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "8bc7f3da378c6bee34bf4e2ed3f39784fd20f2eb9bf39bb1c1d051b5e7a14a24",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2533/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N)",
+      "plan_sha256": "77e0864af46df7a5c477c124bba926cbd6d1f81307c269ad63b28fc5fd34640e",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/2557/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "0f54c6bc70fab6268d2da2b5b553a661d53cebf6b8fb74e99d3e45a70d4f4467",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2559/manual.ez": {
+      "worst": "O(N + M)",
+      "extra_space": "O(1)",
+      "plan_sha256": "88e8f1a03f5e1b103878693fbff4a403b36b07f176ea2e92255ad65885606b0b",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2562/manual.ez": {
+      "worst": "O(1)",
+      "extra_space": "O(1)",
+      "plan_sha256": "4151127270c1bbf987239cf0d2c24aa78d3991f8921ab8feec61eac81cfff04a",
+      "first_axis": {
+        "worst": "O(1)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2566/manual.ez": {
+      "worst": "O(1)",
+      "extra_space": "O(1)",
+      "plan_sha256": "4fa87b2eef0a1ac68fd159a557901ca761191608b36a8bc564a09d96c371d65e",
+      "first_axis": {
+        "worst": "O(1)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2579/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(N)",
+      "plan_sha256": "f5a2fde2a3a7936587012af3c603c7c36729df2ce738d467dd586c560b355f79",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(N)"
+      }
+    },
+    "solutions/boj/2580/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "1e488e55a190d6397c496e9f63fe2392475e93e5af4c0c75c9e07d122533cdfe",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2588/manual.ez": {
+      "worst": "O(1)",
+      "extra_space": "O(1)",
+      "plan_sha256": "43cbf0cb48b774da1b34282235968e9b48925ee35b304fa60b8ef6987e8eb141",
+      "first_axis": {
+        "worst": "O(1)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2606/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N^2)",
+      "plan_sha256": "9a2021513f24d21df8d549bdb06e81f5462b4f1134d218be605154af272f073b",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N^2)"
+      }
+    },
+    "solutions/boj/2629/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "ab468ae9bd7c78ec9b13bc18b51cdb31ab3c1a8047d72d6cb2e5c3373899269b",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2667/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "e75dda3d6a98142d00b55d81d735a4330d19bbe24d8553155b14cbd4a12ed4bf",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2738/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "b34aceb6e441a29e99f94841f1e27e5c49e0f8ae288dc5962848e78cc024d00d",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2739/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "9238101e5b2cb066969900cd0a82c3819e59616d7be1b30b53592c9a08f5f08a",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/2741/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(1)",
+      "plan_sha256": "151354e120013a2aceb9ff291ef7bdabf1112a2b865fc273e5c1eba23613a6b6",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2750/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "6e702f968ef3998939d1476781bb9d6f43668e26a8a0953c50202e0d597fab9c",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2751/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(1)",
+      "plan_sha256": "8f5d0441eba9d0517ccc376f772497e66aa67f3cedcec44c85e33e9a14796881",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2752/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "983ee3b4253e9d6c6f929e69c61219ce8b7331e8b8e9275d1799b75847fa592f",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2753/manual.ez": {
+      "worst": "O(1)",
+      "extra_space": "O(1)",
+      "plan_sha256": "f63fab0d6616fc26337b1fb18f166424b69ac2ebfdd8453c7e7cc694bdb11fc8",
+      "first_axis": {
+        "worst": "O(1)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2798/manual.ez": {
+      "worst": "O(N^3)",
+      "extra_space": "O(1)",
+      "plan_sha256": "ceeaa29790eaf7976150ddff3dce1378fc78d549f6a61ccc586adc7352bbbdd9",
+      "first_axis": {
+        "worst": "O(N^3)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2805/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "5c2538f0897b11082934acbfea5b97a25ef3f2c19d367da2225d03da1aa3de1c",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2839/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "cbadc17513017fe41b328d1eef694539f1500622852f3632d1ea5fe5c5746841",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2884/manual.ez": {
+      "worst": "O(1)",
+      "extra_space": "O(1)",
+      "plan_sha256": "5979ff6be287c565b5143c57eede6c621304a2d9fa648b0c527c02fa2407c4dc",
+      "first_axis": {
+        "worst": "O(1)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/2941/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "a1ffb10f269c4fd3eb98d377102c95f9bf848362225229ae85e85627c14c421e",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/3052/manual.ez": {
+      "worst": "O(1)",
+      "extra_space": "O(1)",
+      "plan_sha256": "f71416315595a107da0bb0a06783fac64961f6bf766cc95f3cefed408f6a71ea",
+      "first_axis": {
+        "worst": "O(1)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/3273/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "5c4cf5581d0c715d3d41825ade8c6f8f0fb885083a5091bb567697239fbae6e3",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/3653/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "2e1d1b8f1172a0be997baa76ff083a2e3980fa1dd3ddc6b699eab65059aac6a1",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/4008/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "e42740444bba0ad3f4986cd8c44903539223245349e49cb14459e8861ee2a5ff",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/4149/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "ba2f61ada8b1b1604846f84407549796140cad15e925a864a62b2f1c0c07a74b",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/4949/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "5e4438749bcf1bf91611a8c0c38de801d1036dc42ad529cdad3de0000657cbca",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/5052/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "8c51b843fd21330b129a41011dd0b6c8175fc0ef1720e73adea68e81b1400dd9",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/5430/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "b5b081c4c583d1a788193da149fcac267cbf4b2aab15cf84ba56a3c0c184c23e",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/5597/manual.ez": {
+      "worst": "O(1)",
+      "extra_space": "O(1)",
+      "plan_sha256": "f5f588a224e4ee8135023aeb349954d7e211eba2781f1477baf82c21447eadaa",
+      "first_axis": {
+        "worst": "O(1)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/5639/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "c2c2a79f3d032d2ec539d1ac5c2144512b0d083db871219456ec323df095ee5f",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/5820/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N + M)",
+      "plan_sha256": "94bd5712a9122f7d873c30077e50a301271bf01dc52639c7139ceff4b13fd475",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/6064/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "f4e5513c3d28f5618990add291781d4b06a3ad4528cb7e6ed365e996d8115cec",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/6086/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "9f079528abcdaca325e742330dcc6e2f825c31148548caa47952aa3870427369",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/6549/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "4935bd33db05070258c143271f77765109abdef502016c2814e5ddeece2ee889",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/6603/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "88f52fc25b9c4152e555d73a046d00157c123ddbd5e858001eb1abb50b77bf57",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/7420/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "78b409f1cd9c743d4cc9098b14c7ed68d02c7dd01cae1e70c0e455a8ad1d4979",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/7453/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N^2)",
+      "plan_sha256": "3744de4eeb906451d251ee25eabdbbec33f09c2d07cb8524ee44145563521927",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(N^2)"
+      }
+    },
+    "solutions/boj/7562/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "c0340f86eeac3a63f28fa2c7f2fa8b4d6e0e2e3a4ee91a266e60ce2a920e961a",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/7568/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "cdc0f103adf114b4fe23111880b3bb9c5ee69def37a1a749ae87960a9eb37b79",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/7569/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N*M*K)",
+      "plan_sha256": "f0fc7638026b6a4ac04529e88e3fe6b5a3344e06f13d5c7e25be0be9db1edddb",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/7576/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(N*M)",
+      "plan_sha256": "14dff66b4e609be35c705272cc8af537058cc8a96f04d1f5dc930dfc5e805517",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/7578/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "006b39fd2653573802076b761430017c0bfbf2ee20cd8b4606c45b2b69750eef",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/7662/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "c8ccc70620fed8fa5477dbee525996bb282e50ac5912b72b5401ca3eb12eba34",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/8217/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "dccf1bb82842989deb3d56aa41be08ad43b8e4528a60aabd0908f4b188b09121",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/8393/manual.ez": {
+      "worst": "O(1)",
+      "extra_space": "O(1)",
+      "plan_sha256": "f63fab0d6616fc26337b1fb18f166424b69ac2ebfdd8453c7e7cc694bdb11fc8",
+      "first_axis": {
+        "worst": "O(1)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/8464/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "48de0c82553484463172cd8c726e3ccc417ae2837ee26c908845fa0d7417e9dc",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/9012/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "3d54b290a603cd4b39adae0c4a1fff86eb878dcf6d9267aec80af4101aa5dd5d",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/9095/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(1)",
+      "plan_sha256": "536876fd3f79044c92cb565a729b69d17343b23fbb7f8777f273b87555d84188",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/9248/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "8936bc6d00988dbac30741ec4bc4724c7c1071b5d299c62f86e16cf84b10364c",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/9250/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "aaa2f392f68b27d8d870b71887c810aac0b35025760b2d2835d15836d529142a",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/9251/library.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "bdc72153dc3cf50e1d809f175ce40780704a4ab3d9471ea3a40549a02b1705ea",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/9251/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "75af08662c3ba0ec6171291089d72c18ad345e10a2be2e32db440e7acc3cb82a",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/9252/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "7fc52e90284d44eb7e5b453c74639746f41e1f851f091b979a1c205a411cb528",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/9372/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "O(1)",
+      "plan_sha256": "3fa662a5c7231374d2d24425113b191761b39bc2811b9007ef7348b6d80b3a7c",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/9461/manual.ez": {
+      "worst": "O(N)",
+      "extra_space": "O(1)",
+      "plan_sha256": "44858f05d424dcd98de71213ed85b582ac8fab8e694acea4595f4c2400498e7c",
+      "first_axis": {
+        "worst": "O(N)",
+        "extra_space": "O(1)"
+      }
+    },
+    "solutions/boj/9498/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "d9a285e4712fb7b58e13f7a17210a75ecc5294023101db0129533bff5b0d9568",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/9663/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "d16873e2f509d6332ba5e2a73b3b3677329ec67a44feb15ec100781f254146a5",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/9934/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "ec4f732ff62c68dd4db08e1b142ac1eb129a803f4a4c13a2b101209d97f89974",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    },
+    "solutions/boj/9935/manual.ez": {
+      "worst": "UNKNOWN",
+      "extra_space": "UNKNOWN",
+      "plan_sha256": "d8e9b37f97fee6270075e28c71900a088ffdc891fa58053e4b0540e1eaff4073",
+      "first_axis": {
+        "worst": "UNKNOWN",
+        "extra_space": "UNKNOWN"
+      }
+    }
+  }
+}

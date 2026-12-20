@@ -1099,8 +1099,10 @@ class Analyzer {
             if (!returnType && x.kind == A::Return)
                 fail(at, "return outside a function");
             if (x.kind == A::Read && x.shape == ast::Shape::None) {
-                for (const auto &n : x.names)
+                for (const auto &n : x.names) {
                     out.push_back({Kind::Read, n.span, declare(n, numeric_type::find(x.type).value_or(x.type.empty() ? Type::Int : Type::String)), x.type});
+                    out.back().label=n.text;
+                }
                 continue;
             }
             // Only a bare identifier on the left of '=' can introduce a binding.

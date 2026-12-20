@@ -14,56 +14,7 @@ using std::string;
 using std::to_string;
 using jobs::quote;
 
-struct Amount {
-    // N^power * log(N+1)^logs. The numerical ceiling is a separate fact:
-    // overflow discards the ceiling even if the growth rate is known.
-    int power = 0, logs = 0;
-    Bound upper = 0;
-    static Amount unknown() { return {-1,0,{}}; }
-    static Amount number(U n) { return {0,0,n}; }
-    bool known() const { return power >= 0; }
-    // Index of the least declared class covering this bound; 5 exceeds
-    // quadratic. Compare exponents, never parse the rendered formula.
-    int goalIndex() const {
-        if (!known()) return -1;
-        if (!power) return std::min(2,logs);
-        if (power==1) return 2+std::min(2,logs);
-        return power==2 && !logs ? 4 : 5;
-    }
-    string growth() const {
-        if (!known()) return "UNKNOWN";
-        if (!power && !logs) return "O(1)";
-        string p = power ? "N" : "";
-        if (power>1) p += "^" + to_string(power);
-        if (logs) p += (power?" log":"log") + (logs==1?string{}:"^"+to_string(logs)) + " N";
-        return "O("+p+")";
-    }
-    string json() const {
-        return "{\"growth\":"+quote(growth())+",\"upper\":"+(upper?to_string(*upper):"null")+"}";
-    }
-};
-
-inline Amount join(Amount a, Amount b) {
-    auto m = !a.known() || !b.known() ? Amount::unknown() :
-        std::pair{a.power,a.logs}<std::pair{b.power,b.logs} ? b : a;
-    m.upper = a.upper && b.upper ? Bound{std::max(*a.upper,*b.upper)} : Bound{};
-    return m;
-}
-inline Amount operator+(Amount a, Amount b) {
-    auto r = join(a,b);
-    r.upper = cost::plus(a.upper,b.upper);
-    return r;
-}
-inline Amount operator*(Amount a, Amount b) {
-    if (!a.upper.value_or(1) || !b.upper.value_or(1)) return {};
-    if (!a.known() || !b.known()) return Amount::unknown();
-    if (a.power>10000-b.power || a.logs>10000-b.logs) return Amount::unknown();
-    return {a.power+b.power,a.logs+b.logs,cost::times(a.upper,b.upper)};
-}
-inline Amount bits(Amount a) {
-    if (!a.known()) return a;
-    return {0, a.power || a.logs ? 1 : 0, a.upper ? Bound{std::bit_width(*a.upper)} : Bound{}};
-}
+#include "cost_growth.hpp"
 inline U magnitude(std::int64_t x) { return x<0 ? U(0)-U(x) : U(x); }
 inline Amount one() { return Amount::number(1); }
 
@@ -275,14 +226,25 @@ struct Analysis {
     std::set<int> active;
     const Expr *recursive=nullptr;
     std::set<string> notes, operations;
-    int axis=-1, remaining=40000;
+    int remaining=40000;
+    std::map<int,unsigned> axes;
+    string axisRows, axisText;
     Usage total;
 
-    explicit Analysis(const Program &program): p(program), ranges(analysis::inputs(p)) {
+    explicit Analysis(const Program &program,bool firstOnly=false): p(program), ranges(analysis::inputs(p)) {
         for (auto &f:p.functions) functions[f.id]=&f;
         for (auto &s:p.main) if (s.kind==Kind::Read && s.op.empty()) {
-            axis=s.id;
-            break;
+            const auto index=unsigned(axes.size());
+            if (index>=Amount::axisLimit) {
+                note(s.span,"independent axis limit reached");
+                break;
+            }
+            axes.emplace(s.id,index);
+            if (index) { axisRows+=","; axisText+=", "; }
+            axisRows+="{\"symbol\":"+quote(symbol(index))+",\"input\":"+quote(s.label)+
+                ",\"line\":"+to_string(s.span.line)+",\"column\":"+to_string(s.span.column)+"}";
+            axisText+=symbol(index)+" = max(1, |"+s.label+"|)";
+            if (firstOnly) break;
         }
         // Recurrence planners may introduce specialised kernels without
         // explicit loop or allocation statements. Never infer from a stub.
@@ -457,13 +419,13 @@ struct Analysis {
             switch (s.kind) {
             case K::Read:
                 if (!s.op.empty()) total.add(reject(s.span,"only scalar int input is modelled"));
-                else if (active.empty() && s.id==axis) {
+                else if (active.empty() && axes.contains(s.id)) {
                     Bound upper;
                     if (ranges.contains(s.id)) {
                         auto r=ranges.at(s.id);
                         upper=std::max(magnitude(r.lo),magnitude(r.hi));
                     }
-                    env.bind(s.id,{1,0,upper},ranges.contains(s.id) && ranges.at(s.id).lo>=0);
+                    env.bind(s.id,Amount::input(axes.at(s.id),upper),ranges.contains(s.id) && ranges.at(s.id).lo>=0);
                 }
                 break;
             case K::Let:
@@ -533,7 +495,8 @@ struct Analysis {
         return total;
     }
     string scope() const {
-        return axis<0 ? "no scalar size parameter, excludes input storage and external I/O" :
+        if (axes.size()>1) return axisText+", excludes input storage and external I/O";
+        return axes.empty() ? "no scalar size parameter, excludes input storage and external I/O" :
             "N = max(1, absolute first top-level int input), excludes input storage and external I/O";
     }
     string reason(bool time) const {
@@ -544,6 +507,7 @@ struct Analysis {
                     return s;
             return "unresolved input extent, effect or invocation";
         }
+        if (value.goalIndex()<0) return "independent input dimensions cannot be bounded by N alone";
         if (!time) return "lexical array lifetimes and active ez function frames";
         if (!notes.empty()) return *notes.begin();
         return "IR traversal, array initialization and bounded invocations";
@@ -559,7 +523,14 @@ struct Analysis {
             if (out.back()!='[') out+=",";
             out+=quote(s);
         }
-        return out+"]}";
+        out+="]";
+        if (axes.size()>1) {
+            // Keep a comparable projection for historical N-only reports.
+            const auto old=Analysis(p,true).total;
+            out+=",\"axes\":["+axisRows+"],\"first_axis\":{\"worst\":"+quote(old.work.growth())+
+                 ",\"extra_space\":"+quote(old.space().growth())+"}";
+        }
+        return out+"}";
     }
     string text() const {
         string out=scope()+"\n";

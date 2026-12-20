@@ -69,6 +69,7 @@ test: build/ezc
 	$(CXX) $(CXXFLAGS) tests/protocol.cpp -o build/protocol
 	build/protocol
 	python3 tests/test_interactive.py --ezc build/ezc --cxx "$(CXX)"
+	python3 -B tests/test_axes.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_cost_inference.py --ezc build/ezc --cxx "$(CXX)"
 	python3 tests/test_cost.py --ezc build/ezc --cxx "$(CXX)"
 	python3 tests/test_contracts.py --ezc build/ezc --cxx "$(CXX)"

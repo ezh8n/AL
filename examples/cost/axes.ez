@@ -1,0 +1,17 @@
+cost time quadratic
+cost space linear
+problem:
+    n: int in 0..=4096
+    m: int in 0..=4096
+
+fn sum_row(a: int[]) -> int:
+    value = 0
+    for j in indices(a):
+        value += a[j]
+    return value
+
+answer = 0
+for i in 0..<n:
+    row: int[m] = i+1
+    answer += sum_row(row)
+print answer

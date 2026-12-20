@@ -91,6 +91,7 @@ inline ir::Block lower(const hir::Block &block, bool debug, bool trace = false) 
             break;
         case H::Read:
             r.kind = array ? K::ReadArray : K::Read;
+            r.label = s.label;
             break;
         case H::Let:
             r.kind = array ? K::Array : K::Let;
@@ -162,6 +163,7 @@ inline ir::Block inputs(const problem::ProblemSpec &p) {
     for (const auto &f : p.fields) {
         ir::Stmt s{f.axes.empty() ? ir::Kind::Read : ir::Kind::ReadArray, f.name.span, f.symbol};
         s.field = f.id;
+        s.label = f.name.text;
         s.axes.assign(f.axes.size(), -1);
         for (const auto &axis : f.axes) {
             s.args.push_back(boundary(axis.lo, p));
