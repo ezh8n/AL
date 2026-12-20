@@ -1,5 +1,26 @@
 # ez Algorithm-Oriented Programming 개발판 인계
 
+## aee5d8a 이후의 변경
+
+| 기준 | 구현과 재검사 |
+|---|---|
+| [59d678d](https://github.com/ezh8n/ez/commit/59d678d) | [다변수 상계](MULTIVARIATE.md). `ezc plan examples/cost/axes.ez --json`에서 축별 입력과 누적 할당, 동시 공간을 비교한다. |
+| [d9d5a11](https://github.com/ezh8n/ez/commit/d9d5a11) | [동적 행 거리](DYNAMIC_DP.md). k와 p를 맞바꾸거나 같은 값으로 놓고 `ezc compare examples/functions/dynamic_dp.ez --release`를 실행한다. |
+| [b7df0ee](https://github.com/ezh8n/ez/commit/b7df0ee) | [모듈 공개 경계](MODULE_VISIBILITY.md). `examples/visibility/main.ez`가 외부 트레이트 구현을 제공하는 모듈을 직접 가져온다. 파일 하나만 옮기면 의존성이 누락된다. |
+| [291fa58](https://github.com/ezh8n/ez/commit/291fa58) | 명시적 행 루프의 초기화 시간은 높이로, 저장 공간은 순환 주기로 제한한다. 일반 행 전개와 별도 커널을 구분한다. |
+
+[dcca806](https://github.com/ezh8n/ez/commit/dcca806)에서 Windows Studio는 DX12를 기본으로 사용한다. Studio 트리는 `0936e1b55fad2c0629fe361b4001446c543cefe9`이다. [독립 VM](https://github.com/ezh8n/ez/actions/runs/50631060123)에서 별도 일반 계정의 시작 메뉴와 창 두 번, 세션 복원 및 제거를 확인했다. 개발 도구가 사전 설치된 Server 2022로 네트워크를 차단하지 않았다.
+
+최종 컴파일러 트리는 `d908849ef993615663a8976b79c85b1f38f15c10`이다. 고정 풀이 트리 `f70f0234f7d9dee35320ad7f22e452daecbb47d4`는 aee5d8a와 같다. [전체 검사](TEST_REPORT.md)와 [실행 자료](../benchmarks/results/axes-regression.json)에는 단계별 컴파일러와 재사용한 바이너리 수가 있다. 소스와 입력의 비교 지문은 전 단계가 같다.
+
+### 다음 개발을 위한 확인 순서
+
+1. 두 도구에서 `make test`, `make test-cross`, `make test-composition`을 실행한다. `tools/check_followup.py --ezc build/ezc --corpus`는 첫 축 결과와 현행 결과를 모두 대조한다. `tools/check_measured.py`는 동적 행 및 모듈 성능 측정에 쓴 생성물도 재생성한다.
+2. Windows는 [배포 검사](DISTRIBUTION.md)에서 빌드, 격리 설치, 별도 사용자의 기본 설치를 구분한다. 실제 VM용 계정 생성 스크립트는 로컬에서 실행하지 않는다. 로컬에서는 `scripts/test-distribution.ps1`과 `benchmarks/m5_gui.ps1`을 사용한다.
+3. [로드맵](ROADMAP.md)에 남은 복합 거리식의 양수 증명, 과거 행의 복수 관측, 분기 재귀, 소유 값의 복제 비용과 Studio의 모듈 별칭 해석은 별도 확장이다. 기존의 enum·구조체 내보내기 제한도 유지한다.
+
+---
+
 ## c7ed4d3 이후의 변경
 
 컴파일러 기준은 [cd9df53](https://github.com/ezh8n/ez/commit/cd9df53)이다. `compiler` 트리는 `f1442c10c1b0078464c1f01a3d5c48f3110d668f`이고 Studio 트리는 `2f45751c5d00b66770a31f62b895dfc6660b9f77`이다. Windows 바이너리의 버전은 계속 0.9.0이다. 다른 빌드와 구별할 때 [로컬 패키지 해시](../benchmarks/results/future-sha256.txt)와 [VM 기록](DISTRIBUTION.md)을 분리한다.

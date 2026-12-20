@@ -1,0 +1,86 @@
+{
+  "workflow": "https://github.com/ezh8n/ez/actions/runs/50631060123",
+  "revision": "dcca806595bd1f16a89d2d6b1c38fd2b2f7fa642",
+  "package": 156229706808,
+  "artifact": 17367898746,
+  "install": 156231758261,
+  "install_evidence": {
+    "format": 1,
+    "checks": "PASS",
+    "runner": {
+      "github_hosted": true,
+      "install_job": true,
+      "model": "Virtual Machine",
+      "hypervisor_present": true,
+      "os": "Microsoft Windows Server 2022 Datacenter",
+      "os_version": "10.0.20348",
+      "architecture": "64-bit",
+      "elevated": true
+    },
+    "distribution": {
+      "manifest_sha256": "2ecad3fe7856eafb69b2f87bc821401694cdb975906f93c1be813e417e8eef3b",
+      "sha256": {
+        "ez-Setup-x64.exe": "75a669731cf5e21ccfdc20c046c268985ce40d08c2df4da9714b80eb9166ba7a",
+        "ez-Portable-x64.zip": "dd18984436cf3dcaa07acbbc6826c84570888de0130a79b66201dad06881fe4b",
+        "ez-Lite-x64.zip": "1eaa30bccb90a198615b6d59c445d00bdc3126b51c20e3f91d43c7328f431e5f",
+        "ez-CLI-x64.zip": "7d105ffd4017ee9a4643407bdf2ef1acf2295649f6e252c9c4bcca2c8d6392aa",
+        "sizes.json": "461204f541a72a8acf9095e7875b79b78a0374ff222a8fa2d069f98e85967460"
+      },
+      "bytes": {
+        "ez-Setup-x64.exe": 101827104,
+        "ez-Portable-x64.zip": 107165268,
+        "ez-Lite-x64.zip": 6819092,
+        "ez-CLI-x64.zip": 1498806
+      },
+      "version": "0.9.0",
+      "toolchain_bytes": 337904731
+    },
+    "isolated_install": true,
+    "reinstall_repair": true,
+    "uninstall_preserved_project": true,
+    "session_marker_preserved": true,
+    "system_path_only": true,
+    "clean_vm": false,
+    "network_blocked": false,
+    "gui_tested": false,
+    "bundled_clang_version": "23.1.8",
+    "installed_bytes": 372348410,
+    "compile_ms": [
+      1001,
+      482,
+      498
+    ],
+    "execution_us": 15518,
+    "peak_bytes": 7315456
+  },
+  "desktop": 156231758297,
+  "desktop_evidence": {
+    "format": 1,
+    "checks": "PASS",
+    "stage": "finished",
+    "gui_tested": true,
+    "code": 0,
+    "elevated": false,
+    "admin_member": false,
+    "interactive": true,
+    "fresh_profile": true,
+    "install_ms": 13607,
+    "version": "0.9.0",
+    "default_install": true,
+    "start_menu": true,
+    "build_and_run_ms": 745,
+    "system_path_only": true,
+    "renderer": "Dx12/Cpu",
+    "first_window_ms": 885,
+    "reinstall_repair": true,
+    "second_window_ms": 409,
+    "restored": true,
+    "uninstall_preserved_project": true,
+    "uninstall_preserved_session": true,
+    "manifest_sha256": "2ecad3fe7856eafb69b2f87bc821401694cdb975906f93c1be813e417e8eef3b",
+    "installer_sha256": "75a669731cf5e21ccfdc20c046c268985ce40d08c2df4da9714b80eb9166ba7a",
+    "github_hosted": true,
+    "hypervisor_present": true,
+    "os_version": "10.0.20348.0"
+  }
+}

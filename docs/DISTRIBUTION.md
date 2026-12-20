@@ -1,5 +1,24 @@
 # Windows x64 배포본 만들기
 
+## 일반 사용자로 설치하고 창을 복원하는 검사
+
+[Windows 배포 작업](https://github.com/ezh8n/ez/actions/runs/50631060123)에서 dcca806을 빌드한 뒤 별도 VM 두 대가 같은 [설치 파일](https://github.com/ezh8n/ez/actions/runs/50631060123/artifacts/17367898746)을 받았다. 보관 기간은 7일이다. [원격 기록](../benchmarks/results/axes-vm.json)의 설치 파일 SHA-256은 `75a669731cf5e21ccfdc20c046c268985ce40d08c2df4da9714b80eb9166ba7a`다. 두 작업 모두 빌드 작업에서 따로 전달한 매니페스트 지문과 설치 파일 지문을 대조했다.
+
+| 별도 작업 | 실제로 확인한 범위 |
+|---|---|
+| [install](https://github.com/ezh8n/ez/actions/runs/50631060123/job/156231758261) | 기존 격리 설치 검사. 네 종류의 파일을 확인하고 번들 Clang 23.1.8로 네이티브 실행 파일을 세 번 빌드했다. 1,001·482·498ms였다. |
+| [desktop](https://github.com/ezh8n/ez/actions/runs/50631060123/job/156231758297) | 새 계정과 대화형 세션에서 기본 설치 13,607ms, 예제 빌드 및 실행 745ms, 첫 창 885ms, 복원 창 409ms였다. 한 번씩 측정했다. |
+
+[실행 준비](../scripts/test-desktop.ps1)는 지정된 GitHub 호스팅 VM과 main 브랜치에서만 동작한다. 임시 계정으로 새 프로필을 로드하고 검사 후 계정을 제거한다. [일반 사용자 검사](../scripts/test-desktop-user.ps1)에서 Administrators 그룹의 구성원이 아님과 권한이 상승되지 않았음을 모두 확인한다. `/S`로 기본 위치에 설치해 현재 사용자의 제거 등록, 시작 메뉴 바로가기 대상, 시스템 경로만 남겼을 때 번들 컴파일러의 결과 15를 확인한다.
+
+Studio는 한글 경로의 프로젝트로 시작한다. 실제 응답하는 창의 제목과 핸들을 확인해 정상 종료하고 활성 파일과 세션을 읽는다. 관리 대상 템플릿을 손상시킨 뒤 재설치로 복구하고 인자 없이 다시 실행한다. 동일한 프로젝트와 파일이 열린 채 세션이 다시 저장돼야 한다. 제거하면 프로그램·바로가기·등록이 사라지고 프로젝트·세션의 해시가 유지돼야 한다.
+
+### Windows 렌더러
+
+[첫 시도](https://github.com/ezh8n/ez/actions/runs/50630109145/job/156228726015)는 설치와 번들 컴파일을 통과한 뒤 첫 창이 열리기 전에 종료 코드 1을 반환했다. Windows에서 기본 렌더러를 DX12로 설정해 호환 GPU와 소프트웨어 어댑터를 사용할 수 있게 했다. 새 VM에서는 두 번 모두 `Dx12/Cpu`가 기록됐다. `EZ_STUDIO_RENDERER=glow`는 이전 OpenGL 경로를 선택하고, `software`는 CPU 어댑터만 허용한다. `EZ_STUDIO_RENDERER_DIAGNOSTICS=1`은 초기화된 장치 종류만 표준 오류에 쓴다. 장치 초기화 후의 실패를 자동으로 재시도하지 않는다.
+
+서버는 Windows Server 2022 Datacenter 10.0.20348의 호스팅 이미지다. 계정이 새로 생성됐고 PATH를 제한했지만 이미지에 개발 도구가 설치되어 있으며 네트워크에 연결돼 있다. Windows 11의 개발 도구 없는 오프라인 VM과 설치 마법사의 수동 버튼 조작은 이 결과의 범위에서 제외한다.
+
 ## cd9df53 개발판과 독립된 Windows 설치 작업
 
 [로컬 배포본](../benchmarks/results/future-sizes.json)은 ezc와 Studio 0.9.0 빌드다. [파일별 SHA-256](../benchmarks/results/future-sha256.txt)으로 구별한다. 설치형 100,187,615바이트와 Portable 105,410,256바이트는 LLVM-MinGW를 포함한다. Lite 5,064,080바이트와 CLI 1,422,963바이트는 사용자의 컴파일러를 찾는다. Windows 11에서 오프라인 캐시로 만든 ezc의 SHA-256은 `f92d3515d4c47dc10b92c35347fa9f6b9d6c0161d9d3b0b2c97d154e43342606`이다. ZIP 세 개의 모든 항목과 ezc 지문을 대조했다. 패키지 내부 문서는 빌드 시점의 사본이다.

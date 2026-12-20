@@ -2,6 +2,16 @@
 
 **Small Core. Powerful Composition. Zero-Cost Algorithms.**
 
+[다변수 비용](docs/MULTIVARIATE.md)은 행 수와 열 수가 독립적으로 달라지는 경우를 계산한다. [동적 거리 DP](docs/DYNAMIC_DP.md)는 입력에 맞게 보관할 행 수를 정한다. [모듈](docs/MODULE_VISIBILITY.md)에서는 제네릭 함수와 트레이트를 공개하고 구체 구현에 쓰는 함수를 숨길 수 있다.
+
+```sh
+ezc plan examples/cost/axes.ez --json
+echo "1000 10000 7 3" | ezc compare examples/functions/dynamic_dp.ez --release
+echo 3 | ezc run examples/visibility/main.ez --release
+```
+
+첫 예제의 시간은 O(N·M), 보조 공간은 O(M)이다. 두 번째 예제는 7행과 전체 표가 모두 1298을 출력하는지 확인한다. 마지막 예제는 정수와 불리언에서 서로 다른 구현을 사용해 `777 1`을 출력한다.
+
 지역 변수의 수명이 끝난 뒤에도 호출할 수 있는 [함수 값](docs/ESCAPING.md)을 추가했다. [행 DP](docs/WINDOW_DP.md)는 점화식에서 읽는 거리와 열을 분석해 필요한 행 수를 계산한다. [다중 yield](docs/MULTI_YIELD.md)와 [11049 분할 비용](docs/MATRIX_COST.md)은 수기 C++와 같은 입력으로 측정했다.
 
 ```sh

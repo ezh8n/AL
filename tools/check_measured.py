@@ -54,6 +54,9 @@ def verify(ezc, directory):
                 row = windows["builds"][mode]
                 source = template.replace(b"using auto", b"using " + mode.encode())
                 check(mode, source, row["source_sha256"], "emit", windows["ez_flags"], row["cpp_sha256"])
+        sizes = json.loads((reports / f"axes-{family}.json").read_bytes())
+        check("axes", (ROOT / "examples/cost/axes.ez").read_bytes(), sizes["source_sha256"],
+              "emit", sizes["ez_flags"], sizes["cpp_sha256"])
         modules = json.loads((reports / f"visibility-{family}.json").read_bytes())
         example = ROOT / "examples/visibility"
         measured = modules["builds"]["modules"]
@@ -70,7 +73,7 @@ def verify(ezc, directory):
             raise ValueError("closure benchmark C++ oracle changed")
         check("escaping", (ROOT/"benchmarks/escaping.ez").read_bytes(), functions["ez_sha256"],
               "emit", ["--release", "--opt"], functions["source"]["ez"]["cpp_sha256"])
-        print("PASS", family, count, "Release exports, 9 DP plans, modules and escaping callbacks")
+        print("PASS", family, count, "Release exports, 9 DP plans, independent axes, modules and escaping callbacks")
 
 
 if __name__ == "__main__":

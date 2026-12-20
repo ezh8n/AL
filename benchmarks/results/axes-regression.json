@@ -1,0 +1,1358 @@
+{
+  "axes": {
+    "revision": "59d678d1d5427ea2f79164e4a2c1d0d39e3de3e6",
+    "paired": [
+      {
+        "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+        "revision": "59d678d",
+        "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "ezc_sha256": "aa2aac8a56329f6e1260df0d5b1bb5862946e4041b650a13e4e6e42fb6be8bbc",
+        "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+        "seed": 32010999,
+        "verified_local": 320,
+        "sources": 334,
+        "cases": 2507,
+        "samples": 502,
+        "report_sha256": "45203d493d5502c1e794303be9a7a93fc3af020ad277ac42dd9f7da51e28f346",
+        "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1",
+        "cached_ordinary": 324,
+        "fresh_ordinary": 0,
+        "fresh_interval": 10,
+        "maximum": {
+          "1395": {
+            "n": 100000,
+            "operations": 100000,
+            "queries": 50000,
+            "stdin_bytes": 1364945,
+            "stdin_sha256": "b40c2e1b8dcdaae8b485ebdd0d58df381e4809d990c347071691d329485c8cb4",
+            "stdout_sha256": "48fa662ade2cf10a7ff665abb0c97fe14d5e4f7e3db62800acd0f793bc747494",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 124013217,
+                "peak_bytes": 9625600,
+                "user_us": 110621,
+                "system_us": 0,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "2042": {
+            "n": 1000000,
+            "operations": 20000,
+            "queries": 10000,
+            "stdin_bytes": 10725248,
+            "stdin_sha256": "14ebd6a8b76025fffb60d9f96b95a2f052d7e697b9bd9703bb5e98e66be34eb3",
+            "stdout_sha256": "3d23c46c771de49142edf734284c9951336e01084b36b680330190babb295e35",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 72630958,
+                "peak_bytes": 19234816,
+                "user_us": 50513,
+                "system_us": 8418,
+                "within_time": true,
+                "within_memory": true
+              },
+              "library-release": {
+                "wall_ns": 81079849,
+                "peak_bytes": 27877376,
+                "user_us": 62803,
+                "system_us": 8971,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "10999": {
+            "n": 1000000,
+            "operations": 20000,
+            "queries": 10000,
+            "stdin_bytes": 10787345,
+            "stdin_sha256": "5736766d421dd4d14904f77ec676b68d4b76e1c9929221ffb7bba09b77f99cb8",
+            "stdout_sha256": "ae9461f034f6e4a0d6560615790d32a965fe8bdd7902732695569bf7b2381421",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 139065936,
+                "peak_bytes": 75079680,
+                "user_us": 103248,
+                "system_us": 17208,
+                "within_time": true,
+                "within_memory": true
+              },
+              "library-release": {
+                "wall_ns": 137508344,
+                "peak_bytes": 75124736,
+                "user_us": 81609,
+                "system_us": 36270,
+                "within_time": true,
+                "within_memory": true
+              },
+              "fenwick-release": {
+                "wall_ns": 94912094,
+                "peak_bytes": 43188224,
+                "user_us": 61333,
+                "system_us": 17523,
+                "within_time": true,
+                "within_memory": true
+              },
+              "reference-release": {
+                "wall_ns": 267241791,
+                "peak_bytes": 75415552,
+                "user_us": 148742,
+                "system_us": 92964,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "12844": {
+            "n": 500000,
+            "operations": 500000,
+            "queries": 250000,
+            "stdin_bytes": 11966752,
+            "stdin_sha256": "480f10884e1938660e4d3ecdd599b9ed1bcf305bcbfdb9de5fed6581e62f1528",
+            "stdout_sha256": "49a09f3984e30966bb7b1670dbcc2059416fe4142b1f543ae39ef948203ad7ff",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 338060408,
+                "peak_bytes": 39268352,
+                "user_us": 318007,
+                "system_us": 19875,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "13925": {
+            "n": 100000,
+            "operations": 100000,
+            "queries": 50000,
+            "stdin_bytes": 2833390,
+            "stdin_sha256": "c134a448e8e8eaf28fee61ca79f27714f2ad39daf234d234a5c8bd9bcd6e91ec",
+            "stdout_sha256": "bac35f299bb2b3c2d1c56bb0ba48076d8c14498311906184c1af89d59da27adb",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 175223067,
+                "peak_bytes": 13500416,
+                "user_us": 160867,
+                "system_us": 0,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "16975": {
+            "n": 100000,
+            "operations": 100000,
+            "queries": 50000,
+            "stdin_bytes": 2114861,
+            "stdin_sha256": "b6b3195f40e6b1b316efcb9035aeae8202825bfc677450faf08b26ef56be903d",
+            "stdout_sha256": "22fe78a8e2ed4ba23603def203295134b2f1a109bfe268c1389dae38c18498f0",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 30105491,
+                "peak_bytes": 4845568,
+                "user_us": 17493,
+                "system_us": 8746,
+                "within_time": true,
+                "within_memory": true
+              },
+              "library-release": {
+                "wall_ns": 27773803,
+                "peak_bytes": 4726784,
+                "user_us": 8474,
+                "system_us": 16949,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          }
+        }
+      },
+      {
+        "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+        "revision": "59d678d",
+        "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "ezc_sha256": "aa2aac8a56329f6e1260df0d5b1bb5862946e4041b650a13e4e6e42fb6be8bbc",
+        "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+        "seed": 32010999,
+        "verified_local": 320,
+        "sources": 334,
+        "cases": 2507,
+        "samples": 502,
+        "report_sha256": "4133bc01596929a6084414686ff0b87ea9f029e9e8868679154cc02bc564618f",
+        "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1",
+        "cached_ordinary": 324,
+        "fresh_ordinary": 0,
+        "fresh_interval": 10,
+        "maximum": {
+          "1395": {
+            "n": 100000,
+            "operations": 100000,
+            "queries": 50000,
+            "stdin_bytes": 1364945,
+            "stdin_sha256": "b40c2e1b8dcdaae8b485ebdd0d58df381e4809d990c347071691d329485c8cb4",
+            "stdout_sha256": "48fa662ade2cf10a7ff665abb0c97fe14d5e4f7e3db62800acd0f793bc747494",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 120352983,
+                "peak_bytes": 9711616,
+                "user_us": 110806,
+                "system_us": 0,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "2042": {
+            "n": 1000000,
+            "operations": 20000,
+            "queries": 10000,
+            "stdin_bytes": 10725248,
+            "stdin_sha256": "14ebd6a8b76025fffb60d9f96b95a2f052d7e697b9bd9703bb5e98e66be34eb3",
+            "stdout_sha256": "3d23c46c771de49142edf734284c9951336e01084b36b680330190babb295e35",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 69389686,
+                "peak_bytes": 19361792,
+                "user_us": 46918,
+                "system_us": 18767,
+                "within_time": true,
+                "within_memory": true
+              },
+              "library-release": {
+                "wall_ns": 71060803,
+                "peak_bytes": 27951104,
+                "user_us": 61146,
+                "system_us": 0,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "10999": {
+            "n": 1000000,
+            "operations": 20000,
+            "queries": 10000,
+            "stdin_bytes": 10787345,
+            "stdin_sha256": "5736766d421dd4d14904f77ec676b68d4b76e1c9929221ffb7bba09b77f99cb8",
+            "stdout_sha256": "ae9461f034f6e4a0d6560615790d32a965fe8bdd7902732695569bf7b2381421",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 161550292,
+                "peak_bytes": 75378688,
+                "user_us": 82897,
+                "system_us": 64475,
+                "within_time": true,
+                "within_memory": true
+              },
+              "library-release": {
+                "wall_ns": 136136930,
+                "peak_bytes": 75030528,
+                "user_us": 89597,
+                "system_us": 35838,
+                "within_time": true,
+                "within_memory": true
+              },
+              "fenwick-release": {
+                "wall_ns": 125472508,
+                "peak_bytes": 43233280,
+                "user_us": 58956,
+                "system_us": 50534,
+                "within_time": true,
+                "within_memory": true
+              },
+              "reference-release": {
+                "wall_ns": 192250256,
+                "peak_bytes": 75112448,
+                "user_us": 167850,
+                "system_us": 9325,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "12844": {
+            "n": 500000,
+            "operations": 500000,
+            "queries": 250000,
+            "stdin_bytes": 11966752,
+            "stdin_sha256": "480f10884e1938660e4d3ecdd599b9ed1bcf305bcbfdb9de5fed6581e62f1528",
+            "stdout_sha256": "49a09f3984e30966bb7b1670dbcc2059416fe4142b1f543ae39ef948203ad7ff",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 333017424,
+                "peak_bytes": 39276544,
+                "user_us": 322763,
+                "system_us": 10086,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "13925": {
+            "n": 100000,
+            "operations": 100000,
+            "queries": 50000,
+            "stdin_bytes": 2833390,
+            "stdin_sha256": "c134a448e8e8eaf28fee61ca79f27714f2ad39daf234d234a5c8bd9bcd6e91ec",
+            "stdout_sha256": "bac35f299bb2b3c2d1c56bb0ba48076d8c14498311906184c1af89d59da27adb",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 154009598,
+                "peak_bytes": 13508608,
+                "user_us": 118972,
+                "system_us": 18303,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "16975": {
+            "n": 100000,
+            "operations": 100000,
+            "queries": 50000,
+            "stdin_bytes": 2114861,
+            "stdin_sha256": "b6b3195f40e6b1b316efcb9035aeae8202825bfc677450faf08b26ef56be903d",
+            "stdout_sha256": "22fe78a8e2ed4ba23603def203295134b2f1a109bfe268c1389dae38c18498f0",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 31419820,
+                "peak_bytes": 4882432,
+                "user_us": 28773,
+                "system_us": 0,
+                "within_time": true,
+                "within_memory": true
+              },
+              "library-release": {
+                "wall_ns": 33197866,
+                "peak_bytes": 4882432,
+                "user_us": 30376,
+                "system_us": 0,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "dynamic": {
+    "revision": "d9d5a11204b47b2efd9c5edfc8adf9965a92eec8",
+    "paired": [
+      {
+        "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+        "revision": "dynamic",
+        "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "ezc_sha256": "7d18a2608e9be4671ee47c4f78280da9abc479b2a0de454132cc7e56eee766bf",
+        "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+        "seed": 32010999,
+        "verified_local": 320,
+        "sources": 334,
+        "cases": 2507,
+        "samples": 502,
+        "report_sha256": "290dcd789c69132759e84adc17c3aec4934157cc51606e551b1cc798ca2dbf1b",
+        "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1",
+        "cached_ordinary": 324,
+        "fresh_ordinary": 0,
+        "fresh_interval": 10,
+        "maximum": {
+          "1395": {
+            "n": 100000,
+            "operations": 100000,
+            "queries": 50000,
+            "stdin_bytes": 1364945,
+            "stdin_sha256": "b40c2e1b8dcdaae8b485ebdd0d58df381e4809d990c347071691d329485c8cb4",
+            "stdout_sha256": "48fa662ade2cf10a7ff665abb0c97fe14d5e4f7e3db62800acd0f793bc747494",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 118039217,
+                "peak_bytes": 9523200,
+                "user_us": 104939,
+                "system_us": 9539,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "2042": {
+            "n": 1000000,
+            "operations": 20000,
+            "queries": 10000,
+            "stdin_bytes": 10725248,
+            "stdin_sha256": "14ebd6a8b76025fffb60d9f96b95a2f052d7e697b9bd9703bb5e98e66be34eb3",
+            "stdout_sha256": "3d23c46c771de49142edf734284c9951336e01084b36b680330190babb295e35",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 82869702,
+                "peak_bytes": 19353600,
+                "user_us": 60977,
+                "system_us": 8711,
+                "within_time": true,
+                "within_memory": true
+              },
+              "library-release": {
+                "wall_ns": 104675367,
+                "peak_bytes": 27877376,
+                "user_us": 53380,
+                "system_us": 35587,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "10999": {
+            "n": 1000000,
+            "operations": 20000,
+            "queries": 10000,
+            "stdin_bytes": 10787345,
+            "stdin_sha256": "5736766d421dd4d14904f77ec676b68d4b76e1c9929221ffb7bba09b77f99cb8",
+            "stdout_sha256": "ae9461f034f6e4a0d6560615790d32a965fe8bdd7902732695569bf7b2381421",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 193236556,
+                "peak_bytes": 75137024,
+                "user_us": 101708,
+                "system_us": 73970,
+                "within_time": true,
+                "within_memory": true
+              },
+              "library-release": {
+                "wall_ns": 153281458,
+                "peak_bytes": 75321344,
+                "user_us": 121981,
+                "system_us": 18766,
+                "within_time": true,
+                "within_memory": true
+              },
+              "fenwick-release": {
+                "wall_ns": 101997079,
+                "peak_bytes": 43241472,
+                "user_us": 71715,
+                "system_us": 17928,
+                "within_time": true,
+                "within_memory": true
+              },
+              "reference-release": {
+                "wall_ns": 242363613,
+                "peak_bytes": 75087872,
+                "user_us": 207788,
+                "system_us": 18889,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "12844": {
+            "n": 500000,
+            "operations": 500000,
+            "queries": 250000,
+            "stdin_bytes": 11966752,
+            "stdin_sha256": "480f10884e1938660e4d3ecdd599b9ed1bcf305bcbfdb9de5fed6581e62f1528",
+            "stdout_sha256": "49a09f3984e30966bb7b1670dbcc2059416fe4142b1f543ae39ef948203ad7ff",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 675829424,
+                "peak_bytes": 39227392,
+                "user_us": 581999,
+                "system_us": 46935,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "13925": {
+            "n": 100000,
+            "operations": 100000,
+            "queries": 50000,
+            "stdin_bytes": 2833390,
+            "stdin_sha256": "c134a448e8e8eaf28fee61ca79f27714f2ad39daf234d234a5c8bd9bcd6e91ec",
+            "stdout_sha256": "bac35f299bb2b3c2d1c56bb0ba48076d8c14498311906184c1af89d59da27adb",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 276393018,
+                "peak_bytes": 13615104,
+                "user_us": 223334,
+                "system_us": 26800,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "16975": {
+            "n": 100000,
+            "operations": 100000,
+            "queries": 50000,
+            "stdin_bytes": 2114861,
+            "stdin_sha256": "b6b3195f40e6b1b316efcb9035aeae8202825bfc677450faf08b26ef56be903d",
+            "stdout_sha256": "22fe78a8e2ed4ba23603def203295134b2f1a109bfe268c1389dae38c18498f0",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 51932620,
+                "peak_bytes": 4919296,
+                "user_us": 24277,
+                "system_us": 24277,
+                "within_time": true,
+                "within_memory": true
+              },
+              "library-release": {
+                "wall_ns": 30667849,
+                "peak_bytes": 4919296,
+                "user_us": 9652,
+                "system_us": 9652,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          }
+        }
+      },
+      {
+        "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+        "revision": "dynamic",
+        "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "ezc_sha256": "7d18a2608e9be4671ee47c4f78280da9abc479b2a0de454132cc7e56eee766bf",
+        "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+        "seed": 32010999,
+        "verified_local": 320,
+        "sources": 334,
+        "cases": 2507,
+        "samples": 502,
+        "report_sha256": "98d191d4d52b49d6c28ac38f1024a919cd0a3079367fad2f9ae7ee66271c1f0f",
+        "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1",
+        "cached_ordinary": 324,
+        "fresh_ordinary": 0,
+        "fresh_interval": 10,
+        "maximum": {
+          "1395": {
+            "n": 100000,
+            "operations": 100000,
+            "queries": 50000,
+            "stdin_bytes": 1364945,
+            "stdin_sha256": "b40c2e1b8dcdaae8b485ebdd0d58df381e4809d990c347071691d329485c8cb4",
+            "stdout_sha256": "48fa662ade2cf10a7ff665abb0c97fe14d5e4f7e3db62800acd0f793bc747494",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 130656250,
+                "peak_bytes": 9678848,
+                "user_us": 100455,
+                "system_us": 18264,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "2042": {
+            "n": 1000000,
+            "operations": 20000,
+            "queries": 10000,
+            "stdin_bytes": 10725248,
+            "stdin_sha256": "14ebd6a8b76025fffb60d9f96b95a2f052d7e697b9bd9703bb5e98e66be34eb3",
+            "stdout_sha256": "3d23c46c771de49142edf734284c9951336e01084b36b680330190babb295e35",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 60560867,
+                "peak_bytes": 19283968,
+                "user_us": 36905,
+                "system_us": 18452,
+                "within_time": true,
+                "within_memory": true
+              },
+              "library-release": {
+                "wall_ns": 73749151,
+                "peak_bytes": 27975680,
+                "user_us": 36639,
+                "system_us": 27479,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "10999": {
+            "n": 1000000,
+            "operations": 20000,
+            "queries": 10000,
+            "stdin_bytes": 10787345,
+            "stdin_sha256": "5736766d421dd4d14904f77ec676b68d4b76e1c9929221ffb7bba09b77f99cb8",
+            "stdout_sha256": "ae9461f034f6e4a0d6560615790d32a965fe8bdd7902732695569bf7b2381421",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 193828944,
+                "peak_bytes": 75214848,
+                "user_us": 73586,
+                "system_us": 101181,
+                "within_time": true,
+                "within_memory": true
+              },
+              "library-release": {
+                "wall_ns": 147456361,
+                "peak_bytes": 75202560,
+                "user_us": 110741,
+                "system_us": 27685,
+                "within_time": true,
+                "within_memory": true
+              },
+              "fenwick-release": {
+                "wall_ns": 125360258,
+                "peak_bytes": 43241472,
+                "user_us": 55718,
+                "system_us": 55718,
+                "within_time": true,
+                "within_memory": true
+              },
+              "reference-release": {
+                "wall_ns": 254445226,
+                "peak_bytes": 75345920,
+                "user_us": 159000,
+                "system_us": 74823,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "12844": {
+            "n": 500000,
+            "operations": 500000,
+            "queries": 250000,
+            "stdin_bytes": 11966752,
+            "stdin_sha256": "480f10884e1938660e4d3ecdd599b9ed1bcf305bcbfdb9de5fed6581e62f1528",
+            "stdout_sha256": "49a09f3984e30966bb7b1670dbcc2059416fe4142b1f543ae39ef948203ad7ff",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 558646585,
+                "peak_bytes": 39227392,
+                "user_us": 538148,
+                "system_us": 20307,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "13925": {
+            "n": 100000,
+            "operations": 100000,
+            "queries": 50000,
+            "stdin_bytes": 2833390,
+            "stdin_sha256": "c134a448e8e8eaf28fee61ca79f27714f2ad39daf234d234a5c8bd9bcd6e91ec",
+            "stdout_sha256": "bac35f299bb2b3c2d1c56bb0ba48076d8c14498311906184c1af89d59da27adb",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 218359663,
+                "peak_bytes": 13574144,
+                "user_us": 194159,
+                "system_us": 9245,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "16975": {
+            "n": 100000,
+            "operations": 100000,
+            "queries": 50000,
+            "stdin_bytes": 2114861,
+            "stdin_sha256": "b6b3195f40e6b1b316efcb9035aeae8202825bfc677450faf08b26ef56be903d",
+            "stdout_sha256": "22fe78a8e2ed4ba23603def203295134b2f1a109bfe268c1389dae38c18498f0",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 34689149,
+                "peak_bytes": 4861952,
+                "user_us": 21905,
+                "system_us": 7301,
+                "within_time": true,
+                "within_memory": true
+              },
+              "library-release": {
+                "wall_ns": 61961403,
+                "peak_bytes": 4751360,
+                "user_us": 44559,
+                "system_us": 8911,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visibility": {
+    "revision": "b7df0ee01ce8e41565c6e4c92892ddd8e5c3d730",
+    "paired": [
+      {
+        "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+        "revision": "b7df0ee",
+        "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "ezc_sha256": "83d31fbb8601692b6ee8adec95bf13ab4a5ad7356ed8804cb3212575630ac6c6",
+        "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+        "seed": 32010999,
+        "verified_local": 320,
+        "sources": 334,
+        "cases": 2507,
+        "samples": 502,
+        "report_sha256": "908d303c09c19afa52d74825fcfff285fce9a10b12ebdc8011ac5e3351be1439",
+        "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1",
+        "cached_ordinary": 0,
+        "fresh_ordinary": 324,
+        "fresh_interval": 10,
+        "maximum": {
+          "1395": {
+            "n": 100000,
+            "operations": 100000,
+            "queries": 50000,
+            "stdin_bytes": 1364945,
+            "stdin_sha256": "b40c2e1b8dcdaae8b485ebdd0d58df381e4809d990c347071691d329485c8cb4",
+            "stdout_sha256": "48fa662ade2cf10a7ff665abb0c97fe14d5e4f7e3db62800acd0f793bc747494",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 107449562,
+                "peak_bytes": 9560064,
+                "user_us": 86868,
+                "system_us": 8686,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "2042": {
+            "n": 1000000,
+            "operations": 20000,
+            "queries": 10000,
+            "stdin_bytes": 10725248,
+            "stdin_sha256": "14ebd6a8b76025fffb60d9f96b95a2f052d7e697b9bd9703bb5e98e66be34eb3",
+            "stdout_sha256": "3d23c46c771de49142edf734284c9951336e01084b36b680330190babb295e35",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 62007235,
+                "peak_bytes": 19210240,
+                "user_us": 47847,
+                "system_us": 9569,
+                "within_time": true,
+                "within_memory": true
+              },
+              "library-release": {
+                "wall_ns": 64894093,
+                "peak_bytes": 28000256,
+                "user_us": 55478,
+                "system_us": 0,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "10999": {
+            "n": 1000000,
+            "operations": 20000,
+            "queries": 10000,
+            "stdin_bytes": 10787345,
+            "stdin_sha256": "5736766d421dd4d14904f77ec676b68d4b76e1c9929221ffb7bba09b77f99cb8",
+            "stdout_sha256": "ae9461f034f6e4a0d6560615790d32a965fe8bdd7902732695569bf7b2381421",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 148733449,
+                "peak_bytes": 75120640,
+                "user_us": 53437,
+                "system_us": 80156,
+                "within_time": true,
+                "within_memory": true
+              },
+              "library-release": {
+                "wall_ns": 115279579,
+                "peak_bytes": 75403264,
+                "user_us": 90408,
+                "system_us": 9040,
+                "within_time": true,
+                "within_memory": true
+              },
+              "fenwick-release": {
+                "wall_ns": 67086264,
+                "peak_bytes": 43077632,
+                "user_us": 61739,
+                "system_us": 0,
+                "within_time": true,
+                "within_memory": true
+              },
+              "reference-release": {
+                "wall_ns": 180387135,
+                "peak_bytes": 75288576,
+                "user_us": 147778,
+                "system_us": 18472,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "12844": {
+            "n": 500000,
+            "operations": 500000,
+            "queries": 250000,
+            "stdin_bytes": 11966752,
+            "stdin_sha256": "480f10884e1938660e4d3ecdd599b9ed1bcf305bcbfdb9de5fed6581e62f1528",
+            "stdout_sha256": "49a09f3984e30966bb7b1670dbcc2059416fe4142b1f543ae39ef948203ad7ff",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 589510132,
+                "peak_bytes": 39297024,
+                "user_us": 493323,
+                "system_us": 45678,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "13925": {
+            "n": 100000,
+            "operations": 100000,
+            "queries": 50000,
+            "stdin_bytes": 2833390,
+            "stdin_sha256": "c134a448e8e8eaf28fee61ca79f27714f2ad39daf234d234a5c8bd9bcd6e91ec",
+            "stdout_sha256": "bac35f299bb2b3c2d1c56bb0ba48076d8c14498311906184c1af89d59da27adb",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 191585588,
+                "peak_bytes": 13709312,
+                "user_us": 161272,
+                "system_us": 8959,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "16975": {
+            "n": 100000,
+            "operations": 100000,
+            "queries": 50000,
+            "stdin_bytes": 2114861,
+            "stdin_sha256": "b6b3195f40e6b1b316efcb9035aeae8202825bfc677450faf08b26ef56be903d",
+            "stdout_sha256": "22fe78a8e2ed4ba23603def203295134b2f1a109bfe268c1389dae38c18498f0",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 27176403,
+                "peak_bytes": 4722688,
+                "user_us": 16586,
+                "system_us": 8293,
+                "within_time": true,
+                "within_memory": true
+              },
+              "library-release": {
+                "wall_ns": 26556092,
+                "peak_bytes": 4849664,
+                "user_us": 16018,
+                "system_us": 8009,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          }
+        }
+      },
+      {
+        "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+        "revision": "b7df0ee",
+        "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "ezc_sha256": "83d31fbb8601692b6ee8adec95bf13ab4a5ad7356ed8804cb3212575630ac6c6",
+        "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+        "seed": 32010999,
+        "verified_local": 320,
+        "sources": 334,
+        "cases": 2507,
+        "samples": 502,
+        "report_sha256": "3e2e126c02267bd3a5a525a5c512755a5564a80781aada067a75927e35e62952",
+        "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1",
+        "cached_ordinary": 0,
+        "fresh_ordinary": 324,
+        "fresh_interval": 10,
+        "maximum": {
+          "1395": {
+            "n": 100000,
+            "operations": 100000,
+            "queries": 50000,
+            "stdin_bytes": 1364945,
+            "stdin_sha256": "b40c2e1b8dcdaae8b485ebdd0d58df381e4809d990c347071691d329485c8cb4",
+            "stdout_sha256": "48fa662ade2cf10a7ff665abb0c97fe14d5e4f7e3db62800acd0f793bc747494",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 101261408,
+                "peak_bytes": 9588736,
+                "user_us": 98867,
+                "system_us": 0,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "2042": {
+            "n": 1000000,
+            "operations": 20000,
+            "queries": 10000,
+            "stdin_bytes": 10725248,
+            "stdin_sha256": "14ebd6a8b76025fffb60d9f96b95a2f052d7e697b9bd9703bb5e98e66be34eb3",
+            "stdout_sha256": "3d23c46c771de49142edf734284c9951336e01084b36b680330190babb295e35",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 63306498,
+                "peak_bytes": 19275776,
+                "user_us": 34449,
+                "system_us": 17224,
+                "within_time": true,
+                "within_memory": true
+              },
+              "library-release": {
+                "wall_ns": 61483678,
+                "peak_bytes": 27836416,
+                "user_us": 36866,
+                "system_us": 18433,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "10999": {
+            "n": 1000000,
+            "operations": 20000,
+            "queries": 10000,
+            "stdin_bytes": 10787345,
+            "stdin_sha256": "5736766d421dd4d14904f77ec676b68d4b76e1c9929221ffb7bba09b77f99cb8",
+            "stdout_sha256": "ae9461f034f6e4a0d6560615790d32a965fe8bdd7902732695569bf7b2381421",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 133068971,
+                "peak_bytes": 75202560,
+                "user_us": 52548,
+                "system_us": 70064,
+                "within_time": true,
+                "within_memory": true
+              },
+              "library-release": {
+                "wall_ns": 99114741,
+                "peak_bytes": 74981376,
+                "user_us": 63876,
+                "system_us": 27375,
+                "within_time": true,
+                "within_memory": true
+              },
+              "fenwick-release": {
+                "wall_ns": 73713961,
+                "peak_bytes": 43245568,
+                "user_us": 58164,
+                "system_us": 9694,
+                "within_time": true,
+                "within_memory": true
+              },
+              "reference-release": {
+                "wall_ns": 184872836,
+                "peak_bytes": 75313152,
+                "user_us": 151497,
+                "system_us": 17823,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "12844": {
+            "n": 500000,
+            "operations": 500000,
+            "queries": 250000,
+            "stdin_bytes": 11966752,
+            "stdin_sha256": "480f10884e1938660e4d3ecdd599b9ed1bcf305bcbfdb9de5fed6581e62f1528",
+            "stdout_sha256": "49a09f3984e30966bb7b1670dbcc2059416fe4142b1f543ae39ef948203ad7ff",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 506191909,
+                "peak_bytes": 39202816,
+                "user_us": 463088,
+                "system_us": 39411,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "13925": {
+            "n": 100000,
+            "operations": 100000,
+            "queries": 50000,
+            "stdin_bytes": 2833390,
+            "stdin_sha256": "c134a448e8e8eaf28fee61ca79f27714f2ad39daf234d234a5c8bd9bcd6e91ec",
+            "stdout_sha256": "bac35f299bb2b3c2d1c56bb0ba48076d8c14498311906184c1af89d59da27adb",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 199704140,
+                "peak_bytes": 13660160,
+                "user_us": 180052,
+                "system_us": 0,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "16975": {
+            "n": 100000,
+            "operations": 100000,
+            "queries": 50000,
+            "stdin_bytes": 2114861,
+            "stdin_sha256": "b6b3195f40e6b1b316efcb9035aeae8202825bfc677450faf08b26ef56be903d",
+            "stdout_sha256": "22fe78a8e2ed4ba23603def203295134b2f1a109bfe268c1389dae38c18498f0",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 32136783,
+                "peak_bytes": 4796416,
+                "user_us": 29395,
+                "system_us": 0,
+                "within_time": true,
+                "within_memory": true
+              },
+              "library-release": {
+                "wall_ns": 30115331,
+                "peak_bytes": 4829184,
+                "user_us": 27581,
+                "system_us": 0,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "rows": {
+    "revision": "291fa58a49c7f693dfa181fec1c3ca7d62b419d6",
+    "paired": [
+      {
+        "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+        "revision": "291fa58",
+        "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "ezc_sha256": "45bb2ee2dc6fa8b454f513693b7843582d97dfa15643a4b7d03c8d9002e33f30",
+        "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+        "seed": 32010999,
+        "verified_local": 320,
+        "sources": 334,
+        "cases": 2507,
+        "samples": 502,
+        "report_sha256": "7d1af3add0b41c3a90e85a3f0ece7cd031d4f4bfaa8f05dacce6e82745b13c6b",
+        "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1",
+        "cached_ordinary": 324,
+        "fresh_ordinary": 0,
+        "fresh_interval": 10,
+        "maximum": {
+          "1395": {
+            "n": 100000,
+            "operations": 100000,
+            "queries": 50000,
+            "stdin_bytes": 1364945,
+            "stdin_sha256": "b40c2e1b8dcdaae8b485ebdd0d58df381e4809d990c347071691d329485c8cb4",
+            "stdout_sha256": "48fa662ade2cf10a7ff665abb0c97fe14d5e4f7e3db62800acd0f793bc747494",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 111230966,
+                "peak_bytes": 9551872,
+                "user_us": 95791,
+                "system_us": 9579,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "2042": {
+            "n": 1000000,
+            "operations": 20000,
+            "queries": 10000,
+            "stdin_bytes": 10725248,
+            "stdin_sha256": "14ebd6a8b76025fffb60d9f96b95a2f052d7e697b9bd9703bb5e98e66be34eb3",
+            "stdout_sha256": "3d23c46c771de49142edf734284c9951336e01084b36b680330190babb295e35",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 82938652,
+                "peak_bytes": 19148800,
+                "user_us": 46106,
+                "system_us": 27664,
+                "within_time": true,
+                "within_memory": true
+              },
+              "library-release": {
+                "wall_ns": 103311115,
+                "peak_bytes": 27906048,
+                "user_us": 68279,
+                "system_us": 25604,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "10999": {
+            "n": 1000000,
+            "operations": 20000,
+            "queries": 10000,
+            "stdin_bytes": 10787345,
+            "stdin_sha256": "5736766d421dd4d14904f77ec676b68d4b76e1c9929221ffb7bba09b77f99cb8",
+            "stdout_sha256": "ae9461f034f6e4a0d6560615790d32a965fe8bdd7902732695569bf7b2381421",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 141870546,
+                "peak_bytes": 75120640,
+                "user_us": 82958,
+                "system_us": 46088,
+                "within_time": true,
+                "within_memory": true
+              },
+              "library-release": {
+                "wall_ns": 111234470,
+                "peak_bytes": 75255808,
+                "user_us": 61333,
+                "system_us": 35047,
+                "within_time": true,
+                "within_memory": true
+              },
+              "fenwick-release": {
+                "wall_ns": 83980611,
+                "peak_bytes": 43266048,
+                "user_us": 42947,
+                "system_us": 34358,
+                "within_time": true,
+                "within_memory": true
+              },
+              "reference-release": {
+                "wall_ns": 175246212,
+                "peak_bytes": 75403264,
+                "user_us": 122402,
+                "system_us": 34972,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "12844": {
+            "n": 500000,
+            "operations": 500000,
+            "queries": 250000,
+            "stdin_bytes": 11966752,
+            "stdin_sha256": "480f10884e1938660e4d3ecdd599b9ed1bcf305bcbfdb9de5fed6581e62f1528",
+            "stdout_sha256": "49a09f3984e30966bb7b1670dbcc2059416fe4142b1f543ae39ef948203ad7ff",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 632282082,
+                "peak_bytes": 39264256,
+                "user_us": 529194,
+                "system_us": 55704,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "13925": {
+            "n": 100000,
+            "operations": 100000,
+            "queries": 50000,
+            "stdin_bytes": 2833390,
+            "stdin_sha256": "c134a448e8e8eaf28fee61ca79f27714f2ad39daf234d234a5c8bd9bcd6e91ec",
+            "stdout_sha256": "bac35f299bb2b3c2d1c56bb0ba48076d8c14498311906184c1af89d59da27adb",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 203073760,
+                "peak_bytes": 13643776,
+                "user_us": 182462,
+                "system_us": 20273,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "16975": {
+            "n": 100000,
+            "operations": 100000,
+            "queries": 50000,
+            "stdin_bytes": 2114861,
+            "stdin_sha256": "b6b3195f40e6b1b316efcb9035aeae8202825bfc677450faf08b26ef56be903d",
+            "stdout_sha256": "22fe78a8e2ed4ba23603def203295134b2f1a109bfe268c1389dae38c18498f0",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 32569496,
+                "peak_bytes": 4849664,
+                "user_us": 28527,
+                "system_us": 0,
+                "within_time": true,
+                "within_memory": true
+              },
+              "library-release": {
+                "wall_ns": 29919745,
+                "peak_bytes": 4907008,
+                "user_us": 19888,
+                "system_us": 0,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          }
+        }
+      },
+      {
+        "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+        "revision": "291fa58",
+        "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "ezc_sha256": "45bb2ee2dc6fa8b454f513693b7843582d97dfa15643a4b7d03c8d9002e33f30",
+        "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+        "seed": 32010999,
+        "verified_local": 320,
+        "sources": 334,
+        "cases": 2507,
+        "samples": 502,
+        "report_sha256": "c17d596de4aa3f6aa22b6126b42f916da23f823680c5900eb6b57689646e737a",
+        "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1",
+        "cached_ordinary": 324,
+        "fresh_ordinary": 0,
+        "fresh_interval": 10,
+        "maximum": {
+          "1395": {
+            "n": 100000,
+            "operations": 100000,
+            "queries": 50000,
+            "stdin_bytes": 1364945,
+            "stdin_sha256": "b40c2e1b8dcdaae8b485ebdd0d58df381e4809d990c347071691d329485c8cb4",
+            "stdout_sha256": "48fa662ade2cf10a7ff665abb0c97fe14d5e4f7e3db62800acd0f793bc747494",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 132645257,
+                "peak_bytes": 9707520,
+                "user_us": 103339,
+                "system_us": 18789,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "2042": {
+            "n": 1000000,
+            "operations": 20000,
+            "queries": 10000,
+            "stdin_bytes": 10725248,
+            "stdin_sha256": "14ebd6a8b76025fffb60d9f96b95a2f052d7e697b9bd9703bb5e98e66be34eb3",
+            "stdout_sha256": "3d23c46c771de49142edf734284c9951336e01084b36b680330190babb295e35",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 60353714,
+                "peak_bytes": 19337216,
+                "user_us": 40226,
+                "system_us": 8045,
+                "within_time": true,
+                "within_memory": true
+              },
+              "library-release": {
+                "wall_ns": 66832156,
+                "peak_bytes": 27992064,
+                "user_us": 41407,
+                "system_us": 16563,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "10999": {
+            "n": 1000000,
+            "operations": 20000,
+            "queries": 10000,
+            "stdin_bytes": 10787345,
+            "stdin_sha256": "5736766d421dd4d14904f77ec676b68d4b76e1c9929221ffb7bba09b77f99cb8",
+            "stdout_sha256": "ae9461f034f6e4a0d6560615790d32a965fe8bdd7902732695569bf7b2381421",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 190077445,
+                "peak_bytes": 75313152,
+                "user_us": 129894,
+                "system_us": 59951,
+                "within_time": true,
+                "within_memory": true
+              },
+              "library-release": {
+                "wall_ns": 187247319,
+                "peak_bytes": 75304960,
+                "user_us": 99080,
+                "system_us": 79264,
+                "within_time": true,
+                "within_memory": true
+              },
+              "fenwick-release": {
+                "wall_ns": 98587104,
+                "peak_bytes": 43048960,
+                "user_us": 69438,
+                "system_us": 19839,
+                "within_time": true,
+                "within_memory": true
+              },
+              "reference-release": {
+                "wall_ns": 222289142,
+                "peak_bytes": 75042816,
+                "user_us": 197831,
+                "system_us": 19783,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "12844": {
+            "n": 500000,
+            "operations": 500000,
+            "queries": 250000,
+            "stdin_bytes": 11966752,
+            "stdin_sha256": "480f10884e1938660e4d3ecdd599b9ed1bcf305bcbfdb9de5fed6581e62f1528",
+            "stdout_sha256": "49a09f3984e30966bb7b1670dbcc2059416fe4142b1f543ae39ef948203ad7ff",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 597580142,
+                "peak_bytes": 39219200,
+                "user_us": 531489,
+                "system_us": 59054,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "13925": {
+            "n": 100000,
+            "operations": 100000,
+            "queries": 50000,
+            "stdin_bytes": 2833390,
+            "stdin_sha256": "c134a448e8e8eaf28fee61ca79f27714f2ad39daf234d234a5c8bd9bcd6e91ec",
+            "stdout_sha256": "bac35f299bb2b3c2d1c56bb0ba48076d8c14498311906184c1af89d59da27adb",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 185393932,
+                "peak_bytes": 13570048,
+                "user_us": 162668,
+                "system_us": 19137,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          },
+          "16975": {
+            "n": 100000,
+            "operations": 100000,
+            "queries": 50000,
+            "stdin_bytes": 2114861,
+            "stdin_sha256": "b6b3195f40e6b1b316efcb9035aeae8202825bfc677450faf08b26ef56be903d",
+            "stdout_sha256": "22fe78a8e2ed4ba23603def203295134b2f1a109bfe268c1389dae38c18498f0",
+            "runs": {
+              "manual-release": {
+                "wall_ns": 39407804,
+                "peak_bytes": 4882432,
+                "user_us": 29332,
+                "system_us": 0,
+                "within_time": true,
+                "within_memory": true
+              },
+              "library-release": {
+                "wall_ns": 42128831,
+                "peak_bytes": 4886528,
+                "user_us": 35981,
+                "system_us": 0,
+                "within_time": true,
+                "within_memory": true
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}
