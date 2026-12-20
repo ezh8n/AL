@@ -513,7 +513,16 @@ struct Planner {
             else if (series) steps = x.series(selected == "rolling");
             else if (selected == "in_place") steps = x.rows(true,true);
             else if (boundedRows) steps = x.orderedItems(item);
-            else if (rows) steps = x.rows(selected == "rolling");
+            else if (rows) {
+                steps = x.rows(selected == "rolling");
+                const auto h = x.extent(x.a[0], maxima), w = x.extent(x.a[1], maxima);
+                // Keep reference storage, history and order. Only the native
+                // backend can consume this witness for eliding checked accesses.
+                if (!forceReference && requested == "reference" && h > 0 && w > 0 &&
+                    static_cast<__int128>(h) * w <= INT64_MAX / 8 &&
+                    x.descendingProof(maxima, inputs, spec, item).empty())
+                    steps.back().op = "verified_full_rows";
+            }
             else steps = x.reduction();
             result.insert(result.end(), std::make_move_iterator(steps.begin()), std::make_move_iterator(steps.end()));
         }

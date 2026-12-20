@@ -450,8 +450,10 @@ class CppEmitter {
                 diagnostic(c);
         }
     }
+#include "release_fast.hpp"
     void loop(const ir::Stmt &s) {
         if (!checked && !profile && !tracing) {
+            if (fullTable(s) || halfCount(s) || truncateTrail(s) || mappedSum(s)) return;
             if (auto proof = analysis::descending(s)) {
                 string guard = variable(proof->lower) + " >= 0";
                 for (int id : proof->arrays) {
@@ -810,6 +812,9 @@ class CppEmitter {
             runtime.use("MutIntView");
         }
         for (const auto &f : p.functions) {
+            if (!f.external && f.result==Type::Int && f.body.size()==1 &&
+                f.body[0].kind==ir::Kind::Return && f.body[0].args.size()==1)
+                scalarFunctions.emplace(f.id,&f);
             string name = "ez_fn" + to_string(f.id);
             if (!f.name.starts_with("_") && f.name.find("__") == string::npos)
                 name += "_" + f.name;
@@ -836,6 +841,7 @@ class CppEmitter {
         for (const auto &f : p.functions) {
             if (f.external)
                 continue;
+            if (foreign.empty() && emitLeafEntry(f)) continue;
             out << "\n" << signature(f) << " { // ez:" << f.span.line << "\n";
             block(f.body);
             out << "}\n";

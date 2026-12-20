@@ -20,6 +20,10 @@ def verify(ezc):
     env.pop("CXX", None)
     # Inputs are synthetic. The expected results are independent of ezc.
     cases = [
+        ("functions/bounds", "", "42 7 1", None),
+        ("functions/lifetimes", "", "3 7 13 3 3 8", None),
+        ("functions/multi_yield", "", "0 1 10 1", None),
+        ("functions/forward_dp", "5 4\n", "7", "in_place"),
         ("functions/nodes", "", "10 20", None),
         ("functions/captures", "", "7 10 18 9 8", None),
         ("bodies/range", "3 1 1\n1 2 3\n1 1 2 7\n2 1 3\n", "20", "TwoFenwick"),
