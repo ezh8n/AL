@@ -17,6 +17,8 @@ test: build/ezc
 	python3 -B benchmarks/m2_portability.py --ezc build/ezc
 	python3 tests/test_practice.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_fixed.py --ezc build/ezc --cxx "$(CXX)"
+	python3 -B benchmarks/interval/verify.py --ezc build/ezc
+	python3 -B tests/test_matrix_cost.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B benchmarks/interval/check.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_container_widths.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_composition.py --ezc build/ezc --cxx "$(CXX)"

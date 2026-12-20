@@ -1,0 +1,20 @@
+from bounded import product_cost
+
+read n: int
+if n < 1 or n > 500:
+    print -1
+else:
+    dim: int[n+1] = 0
+    valid = true
+    for i in 0..<n:
+        read rows, cols: int
+        if rows < 1 or rows > 500 or cols < 1 or cols > 500:
+            valid = false
+        if i > 0 and dim[i] != rows:
+            valid = false
+        dim[i] = rows
+        dim[i+1] = cols
+    if valid:
+        print product_cost(dim)
+    else:
+        print -1

@@ -1,0 +1,2768 @@
+{
+  "version": 1,
+  "problem": 11049,
+  "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+  "cpu": "Intel(R) Core(TM) Ultra 5 125H",
+  "logical_cpu": 8,
+  "flags": [
+    "-std=c++20",
+    "-O2"
+  ],
+  "ez_flags": [
+    "--release",
+    "--opt"
+  ],
+  "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "seed": 1104904,
+  "ezc_sha256": "fefb5ca0ada6def5e6e89d753e4186efcbe424e0e5402ab492e1306213242520",
+  "old_sha256": "70df17a781d9bc52fd543db671fc4e685663a121e042a05a57a46b31ea9a6475",
+  "ezc": "ezc 0.9.0",
+  "script_sha256": "074e6bacbdf9cc2e21ed3e6adabe2debd4910bbd2397ca1479b7f0ef57f89aa3",
+  "launcher_sha256": "ad01d1392d05487c6858f1f11b1f16d58d9cdf0f59e0c735d35b53e9d053b768",
+  "helpers": {
+    "test_schedules.py": "918ce6015c004be03e8f3a0143d1ffd39eb0c61d62eebbc48864e4fe95c5d71c",
+    "test_matrix_cost.py": "d58f97af2bfda2d4f5354e0c46cd7ad4ee349cab68fd137520bcc0b5958ac239",
+    "test_traversal.py": "4340912ce3a3c065b1838027a99404a009e0fd988625b3b7960225653c973128"
+  },
+  "verified": {
+    "counts": {
+      "original": 64,
+      "mixed": 24,
+      "limit": 2
+    },
+    "corpus_sha256": "3fa9b89d8436af42e51e999400076d4d3f205a0be9d30c68009ac9b632dc6dca"
+  },
+  "verified_modes": [
+    "hand",
+    "mirror",
+    "direct",
+    "tabulate",
+    "chain",
+    "plain",
+    "mirror_only",
+    "factor_only",
+    "both",
+    "separate",
+    "bounded",
+    "paired"
+  ],
+  "builds": {
+    "hand": {
+      "source_sha256": {
+        "main.cpp": "483325b2c39248eab548143a04056f36a9ecfe4cc3c93a04905108737453fca1"
+      },
+      "same_as_old": true,
+      "cpp_sha256": "483325b2c39248eab548143a04056f36a9ecfe4cc3c93a04905108737453fca1",
+      "cpp_bytes": 688,
+      "binary_sha256": "0f04914782c2800a9cf0482b80438713490d609c9099fd6ce60cf56ec7725a77",
+      "binary_bytes": 17040,
+      "emit_ns": 0,
+      "compile_ns": 1420207551
+    },
+    "mirror": {
+      "source_sha256": {
+        "main.cpp": "74692644ee1567b68265407c7ffa82731ed83759ea188cc99b968de304afeb07"
+      },
+      "same_as_old": true,
+      "cpp_sha256": "74692644ee1567b68265407c7ffa82731ed83759ea188cc99b968de304afeb07",
+      "cpp_bytes": 909,
+      "binary_sha256": "e520a8912517884739afaf74ab7f59b3a68e55c6fbbff470d582f2c5349d0736",
+      "binary_bytes": 17176,
+      "emit_ns": 0,
+      "compile_ns": 1629185811
+    },
+    "direct": {
+      "source_sha256": {
+        "main.ez": "264aa6511da838115e54105f840fdabab713a811ba73a55523228a5adb8d97ca"
+      },
+      "same_as_old": true,
+      "cpp_sha256": "91532f6a2af489931f846916e06ca03305f2e3d87dc25a019584889cd5e8f71d",
+      "cpp_bytes": 5002,
+      "binary_sha256": "9179718679fd47bbff97f3791c2d7933bebebb3a789c17c0a9da0c0afff4aea3",
+      "binary_bytes": 17888,
+      "emit_ns": 10873127,
+      "compile_ns": 2190170743
+    },
+    "tabulate": {
+      "source_sha256": {
+        "main.ez": "13f5248771aade5e4b492a909f37b5005573e1176ebcd9030e98a3f67f44accf"
+      },
+      "same_as_old": true,
+      "cpp_sha256": "cdc30117c30736c5279743122c4cc377e80c787da05cea2e5a5b25ff8d43a32e",
+      "cpp_bytes": 7369,
+      "binary_sha256": "7f101a6da80daaf2eee2dae39f04c451c245361f4ba8db6994de2efcb4c78b69",
+      "binary_bytes": 18176,
+      "emit_ns": 15737966,
+      "compile_ns": 2591680330
+    },
+    "chain": {
+      "source_sha256": {
+        "main.ez": "5ec67621161041cca6c2103ece5c97c2c8de301a5d08012f2a4989b5f15e26bf",
+        "policy.ez": "621404dfa440d8e1dc8950b7cef2940dda26374cc1f2ce2e789bf182ca78dda3"
+      },
+      "same_as_old": true,
+      "cpp_sha256": "887e2cf8e2a31d9d87152483ba53a5956b4131c6300214f00460e5e45145af06",
+      "cpp_bytes": 5278,
+      "binary_sha256": "6721d416701291bac3d8a2433fed1a544afbcc6289a13d58b93e07995c212bd2",
+      "binary_bytes": 18008,
+      "emit_ns": 7021275,
+      "compile_ns": 1882152351
+    },
+    "plain": {
+      "source_sha256": {
+        "main.ez": "473f348fadc4c41d6f6055e27b3a88373314fbcf914c327ebf5c6986d2a9486f",
+        "policy.ez": "621404dfa440d8e1dc8950b7cef2940dda26374cc1f2ce2e789bf182ca78dda3",
+        "bounded.ez": "9818c8f957159697182a78af47afec153643dcc73cb4abab284bdb4971d1fc92"
+      },
+      "same_as_old": null,
+      "cpp_sha256": "714edf57be4e6a454c85447e143657bf8e2309718a375e609a8118457add2895",
+      "cpp_bytes": 7818,
+      "binary_sha256": "681d42b2162424e2ee9eded93afba5b0fd7f9a9de191fefbbfe528b7704e7875",
+      "binary_bytes": 22192,
+      "emit_ns": 10337749,
+      "compile_ns": 1782567603
+    },
+    "mirror_only": {
+      "source_sha256": {
+        "main.ez": "473f348fadc4c41d6f6055e27b3a88373314fbcf914c327ebf5c6986d2a9486f",
+        "policy.ez": "621404dfa440d8e1dc8950b7cef2940dda26374cc1f2ce2e789bf182ca78dda3",
+        "bounded.ez": "d4e9797f9ffc6dc412022ce5a965521e58b208e588f5090eb196f4a56efca164"
+      },
+      "same_as_old": null,
+      "cpp_sha256": "4c56c5cfa8709507ce4e70d402fd7dda5f43a4bb1148e85950f63b9a21e5c148",
+      "cpp_bytes": 7868,
+      "binary_sha256": "1bde9693641d56d3c5b9c9895fcffec8e3ffd6e70ebb9d2177e91dec2d2a5307",
+      "binary_bytes": 22200,
+      "emit_ns": 8263639,
+      "compile_ns": 1931921657
+    },
+    "factor_only": {
+      "source_sha256": {
+        "main.ez": "473f348fadc4c41d6f6055e27b3a88373314fbcf914c327ebf5c6986d2a9486f",
+        "policy.ez": "621404dfa440d8e1dc8950b7cef2940dda26374cc1f2ce2e789bf182ca78dda3",
+        "bounded.ez": "5a2601758cbb7098379746519a7e103a8f0b36ec047271ebb7cec697aea471e6"
+      },
+      "same_as_old": null,
+      "cpp_sha256": "f5c08905361588241a185de9416f0ad9b7a896ac75fdd406d8d4cf914850a050",
+      "cpp_bytes": 7817,
+      "binary_sha256": "06f5b9a17f6eb004509b7545b910d0aaba5e9c65eb3faff25090f450b97fdedf",
+      "binary_bytes": 22200,
+      "emit_ns": 9620585,
+      "compile_ns": 1624189263
+    },
+    "both": {
+      "source_sha256": {
+        "main.ez": "473f348fadc4c41d6f6055e27b3a88373314fbcf914c327ebf5c6986d2a9486f",
+        "policy.ez": "621404dfa440d8e1dc8950b7cef2940dda26374cc1f2ce2e789bf182ca78dda3",
+        "bounded.ez": "18c18befbaabd4d003fcaacd7c41b3f143f5a4fbeeab495a05fd5f62376dad78"
+      },
+      "same_as_old": null,
+      "cpp_sha256": "fce3d1caec5b0d1d85d11817c32a38784121fb2a44a373e01f71dfdc65cbc04f",
+      "cpp_bytes": 7867,
+      "binary_sha256": "b53ee67c1b28f16c0031d2b7d70511252895580d0398e0617d7b82f8198d0c4c",
+      "binary_bytes": 22192,
+      "emit_ns": 7550675,
+      "compile_ns": 1124622566
+    },
+    "separate": {
+      "source_sha256": {
+        "main.ez": "473f348fadc4c41d6f6055e27b3a88373314fbcf914c327ebf5c6986d2a9486f",
+        "policy.ez": "621404dfa440d8e1dc8950b7cef2940dda26374cc1f2ce2e789bf182ca78dda3",
+        "bounded.ez": "29e8ccc3407119667524df718018421ff6a347840b6c58832e3e7577be38e5a3"
+      },
+      "same_as_old": null,
+      "cpp_sha256": "2531e3ac82f89e8f974dd295a627d94caefb7125dd4a39c20f1b29bbdf8ebf60",
+      "cpp_bytes": 8088,
+      "binary_sha256": "a0a956dbc41804d4b4d57466d01c0444de81f1a0f71c9ec6a6fd65e59dab1e7d",
+      "binary_bytes": 22192,
+      "emit_ns": 6093910,
+      "compile_ns": 1073009485
+    },
+    "bounded": {
+      "source_sha256": {
+        "main.ez": "473f348fadc4c41d6f6055e27b3a88373314fbcf914c327ebf5c6986d2a9486f",
+        "policy.ez": "621404dfa440d8e1dc8950b7cef2940dda26374cc1f2ce2e789bf182ca78dda3",
+        "bounded.ez": "96eb9796d6e108b05f1b5f1499992ddb2f8b5a3cf539c8646c687317f46c37df"
+      },
+      "same_as_old": null,
+      "cpp_sha256": "dabbcb130c8805ac77095084b63c8fa9b288a012fcd4d1c31e0ee9cb22e77a18",
+      "cpp_bytes": 8082,
+      "binary_sha256": "0fbc72d530615f853df191ebae9d088c1b75117ff968f138d1e45dbb7703cf2c",
+      "binary_bytes": 22192,
+      "emit_ns": 6671058,
+      "compile_ns": 1124249610
+    },
+    "paired": {
+      "source_sha256": {
+        "main.ez": "473f348fadc4c41d6f6055e27b3a88373314fbcf914c327ebf5c6986d2a9486f",
+        "policy.ez": "621404dfa440d8e1dc8950b7cef2940dda26374cc1f2ce2e789bf182ca78dda3",
+        "bounded.ez": "3873a6da64219379716db8b86ad0b1a92db4472a4e7c0c6847ec96095d490d5a"
+      },
+      "same_as_old": null,
+      "cpp_sha256": "e73385a19d6234806760728db34d1969cc7a5a90983d94f05fad964ad6933e2b",
+      "cpp_bytes": 8933,
+      "binary_sha256": "31f503f0a98b752760c4987106a9d99ab390c25cac05f774f7e9018b0a8bd984",
+      "binary_bytes": 22192,
+      "emit_ns": 6980270,
+      "compile_ns": 1022316782
+    }
+  },
+  "runs": [
+    {
+      "label": "original",
+      "n": 500,
+      "answer": 499,
+      "input_sha256": "90aca2d2c5b6fb4b2b7b974451d661ccf7fef4313f37876c164e855c0c1f3481",
+      "output_sha256": "4ec48e2794d2e37223e0a3c11bd2937020e6274071fc5035f659de78608b61b8",
+      "correct": true,
+      "load_before": [
+        2.3359375,
+        2.57275390625,
+        1.47998046875
+      ],
+      "load_after": [
+        2.1298828125,
+        2.5205078125,
+        1.47412109375
+      ],
+      "schedule": [
+        [
+          "both",
+          "separate",
+          "mirror",
+          "plain",
+          "bounded",
+          "hand",
+          "paired",
+          "chain",
+          "factor_only",
+          "mirror_only",
+          "direct",
+          "tabulate"
+        ],
+        [
+          "tabulate",
+          "direct",
+          "mirror_only",
+          "factor_only",
+          "chain",
+          "paired",
+          "hand",
+          "bounded",
+          "plain",
+          "mirror",
+          "separate",
+          "both"
+        ],
+        [
+          "direct",
+          "mirror_only",
+          "factor_only",
+          "chain",
+          "paired",
+          "hand",
+          "bounded",
+          "plain",
+          "mirror",
+          "separate",
+          "both",
+          "tabulate"
+        ],
+        [
+          "mirror_only",
+          "factor_only",
+          "chain",
+          "paired",
+          "hand",
+          "bounded",
+          "plain",
+          "mirror",
+          "separate",
+          "both",
+          "tabulate",
+          "direct"
+        ],
+        [
+          "factor_only",
+          "chain",
+          "paired",
+          "hand",
+          "bounded",
+          "plain",
+          "mirror",
+          "separate",
+          "both",
+          "tabulate",
+          "direct",
+          "mirror_only"
+        ],
+        [
+          "chain",
+          "paired",
+          "hand",
+          "bounded",
+          "plain",
+          "mirror",
+          "separate",
+          "both",
+          "tabulate",
+          "direct",
+          "mirror_only",
+          "factor_only"
+        ],
+        [
+          "paired",
+          "hand",
+          "bounded",
+          "plain",
+          "mirror",
+          "separate",
+          "both",
+          "tabulate",
+          "direct",
+          "mirror_only",
+          "factor_only",
+          "chain"
+        ],
+        [
+          "hand",
+          "bounded",
+          "plain",
+          "mirror",
+          "separate",
+          "both",
+          "tabulate",
+          "direct",
+          "mirror_only",
+          "factor_only",
+          "chain",
+          "paired"
+        ],
+        [
+          "bounded",
+          "plain",
+          "mirror",
+          "separate",
+          "both",
+          "tabulate",
+          "direct",
+          "mirror_only",
+          "factor_only",
+          "chain",
+          "paired",
+          "hand"
+        ],
+        [
+          "plain",
+          "mirror",
+          "separate",
+          "both",
+          "tabulate",
+          "direct",
+          "mirror_only",
+          "factor_only",
+          "chain",
+          "paired",
+          "hand",
+          "bounded"
+        ],
+        [
+          "mirror",
+          "separate",
+          "both",
+          "tabulate",
+          "direct",
+          "mirror_only",
+          "factor_only",
+          "chain",
+          "paired",
+          "hand",
+          "bounded",
+          "plain"
+        ],
+        [
+          "separate",
+          "both",
+          "tabulate",
+          "direct",
+          "mirror_only",
+          "factor_only",
+          "chain",
+          "paired",
+          "hand",
+          "bounded",
+          "plain",
+          "mirror"
+        ],
+        [
+          "both",
+          "tabulate",
+          "direct",
+          "mirror_only",
+          "factor_only",
+          "chain",
+          "paired",
+          "hand",
+          "bounded",
+          "plain",
+          "mirror",
+          "separate"
+        ]
+      ],
+      "rows": {
+        "hand": {
+          "samples": [
+            [
+              38949776,
+              35936,
+              0,
+              5095424
+            ],
+            [
+              37582925,
+              34707,
+              0,
+              5054464
+            ],
+            [
+              44970254,
+              41597,
+              0,
+              5070848
+            ],
+            [
+              40876928,
+              37795,
+              0,
+              5124096
+            ],
+            [
+              38300465,
+              35322,
+              0,
+              5103616
+            ],
+            [
+              37212815,
+              25741,
+              8580,
+              5079040
+            ],
+            [
+              32772041,
+              30261,
+              0,
+              5152768
+            ],
+            [
+              38293245,
+              26496,
+              8832,
+              5062656
+            ],
+            [
+              37076200,
+              36779,
+              0,
+              5103616
+            ],
+            [
+              42251841,
+              38677,
+              0,
+              5103616
+            ],
+            [
+              32263781,
+              29519,
+              0,
+              5120000
+            ],
+            [
+              45596400,
+              41784,
+              0,
+              5021696
+            ],
+            [
+              34390625,
+              31487,
+              0,
+              5419008
+            ]
+          ],
+          "wall_ns": 37938085.0,
+          "mad_ns": 3243151.5,
+          "max_rss_bytes": 5419008,
+          "time_ratio": 1.0,
+          "rss_ratio": 1.0,
+          "time_pass": true,
+          "rss_pass": true
+        },
+        "mirror": {
+          "samples": [
+            [
+              42374502,
+              39230,
+              0,
+              5337088
+            ],
+            [
+              83022001,
+              76682,
+              0,
+              5423104
+            ],
+            [
+              52674445,
+              48758,
+              0,
+              5423104
+            ],
+            [
+              48558515,
+              44920,
+              0,
+              5332992
+            ],
+            [
+              50369193,
+              46643,
+              0,
+              5365760
+            ],
+            [
+              44497643,
+              32946,
+              8236,
+              5337088
+            ],
+            [
+              37526160,
+              34727,
+              0,
+              5337088
+            ],
+            [
+              44421433,
+              41056,
+              0,
+              5320704
+            ],
+            [
+              48911741,
+              45163,
+              0,
+              5361664
+            ],
+            [
+              42962539,
+              42668,
+              0,
+              5337088
+            ],
+            [
+              44605953,
+              32696,
+              8174,
+              5378048
+            ],
+            [
+              47318826,
+              43377,
+              0,
+              5373952
+            ],
+            [
+              40766549,
+              37286,
+              0,
+              5365760
+            ]
+          ],
+          "wall_ns": 45962389.5,
+          "mad_ns": 2974601.0,
+          "max_rss_bytes": 5423104,
+          "time_ratio": 1.2115105309084526,
+          "rss_ratio": 1.000755857898715,
+          "time_pass": false,
+          "rss_pass": true
+        },
+        "direct": {
+          "samples": [
+            [
+              55431476,
+              42808,
+              8561,
+              5394432
+            ],
+            [
+              67871894,
+              62944,
+              0,
+              5369856
+            ],
+            [
+              76621282,
+              70692,
+              0,
+              5394432
+            ],
+            [
+              59112234,
+              45643,
+              9128,
+              4964352
+            ],
+            [
+              61942988,
+              57425,
+              0,
+              5369856
+            ],
+            [
+              49745716,
+              46075,
+              0,
+              5423104
+            ],
+            [
+              58158613,
+              53921,
+              0,
+              5132288
+            ],
+            [
+              49274147,
+              36507,
+              9126,
+              5394432
+            ],
+            [
+              80303047,
+              79996,
+              0,
+              5419008
+            ],
+            [
+              53557606,
+              49152,
+              0,
+              4960256
+            ],
+            [
+              55363870,
+              50826,
+              0,
+              5369856
+            ],
+            [
+              58476954,
+              53679,
+              0,
+              4964352
+            ],
+            [
+              58332523,
+              53563,
+              0,
+              5058560
+            ]
+          ],
+          "wall_ns": 58404738.5,
+          "mad_ns": 4192691.0,
+          "max_rss_bytes": 5423104,
+          "time_ratio": 1.5394751342878799,
+          "rss_ratio": 1.000755857898715,
+          "time_pass": false,
+          "rss_pass": true
+        },
+        "tabulate": {
+          "samples": [
+            [
+              328794984,
+              306141,
+              0,
+              5050368
+            ],
+            [
+              368814236,
+              343449,
+              0,
+              5107712
+            ],
+            [
+              387258802,
+              360594,
+              0,
+              5033984
+            ],
+            [
+              323846588,
+              301501,
+              0,
+              5181440
+            ],
+            [
+              338952208,
+              315609,
+              0,
+              5124096
+            ],
+            [
+              303047939,
+              282157,
+              0,
+              5005312
+            ],
+            [
+              295973863,
+              275490,
+              0,
+              5103616
+            ],
+            [
+              312376714,
+              290856,
+              0,
+              5099520
+            ],
+            [
+              375249111,
+              343766,
+              9290,
+              5103616
+            ],
+            [
+              297496141,
+              295015,
+              0,
+              5156864
+            ],
+            [
+              303793506,
+              280113,
+              0,
+              5050368
+            ],
+            [
+              339693804,
+              313235,
+              0,
+              5013504
+            ],
+            [
+              319643514,
+              294741,
+              0,
+              5029888
+            ]
+          ],
+          "wall_ns": 321745051.0,
+          "mad_ns": 18324328.5,
+          "max_rss_bytes": 5181440,
+          "time_ratio": 8.480793139664272,
+          "rss_ratio": 0.9561602418745276,
+          "time_pass": false,
+          "rss_pass": true
+        },
+        "chain": {
+          "samples": [
+            [
+              55171357,
+              51121,
+              0,
+              5373952
+            ],
+            [
+              64169481,
+              59473,
+              0,
+              5373952
+            ],
+            [
+              61338948,
+              56857,
+              0,
+              5099520
+            ],
+            [
+              70290452,
+              55816,
+              9302,
+              4960256
+            ],
+            [
+              56296986,
+              52187,
+              0,
+              5414912
+            ],
+            [
+              47900955,
+              44338,
+              0,
+              5427200
+            ],
+            [
+              60568720,
+              56147,
+              0,
+              5394432
+            ],
+            [
+              55870747,
+              51753,
+              0,
+              5423104
+            ],
+            [
+              58217652,
+              48151,
+              9630,
+              5095424
+            ],
+            [
+              53954683,
+              49492,
+              0,
+              5423104
+            ],
+            [
+              48516405,
+              44533,
+              0,
+              5394432
+            ],
+            [
+              59045543,
+              45129,
+              9025,
+              5373952
+            ],
+            [
+              49775697,
+              45686,
+              0,
+              5394432
+            ]
+          ],
+          "wall_ns": 57257319.0,
+          "mad_ns": 3696515.0,
+          "max_rss_bytes": 5427200,
+          "time_ratio": 1.5092306056038411,
+          "rss_ratio": 1.00151171579743,
+          "time_pass": false,
+          "rss_pass": true
+        },
+        "plain": {
+          "samples": [
+            [
+              45174574,
+              41806,
+              0,
+              5132288
+            ],
+            [
+              97008514,
+              81034,
+              9003,
+              5402624
+            ],
+            [
+              55593091,
+              51505,
+              0,
+              5419008
+            ],
+            [
+              57563086,
+              53331,
+              0,
+              5402624
+            ],
+            [
+              53543357,
+              49586,
+              0,
+              5402624
+            ],
+            [
+              47943198,
+              35286,
+              8821,
+              5103616
+            ],
+            [
+              39836251,
+              36864,
+              0,
+              4997120
+            ],
+            [
+              48868678,
+              45252,
+              0,
+              5103616
+            ],
+            [
+              62268449,
+              57697,
+              0,
+              5054464
+            ],
+            [
+              44565140,
+              44284,
+              0,
+              5099520
+            ],
+            [
+              45373055,
+              33282,
+              8320,
+              5038080
+            ],
+            [
+              63356742,
+              58182,
+              0,
+              5431296
+            ],
+            [
+              46616017,
+              42602,
+              0,
+              5066752
+            ]
+          ],
+          "wall_ns": 51206017.5,
+          "mad_ns": 6095015.5,
+          "max_rss_bytes": 5431296,
+          "time_ratio": 1.3497259416230418,
+          "rss_ratio": 1.002267573696145,
+          "time_pass": false,
+          "rss_pass": true
+        },
+        "mirror_only": {
+          "samples": [
+            [
+              41814341,
+              38689,
+              0,
+              5378048
+            ],
+            [
+              54476033,
+              50304,
+              0,
+              5382144
+            ],
+            [
+              65158676,
+              51523,
+              8587,
+              4976640
+            ],
+            [
+              49426525,
+              45767,
+              0,
+              5431296
+            ],
+            [
+              49059954,
+              36356,
+              9089,
+              5099520
+            ],
+            [
+              39767931,
+              36798,
+              0,
+              4964352
+            ],
+            [
+              38922199,
+              35995,
+              0,
+              5373952
+            ],
+            [
+              42968018,
+              39777,
+              0,
+              5132288
+            ],
+            [
+              48763083,
+              38749,
+              9687,
+              5459968
+            ],
+            [
+              47352696,
+              43422,
+              0,
+              5054464
+            ],
+            [
+              38408745,
+              35185,
+              0,
+              4964352
+            ],
+            [
+              40933507,
+              37502,
+              0,
+              5054464
+            ],
+            [
+              45638571,
+              41786,
+              0,
+              5431296
+            ]
+          ],
+          "wall_ns": 46495633.5,
+          "mad_ns": 4544871.0,
+          "max_rss_bytes": 5459968,
+          "time_ratio": 1.2255661691938324,
+          "rss_ratio": 1.0075585789871504,
+          "time_pass": false,
+          "rss_pass": true
+        },
+        "factor_only": {
+          "samples": [
+            [
+              44884260,
+              41452,
+              0,
+              5054464
+            ],
+            [
+              56840601,
+              52662,
+              0,
+              5455872
+            ],
+            [
+              44256677,
+              40947,
+              0,
+              5378048
+            ],
+            [
+              54983803,
+              50827,
+              0,
+              5402624
+            ],
+            [
+              44411281,
+              41081,
+              0,
+              5398528
+            ],
+            [
+              34728271,
+              32087,
+              0,
+              5390336
+            ],
+            [
+              40222048,
+              37183,
+              0,
+              5058560
+            ],
+            [
+              38210295,
+              35323,
+              0,
+              5062656
+            ],
+            [
+              48680901,
+              38667,
+              9666,
+              5459968
+            ],
+            [
+              45349731,
+              41495,
+              0,
+              4964352
+            ],
+            [
+              35691626,
+              24525,
+              8175,
+              5062656
+            ],
+            [
+              67201433,
+              52904,
+              8817,
+              5054464
+            ],
+            [
+              46153071,
+              42305,
+              0,
+              5033984
+            ]
+          ],
+          "wall_ns": 44880506.0,
+          "mad_ns": 5664334.5,
+          "max_rss_bytes": 5459968,
+          "time_ratio": 1.1829934484041564,
+          "rss_ratio": 1.0075585789871504,
+          "time_pass": true,
+          "rss_pass": true
+        },
+        "both": {
+          "samples": [
+            [
+              34110665,
+              23644,
+              7881,
+              4997120
+            ],
+            [
+              60429407,
+              46528,
+              9305,
+              5136384
+            ],
+            [
+              42437933,
+              39226,
+              0,
+              5455872
+            ],
+            [
+              44136798,
+              40826,
+              0,
+              4997120
+            ],
+            [
+              38451870,
+              35472,
+              0,
+              5054464
+            ],
+            [
+              38164094,
+              35301,
+              0,
+              5419008
+            ],
+            [
+              33439711,
+              30907,
+              0,
+              5095424
+            ],
+            [
+              42109297,
+              38883,
+              0,
+              5033984
+            ],
+            [
+              51459120,
+              47570,
+              0,
+              5357568
+            ],
+            [
+              37375567,
+              37042,
+              0,
+              5427200
+            ],
+            [
+              37334392,
+              34144,
+              0,
+              5099520
+            ],
+            [
+              37915714,
+              34722,
+              0,
+              5419008
+            ],
+            [
+              38008486,
+              34800,
+              0,
+              5087232
+            ]
+          ],
+          "wall_ns": 38307982.0,
+          "mad_ns": 2387452.5,
+          "max_rss_bytes": 5455872,
+          "time_ratio": 1.009750017693302,
+          "rss_ratio": 1.0068027210884354,
+          "time_pass": true,
+          "rss_pass": true
+        },
+        "separate": {
+          "samples": [
+            [
+              36255146,
+              33529,
+              0,
+              4997120
+            ],
+            [
+              77557441,
+              71766,
+              0,
+              5455872
+            ],
+            [
+              43729029,
+              32363,
+              8090,
+              5419008
+            ],
+            [
+              47396503,
+              43717,
+              0,
+              5013504
+            ],
+            [
+              39694374,
+              36712,
+              0,
+              5066752
+            ],
+            [
+              40613353,
+              37565,
+              0,
+              5099520
+            ],
+            [
+              33015298,
+              30499,
+              0,
+              4997120
+            ],
+            [
+              42505557,
+              39276,
+              0,
+              5431296
+            ],
+            [
+              52352250,
+              48336,
+              0,
+              5062656
+            ],
+            [
+              39836671,
+              39537,
+              0,
+              5378048
+            ],
+            [
+              36532027,
+              33433,
+              0,
+              5419008
+            ],
+            [
+              34931683,
+              23891,
+              7963,
+              5033984
+            ],
+            [
+              35447759,
+              32463,
+              0,
+              5005312
+            ]
+          ],
+          "wall_ns": 40225012.0,
+          "mad_ns": 4235119.0,
+          "max_rss_bytes": 5455872,
+          "time_ratio": 1.0602805070419343,
+          "rss_ratio": 1.0068027210884354,
+          "time_pass": true,
+          "rss_pass": true
+        },
+        "bounded": {
+          "samples": [
+            [
+              25383593,
+              23339,
+              0,
+              5066752
+            ],
+            [
+              67463545,
+              62485,
+              0,
+              5038080
+            ],
+            [
+              37386462,
+              25852,
+              8617,
+              5373952
+            ],
+            [
+              27691055,
+              25506,
+              0,
+              5095424
+            ],
+            [
+              28786396,
+              26543,
+              0,
+              5132288
+            ],
+            [
+              27703242,
+              17009,
+              8504,
+              5033984
+            ],
+            [
+              23396746,
+              14366,
+              7183,
+              4964352
+            ],
+            [
+              27798593,
+              25598,
+              0,
+              5132288
+            ],
+            [
+              36511270,
+              33674,
+              0,
+              5459968
+            ],
+            [
+              27076309,
+              16484,
+              8242,
+              5136384
+            ],
+            [
+              25574793,
+              23335,
+              0,
+              5373952
+            ],
+            [
+              36096906,
+              33004,
+              0,
+              4997120
+            ],
+            [
+              25040110,
+              15232,
+              7616,
+              5419008
+            ]
+          ],
+          "wall_ns": 27750917.5,
+          "mad_ns": 2443466.0,
+          "max_rss_bytes": 5459968,
+          "time_ratio": 0.7314791323810889,
+          "rss_ratio": 1.0075585789871504,
+          "time_pass": true,
+          "rss_pass": true
+        },
+        "paired": {
+          "samples": [
+            [
+              25683126,
+              23644,
+              0,
+              5054464
+            ],
+            [
+              29653680,
+              27341,
+              0,
+              4997120
+            ],
+            [
+              33803079,
+              31167,
+              0,
+              5431296
+            ],
+            [
+              38487907,
+              35505,
+              0,
+              5054464
+            ],
+            [
+              28029574,
+              25814,
+              0,
+              5402624
+            ],
+            [
+              26209505,
+              23973,
+              0,
+              5378048
+            ],
+            [
+              22238827,
+              20469,
+              0,
+              4997120
+            ],
+            [
+              29952098,
+              27626,
+              0,
+              5427200
+            ],
+            [
+              25031851,
+              24721,
+              0,
+              4964352
+            ],
+            [
+              28943842,
+              26430,
+              0,
+              5423104
+            ],
+            [
+              24412736,
+              22253,
+              0,
+              5054464
+            ],
+            [
+              31624516,
+              28895,
+              0,
+              5103616
+            ],
+            [
+              26655530,
+              24342,
+              0,
+              5013504
+            ]
+          ],
+          "wall_ns": 28486708.0,
+          "mad_ns": 2707505.5,
+          "max_rss_bytes": 5431296,
+          "time_ratio": 0.7508736405646199,
+          "rss_ratio": 1.002267573696145,
+          "time_pass": true,
+          "rss_pass": true
+        }
+      }
+    },
+    {
+      "label": "mixed",
+      "n": 500,
+      "answer": 95244000,
+      "input_sha256": "17ebec1f086acf26c2c0c50de3f0f65b2fa9105028823ecce0923221950eeda1",
+      "output_sha256": "321c15a7ac7c5e8232b84172b6527d1bb69059f00c7228457edb4c5e966fa392",
+      "correct": true,
+      "load_before": [
+        2.1298828125,
+        2.5205078125,
+        1.47412109375
+      ],
+      "load_after": [
+        1.95556640625,
+        2.47021484375,
+        1.46826171875
+      ],
+      "schedule": [
+        [
+          "both",
+          "separate",
+          "mirror",
+          "plain",
+          "bounded",
+          "hand",
+          "paired",
+          "chain",
+          "factor_only",
+          "mirror_only",
+          "direct",
+          "tabulate"
+        ],
+        [
+          "tabulate",
+          "direct",
+          "mirror_only",
+          "factor_only",
+          "chain",
+          "paired",
+          "hand",
+          "bounded",
+          "plain",
+          "mirror",
+          "separate",
+          "both"
+        ],
+        [
+          "direct",
+          "mirror_only",
+          "factor_only",
+          "chain",
+          "paired",
+          "hand",
+          "bounded",
+          "plain",
+          "mirror",
+          "separate",
+          "both",
+          "tabulate"
+        ],
+        [
+          "mirror_only",
+          "factor_only",
+          "chain",
+          "paired",
+          "hand",
+          "bounded",
+          "plain",
+          "mirror",
+          "separate",
+          "both",
+          "tabulate",
+          "direct"
+        ],
+        [
+          "factor_only",
+          "chain",
+          "paired",
+          "hand",
+          "bounded",
+          "plain",
+          "mirror",
+          "separate",
+          "both",
+          "tabulate",
+          "direct",
+          "mirror_only"
+        ],
+        [
+          "chain",
+          "paired",
+          "hand",
+          "bounded",
+          "plain",
+          "mirror",
+          "separate",
+          "both",
+          "tabulate",
+          "direct",
+          "mirror_only",
+          "factor_only"
+        ],
+        [
+          "paired",
+          "hand",
+          "bounded",
+          "plain",
+          "mirror",
+          "separate",
+          "both",
+          "tabulate",
+          "direct",
+          "mirror_only",
+          "factor_only",
+          "chain"
+        ],
+        [
+          "hand",
+          "bounded",
+          "plain",
+          "mirror",
+          "separate",
+          "both",
+          "tabulate",
+          "direct",
+          "mirror_only",
+          "factor_only",
+          "chain",
+          "paired"
+        ],
+        [
+          "bounded",
+          "plain",
+          "mirror",
+          "separate",
+          "both",
+          "tabulate",
+          "direct",
+          "mirror_only",
+          "factor_only",
+          "chain",
+          "paired",
+          "hand"
+        ],
+        [
+          "plain",
+          "mirror",
+          "separate",
+          "both",
+          "tabulate",
+          "direct",
+          "mirror_only",
+          "factor_only",
+          "chain",
+          "paired",
+          "hand",
+          "bounded"
+        ],
+        [
+          "mirror",
+          "separate",
+          "both",
+          "tabulate",
+          "direct",
+          "mirror_only",
+          "factor_only",
+          "chain",
+          "paired",
+          "hand",
+          "bounded",
+          "plain"
+        ],
+        [
+          "separate",
+          "both",
+          "tabulate",
+          "direct",
+          "mirror_only",
+          "factor_only",
+          "chain",
+          "paired",
+          "hand",
+          "bounded",
+          "plain",
+          "mirror"
+        ],
+        [
+          "both",
+          "tabulate",
+          "direct",
+          "mirror_only",
+          "factor_only",
+          "chain",
+          "paired",
+          "hand",
+          "bounded",
+          "plain",
+          "mirror",
+          "separate"
+        ]
+      ],
+      "rows": {
+        "hand": {
+          "samples": [
+            [
+              35844303,
+              32815,
+              0,
+              5091328
+            ],
+            [
+              34043663,
+              23365,
+              7788,
+              5095424
+            ],
+            [
+              30691409,
+              28067,
+              0,
+              5066752
+            ],
+            [
+              28573225,
+              26075,
+              0,
+              5066752
+            ],
+            [
+              32048188,
+              19553,
+              9776,
+              5423104
+            ],
+            [
+              27820397,
+              25420,
+              0,
+              5369856
+            ],
+            [
+              25146638,
+              24915,
+              0,
+              5046272
+            ],
+            [
+              25779106,
+              25543,
+              0,
+              5062656
+            ],
+            [
+              28154945,
+              26640,
+              0,
+              5423104
+            ],
+            [
+              33407636,
+              30588,
+              0,
+              5070848
+            ],
+            [
+              30389866,
+              27795,
+              0,
+              5455872
+            ],
+            [
+              29112586,
+              26588,
+              0,
+              5091328
+            ],
+            [
+              29326850,
+              26824,
+              0,
+              5423104
+            ]
+          ],
+          "wall_ns": 29219718.0,
+          "mad_ns": 1435506.0,
+          "max_rss_bytes": 5455872,
+          "time_ratio": 1.0,
+          "rss_ratio": 1.0,
+          "time_pass": true,
+          "rss_pass": true
+        },
+        "mirror": {
+          "samples": [
+            [
+              42024265,
+              38536,
+              0,
+              5345280
+            ],
+            [
+              39246766,
+              35967,
+              0,
+              5337088
+            ],
+            [
+              36289293,
+              33192,
+              0,
+              5337088
+            ],
+            [
+              34533139,
+              31575,
+              0,
+              5361664
+            ],
+            [
+              34075007,
+              31139,
+              0,
+              5353472
+            ],
+            [
+              35509374,
+              32523,
+              0,
+              5414912
+            ],
+            [
+              31471253,
+              31237,
+              0,
+              5320704
+            ],
+            [
+              29962766,
+              29721,
+              0,
+              5427200
+            ],
+            [
+              30334135,
+              30086,
+              0,
+              5337088
+            ],
+            [
+              33262862,
+              30440,
+              0,
+              5361664
+            ],
+            [
+              36245059,
+              33108,
+              0,
+              5373952
+            ],
+            [
+              35252731,
+              24210,
+              8070,
+              5328896
+            ],
+            [
+              35650725,
+              24473,
+              8157,
+              5373952
+            ]
+          ],
+          "wall_ns": 34892935.0,
+          "mad_ns": 1374241.0,
+          "max_rss_bytes": 5427200,
+          "time_ratio": 1.1941571441586123,
+          "rss_ratio": 0.9947447447447447,
+          "time_pass": true,
+          "rss_pass": true
+        },
+        "direct": {
+          "samples": [
+            [
+              57477376,
+              52692,
+              0,
+              5423104
+            ],
+            [
+              56042691,
+              51449,
+              0,
+              5328896
+            ],
+            [
+              49227418,
+              45189,
+              0,
+              4960256
+            ],
+            [
+              42803032,
+              39259,
+              0,
+              5332992
+            ],
+            [
+              41462461,
+              38045,
+              0,
+              5373952
+            ],
+            [
+              38931664,
+              38628,
+              0,
+              5423104
+            ],
+            [
+              38009336,
+              37756,
+              0,
+              5304320
+            ],
+            [
+              38976941,
+              38710,
+              0,
+              5373952
+            ],
+            [
+              37165805,
+              36921,
+              0,
+              5423104
+            ],
+            [
+              41740040,
+              38268,
+              0,
+              5394432
+            ],
+            [
+              45185690,
+              41449,
+              0,
+              5398528
+            ],
+            [
+              42635093,
+              39108,
+              0,
+              5390336
+            ],
+            [
+              43380224,
+              31835,
+              7958,
+              5373952
+            ]
+          ],
+          "wall_ns": 42187566.5,
+          "mad_ns": 3104374.5,
+          "max_rss_bytes": 5423104,
+          "time_ratio": 1.4438047109147323,
+          "rss_ratio": 0.993993993993994,
+          "time_pass": false,
+          "rss_pass": true
+        },
+        "tabulate": {
+          "samples": [
+            [
+              371961847,
+              342886,
+              0,
+              5124096
+            ],
+            [
+              329758393,
+              304085,
+              0,
+              5103616
+            ],
+            [
+              251638111,
+              231996,
+              0,
+              5124096
+            ],
+            [
+              238607929,
+              219995,
+              0,
+              4960256
+            ],
+            [
+              238666723,
+              210740,
+              9162,
+              5369856
+            ],
+            [
+              236517986,
+              208976,
+              9085,
+              5009408
+            ],
+            [
+              219363589,
+              219097,
+              0,
+              5423104
+            ],
+            [
+              212842676,
+              212588,
+              0,
+              5095424
+            ],
+            [
+              213397083,
+              213152,
+              0,
+              5079040
+            ],
+            [
+              239271981,
+              220608,
+              0,
+              5058560
+            ],
+            [
+              247891460,
+              219420,
+              9142,
+              5009408
+            ],
+            [
+              239555584,
+              220785,
+              0,
+              5009408
+            ],
+            [
+              259550855,
+              239326,
+              0,
+              4960256
+            ]
+          ],
+          "wall_ns": 238969352.0,
+          "mad_ns": 10795433.5,
+          "max_rss_bytes": 5423104,
+          "time_ratio": 8.178359284644705,
+          "rss_ratio": 0.993993993993994,
+          "time_pass": false,
+          "rss_pass": true
+        },
+        "chain": {
+          "samples": [
+            [
+              52601787,
+              48188,
+              0,
+              5427200
+            ],
+            [
+              50028357,
+              45919,
+              0,
+              5369856
+            ],
+            [
+              46816652,
+              42962,
+              0,
+              5398528
+            ],
+            [
+              39515388,
+              27166,
+              9055,
+              5328896
+            ],
+            [
+              40632755,
+              37270,
+              0,
+              5369856
+            ],
+            [
+              40557875,
+              37181,
+              0,
+              5402624
+            ],
+            [
+              35684870,
+              26583,
+              8861,
+              5398528
+            ],
+            [
+              37814231,
+              37570,
+              0,
+              5455872
+            ],
+            [
+              38296071,
+              38047,
+              0,
+              5369856
+            ],
+            [
+              43660194,
+              40028,
+              0,
+              5378048
+            ],
+            [
+              44690685,
+              41000,
+              0,
+              5402624
+            ],
+            [
+              41615761,
+              38175,
+              0,
+              4997120
+            ],
+            [
+              41626583,
+              38175,
+              0,
+              5427200
+            ]
+          ],
+          "wall_ns": 41124258.0,
+          "mad_ns": 2682061.5,
+          "max_rss_bytes": 5455872,
+          "time_ratio": 1.4074146095455131,
+          "rss_ratio": 1.0,
+          "time_pass": false,
+          "rss_pass": true
+        },
+        "plain": {
+          "samples": [
+            [
+              45042665,
+              41319,
+              0,
+              5353472
+            ],
+            [
+              43220839,
+              31702,
+              7925,
+              5398528
+            ],
+            [
+              41822738,
+              38362,
+              0,
+              5304320
+            ],
+            [
+              39533055,
+              36232,
+              0,
+              5378048
+            ],
+            [
+              42633239,
+              31248,
+              7812,
+              5373952
+            ],
+            [
+              36970511,
+              33873,
+              0,
+              5373952
+            ],
+            [
+              34139641,
+              33788,
+              0,
+              5406720
+            ],
+            [
+              32108625,
+              31885,
+              0,
+              4997120
+            ],
+            [
+              32399085,
+              32156,
+              0,
+              5337088
+            ],
+            [
+              37863537,
+              25931,
+              8643,
+              5455872
+            ],
+            [
+              39879236,
+              27413,
+              9137,
+              5402624
+            ],
+            [
+              43640018,
+              40014,
+              0,
+              5455872
+            ],
+            [
+              35758539,
+              32740,
+              0,
+              5423104
+            ]
+          ],
+          "wall_ns": 38698296.0,
+          "mad_ns": 3529692.5,
+          "max_rss_bytes": 5455872,
+          "time_ratio": 1.324389783638569,
+          "rss_ratio": 1.0,
+          "time_pass": false,
+          "rss_pass": true
+        },
+        "mirror_only": {
+          "samples": [
+            [
+              52061523,
+              47572,
+              0,
+              4968448
+            ],
+            [
+              43054113,
+              39428,
+              0,
+              5308416
+            ],
+            [
+              38454304,
+              35245,
+              0,
+              5013504
+            ],
+            [
+              33620287,
+              30757,
+              0,
+              5332992
+            ],
+            [
+              31856727,
+              29169,
+              0,
+              5390336
+            ],
+            [
+              29901827,
+              29640,
+              0,
+              5427200
+            ],
+            [
+              31408668,
+              31158,
+              0,
+              5353472
+            ],
+            [
+              30342001,
+              20054,
+              10027,
+              5304320
+            ],
+            [
+              30409525,
+              30154,
+              0,
+              5427200
+            ],
+            [
+              33836958,
+              30914,
+              0,
+              5283840
+            ],
+            [
+              35272691,
+              24230,
+              8076,
+              5402624
+            ],
+            [
+              33524080,
+              30743,
+              0,
+              5369856
+            ],
+            [
+              32489636,
+              29731,
+              0,
+              5369856
+            ]
+          ],
+          "wall_ns": 33006858.0,
+          "mad_ns": 1932011.5,
+          "max_rss_bytes": 5427200,
+          "time_ratio": 1.1296090537218737,
+          "rss_ratio": 0.9947447447447447,
+          "time_pass": true,
+          "rss_pass": true
+        },
+        "factor_only": {
+          "samples": [
+            [
+              52496516,
+              48038,
+              0,
+              5013504
+            ],
+            [
+              45662217,
+              41874,
+              0,
+              5308416
+            ],
+            [
+              38239752,
+              26280,
+              8760,
+              5365760
+            ],
+            [
+              34028091,
+              31080,
+              0,
+              5406720
+            ],
+            [
+              32247301,
+              22151,
+              7383,
+              5328896
+            ],
+            [
+              32944716,
+              24450,
+              8150,
+              5427200
+            ],
+            [
+              29517388,
+              19486,
+              9743,
+              5369856
+            ],
+            [
+              29675685,
+              19628,
+              9814,
+              5419008
+            ],
+            [
+              29775825,
+              29506,
+              0,
+              5427200
+            ],
+            [
+              34467352,
+              31508,
+              0,
+              5406720
+            ],
+            [
+              35213075,
+              32242,
+              0,
+              5427200
+            ],
+            [
+              33728871,
+              30893,
+              0,
+              5427200
+            ],
+            [
+              31649724,
+              28974,
+              0,
+              4964352
+            ]
+          ],
+          "wall_ns": 33336793.5,
+          "mad_ns": 1781675.5,
+          "max_rss_bytes": 5427200,
+          "time_ratio": 1.1409005898003532,
+          "rss_ratio": 0.9947447447447447,
+          "time_pass": true,
+          "rss_pass": true
+        },
+        "both": {
+          "samples": [
+            [
+              36119102,
+              32903,
+              0,
+              5324800
+            ],
+            [
+              35448905,
+              32468,
+              0,
+              5365760
+            ],
+            [
+              31508211,
+              28835,
+              0,
+              5382144
+            ],
+            [
+              28712043,
+              26214,
+              0,
+              5427200
+            ],
+            [
+              29087258,
+              26594,
+              0,
+              5304320
+            ],
+            [
+              29510928,
+              27003,
+              0,
+              5427200
+            ],
+            [
+              25986965,
+              25730,
+              0,
+              5308416
+            ],
+            [
+              27208426,
+              26972,
+              0,
+              5402624
+            ],
+            [
+              27077384,
+              26841,
+              0,
+              5369856
+            ],
+            [
+              28690956,
+              26235,
+              0,
+              5402624
+            ],
+            [
+              30467382,
+              27874,
+              0,
+              5312512
+            ],
+            [
+              30622399,
+              28022,
+              0,
+              5402624
+            ],
+            [
+              30764163,
+              28079,
+              0,
+              5337088
+            ]
+          ],
+          "wall_ns": 29299093.0,
+          "mad_ns": 1394188.0,
+          "max_rss_bytes": 5427200,
+          "time_ratio": 1.0027164875444725,
+          "rss_ratio": 0.9947447447447447,
+          "time_pass": true,
+          "rss_pass": true
+        },
+        "separate": {
+          "samples": [
+            [
+              36128679,
+              33057,
+              0,
+              5406720
+            ],
+            [
+              33875663,
+              31006,
+              0,
+              5013504
+            ],
+            [
+              30660837,
+              28026,
+              0,
+              5017600
+            ],
+            [
+              29052609,
+              26561,
+              0,
+              5378048
+            ],
+            [
+              28704407,
+              26249,
+              0,
+              5017600
+            ],
+            [
+              28095548,
+              25686,
+              0,
+              5001216
+            ],
+            [
+              26504444,
+              26253,
+              0,
+              5013504
+            ],
+            [
+              25827326,
+              25500,
+              0,
+              5365760
+            ],
+            [
+              27555203,
+              27307,
+              0,
+              5431296
+            ],
+            [
+              30220865,
+              27641,
+              0,
+              5431296
+            ],
+            [
+              30604767,
+              18604,
+              9302,
+              5017600
+            ],
+            [
+              30535528,
+              27901,
+              0,
+              4968448
+            ],
+            [
+              28684237,
+              26250,
+              0,
+              5373952
+            ]
+          ],
+          "wall_ns": 28878508.0,
+          "mad_ns": 1499688.5,
+          "max_rss_bytes": 5431296,
+          "time_ratio": 0.9883226114639436,
+          "rss_ratio": 0.9954954954954955,
+          "time_pass": true,
+          "rss_pass": true
+        },
+        "bounded": {
+          "samples": [
+            [
+              25270124,
+              23045,
+              0,
+              5308416
+            ],
+            [
+              24946400,
+              22762,
+              0,
+              5419008
+            ],
+            [
+              22528989,
+              20541,
+              0,
+              5345280
+            ],
+            [
+              22253011,
+              20284,
+              0,
+              5410816
+            ],
+            [
+              25338252,
+              23132,
+              0,
+              5455872
+            ],
+            [
+              19955642,
+              18177,
+              0,
+              5406720
+            ],
+            [
+              19364528,
+              9556,
+              9556,
+              5382144
+            ],
+            [
+              18461049,
+              18231,
+              0,
+              5365760
+            ],
+            [
+              18335670,
+              18080,
+              0,
+              5316608
+            ],
+            [
+              22740799,
+              20713,
+              0,
+              5373952
+            ],
+            [
+              23035030,
+              20990,
+              0,
+              5365760
+            ],
+            [
+              25991224,
+              23684,
+              0,
+              5324800
+            ],
+            [
+              20846247,
+              19016,
+              0,
+              5373952
+            ]
+          ],
+          "wall_ns": 22391000.0,
+          "mad_ns": 2495379.0,
+          "max_rss_bytes": 5455872,
+          "time_ratio": 0.7662976076634278,
+          "rss_ratio": 1.0,
+          "time_pass": true,
+          "rss_pass": true
+        },
+        "paired": {
+          "samples": [
+            [
+              24937977,
+              22739,
+              0,
+              5378048
+            ],
+            [
+              26843580,
+              24498,
+              0,
+              5337088
+            ],
+            [
+              23311082,
+              21275,
+              0,
+              5373952
+            ],
+            [
+              21802706,
+              19901,
+              0,
+              5001216
+            ],
+            [
+              20385873,
+              18582,
+              0,
+              5341184
+            ],
+            [
+              22651547,
+              20657,
+              0,
+              5427200
+            ],
+            [
+              19448044,
+              19155,
+              0,
+              5365760
+            ],
+            [
+              18415150,
+              18145,
+              0,
+              5369856
+            ],
+            [
+              19917263,
+              19657,
+              0,
+              5373952
+            ],
+            [
+              22054027,
+              20087,
+              0,
+              4956160
+            ],
+            [
+              21694097,
+              9868,
+              9868,
+              5017600
+            ],
+            [
+              21130353,
+              19252,
+              0,
+              5378048
+            ],
+            [
+              20750664,
+              18916,
+              0,
+              5365760
+            ]
+          ],
+          "wall_ns": 21412225.0,
+          "mad_ns": 1132837.0,
+          "max_rss_bytes": 5427200,
+          "time_ratio": 0.7328005355835399,
+          "rss_ratio": 0.9947447447447447,
+          "time_pass": true,
+          "rss_pass": true
+        }
+      }
+    }
+  ],
+  "baseline": "hand",
+  "target": 1.2,
+  "warmups": 1,
+  "trials": 12,
+  "sample_columns": [
+    "wall_ns",
+    "user_us",
+    "system_us",
+    "peak_bytes"
+  ],
+  "note": "First sample is a checked warmup, excluded from medians and maxima. No submission."
+}

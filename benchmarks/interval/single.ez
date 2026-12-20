@@ -1,0 +1,36 @@
+# Minimum binary split cost on a sequence of positive boundary weights.
+from policy import splits
+
+fn checked_product(a: int, b: int) -> int:
+    return a*b
+
+fn product_cost(a: int[]) -> int:
+    m = len(a)
+    largest = 0
+    for i in 0..<m:
+        x = a[lo(a)+i]
+        if x <= 0:
+            return -1
+        maximize largest, x
+    if m < 3:
+        return 0
+
+    # A full split has m-2 internal nodes. Divide before multiplying to
+    # check (m-2)*largest^3 without overflowing the guard itself.
+    if largest > 9223372036854775807/(m-2)/largest/largest:
+        return splits(a,checked_product,checked_product)
+
+    # Last row holds the immutable boundary weights, normalized to 0..<m.
+    table: int[m+1,m] = 0
+    for j in 0..<m:
+        table[m,j] = a[lo(a)+j]
+    for width in 2..<m:
+        for l in 0..<m-width:
+            r = l+width
+            edge = table[m,l]*table[m,r]
+            best = 9223372036854775807
+            for k in l+1..<r:
+                minimize best, wrapping_add(wrapping_add(table[l,k],table[r,k]),wrapping_mul(edge,table[m,k]))
+            table[l,r] = best
+            table[r,l] = best
+    return table[0,m-1]
