@@ -149,7 +149,10 @@ class Analyzer {
         int id;
         bool mut;
         int coordinate;
+        bool moved=false;
+        bool borrowedCapture=false;
     };
+    std::set<int> parameterIds;
     vector<std::map<string, Symbol>> scopes{{}};
     int uid = 0;
     std::map<int, Token> domains;
@@ -493,6 +496,15 @@ class Analyzer {
         const auto &token = x.token;
         const auto &s = token.text;
         Span at = token.span;
+        if (x.form==Form::MoveCapture)
+            fail(at,"move capture requires a local function binding");
+        if (x.form==Form::BorrowCapture) {
+            auto value=expr(x.args.at(0));
+            if (value.op!=Op::Var || catalog.slice(value.type))
+                fail(at,"ref capture requires a stable variable");
+            value.place=false;
+            return value;
+        }
         if (x.form == Form::Capture) {
             auto value=expr(x.args.at(0));
             own(value);
@@ -505,6 +517,7 @@ class Analyzer {
             auto sym = lookup(s);
             if (!sym)
                 fail(at, "unknown variable '" + s + "'");
+            if (sym->moved) fail(at,"use of moved variable '"+s+"'");
             return {Op::Var, sym->type, at, s, sym->id, sym->mut, {}, sym->coordinate};
         }
         if (x.form == Form::Text)
@@ -1022,6 +1035,32 @@ class Analyzer {
         return s;
     }
 
+    // Reuse a lexical symbol, never the address of a temporary or vector element.
+    // A transfer consumes its source name but retains the original storage ID.
+    void captureAlias(const ast::Stmt &decl) {
+        const auto &init=decl.args.front();
+        const auto &source=init.args.at(0);
+        auto value=expr(source);
+        const auto at=source.token.span;
+        if (value.op!=Op::Var || catalog.slice(value.type))
+            fail(at,"ref and move capture require a stable variable");
+        matching(value,declaredType(decl.type,at));
+        bool move=init.form==ast::Form::MoveCapture;
+        auto &scope=scopes.back();
+        if (move) {
+            auto local=scope.find(source.token.text);
+            if (local==scope.end() || parameterIds.contains(value.id) || !value.place || !catalog.owns(value.type))
+                fail(at,"move capture requires an owned local in this block");
+            for (const auto &[key,sym]:scope)
+                if (sym.id==value.id && sym.borrowedCapture)
+                    fail(at,"cannot move a variable with a live ref capture");
+            local->second.moved=true;
+        }
+        const auto &name=decl.names.front();
+        if (!scope.emplace(name.text,Symbol{value.type,value.id,false,value.coordinate,false,!move}).second)
+            fail(name.span,"duplicate capture binding");
+    }
+
     Block block(const ast::Block &input, bool loopPrefix = false) {
         Block out;
         for (const auto &x : input) {
@@ -1032,6 +1071,11 @@ class Analyzer {
                                 (op == "invariant" || op == "ensures" || op == "decreases");
             if (!clause)
                 loopPrefix = false;
+            if (x.kind==A::Decl && x.args.size()==1 &&
+                (x.args[0].form==ast::Form::BorrowCapture || x.args[0].form==ast::Form::MoveCapture)) {
+                captureAlias(x);
+                continue;
+            }
             Stmt s{Kind::Let, at};
             s.shape = x.shape;
             if (hasSpec && x.kind == A::Read)
@@ -1419,6 +1463,7 @@ class Analyzer {
                                  (view && type == Type::MutView) || composite::mut(type));
                 if (view)
                     arrays[id] = {-1};
+                parameterIds.insert(id);
                 fn.params.push_back(id);
             }
             fn.external = f.external;

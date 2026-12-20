@@ -24,7 +24,9 @@ static const Expr &ungroup(const Expr &arg) {
 static Expr capturedValue(const Expr &arg,const Param &slot,std::size_t i) {
     const auto &source=ungroup(arg);
     if (source.form!=Form::Lambda) return {Form::Name,slot.name};
-    return {Form::Capture,slot.name,{source.args.at(i)}};
+    const auto &init=source.args.at(i);
+    if (init.form==Form::BorrowCapture || init.form==Form::MoveCapture) return init;
+    return {Form::Capture,slot.name,{init}};
 }
 
 static string signature(const Function &f) {

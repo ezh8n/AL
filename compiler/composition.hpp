@@ -104,6 +104,8 @@ void registerFactory(Function fn) {
         if (!seen.insert(p.name.text).second || p.type.text.starts_with("mut ") ||
             type_syntax::callback(p.type.text) || p.type.text=="int[]" || p.type.text.starts_with("Slice<"))
             fail(p.name.span,"factory requires distinct value parameters");
+        if (body.args[i].form==Form::BorrowCapture || body.args[i].form==Form::MoveCapture)
+            fail(body.args[i].token.span,"a factory cannot return a borrowed or moved parameter");
         if (body.args[i].form!=Form::Name || body.args[i].token.text!=p.name.text ||
             body.captures[2*i+1].text!=p.type.text)
             fail(body.args[i].token.span,"factory captures must match parameter order and types");
@@ -148,7 +150,8 @@ string binding(const Expr &input,const string &type,const Env &env,Block &before
         for (std::size_t i=0;i<it->second.size();++i) {
             const auto &field=it->second[i];
             Stmt init{Kind::Decl,field.name,{field.name},field.type.text};
-            init.args.push_back({Form::Capture,field.name,{factory?arg.args[i]:literal->args[i]}});
+            if (factory) init.args.push_back({Form::Capture,field.name,{arg.args[i]}});
+            else init.args.push_back(capturedValue(*literal,field,i));
             expression(init.args.front(),env);
             before.push_back(std::move(init));
         }

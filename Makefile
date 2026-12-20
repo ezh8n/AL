@@ -31,6 +31,7 @@ test: build/ezc
 	python3 -B tests/test_outcomes.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_history.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_plan_verification.py --ezc build/ezc --cxx "$(CXX)"
+	python3 -B tests/test_lifetimes.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_captures.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_box.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_generics.py --ezc build/ezc --cxx "$(CXX)"

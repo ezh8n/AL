@@ -8,7 +8,7 @@ namespace ast {
 using std::string;
 using std::vector;
 
-enum class Form { Number, Boolean, Text, Name, Group, Unary, Binary, Index, Apply, Field, Aggregate, Chain, Lambda, Capture };
+enum class Form { Number, Boolean, Text, Name, Group, Unary, Binary, Index, Apply, Field, Aggregate, Chain, Lambda, Capture, BorrowCapture, MoveCapture };
 struct Expr {
     Form form;
     Token token;
@@ -220,7 +220,8 @@ class Parser {
         Token tok = t.next();
         const auto &x = tok.text;
         Expr e{Form::Name, tok};
-        const bool captured=x=="lambda" && t.at("[") && t.here(2).text==":";
+        const bool captured=x=="lambda" && t.at("[") &&
+            (t.here(2).text==":" || ((t.here(1).text=="ref" || t.here(1).text=="move") && t.here(3).text==":"));
         if (captured || (x=="lambda" && t.at("(") &&
             (t.here(2).text==":" || (t.here(1).text==")" && t.here(2).text=="->")))) {
             e.form=Form::Lambda;
@@ -228,12 +229,20 @@ class Parser {
                 t.need("[");
                 std::set<string> seen;
                 do {
+                    auto mode=Form::Capture;
+                    if (t.here(1).kind==TokenKind::Name && (t.at("ref") || t.at("move")))
+                        mode=t.next().text=="ref" ? Form::BorrowCapture : Form::MoveCapture;
                     auto field=name(t);
                     if (!seen.insert(field.text).second) fail(field.span,"duplicate capture");
                     t.need(":");
                     e.captures.push_back(field);
                     e.captures.push_back(type_syntax::parse(t));
-                    e.args.push_back(t.eat("=") ? expr(t) : Expr{Form::Name,field});
+                    auto init=t.eat("=") ? expr(t) : Expr{Form::Name,field};
+                    if (mode!=Form::Capture) {
+                        if (init.form!=Form::Name) fail(init.token.span,"ref and move capture require a named variable");
+                        init={mode,field,{std::move(init)}};
+                    }
+                    e.args.push_back(std::move(init));
                 } while (t.eat(","));
                 t.need("]");
             }
