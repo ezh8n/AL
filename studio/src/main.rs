@@ -521,6 +521,10 @@ impl Studio {
         }
         if let Some(t) = &self.task {
             if let Some(mut r) = t.poll(self.revision) {
+                #[cfg(feature = "gui-tests")]
+                if let Some(probe) = &mut self.probe {
+                    probe.completed(t.revision, self.revision, &r);
+                }
                 if t.action == Action::Doctor {
                     self.task = None;
                     self.note = r.status.clone();

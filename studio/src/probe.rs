@@ -14,6 +14,7 @@ pub struct Probe {
     started: Instant,
     events: Vec<String>,
     revision: u64,
+    stale_received: bool,
 }
 pub fn setup() -> io::Result<Option<(Workspace, Settings, String)>> {
     if std::env::args().nth(1).as_deref() != Some("--gui-test") {
@@ -184,6 +185,7 @@ impl Probe {
             started: Instant::now(),
             events: vec![],
             revision: 0,
+            stale_received: false,
         })
     }
     // Only the synthetic workspace is captured, never the user's desktop.
@@ -221,6 +223,16 @@ impl Probe {
         };
         fs::write(self.dir.join(log), self.events.join("\n")).unwrap();
     }
+    // A worker can finish on the same frame as an edit. Studio::poll
+    // publishes the verdict before the editor clears the old output.
+    pub fn completed(&mut self, submitted: u64, current: u64, report: &Report) {
+        if matches!(self.phase, 4 | 5) {
+            assert_ne!(submitted, current, "sample must predate the edit");
+            assert_eq!(report.verdict, "STALE");
+            assert!(report.stdout.is_empty() && report.cpp.is_empty());
+            self.stale_received = true;
+        }
+    }
     fn expect(&mut self, app: &Studio, verdict: &str) {
         if app.result.verdict != verdict {
             let msg = format!(
@@ -233,6 +245,9 @@ impl Probe {
         self.record(verdict)
     }
     pub fn input(&mut self, app: &mut Studio, ctx: &egui::Context, raw: &mut RawInput) {
+        // Only scripted input belongs in the synthetic workspace. Native
+        // close requests are viewport events and remain available.
+        raw.events.retain(|e| matches!(e, Event::Screenshot { .. }));
         // m5_gui.ps1 owns the whole-probe timeout, including compiler launches.
         // The frame latency gate is independent of total job duration.
         if self.phase == 99 {
@@ -285,7 +300,10 @@ impl Probe {
                 key(raw, Key::F5, none);
             }
             5 => {
-                self.expect(app, "STALE");
+                assert!(self.stale_received, "no stale sample was delivered");
+                assert!(matches!(app.result.verdict.as_str(), "" | "STALE"));
+                assert!(app.result.stdout.is_empty() && app.result.cpp.is_empty());
+                self.record("STALE");
                 key(raw, Key::F5, none);
             }
             6 => {

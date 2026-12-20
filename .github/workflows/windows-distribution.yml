@@ -8,6 +8,7 @@ on:
       - 'scripts/test-vm.ps1'
       - 'scripts/test-desktop*.ps1'
       - 'benchmarks/m5_gui.ps1'
+      - 'studio/src/probe.rs'
       - 'scripts/build-release.ps1'
       - 'scripts/collect-cli-licenses.ps1'
       - 'scripts/package-windows.ps1'
