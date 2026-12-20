@@ -1,5 +1,15 @@
 # ez 0.9.0 개발판 검사 보고서
 
+## 새 Windows 복제본의 줄바꿈과 재생 지문
+
+ba68e5a를 Windows의 `core.autocrlf=true`에서 복제했을 때 파일 내용의 줄바꿈이 CRLF로 바뀌었다.
+`tools/embed_stdlib.py --check`는 내장 헤더의 바이트 불일치를, `tools/boj_progress.py --check`는
+1655번의 이전 실행 지문 불일치(`stale replay 1655`)를 보고했다. 당시 Git 인덱스의 1,183개
+파일은 모두 LF였다. [저장소 속성](../.gitattributes)으로 텍스트의 체크아웃을 LF로 고정했다.
+같은 설정을 새 복제본에 적용한 뒤 1,183개 파일의 LF와 두 검사, `tools/algorithm_coverage.py --check`의
+통과를 확인했다. 이전 풀이와 기준 지문은 그대로 두었다. 이 규칙은 새 체크아웃에서 적용된다.
+기존 CRLF 작업 폴더에서 같은 오류가 나면 편집 중인 파일은 보존하고 별도 경로의 새 복제본에서 검사한다.
+
 ## Windows 실행 실패와 재검사
 
 컴파일과 배포가 겹친 첫 실행에서 GUI의 오답 예제가 TLE로 끝났다. Rust 75개 중 72개가 통과했고
