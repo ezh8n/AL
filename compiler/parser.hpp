@@ -730,7 +730,7 @@ class Parser {
             s.strategy = method.text;
             if (s.strategy != "reference" && s.strategy != "tails" &&
                 s.strategy != "rolling" && s.strategy != "auto" &&
-                s.strategy != "descending" && s.strategy != "matrix_power" &&
+                s.strategy != "descending" && s.strategy != "in_place" && s.strategy != "matrix_power" &&
                 s.strategy != "topological" && s.strategy != "packed" && s.strategy != "set_bits")
                 fail(method.span, "unknown DP strategy '" + s.strategy + "'");
         }

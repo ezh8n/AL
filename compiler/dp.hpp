@@ -141,7 +141,7 @@ struct Expansion {
     }
     // Use symbol identity even when a later nested block shadows the names.
     // Inspect every path, including assertions, unused branches and trace-only reads.
-    bool uses(Expr &e, bool rewrite, bool step = false, bool compact = false) const {
+    bool uses(Expr &e, bool rewrite, bool step = false, bool compact = false, bool single = false) const {
         if (e.op == Op::Index && variable(e.args[0], target)) {
             if (!step && !finalRow(e.args[1])) return false;
             if (source.op == "series") {
@@ -152,24 +152,24 @@ struct Expansion {
             // final column access when its bound is proven at this use.
             if (compact && !literal(e.args[2], 0) && !sameHeight(e.args[2], a[1].args[0]))
                 return false;
-            if (!uses(e.args[2], rewrite, step, compact)) return false;
+            if (!uses(e.args[2], rewrite, step, compact, single)) return false;
             if (rewrite) {
                 if (compact) e.args.erase(e.args.begin() + 1);
-                else e.args[1] = op("%", e.args[1], num(2));
+                else e.args[1] = single ? num(0) : op("%", e.args[1], num(2));
             }
             return true;
         }
         if (variable(e, target)) return false;
         for (auto &arg : e.args)
-            if (!uses(arg, rewrite, step, compact)) return false;
+            if (!uses(arg, rewrite, step, compact, single)) return false;
         return true;
     }
-    bool suffix(Block &b, size_t pos, bool rewrite, bool compact = false) const {
+    bool suffix(Block &b, size_t pos, bool rewrite, bool compact = false, bool single = false) const {
         for (; pos < b.size(); ++pos) {
             auto &s = b[pos];
             for (auto &e : s.args)
-                if (!uses(e, rewrite, false, compact)) return false;
-            if (!suffix(s.body, 0, rewrite, compact) || !suffix(s.other, 0, rewrite, compact)) return false;
+                if (!uses(e, rewrite, false, compact, single)) return false;
+            if (!suffix(s.body, 0, rewrite, compact, single) || !suffix(s.other, 0, rewrite, compact, single)) return false;
         }
         return true;
     }
@@ -354,16 +354,32 @@ struct Expansion {
                      let(curr, op("%", var(d.row), num(2))), let(prev, op("-", num(1), var(curr))),
                      std::move(copy), std::move(update)})};
     }
-    Block rows(bool rolling) {
+    // At column j the prefix [0,j) already holds the new row. Only j or a
+    // later column may be read from the old row, even in a conditional arm.
+    bool forwardOnly(const Expr &e) const {
+        if (e.op==Op::Index && variable(e.args[0],target)) {
+            if (e.args.size()!=3 || !lag(e.args[1],1)) return false;
+            const auto &col=e.args[2];
+            auto shift=[&](const Expr &index,const Expr &offset) {
+                return variable(index,d.column) && offset.op==Op::Int && std::stoll(offset.text)>=0;
+            };
+            return variable(col,d.column) || (binary(col,"+") &&
+                (shift(col.args[0],col.args[1]) || shift(col.args[1],col.args[0])));
+        }
+        if (variable(e,target)) return false;
+        return std::all_of(e.args.begin(),e.args.end(),[&](const auto &part) { return forwardOnly(part); });
+    }
+
+    Block rows(bool rolling, bool single=false) {
 
         int height = ++last, width = ++last;
         auto h = var(height), w = var(width), i = var(d.row), j = var(d.column);
         Expr extent = h, transition = a[3];
         if (rolling) {
-            extent = {Op::Builtin, Type::Int, at, "min", -1, false, {h, num(2)}};
-            if (!uses(transition, true, true)) throw std::logic_error("invalid row proof");
+            extent = {Op::Builtin, Type::Int, at, "min", -1, false, {h, num(single ? 1 : 2)}};
+            if (!uses(transition, true, true, false, single)) throw std::logic_error("invalid row proof");
         }
-        auto dst = cell(target, {rolling ? op("%", i, num(2)) : i, j});
+        auto dst = cell(target, {single ? num(0) : rolling ? op("%", i, num(2)) : i, j});
         auto step = branch(op("==", i, num(0)), {set(dst, a[2])}, {set(dst, transition)});
         return {let(height, a[0]), let(width, a[1]), array(target, {num(0), extent, num(0), w}),
                 loop(d.row, num(0), h, {loop(d.column, num(0), w, {std::move(step)})})};
@@ -460,9 +476,16 @@ struct Planner {
                     selected = "tails";
                     reason = "strict LIS over the same domain, no witness, lengths bounded by input size";
                 }
-            } else if ((requested == "rolling" || requested == "auto" || requested == "descending") && rows) {
+            } else if ((requested == "rolling" || requested == "auto" || requested == "descending" || requested == "in_place") && rows) {
                 reason = x.rollingProof(block, pos + 1, maxima);
-                if (reason.empty()) {
+                if (reason.empty() && (requested=="auto" || requested=="in_place") && x.forwardOnly(x.a[3])) {
+                    selected="in_place";
+                    reason="bounded shape, final row only; all previous-row reads at j or later, one live row in ascending order";
+                    if (!x.suffix(block,pos+1,true,false,true))
+                        throw std::logic_error("invalid single-row lifetime proof");
+                } else if (reason.empty() && requested=="in_place") {
+                    reason="a previous-row read may use a column already overwritten";
+                } else if (reason.empty()) {
                     if (requested != "rolling") reason = x.descendingProof(maxima, inputs, spec, item);
                     if (requested != "rolling" && reason.empty() && !x.suffix(block, pos + 1, false, true))
                         reason = "unproven final-column access";
@@ -488,6 +511,7 @@ struct Planner {
             else if (selected == "descending") steps = x.descending(item);
             else if (selected == "matrix_power") steps = x.power(matrix);
             else if (series) steps = x.series(selected == "rolling");
+            else if (selected == "in_place") steps = x.rows(true,true);
             else if (boundedRows) steps = x.orderedItems(item);
             else if (rows) steps = x.rows(selected == "rolling");
             else steps = x.reduction();
