@@ -1,0 +1,16 @@
+fn signed_triangle(n: int) -> Generator<int>:
+    yield 0
+    for i in 1..=n:
+        for j in 1..=i:
+            if j%2 == 0:
+                yield -j
+            else:
+                yield j
+        yield i*10
+
+for x in signed_triangle(3):
+    if x < 0:
+        continue
+    if x == 20:
+        break
+    print x
