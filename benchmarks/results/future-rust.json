@@ -1,0 +1,10 @@
+{
+  "command": "cargo test --workspace --offline --locked -- --include-ignored --test-threads=1",
+  "host": "Windows 11 x64",
+  "compiler": "Portable, bundled Clang 23.1.8",
+  "ezc_sha256": "f92d3515d4c47dc10b92c35347fa9f6b9d6c0161d9d3b0b2c97d154e43342606",
+  "passed": 83,
+  "failed": 0,
+  "ignored": 0,
+  "elapsed_seconds": 119.21
+}

@@ -1,5 +1,28 @@
 # Windows x64 배포본 만들기
 
+## cd9df53 개발판과 독립된 Windows 설치 작업
+
+[로컬 배포본](../benchmarks/results/future-sizes.json)은 ezc와 Studio 0.9.0 빌드다. [파일별 SHA-256](../benchmarks/results/future-sha256.txt)으로 구별한다. 설치형 100,187,615바이트와 Portable 105,410,256바이트는 LLVM-MinGW를 포함한다. Lite 5,064,080바이트와 CLI 1,422,963바이트는 사용자의 컴파일러를 찾는다. Windows 11에서 오프라인 캐시로 만든 ezc의 SHA-256은 `f92d3515d4c47dc10b92c35347fa9f6b9d6c0161d9d3b0b2c97d154e43342606`이다. ZIP 세 개의 모든 항목과 ezc 지문을 대조했다. 패키지 내부 문서는 빌드 시점의 사본이다.
+
+[Windows 배포 워크플로](../.github/workflows/windows-distribution.yml)는 수동으로 실행하거나 main에서 배포 스크립트 변경으로 실행한다. 첫 작업에서 Windows x64용 ezc·Studio를 빌드하고 네 배포본을 생성한다. Lite·CLI의 외부 도구 사용과 Full의 번들 우선, 불완전한 설치 및 컴파일러 부재를 검사한다. 두 번째 작업은 별도 Windows 인스턴스에서 시험 스크립트와 전달된 아티팩트만 사용한다. 체크섬 파일 자체의 지문은 첫 작업의 출력에서 따로 받는다.
+
+[검사 스크립트](../scripts/test-vm.ps1)는 다섯 파일의 이름, 지문과 배포본 네 개의 크기를 확인한다. `/ISOLATED`로 설치한 뒤 한글 경로, 손상된 템플릿 복구, 사용자 파일 보존을 검사한다. 시스템 경로만 남긴 뒤 번들 Clang으로 ez와 C++를 빌드하고 검증·축소·재생·스트레스·추적·프로파일·로컬 대화·제출 코드를 확인한다. 창을 열지 않는 작업에서는 세션 파일 대신 식별용 파일을 남겨 보존만 검사한다. 일반 Windows 데스크톱에서 같은 시험을 실행할 때는 `test-distribution.ps1`의 기본 창 검사를 유지한다.
+
+[로컬 Windows 11 설치 시험](../benchmarks/results/future-distribution.json)은 일반 사용자로 창 응답, 초기 세션 저장, 독립 실행 파일, 번들 C++ 및 ez 혼합 실행, 재설치와 제거를 확인했다. 설치형 3,644ms, Portable 2,912ms에 첫 창이 열렸다. 같은 예제 빌드는 9,948ms·6,754ms·6,509ms가 걸렸다. 부하가 있는 상태의 기능 시험으로 기록한다. 템플릿 복구와 사용자 프로젝트 보존도 별도로 확인했다.
+
+[검사 기록](TEST_REPORT.md)에 판본 선택 검사에서 발생한 실패와 재검사를 기록했다. 외부 도구를 사용한 Lite·CLI의 실행과 번들 도구 손상·외부 도구 부재의 진단을 확인했다.
+
+### 독립 VM에서 실행한 결과
+
+[40c8d40의 두 작업](https://github.com/ezh8n/ez/actions/runs/50621802142)이 모두 성공했다. [설치 기록](../benchmarks/results/future-vm.json)은 GitHub 호스팅, 별도 install 작업, `Virtual Machine` 모델, 하이퍼바이저 존재와 Windows Server 2022 Datacenter 10.0.20348 x64를 확인한다. 패키지를 빌드하는 도구나 작업 디렉터리는 전달하지 않았다. 번들 Clang 23.1.8로 동일 예제를 세 번 컴파일하는 데 1,025ms·518ms·486ms가 걸렸다.
+
+- 원격 작업은 관리자 권한으로 실행했다. 도구가 사전 설치된 호스팅 이미지이며 네트워크를 차단하지 않았다. 세션 보존은 표식 파일로 검증했다. 일반 사용자 등록, 시작 메뉴, 새 Windows 데스크톱의 그래픽 동작은 이 결과로 판단할 수 없다.
+- [VM에서 사용한 아티팩트](https://github.com/ezh8n/ez/actions/runs/50621802142/artifacts/17364423315)는 GitHub에서 7일간 보관하도록 설정했다. VM 설치본은 100,200,687바이트다. 로컬 배포본과 같은 컴파일러 소스지만 빌드 도구와 패키징 시점이 다르다. VM 기록의 SHA-256은 해당 원격 아티팩트에만 적용한다.
+
+### 빌드 재현성
+
+첫 [빌드 경로 오류](https://github.com/ezh8n/ez/actions/runs/50620266275)는 검색된 GCC 세 경로가 하나의 실행 파일명으로 합쳐진 문제였다. `-MingwBin`을 명시하면 해당 파일을 사용한다. 다음 [고지 수집 실패](https://github.com/ezh8n/ez/actions/runs/50620579206)는 GCC 16의 런타임 패키지 분리 때문이었다. 이제 구형과 분리형의 설치 경로 모두에서 필수 파일을 먼저 검사한다. [세 번째 실행](https://github.com/ezh8n/ez/actions/runs/50621080807)은 GNU 호스트에 연결하지 못했다. 배포에 쓰던 [LGPL 원문](../installer/LGPL-2.1.txt)을 소스에 포함하고 기존 고정 지문을 유지했다. 이 세 실행은 설치 시험에 진입하지 않았다.
+
 ## 후속판 4049ad9
 
 [해시 목록](../benchmarks/results/next-sha256.txt)과 [용량](../benchmarks/results/next-sizes.json)은 같은 소스로 만든 네 가지 배포본에 대응한다. 설치형(100,169,089바이트)과 Portable(105,389,248바이트)은 LLVM-MinGW와 함께 제공한다. Lite(5,043,072바이트)와 CLI(1,401,955바이트)는 네이티브 빌드에 외부 도구가 필요하다.

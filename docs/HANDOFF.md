@@ -1,5 +1,25 @@
 # ez Algorithm-Oriented Programming 개발판 인계
 
+## c7ed4d3 이후의 변경
+
+컴파일러 기준은 [cd9df53](https://github.com/ezh8n/ez/commit/cd9df53)이다. `compiler` 트리는 `f1442c10c1b0078464c1f01a3d5c48f3110d668f`이고 Studio 트리는 `2f45751c5d00b66770a31f62b895dfc6660b9f77`이다. Windows 바이너리의 버전은 계속 0.9.0이다. 다른 빌드와 구별할 때 [로컬 패키지 해시](../benchmarks/results/future-sha256.txt)와 [VM 기록](DISTRIBUTION.md)을 분리한다.
+
+| 작업 | 근거와 재현 위치 |
+|---|---|
+| ff594d5, 01fbe0f, cd9df53 | [환경을 소유하는 클로저](ESCAPING.md). 인자 계산 도중 바뀌는 값, 임시 레코드의 수명, 기존 생성자 이름을 회귀에 포함했다. |
+| 09dc96c | [여러 선행 행 DP](WINDOW_DP.md). `ezc check examples/functions/window_dp.ez --explain`에서 선택한 행 수와 이유를 확인한다. |
+| 44762d8 | [생산 위치에서 누적하기](MULTI_YIELD.md). 수기 C++, 검사 유지, 최종 전개 및 이전 버전을 대조한다. |
+| 2bb1736 | [행렬 사슬](MATRIX_COST.md). 경계값이 양수인 경우 `benchmarks/interval/one.ez`로 실행한다. 범용 구간 연산과 기존 11049 풀이는 그대로 남겨 두었다. |
+| df05f8a~40c8d40 | [Windows 설치 경로](DISTRIBUTION.md). 독립 VM에서 전달 파일 검증과 설치를 통과했다. [실행 기록](https://github.com/ezh8n/ez/actions/runs/50621802142)과 로컬 패키지 지문을 구분한다. |
+
+### 다시 확인할 때
+
+1. GCC와 Clang에 대해 `make test`, `make test-cross`, `make test-composition`을 각각 실행한다. 새 컴파일러로 내보낸 소스는 `tools/check_measured.py`, `benchmarks/interval/verify.py`, `tests/test_multi_yield.py --verify`로 확인한다. 이전 생성물도 대조하려면 마지막 명령에 c7ed4d3의 `--baseline-ezc`를 지정한다.
+2. `tools/boj_test.py`를 양쪽 컴파일러로 실행하고 `tools/m15_regression.py`에서 320문제, 334개 풀이, 입력 2,507개와 각 지문을 대조한다. 로컬 예제 원문이나 실사용 작업 폴더를 커밋하지 않는다.
+3. 다음 확장은 [로드맵](ROADMAP.md)의 열린 항목 중 다변수 비용·동적 거리 DP와 모듈 공개 경계를 우선 검토한다. 행 재사용은 임의의 의존 그래프에 대한 최적 일정을 보장하지 않는다. 클로저의 런타임 호출은 비용을 추측해 채우지 않는다. 기존 [Studio 과제](STUDIO_TYPES.md)도 별도다.
+
+---
+
 ## a52fe1f 이후의 변경
 
 [검사 기록](TEST_REPORT.md)에 재실행과 제한 초과를 구분했다. ezc와 Studio 모두 호환 버전 0.9.0을 사용한다. 실행 파일의 버전만으로 변경분을 식별하기 어려우므로 Git 트리와 배포물 해시를 확인한다.

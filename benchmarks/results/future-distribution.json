@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "system_path_only": true,
+  "clean_vm": false,
+  "network_blocked": false,
+  "elevated": false,
+  "installer_bytes": 100187615,
+  "portable_bytes": 105410256,
+  "installed_bytes": 367496219,
+  "toolchain_bytes": 337904731,
+  "first_window_ms": 3644,
+  "compile_ms": [
+    9948,
+    6754,
+    6509
+  ],
+  "ezc_version": "ezc 0.9.0",
+  "compiler": "clang version 23.1.8 (https://github.com/llvm/llvm-project.git 8bd1f7f0e77138b8a5a310dd1d74e74510aa32a3)",
+  "execution_us": 826512,
+  "peak_bytes": 3371008,
+  "portable_window_ms": 2912,
+  "checks": "PASS"
+}

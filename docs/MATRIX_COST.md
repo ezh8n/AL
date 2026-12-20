@@ -115,4 +115,6 @@ python3 -B benchmarks/interval/measure.py --ezc build/ezc --cxx g++ --cpu 8 --ou
 python3 -B benchmarks/interval/measure.py --ezc build/ezc --cxx clang++ --cpu 8 --out /tmp/matrix-clang.json
 ```
 
+측정 시 사용한 [검사 스크립트](https://github.com/ezh8n/ez/blob/2bb1736/tests/test_matrix_cost.py)의 지문은 2bb1736 기준이다. 이후 파일 끝의 빈 줄만 제거했다. 예제와 네이티브 출력 지문은 `verify.py`로 다시 확인할 수 있다.
+
 [기존 GCC](../benchmarks/results/interval-gcc.json)와 [기존 Clang](../benchmarks/results/interval-clang.json)의 기록을 보존했다. [새 GCC](../benchmarks/results/matrix-cost-gcc.json)와 [새 Clang](../benchmarks/results/matrix-cost-clang.json)의 원자료에 구현별 소스·생성물·실행 파일 해시, 빌드 시간과 크기, 입력·기대 출력 해시, 준비 실행을 포함한 실행 순서와 개별 측정값을 기록했다.

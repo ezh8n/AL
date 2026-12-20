@@ -2,7 +2,17 @@
 
 **Small Core. Powerful Composition. Zero-Cost Algorithms.**
 
-이번 개발판에서 [제네릭 제약](docs/BOUNDS.md), [참조·이동 캡처](docs/LIFETIMES.md), [여러 지점에서 yield하기](docs/MULTI_YIELD.md), [한 행 DP](docs/FORWARD_DP.md)를 써 볼 수 있다. [Studio](docs/STUDIO_TYPES.md)는 콜백 교체안을 검사하고 호출 그래프를 표시한다. [성능 재측정](docs/PERF_NEXT.md)과 [검사 결과](docs/TEST_REPORT.md)에서 검증 범위를 확인할 수 있다.
+지역 변수의 수명이 끝난 뒤에도 호출할 수 있는 [함수 값](docs/ESCAPING.md)을 추가했다. [행 DP](docs/WINDOW_DP.md)는 점화식에서 읽는 거리와 열을 분석해 필요한 행 수를 계산한다. [다중 yield](docs/MULTI_YIELD.md)와 [11049 분할 비용](docs/MATRIX_COST.md)은 수기 C++와 같은 입력으로 측정했다.
+
+```sh
+echo 3 | ezc run examples/functions/escaping.ez --release
+ezc check examples/functions/window_dp.ez --explain
+echo "13 6" | ezc compare examples/functions/window_dp.ez --release
+```
+
+첫 명령의 출력은 `4 5 5 17 11`이다. 마지막 예제는 3행을 재사용하는 구현과 전체 표를 비교한다. 두 구현 모두 20을 출력해야 한다.
+
+[제네릭 제약](docs/BOUNDS.md), [참조·이동 캡처](docs/LIFETIMES.md), [여러 지점에서 yield하기](docs/MULTI_YIELD.md), [한 행 DP](docs/FORWARD_DP.md)를 써 볼 수 있다. [Studio](docs/STUDIO_TYPES.md)는 콜백 교체안을 검사하고 호출 그래프를 표시한다. [성능 재측정](docs/PERF_NEXT.md)과 [검사 결과](docs/TEST_REPORT.md)에서 검증 범위를 확인할 수 있다.
 
 탐색의 상태와 전이, 구간 갱신을 합치는 규칙, DP 계산 순서를 ez 함수로 작성하고 교체할 수 있다.
 [25개 실제 문제](docs/COMPOSITION_CASES.md)에서 각각의 교체 지점과 검증 범위를 확인할 수 있다.

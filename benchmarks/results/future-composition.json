@@ -1,0 +1,70 @@
+{
+  "g++": {
+    "flags": [
+      "--limits (traversal and schedules)"
+    ],
+    "sha256": "5b096b2a7a322521930f0b23577726f911beaacfd7cc6b22d1bfbad1d98aa67f",
+    "passes": [
+      "PASS 1260 small=89 large=1",
+      "PASS 2178 small=52 large=1",
+      "PASS 2206 small=52 large=1",
+      "PASS 14442 small=92 large=1",
+      "PASS 16933 small=92 large=1",
+      "PASS 1194 small=109 large=1",
+      "PASS 7576 small=105 large=1",
+      "PASS 13549 small=111 large=1",
+      "PASS 1753 small=89 large=1",
+      "PASS laws {'property': 8}",
+      "PASS 2042 {'i64': 1, 'pairs': 1, 'small': 6, 'random': 64, 'limit': 1}",
+      "PASS 10868 {'boundary': 2, 'random': 64, 'limit': 1}",
+      "PASS 11505 {'boundary': 2, 'random': 64, 'limit': 1}",
+      "PASS 10999 {'i64': 1, 'pairs': 1, 'small': 6, 'random': 64, 'limit': 1}",
+      "PASS 1395 {'pairs': 1, 'small': 1, 'random': 64, 'limit': 1}",
+      "PASS 12844 {'pairs': 1, 'small': 6, 'random': 64, 'limit': 1}",
+      "PASS 13925 {'pairs': 1, 'small': 6, 'composition': 1, 'random': 64, 'limit': 1}",
+      "PASS 16993 {'boundary': 2, 'random': 64, 'limit': 1}",
+      "PASS aggregation 567 cases per profile, 6 type rejections + Debug bounds",
+      "PASS 1149 schedules=1 small=32 large=1",
+      "PASS 11726 schedules=1 small=36 large=1",
+      "PASS 12865 schedules=1 small=32 large=1",
+      "PASS 11049 schedules=2 small=64 large=1",
+      "PASS 2098 schedules=2 small=32 large=1",
+      "PASS 2533 schedules=1 small=32 large=1",
+      "PASS 1520 schedules=1 small=113 large=1"
+    ]
+  },
+  "clang++": {
+    "flags": [
+      "--limits (traversal and schedules)"
+    ],
+    "sha256": "46927cf54f9b2f31e72802e5f3c3586a4cfa9224b811bec5a839f26c1184bf0f",
+    "passes": [
+      "PASS 1260 small=89 large=1",
+      "PASS 2178 small=52 large=1",
+      "PASS 2206 small=52 large=1",
+      "PASS 14442 small=92 large=1",
+      "PASS 16933 small=92 large=1",
+      "PASS 1194 small=109 large=1",
+      "PASS 7576 small=105 large=1",
+      "PASS 13549 small=111 large=1",
+      "PASS 1753 small=89 large=1",
+      "PASS laws {'property': 8}",
+      "PASS 2042 {'i64': 1, 'pairs': 1, 'small': 6, 'random': 64, 'limit': 1}",
+      "PASS 10868 {'boundary': 2, 'random': 64, 'limit': 1}",
+      "PASS 11505 {'boundary': 2, 'random': 64, 'limit': 1}",
+      "PASS 10999 {'i64': 1, 'pairs': 1, 'small': 6, 'random': 64, 'limit': 1}",
+      "PASS 1395 {'pairs': 1, 'small': 1, 'random': 64, 'limit': 1}",
+      "PASS 12844 {'pairs': 1, 'small': 6, 'random': 64, 'limit': 1}",
+      "PASS 13925 {'pairs': 1, 'small': 6, 'composition': 1, 'random': 64, 'limit': 1}",
+      "PASS 16993 {'boundary': 2, 'random': 64, 'limit': 1}",
+      "PASS aggregation 567 cases per profile, 6 type rejections + Debug bounds",
+      "PASS 1149 schedules=1 small=32 large=1",
+      "PASS 11726 schedules=1 small=36 large=1",
+      "PASS 12865 schedules=1 small=32 large=1",
+      "PASS 11049 schedules=2 small=64 large=1",
+      "PASS 2098 schedules=2 small=32 large=1",
+      "PASS 2533 schedules=1 small=32 large=1",
+      "PASS 1520 schedules=1 small=113 large=1"
+    ]
+  }
+}

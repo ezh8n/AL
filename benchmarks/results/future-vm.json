@@ -1,0 +1,56 @@
+{
+  "workflow": "https://github.com/ezh8n/ez/actions/runs/50621802142",
+  "revision": "40c8d40f67d63d59602543e3e0905da3620ddf49",
+  "package": 156200918228,
+  "install": 156202905059,
+  "artifact": 17364423315,
+  "evidence": {
+    "format": 1,
+    "checks": "PASS",
+    "runner": {
+      "github_hosted": true,
+      "install_job": true,
+      "model": "Virtual Machine",
+      "hypervisor_present": true,
+      "os": "Microsoft Windows Server 2022 Datacenter",
+      "os_version": "10.0.20348",
+      "architecture": "64-bit",
+      "elevated": true
+    },
+    "distribution": {
+      "manifest_sha256": "609eef25c7c5c1ef658d3306ec2755510fa684ef7dcb709b31a3dacee7fa3bca",
+      "sha256": {
+        "ez-Setup-x64.exe": "713acdd3fa131949d3dec475a477770ceb7bb564ca559f63225429aa743556ae",
+        "ez-Portable-x64.zip": "7a9f5b1645813be3492e4b1552109420544ff871a0c410d2c72ca0ffef7165cf",
+        "ez-Lite-x64.zip": "bf47c6ef00073f354103e507498dbb3d2648d36d0ab3cc133db95b67a277ff64",
+        "ez-CLI-x64.zip": "561692f8bb093b663d8455f1c71edcdb18256592da5c50433f606003343fee34",
+        "sizes.json": "c875b37feac481f284c0f64713331d6714b04a71cb670b58398060d5043ba67d"
+      },
+      "bytes": {
+        "ez-Setup-x64.exe": 100200687,
+        "ez-Portable-x64.zip": 105456168,
+        "ez-Lite-x64.zip": 5109992,
+        "ez-CLI-x64.zip": 1469962
+      },
+      "version": "0.9.0",
+      "toolchain_bytes": 337904731
+    },
+    "isolated_install": true,
+    "reinstall_repair": true,
+    "uninstall_preserved_project": true,
+    "session_marker_preserved": true,
+    "system_path_only": true,
+    "clean_vm": false,
+    "network_blocked": false,
+    "gui_tested": false,
+    "bundled_clang_version": "23.1.8",
+    "installed_bytes": 367644514,
+    "compile_ms": [
+      1025,
+      518,
+      486
+    ],
+    "execution_us": 17886,
+    "peak_bytes": 7303168
+  }
+}

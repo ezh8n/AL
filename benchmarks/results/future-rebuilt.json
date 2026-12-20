@@ -1,0 +1,30 @@
+[
+  {
+    "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+    "revision": "cd9df53",
+    "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "ezc_sha256": "294f643ffdcc5dd7b8c139b6109673ff1266861f32fa60fe4f317fa00c169028",
+    "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+    "seed": 32010999,
+    "verified_local": 320,
+    "sources": 334,
+    "cases": 2507,
+    "samples": 502,
+    "report_sha256": "7f4949f3b407f24e48c8d6f378fa9d662fdc18585924a6606f67c10eac06506e",
+    "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
+  },
+  {
+    "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+    "revision": "cd9df53",
+    "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "ezc_sha256": "294f643ffdcc5dd7b8c139b6109673ff1266861f32fa60fe4f317fa00c169028",
+    "checks_sha256": "2ceb83422c6b0466d74f1c23fb061c7da5a439e1eb2321435672d1824b8df3fb",
+    "seed": 32010999,
+    "verified_local": 320,
+    "sources": 334,
+    "cases": 2507,
+    "samples": 502,
+    "report_sha256": "f80d41925281f698a9b96a558821b40c50a393723a1cba9035613dc9a7ce6345",
+    "comparison_sha256": "d2ac1c8106db94e3fb2c0843008644744d9a01999ca5853d9b7909e447c912a1"
+  }
+]
