@@ -1,0 +1,5 @@
+from fold import repeat_value as digits
+import parity
+
+read n: int
+print digits(7,n), digits[bool](true,n)

@@ -20,6 +20,9 @@ def verify(ezc):
     env.pop("CXX", None)
     # Inputs are synthetic. The expected results are independent of ezc.
     cases = [
+        ("cost/axes", "3 101\n", "606", None),
+        ("functions/dynamic_dp", "1000 10000 7 3\n", "1298", "ring"),
+        ("visibility/main", "8000001\n", "423840 1", None),
         ("functions/bounds", "", "42 7 1", None),
         ("functions/escaping", "3\n", "4 5 5 17 11", None),
         ("functions/window_dp", "13 6\n", "20", "ring"),

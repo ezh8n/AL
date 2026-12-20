@@ -1,0 +1,13 @@
+trait Digit<T>:
+    fn empty() -> T
+    fn append(a: T, b: T) -> T
+
+fn _zero() -> int:
+    return 0
+
+fn _keep(a: int, b: int) -> int:
+    return (a*10+b)%1000003
+
+impl Digit<int>:
+    empty = _zero
+    append = _keep

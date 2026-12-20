@@ -1,0 +1,7 @@
+from law import Digit as Symbol
+
+fn repeat_value<T: Copy + Storable + Symbol>(x: T, n: int) -> T:
+    result = T::empty()
+    repeat n:
+        result = T::append(result,x)
+    return result

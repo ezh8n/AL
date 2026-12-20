@@ -1,0 +1,11 @@
+from law import Digit as Bit
+
+fn _off() -> bool:
+    return false
+
+fn _xor(a: bool, b: bool) -> bool:
+    return a != b
+
+impl Bit<bool>:
+    empty = _off
+    append = _xor
