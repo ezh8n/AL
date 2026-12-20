@@ -27,6 +27,8 @@ test: build/ezc
 	python3 -B tests/test_custom_scope.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_adapters.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_bounds.py --ezc build/ezc --cxx "$(CXX)"
+	python3 -B tests/test_multi_yield.py --ezc build/ezc --verify benchmarks/results/multi-yield-gcc.json
+	python3 -B tests/test_multi_yield.py --ezc build/ezc --verify benchmarks/results/multi-yield-clang.json
 	python3 -B tests/test_multi_yield.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_window_dp.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_forward_dp.py --ezc build/ezc --cxx "$(CXX)"

@@ -96,6 +96,8 @@ def check(j):
     for profile in ["--debug","--release"]:
         for name,src,stdin,want in [
             ("dynamic",DYNAMIC,raw,expected),
+            ("record","struct closure:\n    x: int\np = closure(42)\nprint p.x\n","",[42]),
+            ("choice","enum Choice:\n    closure(int)\n    Empty\np = closure(42)\nmatch p:\n    closure(x):\n        print x\n    Empty:\n        print 0\n","",[42]),
             ("other",EXTRA,"",[3,7,3,7,7,13,9,5,4]),
             ("demo",DEMO.read_text(encoding="utf8"),"3\n",[4,5,5,17,11]),
         ]:

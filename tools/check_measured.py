@@ -10,6 +10,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "benchmarks"))
 import perf_next
+import escaping
 
 
 def verify(ezc, directory):
@@ -46,7 +47,18 @@ def verify(ezc, directory):
             row = table["builds"][mode]
             source = template.replace(b"using auto", b"using " + mode.encode())
             check(mode, source, row["source_sha256"], "emit", table["ez_flags"], row["cpp_sha256"])
-        print("PASS", family, count, "Release exports and 3 forward DP plans")
+        windows = json.loads((reports / f"window-dp-{family}.json").read_bytes())
+        template = (ROOT / windows["source"]).read_bytes()
+        for mode in ("auto", "rolling", "reference"):
+            row = windows["builds"][mode]
+            source = template.replace(b"using auto", b"using " + mode.encode())
+            check(mode, source, row["source_sha256"], "emit", windows["ez_flags"], row["cpp_sha256"])
+        functions = json.loads((reports / f"escaping-{family}.json").read_bytes())
+        if sha256(escaping.CPP.encode()).hexdigest() != functions["source"]["cpp"]["cpp_sha256"]:
+            raise ValueError("closure benchmark C++ oracle changed")
+        check("escaping", (ROOT/"benchmarks/escaping.ez").read_bytes(), functions["ez_sha256"],
+              "emit", ["--release", "--opt"], functions["source"]["ez"]["cpp_sha256"])
+        print("PASS", family, count, "Release exports, 6 DP plans and escaping callbacks")
 
 
 if __name__ == "__main__":

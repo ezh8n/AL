@@ -1,10 +1,10 @@
 // A closure is a value with an owned environment. The lifted function still
 // goes through normal specialization and type checking. Its symbol, not
 // any backend spelling, survives as the target of the construction.
+bool closureDeclared=false;
 bool escape(Expr &e,const Env &env) {
-    if (e.form!=Form::Apply || e.token.text!="closure" || signatures.contains("closure") ||
-        definitions.contains("closure") || higher.contains("closure") ||
-        env.contains("$fn$closure") || factories.contains("closure")) return false;
+    if (e.form!=Form::Apply || e.token.text!="closure" ||
+        closureDeclared || env.contains("$fn$closure")) return false;
     if (e.args.size()!=1 || !e.special.empty())
         fail(e.token.span,"closure expects one fully typed lambda or function");
     const auto &body=ungroup(e.args.front());

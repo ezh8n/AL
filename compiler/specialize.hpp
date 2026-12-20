@@ -194,6 +194,15 @@ class Specializer {
         return call.token.text;
     }
     void run(Program &p) {
+        // The optional closure form must not reserve an existing constructor,
+        // enum variant or external function name.
+        for (const auto &r:p.records) {
+            if (r.name.text=="closure") closureDeclared=true;
+            if (r.choice) for (const auto &field:r.fields)
+                if (field.text=="closure") closureDeclared=true;
+        }
+        for (const auto &fn:p.functions)
+            if (fn.name.text=="closure") closureDeclared=true;
         traitHeaders(p);
         vector<Function> regular;
         std::set<string> unique;

@@ -21,6 +21,10 @@ def verify(ezc):
     # Inputs are synthetic. The expected results are independent of ezc.
     cases = [
         ("functions/bounds", "", "42 7 1", None),
+        ("functions/escaping", "3\n", "4 5 5 17 11", None),
+        ("functions/window_dp", "13 6\n", "20", "ring"),
+        ("benchmarks/interval/one", "3\n5 3\n3 2\n2 6\n", "90", None),
+        ("benchmarks/interval/fast", "500\n"+"500 500\n"*500, "62375000000", None),
         ("functions/lifetimes", "", "3 7 13 3 3 8", None),
         ("functions/multi_yield", "", "0 1 10 1", None),
         ("functions/forward_dp", "5 4\n", "7", "in_place"),
@@ -51,7 +55,7 @@ def verify(ezc):
     rows = []
     with tempfile.TemporaryDirectory(prefix="ez 검증 ") as tmp:
         for name, data, expected, strategy in cases:
-            base = ROOT if name.startswith("solutions/") else ROOT/"examples"
+            base = ROOT if name.startswith(("solutions/", "benchmarks/")) else ROOT/"examples"
             source = base/(name+".ez")
             if data is None:
                 data = source.with_suffix(".in").read_text(encoding="utf8")
