@@ -32,6 +32,15 @@ jobs:
           msystem: MINGW64
           update: true
           install: mingw-w64-x86_64-gcc mingw-w64-x86_64-binutils mingw-w64-x86_64-winpthreads
+      - name: Check MinGW runtime notices before building
+        shell: pwsh
+        env:
+          MSYS2_ROOT: ${{ steps.msys2.outputs.msys2-location }}
+        run: |
+          $prefix = Join-Path $env:MSYS2_ROOT 'mingw64'
+          $env:PATH = "$prefix\bin;$env:PATH"
+          Get-ChildItem "$prefix\share\licenses" -Recurse -File | ForEach-Object FullName
+          ./scripts/collect-cli-licenses.ps1 -Destination "$env:RUNNER_TEMP\license-check"
       - name: Prepare the MSVC Rust toolchain and notices
         shell: pwsh
         run: |
