@@ -1,0 +1,32 @@
+fn pack<T>(items: Vector<T>, capacity: int, cost: fn(T) -> int, reward: fn(T) -> int) -> int:
+    best: int[capacity+1] = 0
+    bound = 0
+    for i in indices(items):
+        w = cost(items[i])
+        v = reward(items[i])
+        assert w >= 1
+        if w <= capacity and v > 0:
+            limit = bound + min(w, capacity-bound)
+            for c in bound+1..=limit:
+                best[c] = best[bound]
+            bound = limit
+            room = bound
+            while room >= w:
+                maximize best[room], best[room-w]+v
+                room -= 1
+    return best[bound]
+
+fn weight(x: Pair<int,int>) -> int:
+    return x.first
+
+fn benefit(x: Pair<int,int>) -> int:
+    return x.second
+
+read n, capacity: int
+items: Vector<Pair<int,int>>
+reserve(items,n)
+repeat n:
+    read w, v: int
+    push_back(items, Pair(w,v))
+sort(items)
+print pack(items,capacity,weight,benefit)

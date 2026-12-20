@@ -1,0 +1,24 @@
+fn visit(w: int[], i: int, state: mut Vector<int>, answer: mut int[]) -> void:
+    if i == len(w):
+        answer[0] += back(state)
+    else:
+        visit(w, i+1, state, answer)
+        if state[len(state)-2] + 1 < i:
+            total = back(state) + w[i]
+            push_back(state, i)
+            push_back(state, total)
+            visit(w, i+1, state, answer)
+            pop_back(state)
+            pop_back(state)
+
+read cases: int
+repeat cases:
+    read n: int
+    read w: int[n]
+    state: Vector<int>
+    reserve(state, n+3)
+    push_back(state, -2)
+    push_back(state, 0)
+    answer: int[1] = 0
+    visit(w, 0, state, answer)
+    print answer[0], len(state), front(state), back(state)

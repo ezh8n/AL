@@ -1,0 +1,2800 @@
+{
+  "version": 1,
+  "id": 12865,
+  "seed": 1286501,
+  "quick": false,
+  "correct": true,
+  "accepted_boj": false,
+  "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+  "ezc_sha256": "01c3ded3e706fdcc89cc1aee37ad9e36920a294e41e3621ec61370bcd2aefd05",
+  "cpu": "Intel(R) Core(TM) Ultra 5 125H",
+  "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "warmups": 2,
+  "trials": 10,
+  "build_order": [
+    "cpp_table",
+    "cpp_prefix",
+    "manual",
+    "cpp_generic",
+    "library",
+    "composed",
+    "cpp_down",
+    "cpp_unsorted",
+    "unsorted",
+    "auto",
+    "reference"
+  ],
+  "files_sha256": {
+    "knapsack_composed.py": "385778235544b54c2a55a4fd019caefe327345188ea596664b4ad8e6386fdf46",
+    "dp_plans.py": "d994a96d646c15c5d8984f1b6bb61e95f6e5fbfaa2bd8315b4edcf2da6f15540",
+    "intervals.py": "1b5df71272545b072a927a8030bfab34c881baa443dc82146227f2c1a2fa6b2a",
+    "knapsack.py": "ebd4f61687758430a3a484a709a12e6131a45735e8d77b61710605b04d3e7ed9",
+    "measure.cpp": "ad01d1392d05487c6858f1f11b1f16d58d9cdf0f59e0c735d35b53e9d053b768"
+  },
+  "run_columns": [
+    "wall_ns",
+    "user_us",
+    "system_us",
+    "peak_bytes"
+  ],
+  "abstractions": {
+    "kernel": {
+      "bytes": 590,
+      "lines": 18,
+      "tokens": 153,
+      "sha256": "541df599daa6eec735aaf23a5f786f868cb373c56e08a0e05a3d51cf3a1294e0"
+    },
+    "application": {
+      "bytes": 297,
+      "lines": 14,
+      "tokens": 95,
+      "sha256": "3c775ca6c3188bb236c2598d1d870926572fc7d90f8674b370c9acfea0e5f363"
+    },
+    "projections": 2,
+    "user_record_types": 0,
+    "explicit_subscripts": 7,
+    "reusable_token_share": 0.6169354838709677,
+    "reorder_changed_lines": 1
+  },
+  "checks": {
+    "counts": {
+      "boundary": 7,
+      "exhaustive": 117,
+      "random": 40
+    },
+    "corpus_sha256": "be0e1d9f0cf63ce1de7f324a34e28866ac77898ce0da836f2abcfed2e4cbb9bc",
+    "builds": [
+      "cpp_prefix",
+      "cpp_down",
+      "cpp_table",
+      "cpp_unsorted",
+      "cpp_generic",
+      "manual",
+      "library",
+      "auto",
+      "reference",
+      "composed",
+      "unsorted",
+      "debug"
+    ]
+  },
+  "builds": {
+    "cpp_table": {
+      "path": "solutions/extra/12865/table.cpp",
+      "flags": [
+        "-std=c++20",
+        "-O2"
+      ],
+      "source": {
+        "bytes": 867,
+        "lines": 30,
+        "tokens": 248,
+        "sha256": "c1ba43deadd304e224c6dec9cb2ebcd7a0f954d01c59d3836bbf0992bc981374"
+      },
+      "binary_bytes": 17048,
+      "binary_sha256": "afc03f9232fb455f0e0544ec559507894ace137dec722970081ff3822f2ae88d",
+      "build_ns": 577543101,
+      "native_compile_ns": 577543101,
+      "export_ns": 0
+    },
+    "cpp_prefix": {
+      "source": {
+        "bytes": 793,
+        "lines": 27,
+        "tokens": 263,
+        "sha256": "9e082ad4d7f8b60fca7f4a2c439aa32e5828ffccf177585e56694212c92223a0"
+      },
+      "flags": [
+        "-std=c++20",
+        "-O2"
+      ],
+      "binary_bytes": 17688,
+      "binary_sha256": "a39551d965fc273a6006bcc088b84b848b5f1bd7e495cf15872f0bcd43ab8f6f",
+      "build_ns": 680173372,
+      "native_compile_ns": 680173372,
+      "export_ns": 0
+    },
+    "manual": {
+      "path": "solutions/boj/12865/manual.ez",
+      "flags": [
+        "-std=c++20",
+        "-O2"
+      ],
+      "source": {
+        "bytes": 224,
+        "lines": 9,
+        "tokens": 55,
+        "sha256": "35e032c137b2afc4a13101cd602109a0770d9e3348d44efde459f0c14872a781"
+      },
+      "binary_bytes": 17784,
+      "binary_sha256": "a315d415948b5e881a8570d24fc8729a9e7cec08251acd908d477b18c8740d96",
+      "build_ns": 582691313,
+      "native_compile_ns": 578631625,
+      "export_ns": 4059688,
+      "generated": {
+        "bytes": 2823,
+        "lines": 76,
+        "tokens": 962,
+        "sha256": "67097115a7a6272926c6ccd127031d957a91de9a4c571872a0bb1be29f1bd8ad"
+      },
+      "decisions": [],
+      "main_array_declarations": 1
+    },
+    "cpp_generic": {
+      "source": {
+        "bytes": 1080,
+        "lines": 33,
+        "tokens": 358,
+        "sha256": "2637bfadaf889baef286e1302c3f406333fcd628f66828b6335c4737a6f62a41"
+      },
+      "flags": [
+        "-std=c++20",
+        "-O2"
+      ],
+      "binary_bytes": 17688,
+      "binary_sha256": "500b8d572f04b844cda3bdd7c5c8ea7ff659b497e081c696bcc0bcda86d2ce7d",
+      "build_ns": 630426218,
+      "native_compile_ns": 630426218,
+      "export_ns": 0
+    },
+    "library": {
+      "path": "solutions/boj/12865/library.ez",
+      "flags": [
+        "-std=c++20",
+        "-O2"
+      ],
+      "source": {
+        "bytes": 199,
+        "lines": 10,
+        "tokens": 62,
+        "sha256": "d346d98ba892084d498bd0575c5f11e419f1608439fbbbabfc6381ec35984f0d"
+      },
+      "binary_bytes": 17872,
+      "binary_sha256": "31a2090ed0b1d5cb45183a5c43c6e1d5031d73ecf7f189aab572791ee9e13d60",
+      "build_ns": 636827556,
+      "native_compile_ns": 628917368,
+      "export_ns": 7910188,
+      "generated": {
+        "bytes": 3732,
+        "lines": 96,
+        "tokens": 1235,
+        "sha256": "ba51f20ff2d1ddaec722f1349df0fce9e956ebe72c7450aa1a5d37b6532fe8da"
+      },
+      "decisions": [],
+      "main_array_declarations": 2
+    },
+    "composed": {
+      "source": {
+        "bytes": 887,
+        "lines": 32,
+        "tokens": 248,
+        "sha256": "f2733f2ad1fc5376aee70d7c5012bc297b1521b405f806cdc0fe25ee51528127"
+      },
+      "flags": [
+        "-std=c++20",
+        "-O2"
+      ],
+      "binary_bytes": 22888,
+      "binary_sha256": "e0daaee0ac0159f4f8a0731606039c291989e97f84321c53a79a5738ee8a69b0",
+      "build_ns": 734106550,
+      "native_compile_ns": 730457997,
+      "export_ns": 3648553,
+      "generated": {
+        "bytes": 5408,
+        "lines": 117,
+        "tokens": 1861,
+        "sha256": "e34368d0b810b578242c6be303620a342b11c55f868d417d78c1bc705b15ef11"
+      },
+      "row_owners": 1,
+      "vector_borrow": true,
+      "function_wrappers": 0,
+      "helper_functions": 3
+    },
+    "cpp_down": {
+      "path": "solutions/boj/12865/reference.cpp",
+      "flags": [
+        "-std=c++20",
+        "-O2"
+      ],
+      "source": {
+        "bytes": 617,
+        "lines": 22,
+        "tokens": 163,
+        "sha256": "1c151741f76f6b074f9b382094b87704a343b43d3d9ad2594efb49a35d693766"
+      },
+      "binary_bytes": 17048,
+      "binary_sha256": "c9348e5e0b996d46f51a4a30bd7ed87604d86b2af3178c67161e4052227e7bcb",
+      "build_ns": 578961777,
+      "native_compile_ns": 578961777,
+      "export_ns": 0
+    },
+    "cpp_unsorted": {
+      "source": {
+        "bytes": 750,
+        "lines": 26,
+        "tokens": 246,
+        "sha256": "34f78cc2de4d66b4480f7bd6cdd958a35424264a108fc623c5079303fb8597b6"
+      },
+      "flags": [
+        "-std=c++20",
+        "-O2"
+      ],
+      "binary_bytes": 17048,
+      "binary_sha256": "f7451e1b04a342ddc3842412f4b8df16fd88965695abac343f3553745acbb9e4",
+      "build_ns": 628888114,
+      "native_compile_ns": 628888114,
+      "export_ns": 0
+    },
+    "unsorted": {
+      "source": {
+        "bytes": 875,
+        "lines": 31,
+        "tokens": 244,
+        "sha256": "9f1e65fd31b6c957fe83036a9592fe5cc3d1b42ad41c798652cb5353efaae9fd"
+      },
+      "flags": [
+        "-std=c++20",
+        "-O2"
+      ],
+      "binary_bytes": 18144,
+      "binary_sha256": "ee846cec5566dacdb8b8ad68cdf9f7ca1a17259fa8ea2d1812d7d226dd31f8e9",
+      "build_ns": 687389907,
+      "native_compile_ns": 683322870,
+      "export_ns": 4067037,
+      "generated": {
+        "bytes": 5305,
+        "lines": 115,
+        "tokens": 1819,
+        "sha256": "aaabff6881a49f3f01502445f0fbff24aa74eb46219b9cfec98c8fbf8a77ad33"
+      },
+      "row_owners": 1,
+      "vector_borrow": true,
+      "function_wrappers": 0,
+      "helper_functions": 3
+    },
+    "auto": {
+      "path": "solutions/extra/12865/auto.ez",
+      "flags": [
+        "-std=c++20",
+        "-O2"
+      ],
+      "source": {
+        "bytes": 276,
+        "lines": 7,
+        "tokens": 120,
+        "sha256": "c4f776df6a7695e831178338778d9c36f504000fade8d91b3750f9aa7cd160b4"
+      },
+      "binary_bytes": 17888,
+      "binary_sha256": "1953484be777b7cdb4408d2136b668947970d8fcf566fa2583996f7d0dbef74a",
+      "build_ns": 685502945,
+      "native_compile_ns": 681761356,
+      "export_ns": 3741589,
+      "generated": {
+        "bytes": 5061,
+        "lines": 134,
+        "tokens": 1760,
+        "sha256": "ec4d67313e31de246a9b9e6bcc96ce4429ed8dd6ab252648b7aefa70e6a7c7cc"
+      },
+      "decisions": [
+        {
+          "name": "best",
+          "line": 6,
+          "requested": "auto",
+          "selected": "descending",
+          "reason": "immutable bounded items, nonnegative offsets, safe i64 sums, previous row only, final row live"
+        }
+      ],
+      "main_array_declarations": 2
+    },
+    "reference": {
+      "path": "solutions/extra/12865/reference.ez",
+      "flags": [
+        "-std=c++20",
+        "-O2"
+      ],
+      "source": {
+        "bytes": 281,
+        "lines": 7,
+        "tokens": 120,
+        "sha256": "65b64e4c880da56ed3feb18352197c1034a991b11be2fe68fcab487f7456feaa"
+      },
+      "binary_bytes": 17808,
+      "binary_sha256": "94747fc3d74309a3e3b67c386936453ddd2105fbf9318029ea6fe85a0a4f324b",
+      "build_ns": 640818765,
+      "native_compile_ns": 637256798,
+      "export_ns": 3561967,
+      "generated": {
+        "bytes": 4388,
+        "lines": 114,
+        "tokens": 1584,
+        "sha256": "7a557367588e347282b4ba46bbbfd68d49fe621193eb66ab32cc9d0f6b7b9f30"
+      },
+      "decisions": [
+        {
+          "name": "best",
+          "line": 6,
+          "requested": "reference",
+          "selected": "reference",
+          "reason": "ordered reference expansion"
+        }
+      ],
+      "main_array_declarations": 2
+    }
+  },
+  "cases": [
+    {
+      "capacity": 1000,
+      "n": 100,
+      "stdin_sha256": "8165d5eacc1d916dbc55167a5799e86e09b16713f8fd65d20aa98d7e9faa94b4",
+      "stdout_sha256": "5adeb5a95a5c656b0aae8ee1b375a445b3a51ccdce13e9a5c6d771b0f1f3a4af",
+      "answer": 5333,
+      "correct": true,
+      "full_transitions": 18835,
+      "counts": {
+        "sorted": {
+          "transitions": 12626,
+          "extensions": 1000
+        },
+        "unsorted": {
+          "transitions": 16231,
+          "extensions": 1000
+        }
+      },
+      "previous": {},
+      "profile": {
+        "iterations": 13826,
+        "array_cells": 1001
+      },
+      "loadavg_before": [
+        1.7822265625,
+        2.201171875,
+        1.2734375
+      ],
+      "loadavg_after": [
+        1.63916015625,
+        2.16455078125,
+        1.26611328125
+      ],
+      "schedule": [
+        [
+          "library",
+          "cpp_down",
+          "auto",
+          "cpp_prefix",
+          "cpp_generic",
+          "unsorted",
+          "cpp_unsorted",
+          "reference",
+          "cpp_table",
+          "composed",
+          "manual"
+        ],
+        [
+          "manual",
+          "composed",
+          "cpp_table",
+          "reference",
+          "cpp_unsorted",
+          "unsorted",
+          "cpp_generic",
+          "cpp_prefix",
+          "auto",
+          "cpp_down",
+          "library"
+        ],
+        [
+          "cpp_generic",
+          "cpp_unsorted",
+          "manual",
+          "reference",
+          "library",
+          "unsorted",
+          "cpp_down",
+          "auto",
+          "cpp_table",
+          "cpp_prefix",
+          "composed"
+        ],
+        [
+          "composed",
+          "cpp_prefix",
+          "cpp_table",
+          "auto",
+          "cpp_down",
+          "unsorted",
+          "library",
+          "reference",
+          "manual",
+          "cpp_unsorted",
+          "cpp_generic"
+        ],
+        [
+          "reference",
+          "composed",
+          "cpp_down",
+          "cpp_prefix",
+          "library",
+          "cpp_unsorted",
+          "auto",
+          "cpp_table",
+          "manual",
+          "unsorted",
+          "cpp_generic"
+        ],
+        [
+          "cpp_generic",
+          "unsorted",
+          "manual",
+          "cpp_table",
+          "auto",
+          "cpp_unsorted",
+          "library",
+          "cpp_prefix",
+          "cpp_down",
+          "composed",
+          "reference"
+        ],
+        [
+          "reference",
+          "cpp_unsorted",
+          "cpp_prefix",
+          "unsorted",
+          "manual",
+          "auto",
+          "composed",
+          "cpp_down",
+          "cpp_table",
+          "library",
+          "cpp_generic"
+        ],
+        [
+          "cpp_generic",
+          "library",
+          "cpp_table",
+          "cpp_down",
+          "composed",
+          "auto",
+          "manual",
+          "unsorted",
+          "cpp_prefix",
+          "cpp_unsorted",
+          "reference"
+        ],
+        [
+          "auto",
+          "cpp_table",
+          "cpp_generic",
+          "reference",
+          "manual",
+          "cpp_down",
+          "unsorted",
+          "cpp_unsorted",
+          "composed",
+          "cpp_prefix",
+          "library"
+        ],
+        [
+          "library",
+          "cpp_prefix",
+          "composed",
+          "cpp_unsorted",
+          "unsorted",
+          "cpp_down",
+          "manual",
+          "reference",
+          "cpp_generic",
+          "cpp_table",
+          "auto"
+        ],
+        [
+          "cpp_prefix",
+          "unsorted",
+          "cpp_table",
+          "cpp_down",
+          "library",
+          "cpp_generic",
+          "manual",
+          "composed",
+          "auto",
+          "cpp_unsorted",
+          "reference"
+        ],
+        [
+          "reference",
+          "cpp_unsorted",
+          "auto",
+          "composed",
+          "manual",
+          "cpp_generic",
+          "library",
+          "cpp_down",
+          "cpp_table",
+          "unsorted",
+          "cpp_prefix"
+        ]
+      ],
+      "results": {
+        "cpp_prefix": {
+          "samples": [
+            [
+              941117,
+              0,
+              0,
+              3739648
+            ],
+            [
+              810331,
+              0,
+              0,
+              3887104
+            ],
+            [
+              912111,
+              0,
+              0,
+              3776512
+            ],
+            [
+              875121,
+              0,
+              0,
+              3788800
+            ],
+            [
+              815605,
+              0,
+              0,
+              3751936
+            ],
+            [
+              817284,
+              0,
+              0,
+              3850240
+            ],
+            [
+              929313,
+              0,
+              0,
+              3739648
+            ],
+            [
+              929746,
+              735,
+              0,
+              3842048
+            ],
+            [
+              800374,
+              0,
+              0,
+              3661824
+            ],
+            [
+              953295,
+              0,
+              0,
+              3649536
+            ],
+            [
+              854604,
+              0,
+              0,
+              3850240
+            ],
+            [
+              948842,
+              0,
+              0,
+              3735552
+            ]
+          ],
+          "wall_ns": {
+            "median": 893616.0,
+            "mad": 47119.0
+          },
+          "cpu_us": {
+            "median": 0.0,
+            "mad": 0.0
+          },
+          "peak_bytes": {
+            "median": 3764224.0,
+            "mad": 53248.0
+          },
+          "max_peak_bytes": 3850240
+        },
+        "cpp_down": {
+          "samples": [
+            [
+              941657,
+              570,
+              0,
+              3887104
+            ],
+            [
+              805922,
+              0,
+              0,
+              3743744
+            ],
+            [
+              889834,
+              0,
+              0,
+              3649536
+            ],
+            [
+              955142,
+              0,
+              0,
+              3850240
+            ],
+            [
+              896399,
+              0,
+              0,
+              3891200
+            ],
+            [
+              801403,
+              0,
+              0,
+              3784704
+            ],
+            [
+              913599,
+              0,
+              0,
+              3764224
+            ],
+            [
+              875355,
+              0,
+              0,
+              3735552
+            ],
+            [
+              984800,
+              0,
+              0,
+              3825664
+            ],
+            [
+              832277,
+              0,
+              0,
+              3653632
+            ],
+            [
+              856500,
+              0,
+              0,
+              3784704
+            ],
+            [
+              812213,
+              0,
+              0,
+              3665920
+            ]
+          ],
+          "wall_ns": {
+            "median": 882594.5,
+            "mad": 40661.0
+          },
+          "cpu_us": {
+            "median": 0.0,
+            "mad": 0.0
+          },
+          "peak_bytes": {
+            "median": 3774464.0,
+            "mad": 63488.0
+          },
+          "max_peak_bytes": 3891200
+        },
+        "cpp_table": {
+          "samples": [
+            [
+              1218908,
+              0,
+              0,
+              3956736
+            ],
+            [
+              1095938,
+              0,
+              0,
+              4063232
+            ],
+            [
+              1246141,
+              0,
+              0,
+              4009984
+            ],
+            [
+              1299335,
+              0,
+              0,
+              4009984
+            ],
+            [
+              1128267,
+              0,
+              0,
+              3952640
+            ],
+            [
+              1304164,
+              0,
+              0,
+              3985408
+            ],
+            [
+              1122974,
+              0,
+              0,
+              3940352
+            ],
+            [
+              1243639,
+              0,
+              0,
+              3973120
+            ],
+            [
+              1147948,
+              0,
+              0,
+              4009984
+            ],
+            [
+              1121437,
+              0,
+              0,
+              4018176
+            ],
+            [
+              1311865,
+              0,
+              0,
+              3956736
+            ],
+            [
+              1181228,
+              0,
+              0,
+              3981312
+            ]
+          ],
+          "wall_ns": {
+            "median": 1212433.5,
+            "mad": 85534.0
+          },
+          "cpu_us": {
+            "median": 0.0,
+            "mad": 0.0
+          },
+          "peak_bytes": {
+            "median": 3983360.0,
+            "mad": 26624.0
+          },
+          "max_peak_bytes": 4018176
+        },
+        "cpp_unsorted": {
+          "samples": [
+            [
+              768961,
+              0,
+              0,
+              3780608
+            ],
+            [
+              782141,
+              0,
+              0,
+              3735552
+            ],
+            [
+              886985,
+              0,
+              0,
+              3813376
+            ],
+            [
+              1005347,
+              0,
+              0,
+              3661824
+            ],
+            [
+              986444,
+              0,
+              0,
+              3739648
+            ],
+            [
+              819602,
+              0,
+              0,
+              3653632
+            ],
+            [
+              924438,
+              0,
+              0,
+              3788800
+            ],
+            [
+              965729,
+              0,
+              845,
+              3710976
+            ],
+            [
+              788581,
+              0,
+              0,
+              3780608
+            ],
+            [
+              941123,
+              0,
+              0,
+              3776512
+            ],
+            [
+              1056511,
+              0,
+              0,
+              3620864
+            ],
+            [
+              966345,
+              0,
+              0,
+              3723264
+            ]
+          ],
+          "wall_ns": {
+            "median": 953426.0,
+            "mad": 42469.5
+          },
+          "cpu_us": {
+            "median": 0.0,
+            "mad": 0.0
+          },
+          "peak_bytes": {
+            "median": 3731456.0,
+            "mad": 53248.0
+          },
+          "max_peak_bytes": 3813376
+        },
+        "cpp_generic": {
+          "samples": [
+            [
+              904196,
+              0,
+              0,
+              3739648
+            ],
+            [
+              938593,
+              820,
+              0,
+              3735552
+            ],
+            [
+              897904,
+              0,
+              159,
+              3735552
+            ],
+            [
+              827869,
+              0,
+              0,
+              3657728
+            ],
+            [
+              842838,
+              0,
+              0,
+              3813376
+            ],
+            [
+              840411,
+              729,
+              0,
+              3661824
+            ],
+            [
+              902688,
+              0,
+              0,
+              3817472
+            ],
+            [
+              816258,
+              0,
+              0,
+              3772416
+            ],
+            [
+              1901909,
+              0,
+              0,
+              3710976
+            ],
+            [
+              857115,
+              0,
+              0,
+              3850240
+            ],
+            [
+              979794,
+              0,
+              0,
+              3665920
+            ],
+            [
+              809139,
+              0,
+              0,
+              3788800
+            ]
+          ],
+          "wall_ns": {
+            "median": 849976.5,
+            "mad": 37278.0
+          },
+          "cpu_us": {
+            "median": 0.0,
+            "mad": 0.0
+          },
+          "peak_bytes": {
+            "median": 3753984.0,
+            "mad": 61440.0
+          },
+          "max_peak_bytes": 3850240,
+          "baseline": "cpp_prefix",
+          "time_ratio": 0.9511652656174464,
+          "memory_ratio": 0.9972796517954298,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true
+        },
+        "manual": {
+          "samples": [
+            [
+              858123,
+              0,
+              0,
+              3821568
+            ],
+            [
+              856381,
+              0,
+              361,
+              3719168
+            ],
+            [
+              806797,
+              0,
+              0,
+              3846144
+            ],
+            [
+              825065,
+              0,
+              0,
+              3846144
+            ],
+            [
+              801678,
+              0,
+              0,
+              3825664
+            ],
+            [
+              881118,
+              729,
+              0,
+              3813376
+            ],
+            [
+              867396,
+              0,
+              0,
+              3825664
+            ],
+            [
+              861115,
+              0,
+              0,
+              3878912
+            ],
+            [
+              975411,
+              0,
+              0,
+              3657728
+            ],
+            [
+              955355,
+              0,
+              0,
+              3653632
+            ],
+            [
+              950325,
+              0,
+              0,
+              3883008
+            ],
+            [
+              872165,
+              0,
+              0,
+              3780608
+            ]
+          ],
+          "wall_ns": {
+            "median": 869780.5,
+            "mad": 53849.5
+          },
+          "cpu_us": {
+            "median": 0.0,
+            "mad": 0.0
+          },
+          "peak_bytes": {
+            "median": 3825664.0,
+            "mad": 32768.0
+          },
+          "max_peak_bytes": 3883008,
+          "baseline": "cpp_down",
+          "time_ratio": 0.9854814413640692,
+          "memory_ratio": 1.0135648399348887,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true
+        },
+        "library": {
+          "samples": [
+            [
+              1051180,
+              0,
+              0,
+              3776512
+            ],
+            [
+              789813,
+              0,
+              0,
+              3772416
+            ],
+            [
+              826900,
+              0,
+              0,
+              3768320
+            ],
+            [
+              942787,
+              0,
+              0,
+              3821568
+            ],
+            [
+              855358,
+              0,
+              299,
+              3780608
+            ],
+            [
+              926120,
+              0,
+              0,
+              3735552
+            ],
+            [
+              866482,
+              0,
+              0,
+              3735552
+            ],
+            [
+              918320,
+              0,
+              0,
+              3649536
+            ],
+            [
+              790951,
+              0,
+              0,
+              3850240
+            ],
+            [
+              806966,
+              0,
+              0,
+              3878912
+            ],
+            [
+              938062,
+              0,
+              0,
+              3846144
+            ],
+            [
+              789935,
+              0,
+              0,
+              3768320
+            ]
+          ],
+          "wall_ns": {
+            "median": 860920.0,
+            "mad": 61300.0
+          },
+          "cpu_us": {
+            "median": 0.0,
+            "mad": 0.0
+          },
+          "peak_bytes": {
+            "median": 3774464.0,
+            "mad": 43008.0
+          },
+          "max_peak_bytes": 3878912,
+          "baseline": "cpp_down",
+          "time_ratio": 0.975442289749143,
+          "memory_ratio": 1.0,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true
+        },
+        "auto": {
+          "samples": [
+            [
+              972706,
+              0,
+              0,
+              3719168
+            ],
+            [
+              921465,
+              0,
+              0,
+              3776512
+            ],
+            [
+              808942,
+              0,
+              0,
+              3776512
+            ],
+            [
+              821146,
+              0,
+              0,
+              3760128
+            ],
+            [
+              856793,
+              736,
+              0,
+              3846144
+            ],
+            [
+              1022329,
+              156,
+              0,
+              3645440
+            ],
+            [
+              859825,
+              0,
+              0,
+              3850240
+            ],
+            [
+              807651,
+              0,
+              0,
+              3883008
+            ],
+            [
+              925563,
+              0,
+              0,
+              3850240
+            ],
+            [
+              978354,
+              0,
+              0,
+              3883008
+            ],
+            [
+              993716,
+              0,
+              0,
+              3817472
+            ],
+            [
+              945787,
+              0,
+              0,
+              3776512
+            ]
+          ],
+          "wall_ns": {
+            "median": 892694.0,
+            "mad": 77650.0
+          },
+          "cpu_us": {
+            "median": 0.0,
+            "mad": 0.0
+          },
+          "peak_bytes": {
+            "median": 3831808.0,
+            "mad": 51200.0
+          },
+          "max_peak_bytes": 3883008,
+          "baseline": "cpp_down",
+          "time_ratio": 1.0114429672969862,
+          "memory_ratio": 1.0151926207270754,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true
+        },
+        "reference": {
+          "samples": [
+            [
+              2797784,
+              2620,
+              0,
+              4104192
+            ],
+            [
+              1446890,
+              1315,
+              0,
+              4100096
+            ],
+            [
+              1247185,
+              0,
+              0,
+              4063232
+            ],
+            [
+              1438328,
+              0,
+              0,
+              4034560
+            ],
+            [
+              1315749,
+              0,
+              0,
+              4046848
+            ],
+            [
+              1272132,
+              0,
+              0,
+              4067328
+            ],
+            [
+              1446804,
+              0,
+              0,
+              4100096
+            ],
+            [
+              1458548,
+              0,
+              0,
+              3878912
+            ],
+            [
+              1373531,
+              0,
+              0,
+              4046848
+            ],
+            [
+              1503728,
+              1228,
+              0,
+              4022272
+            ],
+            [
+              1310486,
+              1188,
+              0,
+              3948544
+            ],
+            [
+              1569349,
+              1195,
+              0,
+              3977216
+            ]
+          ],
+          "wall_ns": {
+            "median": 1405929.5,
+            "mad": 92812.0
+          },
+          "cpu_us": {
+            "median": 0.0,
+            "mad": 0.0
+          },
+          "peak_bytes": {
+            "median": 4040704.0,
+            "mad": 24576.0
+          },
+          "max_peak_bytes": 4100096,
+          "baseline": "cpp_table",
+          "time_ratio": 1.1595930828371206,
+          "memory_ratio": 1.0143958868894603,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true
+        },
+        "composed": {
+          "samples": [
+            [
+              859712,
+              0,
+              0,
+              3653632
+            ],
+            [
+              1126685,
+              0,
+              0,
+              3739648
+            ],
+            [
+              919376,
+              0,
+              402,
+              3887104
+            ],
+            [
+              1045163,
+              904,
+              0,
+              3825664
+            ],
+            [
+              837391,
+              0,
+              0,
+              3846144
+            ],
+            [
+              788246,
+              0,
+              0,
+              3784704
+            ],
+            [
+              831566,
+              0,
+              0,
+              3637248
+            ],
+            [
+              958755,
+              0,
+              0,
+              3813376
+            ],
+            [
+              806511,
+              0,
+              0,
+              3764224
+            ],
+            [
+              981788,
+              0,
+              0,
+              3825664
+            ],
+            [
+              934142,
+              818,
+              0,
+              3850240
+            ],
+            [
+              966348,
+              0,
+              0,
+              3772416
+            ]
+          ],
+          "wall_ns": {
+            "median": 926759.0,
+            "mad": 72198.5
+          },
+          "cpu_us": {
+            "median": 0.0,
+            "mad": 0.0
+          },
+          "peak_bytes": {
+            "median": 3819520.0,
+            "mad": 32768.0
+          },
+          "max_peak_bytes": 3887104,
+          "baseline": "cpp_prefix",
+          "time_ratio": 1.0370886376251096,
+          "memory_ratio": 1.014689880304679,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true
+        },
+        "unsorted": {
+          "samples": [
+            [
+              934940,
+              0,
+              0,
+              3837952
+            ],
+            [
+              916891,
+              0,
+              660,
+              3719168
+            ],
+            [
+              857875,
+              0,
+              0,
+              3719168
+            ],
+            [
+              843638,
+              0,
+              0,
+              3846144
+            ],
+            [
+              866075,
+              0,
+              0,
+              3809280
+            ],
+            [
+              812160,
+              695,
+              0,
+              3887104
+            ],
+            [
+              899882,
+              0,
+              0,
+              3821568
+            ],
+            [
+              785617,
+              0,
+              0,
+              3653632
+            ],
+            [
+              922136,
+              0,
+              0,
+              3821568
+            ],
+            [
+              991165,
+              0,
+              0,
+              3751936
+            ],
+            [
+              968326,
+              0,
+              0,
+              3661824
+            ],
+            [
+              824252,
+              0,
+              0,
+              3846144
+            ]
+          ],
+          "wall_ns": {
+            "median": 861975.0,
+            "mad": 43861.0
+          },
+          "cpu_us": {
+            "median": 0.0,
+            "mad": 0.0
+          },
+          "peak_bytes": {
+            "median": 3815424.0,
+            "mad": 47104.0
+          },
+          "max_peak_bytes": 3887104,
+          "baseline": "cpp_unsorted",
+          "time_ratio": 0.9040817011493288,
+          "memory_ratio": 1.0225027442371022,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true
+        }
+      }
+    },
+    {
+      "capacity": 100000,
+      "n": 100,
+      "stdin_sha256": "fee8163945c49850f71296bbd212502e0b037d489878e30f1200f695e6054c47",
+      "stdout_sha256": "85ca2ef2f45f242d434cd30a7658564a2d6ec1de3878153eae05c5e1cfe348a8",
+      "answer": 46989,
+      "correct": true,
+      "full_transitions": 9850676,
+      "counts": {
+        "sorted": {
+          "transitions": 4425953,
+          "extensions": 100000
+        },
+        "unsorted": {
+          "transitions": 6606937,
+          "extensions": 100000
+        }
+      },
+      "previous": {
+        "12865-m15-clang.json": {
+          "sha256": "4e8164b05ee87bc671eb5c379897e1ca793888ad39d9e36d6520eb69d2ffffda",
+          "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+          "ratios": {
+            "manual-release": {
+              "time_ratio": 0.9796417932867081,
+              "memory_ratio": 1.0045778229908444
+            },
+            "library-release": {
+              "time_ratio": 1.0691412793099886,
+              "memory_ratio": 0.9821973550356052
+            }
+          }
+        },
+        "dp-plans-clang.json": {
+          "sha256": "9e2fbf28b042921e2d21b40ffbce37426f1035264a623645e4ed95aa9ccdbdbb",
+          "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+          "ratios": {
+            "reference": {
+              "time_ratio": 1.9859181120312306,
+              "memory_ratio": 1.0014629151021603
+            },
+            "manual": {
+              "time_ratio": 1.0924784670165744,
+              "memory_ratio": 0.9815384615384616
+            },
+            "library": {
+              "time_ratio": 1.0005395807042572,
+              "memory_ratio": 1.0097435897435898
+            },
+            "auto": {
+              "time_ratio": 1.0007880290029891,
+              "memory_ratio": 1.0087179487179487
+            }
+          }
+        }
+      },
+      "profile": {
+        "iterations": 4526153,
+        "array_cells": 100001
+      },
+      "loadavg_before": [
+        1.63916015625,
+        2.16455078125,
+        1.26611328125
+      ],
+      "loadavg_after": [
+        1.63916015625,
+        2.16455078125,
+        1.26611328125
+      ],
+      "schedule": [
+        [
+          "cpp_unsorted",
+          "cpp_generic",
+          "reference",
+          "cpp_prefix",
+          "composed",
+          "manual",
+          "unsorted",
+          "cpp_down",
+          "cpp_table",
+          "auto",
+          "library"
+        ],
+        [
+          "library",
+          "auto",
+          "cpp_table",
+          "cpp_down",
+          "unsorted",
+          "manual",
+          "composed",
+          "cpp_prefix",
+          "reference",
+          "cpp_generic",
+          "cpp_unsorted"
+        ],
+        [
+          "manual",
+          "reference",
+          "cpp_table",
+          "library",
+          "cpp_prefix",
+          "cpp_down",
+          "cpp_generic",
+          "cpp_unsorted",
+          "unsorted",
+          "auto",
+          "composed"
+        ],
+        [
+          "composed",
+          "auto",
+          "unsorted",
+          "cpp_unsorted",
+          "cpp_generic",
+          "cpp_down",
+          "cpp_prefix",
+          "library",
+          "cpp_table",
+          "reference",
+          "manual"
+        ],
+        [
+          "cpp_unsorted",
+          "reference",
+          "cpp_generic",
+          "cpp_down",
+          "composed",
+          "cpp_table",
+          "cpp_prefix",
+          "auto",
+          "library",
+          "unsorted",
+          "manual"
+        ],
+        [
+          "manual",
+          "unsorted",
+          "library",
+          "auto",
+          "cpp_prefix",
+          "cpp_table",
+          "composed",
+          "cpp_down",
+          "cpp_generic",
+          "reference",
+          "cpp_unsorted"
+        ],
+        [
+          "cpp_generic",
+          "cpp_unsorted",
+          "cpp_table",
+          "composed",
+          "auto",
+          "manual",
+          "reference",
+          "unsorted",
+          "library",
+          "cpp_prefix",
+          "cpp_down"
+        ],
+        [
+          "cpp_down",
+          "cpp_prefix",
+          "library",
+          "unsorted",
+          "reference",
+          "manual",
+          "auto",
+          "composed",
+          "cpp_table",
+          "cpp_unsorted",
+          "cpp_generic"
+        ],
+        [
+          "unsorted",
+          "auto",
+          "cpp_down",
+          "manual",
+          "reference",
+          "cpp_unsorted",
+          "cpp_generic",
+          "library",
+          "composed",
+          "cpp_prefix",
+          "cpp_table"
+        ],
+        [
+          "cpp_table",
+          "cpp_prefix",
+          "composed",
+          "library",
+          "cpp_generic",
+          "cpp_unsorted",
+          "reference",
+          "manual",
+          "cpp_down",
+          "auto",
+          "unsorted"
+        ],
+        [
+          "library",
+          "cpp_table",
+          "manual",
+          "unsorted",
+          "cpp_down",
+          "auto",
+          "cpp_unsorted",
+          "cpp_generic",
+          "cpp_prefix",
+          "composed",
+          "reference"
+        ],
+        [
+          "reference",
+          "composed",
+          "cpp_prefix",
+          "cpp_generic",
+          "cpp_unsorted",
+          "auto",
+          "cpp_down",
+          "unsorted",
+          "manual",
+          "cpp_table",
+          "library"
+        ]
+      ],
+      "results": {
+        "cpp_prefix": {
+          "samples": [
+            [
+              4212634,
+              0,
+              3921,
+              3948544
+            ],
+            [
+              3248062,
+              0,
+              0,
+              3956736
+            ],
+            [
+              3487747,
+              3062,
+              0,
+              3989504
+            ],
+            [
+              3211043,
+              2992,
+              0,
+              3915776
+            ],
+            [
+              3496652,
+              0,
+              317,
+              3985408
+            ],
+            [
+              3379099,
+              0,
+              150,
+              3952640
+            ],
+            [
+              3937938,
+              3673,
+              0,
+              3989504
+            ],
+            [
+              3150241,
+              0,
+              0,
+              4063232
+            ],
+            [
+              3536952,
+              0,
+              0,
+              4022272
+            ],
+            [
+              3599319,
+              1180,
+              0,
+              3952640
+            ],
+            [
+              3503751,
+              0,
+              0,
+              3948544
+            ],
+            [
+              3739525,
+              0,
+              0,
+              4022272
+            ]
+          ],
+          "wall_ns": {
+            "median": 3500201.5,
+            "mad": 110110.0
+          },
+          "cpu_us": {
+            "median": 233.5,
+            "mad": 233.5
+          },
+          "peak_bytes": {
+            "median": 3987456.0,
+            "mad": 34816.0
+          },
+          "max_peak_bytes": 4063232
+        },
+        "cpp_down": {
+          "samples": [
+            [
+              5846092,
+              0,
+              0,
+              3993600
+            ],
+            [
+              5727876,
+              5385,
+              0,
+              4014080
+            ],
+            [
+              6240951,
+              0,
+              0,
+              3969024
+            ],
+            [
+              5970544,
+              5615,
+              0,
+              3981312
+            ],
+            [
+              5743215,
+              0,
+              0,
+              4026368
+            ],
+            [
+              5859795,
+              0,
+              0,
+              4009984
+            ],
+            [
+              6720350,
+              0,
+              0,
+              3985408
+            ],
+            [
+              5962295,
+              0,
+              5585,
+              3993600
+            ],
+            [
+              5941739,
+              0,
+              0,
+              3944448
+            ],
+            [
+              6311789,
+              0,
+              0,
+              3952640
+            ],
+            [
+              7742864,
+              3479,
+              0,
+              4075520
+            ],
+            [
+              6144711,
+              0,
+              0,
+              3989504
+            ]
+          ],
+          "wall_ns": {
+            "median": 6057627.5,
+            "mad": 190578.0
+          },
+          "cpu_us": {
+            "median": 0.0,
+            "mad": 0.0
+          },
+          "peak_bytes": {
+            "median": 3987456.0,
+            "mad": 20480.0
+          },
+          "max_peak_bytes": 4075520
+        },
+        "cpp_table": {
+          "samples": [
+            [
+              24960118,
+              13073,
+              6536,
+              84209664
+            ],
+            [
+              24937517,
+              23794,
+              0,
+              83853312
+            ],
+            [
+              23723048,
+              11307,
+              11307,
+              83931136
+            ],
+            [
+              23783418,
+              7893,
+              7893,
+              83951616
+            ],
+            [
+              22566092,
+              6914,
+              6914,
+              83865600
+            ],
+            [
+              23013326,
+              7628,
+              7628,
+              84246528
+            ],
+            [
+              23105335,
+              12945,
+              6472,
+              84094976
+            ],
+            [
+              23486746,
+              7445,
+              7445,
+              84099072
+            ],
+            [
+              23176296,
+              13498,
+              6749,
+              83853312
+            ],
+            [
+              23502681,
+              7857,
+              7857,
+              83861504
+            ],
+            [
+              22099187,
+              6917,
+              13834,
+              83890176
+            ],
+            [
+              42308550,
+              9113,
+              27341,
+              84148224
+            ]
+          ],
+          "wall_ns": {
+            "median": 23331521.0,
+            "mad": 354861.0
+          },
+          "cpu_us": {
+            "median": 17601.5,
+            "mad": 2678.5
+          },
+          "peak_bytes": {
+            "median": 83941376.0,
+            "mad": 83968.0
+          },
+          "max_peak_bytes": 84246528
+        },
+        "cpp_unsorted": {
+          "samples": [
+            [
+              4968974,
+              1735,
+              0,
+              4014080
+            ],
+            [
+              4545744,
+              4220,
+              0,
+              3969024
+            ],
+            [
+              4094407,
+              0,
+              0,
+              3952640
+            ],
+            [
+              4466068,
+              0,
+              0,
+              3989504
+            ],
+            [
+              4378002,
+              0,
+              0,
+              3993600
+            ],
+            [
+              4528726,
+              0,
+              0,
+              3989504
+            ],
+            [
+              4140484,
+              3753,
+              0,
+              3993600
+            ],
+            [
+              4528385,
+              0,
+              380,
+              3981312
+            ],
+            [
+              4363035,
+              0,
+              0,
+              3911680
+            ],
+            [
+              4246169,
+              0,
+              0,
+              3969024
+            ],
+            [
+              4618339,
+              0,
+              0,
+              4022272
+            ],
+            [
+              4053443,
+              0,
+              0,
+              3952640
+            ]
+          ],
+          "wall_ns": {
+            "median": 4370518.5,
+            "mad": 158037.0
+          },
+          "cpu_us": {
+            "median": 0.0,
+            "mad": 0.0
+          },
+          "peak_bytes": {
+            "median": 3985408.0,
+            "mad": 12288.0
+          },
+          "max_peak_bytes": 4022272
+        },
+        "cpp_generic": {
+          "samples": [
+            [
+              3501769,
+              0,
+              0,
+              3977216
+            ],
+            [
+              3402372,
+              3169,
+              0,
+              3977216
+            ],
+            [
+              4014340,
+              0,
+              873,
+              3956736
+            ],
+            [
+              3386287,
+              0,
+              0,
+              4071424
+            ],
+            [
+              3919244,
+              0,
+              1032,
+              3993600
+            ],
+            [
+              3591443,
+              3346,
+              0,
+              3952640
+            ],
+            [
+              3465472,
+              1519,
+              0,
+              4071424
+            ],
+            [
+              4041653,
+              0,
+              0,
+              3948544
+            ],
+            [
+              3454640,
+              3199,
+              0,
+              3981312
+            ],
+            [
+              3018892,
+              2807,
+              0,
+              3985408
+            ],
+            [
+              3658059,
+              1727,
+              0,
+              4067328
+            ],
+            [
+              3808350,
+              0,
+              0,
+              3981312
+            ]
+          ],
+          "wall_ns": {
+            "median": 3624751.0,
+            "mad": 211031.5
+          },
+          "cpu_us": {
+            "median": 1275.5,
+            "mad": 1275.5
+          },
+          "peak_bytes": {
+            "median": 3983360.0,
+            "mad": 28672.0
+          },
+          "max_peak_bytes": 4071424,
+          "baseline": "cpp_prefix",
+          "time_ratio": 1.0355835228343282,
+          "memory_ratio": 0.9989727786337956,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true
+        },
+        "manual": {
+          "samples": [
+            [
+              6174375,
+              5818,
+              0,
+              3932160
+            ],
+            [
+              7775176,
+              3856,
+              0,
+              4100096
+            ],
+            [
+              6742002,
+              4925,
+              0,
+              4104192
+            ],
+            [
+              6154674,
+              2264,
+              0,
+              4067328
+            ],
+            [
+              5731982,
+              0,
+              0,
+              3911680
+            ],
+            [
+              5950738,
+              0,
+              0,
+              4050944
+            ],
+            [
+              6485638,
+              2275,
+              0,
+              3883008
+            ],
+            [
+              7217186,
+              6810,
+              0,
+              3948544
+            ],
+            [
+              5794780,
+              0,
+              0,
+              3977216
+            ],
+            [
+              5769331,
+              4494,
+              0,
+              4018176
+            ],
+            [
+              7097226,
+              6803,
+              0,
+              4071424
+            ],
+            [
+              5701302,
+              4126,
+              0,
+              4030464
+            ]
+          ],
+          "wall_ns": {
+            "median": 6052706.0,
+            "mad": 336064.0
+          },
+          "cpu_us": {
+            "median": 3200.5,
+            "mad": 2462.5
+          },
+          "peak_bytes": {
+            "median": 4024320.0,
+            "mad": 47104.0
+          },
+          "max_peak_bytes": 4104192,
+          "baseline": "cpp_down",
+          "time_ratio": 0.9991875532128709,
+          "memory_ratio": 1.0092449922958397,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true
+        },
+        "library": {
+          "samples": [
+            [
+              6597265,
+              0,
+              6145,
+              4009984
+            ],
+            [
+              6624594,
+              0,
+              0,
+              3969024
+            ],
+            [
+              6895058,
+              6512,
+              0,
+              3878912
+            ],
+            [
+              5888502,
+              3331,
+              0,
+              3878912
+            ],
+            [
+              6107379,
+              0,
+              0,
+              4067328
+            ],
+            [
+              7225988,
+              6084,
+              0,
+              3997696
+            ],
+            [
+              6023573,
+              1406,
+              0,
+              3915776
+            ],
+            [
+              5985339,
+              5616,
+              0,
+              4071424
+            ],
+            [
+              6437878,
+              0,
+              0,
+              4075520
+            ],
+            [
+              6306020,
+              0,
+              328,
+              3977216
+            ],
+            [
+              5861207,
+              5516,
+              0,
+              4026368
+            ],
+            [
+              6115544,
+              3588,
+              0,
+              4046848
+            ]
+          ],
+          "wall_ns": {
+            "median": 6111461.5,
+            "mad": 208759.0
+          },
+          "cpu_us": {
+            "median": 3459.5,
+            "mad": 2390.5
+          },
+          "peak_bytes": {
+            "median": 4012032.0,
+            "mad": 57344.0
+          },
+          "max_peak_bytes": 4075520,
+          "baseline": "cpp_down",
+          "time_ratio": 1.0088869776162368,
+          "memory_ratio": 1.0061633281972264,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true
+        },
+        "auto": {
+          "samples": [
+            [
+              6210976,
+              5843,
+              0,
+              3977216
+            ],
+            [
+              5596163,
+              394,
+              0,
+              4046848
+            ],
+            [
+              5443881,
+              3929,
+              0,
+              4014080
+            ],
+            [
+              5893599,
+              0,
+              0,
+              4075520
+            ],
+            [
+              5256696,
+              0,
+              0,
+              4104192
+            ],
+            [
+              6257189,
+              0,
+              0,
+              3969024
+            ],
+            [
+              5924952,
+              0,
+              5580,
+              4075520
+            ],
+            [
+              5406282,
+              0,
+              0,
+              3969024
+            ],
+            [
+              5376722,
+              3319,
+              0,
+              4071424
+            ],
+            [
+              5378956,
+              0,
+              364,
+              4018176
+            ],
+            [
+              6062078,
+              5807,
+              0,
+              3977216
+            ],
+            [
+              5658937,
+              4085,
+              0,
+              3932160
+            ]
+          ],
+          "wall_ns": {
+            "median": 5551409.0,
+            "mad": 234700.0
+          },
+          "cpu_us": {
+            "median": 1841.5,
+            "mad": 1841.5
+          },
+          "peak_bytes": {
+            "median": 4016128.0,
+            "mad": 51200.0
+          },
+          "max_peak_bytes": 4104192,
+          "baseline": "cpp_down",
+          "time_ratio": 0.9164328773930057,
+          "memory_ratio": 1.007190549563431,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true
+        },
+        "reference": {
+          "samples": [
+            [
+              67611226,
+              36954,
+              27715,
+              83959808
+            ],
+            [
+              48460302,
+              43738,
+              0,
+              84209664
+            ],
+            [
+              48892270,
+              44985,
+              0,
+              83755008
+            ],
+            [
+              47289281,
+              23663,
+              15775,
+              84123648
+            ],
+            [
+              46668371,
+              28210,
+              9403,
+              84148224
+            ],
+            [
+              45536880,
+              34791,
+              8697,
+              84176896
+            ],
+            [
+              44699639,
+              25627,
+              17084,
+              84103168
+            ],
+            [
+              48801448,
+              35007,
+              8751,
+              84107264
+            ],
+            [
+              53309822,
+              33807,
+              16903,
+              84058112
+            ],
+            [
+              47201839,
+              36057,
+              9014,
+              84086784
+            ],
+            [
+              49360571,
+              47876,
+              0,
+              84148224
+            ],
+            [
+              51203852,
+              36411,
+              9102,
+              83922944
+            ]
+          ],
+          "wall_ns": {
+            "median": 48045364.5,
+            "mad": 1346100.0
+          },
+          "cpu_us": {
+            "median": 44371.5,
+            "mad": 1401.0
+          },
+          "peak_bytes": {
+            "median": 84105216.0,
+            "mad": 43008.0
+          },
+          "max_peak_bytes": 84176896,
+          "baseline": "cpp_table",
+          "time_ratio": 2.0592469946558563,
+          "memory_ratio": 1.0019518383877815,
+          "time_goal_1_2": false,
+          "memory_goal_1_2": true
+        },
+        "composed": {
+          "samples": [
+            [
+              3833612,
+              3534,
+              0,
+              3883008
+            ],
+            [
+              3581969,
+              3301,
+              0,
+              4079616
+            ],
+            [
+              3582138,
+              0,
+              0,
+              4055040
+            ],
+            [
+              3755017,
+              2781,
+              0,
+              3915776
+            ],
+            [
+              3554593,
+              0,
+              0,
+              4026368
+            ],
+            [
+              4039514,
+              1262,
+              0,
+              4018176
+            ],
+            [
+              4185090,
+              3910,
+              0,
+              3932160
+            ],
+            [
+              3733876,
+              0,
+              3462,
+              4022272
+            ],
+            [
+              3736279,
+              581,
+              0,
+              4075520
+            ],
+            [
+              3992970,
+              3712,
+              0,
+              4050944
+            ],
+            [
+              3633900,
+              2386,
+              0,
+              4075520
+            ],
+            [
+              3597564,
+              0,
+              0,
+              4108288
+            ]
+          ],
+          "wall_ns": {
+            "median": 3735077.5,
+            "mad": 145226.5
+          },
+          "cpu_us": {
+            "median": 1824.0,
+            "mad": 1731.0
+          },
+          "peak_bytes": {
+            "median": 4038656.0,
+            "mad": 28672.0
+          },
+          "max_peak_bytes": 4108288,
+          "baseline": "cpp_prefix",
+          "time_ratio": 1.0671035653233107,
+          "memory_ratio": 1.0128402670775551,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true
+        },
+        "unsorted": {
+          "samples": [
+            [
+              4511965,
+              3170,
+              0,
+              3899392
+            ],
+            [
+              5107943,
+              0,
+              364,
+              4014080
+            ],
+            [
+              5028834,
+              0,
+              4708,
+              4071424
+            ],
+            [
+              4665375,
+              0,
+              1054,
+              4067328
+            ],
+            [
+              4565697,
+              4271,
+              0,
+              3969024
+            ],
+            [
+              4535831,
+              2113,
+              0,
+              4104192
+            ],
+            [
+              5426462,
+              5089,
+              0,
+              3915776
+            ],
+            [
+              5369746,
+              2234,
+              0,
+              3952640
+            ],
+            [
+              4910679,
+              0,
+              0,
+              4075520
+            ],
+            [
+              4402136,
+              3783,
+              0,
+              4063232
+            ],
+            [
+              4996254,
+              0,
+              0,
+              4018176
+            ],
+            [
+              4721314,
+              0,
+              4486,
+              4104192
+            ]
+          ],
+          "wall_ns": {
+            "median": 4815996.5,
+            "mad": 231568.5
+          },
+          "cpu_us": {
+            "median": 3008.5,
+            "mad": 1588.5
+          },
+          "peak_bytes": {
+            "median": 4065280.0,
+            "mad": 38912.0
+          },
+          "max_peak_bytes": 4104192,
+          "baseline": "cpp_unsorted",
+          "time_ratio": 1.1019279520267447,
+          "memory_ratio": 1.0200411099691675,
+          "time_goal_1_2": true,
+          "memory_goal_1_2": true
+        }
+      }
+    }
+  ]
+}
