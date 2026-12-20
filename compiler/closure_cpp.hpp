@@ -72,7 +72,11 @@ string closureExpr(const ir::Expr &e) {
         string args, target;
         for (std::size_t i=0;i<e.args.size();++i) {
             auto tmp=fresh();
-            code+="const auto& "+tmp+" = "+expr(e.args[i])+"; ";
+            const auto &arg=e.args[i];
+            // A projection from a temporary dies at the semicolon. Snapshot
+            // scalars (including bool proxies) before evaluating the next arg.
+            const bool borrow=composite::is(arg.type) && stable(arg);
+            code+=(borrow ? "const auto& " : type(arg.type)+" ")+tmp+" = "+expr(arg)+"; ";
             if (!i) target=tmp;
             else args+=(i==1?"":", ")+tmp;
         }

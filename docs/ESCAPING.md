@@ -16,7 +16,7 @@ print invoke(fs[0],10), add(10)
 
 ## 소유와 평가
 
-- 각 초기식은 생성 시점에 왼쪽부터 한 번 실행한다. 읽기 참조와 Slice는 탈출할 수 없다. 기존 소유값의 스냅샷은 `clone`이 필요하다. 클로저도 소유값으로 취급한다.
+- 호출 시 배열 원소 등 스칼라는 뒤 인자를 계산하기 전에 값으로 고정한다. 임시 레코드의 함수 필드도 호출까지 소유한다. 각 초기식은 생성 시점에 왼쪽부터 한 번 실행한다. 읽기 참조와 Slice는 탈출할 수 없다. 기존 소유값의 스냅샷은 `clone`이 필요하다. 클로저도 소유값으로 취급한다.
 - `return closure(lambda[move v: Vector<int>](i: int) -> int: v[i])`는 현재 블록 소유값을 넘긴다. 같은 블록에서 새로 만드는 바인딩이나 직접 반환하는 위치만 허용한다. 빌린 매개변수, 참조 캡처가 남은 값, 이동 후의 사용은 거부한다. 이동 후 접근 불가 규칙은 [지역 함수](LIFETIMES.md)와 공유한다.
 - 호출 대상과 인자를 한 번씩 순서대로 평가한다. 비어 있는 `Closure[int,int]()`를 호출하면 호출 줄에서 실행 오류가 난다. 환경을 쓰기 가능한 참조로 노출하지 않는다. 런타임 호출 대상의 비용 상계는 UNKNOWN으로 남긴다.
 - [특수화](../compiler/closure_lift.hpp)에서 람다 본문을 일반 함수로 만든다. [타입 검사](../compiler/closure_sema.hpp)가 구성과 호출의 시그니처, 이동을 확인한다. 중간 표현에서 구성 연산에 대상 함수 ID를 남겨 미사용 함수 제거 시 보존한다.
@@ -32,7 +32,7 @@ print invoke(fs[0],10), add(10)
 |---|---:|---:|
 | [GCC 일반 저장](../benchmarks/results/escaping-initial-gcc.json) | 1.008 | 1.019 |
 | [Clang 일반 저장](../benchmarks/results/escaping-initial-clang.json) | 1.321 | 1.038 |
-| [GCC 작은 환경](../benchmarks/results/escaping-gcc.json) | 1.032 | 1.023 |
-| [Clang 작은 환경](../benchmarks/results/escaping-clang.json) | 1.166 | 1.007 |
+| [GCC 작은 환경](../benchmarks/results/escaping-gcc.json) | 1.065 | 1.032 |
+| [Clang 작은 환경](../benchmarks/results/escaping-clang.json) | 0.991 | 1.014 |
 
-Clang의 수기 기준 중앙값도 23.59ms에서 43.01ms로 바뀌었다. 회차 사이의 부하 차이가 있어 시간비 변화 전체를 최적화 효과로 볼 수 없다. 이 측정은 큰 소유 환경을 복제하는 비용을 포함하지 않는다.
+Clang의 수기 기준 중앙값도 23.59ms에서 18.96ms로 바뀌었다. 회차 사이의 부하 차이가 있어 시간비 변화 전체를 최적화 효과로 볼 수 없다. 이 측정은 큰 소유 환경을 복제하는 비용을 포함하지 않는다.

@@ -43,7 +43,18 @@ repeat n:
     f = closure(add_two)
     print f(x), invoke(saved.call,x), invoke(fs[0],x), invoke(wrap(fs[0],3),x)
 """
-EXTRA="""fn is_positive(n: int) -> void:
+EXTRA="""struct Boxed:
+    f: Closure<int,int>
+    n: int
+
+fn make_box(k:int) -> Boxed:
+    return Boxed(closure(lambda[k:int](i:int) -> int: k+i),k)
+
+fn change(v: mut int[]) -> int:
+    v[0] = 7
+    return 1
+
+fn is_positive(n: int) -> void:
     assert n > 0
 
 fn maker(n: int) -> Closure<int,Closure<int,int>>:
@@ -55,6 +66,9 @@ fn first(f: Closure<int,int>, n: int) -> int:
 fn echo(v: Vector<int>) -> Vector<int>:
     return clone(v)
 
+arr: int[1] = 3
+take_first = closure(lambda(a: int,b: int) -> int: a)
+print take_first(arr[0],change(arr)), arr[0], invoke(make_box(3).f,0)
 x = 7
 f = closure(lambda[x: int]() -> int: x)
 x = 8
@@ -82,7 +96,7 @@ def check(j):
     for profile in ["--debug","--release"]:
         for name,src,stdin,want in [
             ("dynamic",DYNAMIC,raw,expected),
-            ("other",EXTRA,"",[7,7,13,9,5,4]),
+            ("other",EXTRA,"",[3,7,3,7,7,13,9,5,4]),
             ("demo",DEMO.read_text(encoding="utf8"),"3\n",[4,5,5,17,11]),
         ]:
             path=j.file(name+".ez",src)
