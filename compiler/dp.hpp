@@ -17,11 +17,12 @@ struct Expansion {
     Span at;
     int target;
     const vector<Expr> &a;
+    std::int64_t period = 2;
 
     Expansion(int &uid, const Stmt &s)
         : last(uid), source(s), d(*s.dp), at(s.span), target(s.id), a(s.args) {}
 
-    Expr num(int x) const { return {Op::Int, Type::Int, at, std::to_string(x)}; }
+    Expr num(std::int64_t x) const { return {Op::Int, Type::Int, at, std::to_string(x)}; }
     Expr flag(bool value) const { return {Op::Bool, Type::Bool, at, value ? "true" : "false"}; }
     Expr var(int id, Type t = Type::Int) const { return {Op::Var, t, at, "", id, true}; }
     Expr op(string text, Expr x, Expr y) const {
@@ -155,7 +156,7 @@ struct Expansion {
             if (!uses(e.args[2], rewrite, step, compact, single)) return false;
             if (rewrite) {
                 if (compact) e.args.erase(e.args.begin() + 1);
-                else e.args[1] = single ? num(0) : op("%", e.args[1], num(2));
+                else e.args[1] = single ? num(0) : op("%", e.args[1], num(period));
             }
             return true;
         }
@@ -354,32 +355,47 @@ struct Expansion {
                      let(curr, op("%", var(d.row), num(2))), let(prev, op("-", num(1), var(curr))),
                      std::move(copy), std::move(update)})};
     }
-    // At column j the prefix [0,j) already holds the new row. Only j or a
-    // later column may be read from the old row, even in a conditional arm.
-    bool forwardOnly(const Expr &e) const {
-        if (e.op==Op::Index && variable(e.args[0],target)) {
-            if (e.args.size()!=3 || !lag(e.args[1],1)) return false;
-            const auto &col=e.args[2];
-            auto shift=[&](const Expr &index,const Expr &offset) {
-                return variable(index,d.column) && offset.op==Op::Int && std::stoll(offset.text)>=0;
-            };
-            return variable(col,d.column) || (binary(col,"+") &&
-                (shift(col.args[0],col.args[1]) || shift(col.args[1],col.args[0])));
-        }
-        if (variable(e,target)) return false;
-        return std::all_of(e.args.begin(),e.args.end(),[&](const auto &part) { return forwardOnly(part); });
+    // Before storing column j, a reused row still has its old suffix [j,w).
+    // A younger row has its own slot so its columns need no restriction.
+    bool forwardColumn(const Expr &col) const {
+        auto shift = [&](const Expr &index, const Expr &offset) {
+            return variable(index, d.column) && offset.op == Op::Int && std::stoll(offset.text) >= 0;
+        };
+        return variable(col, d.column) || (binary(col, "+") &&
+            (shift(col.args[0], col.args[1]) || shift(col.args[1], col.args[0])));
     }
-
+    struct Window {
+        std::int64_t oldest = 1;
+        bool forward = true;
+    };
+    bool dependencies(const Expr &e, Window &live) const {
+        if (e.op == Op::Index && variable(e.args[0], target)) {
+            if (e.args.size() != 3) return false;
+            const auto distance = rowDistance(e.args[1], d.row);
+            if (!distance) return false;
+            if (distance > live.oldest) live = {distance, true};
+            if (distance == live.oldest && !forwardColumn(e.args[2])) live.forward = false;
+            // The column can itself read even older rows.
+            return dependencies(e.args[2], live);
+        }
+        if (variable(e, target)) return false;
+        for (const auto &arg : e.args)
+            if (!dependencies(arg, live)) return false;
+        return true;
+    }
+    // The transition runs only for i >= 1. For every load i-k, 1-k > -period.
+    // Signed remainder thus leaves any invalid negative coordinate unchanged.
+    // Use the proven period even when the actual height is smaller.
     Block rows(bool rolling, bool single=false) {
 
         int height = ++last, width = ++last;
         auto h = var(height), w = var(width), i = var(d.row), j = var(d.column);
         Expr extent = h, transition = a[3];
         if (rolling) {
-            extent = {Op::Builtin, Type::Int, at, "min", -1, false, {h, num(single ? 1 : 2)}};
+            extent = {Op::Builtin, Type::Int, at, "min", -1, false, {h, num(single ? 1 : period)}};
             if (!uses(transition, true, true, false, single)) throw std::logic_error("invalid row proof");
         }
-        auto dst = cell(target, {single ? num(0) : rolling ? op("%", i, num(2)) : i, j});
+        auto dst = cell(target, {single ? num(0) : rolling ? op("%", i, num(period)) : i, j});
         auto step = branch(op("==", i, num(0)), {set(dst, a[2])}, {set(dst, transition)});
         return {let(height, a[0]), let(width, a[1]), array(target, {num(0), extent, num(0), w}),
                 loop(d.row, num(0), h, {loop(d.column, num(0), w, {std::move(step)})})};
@@ -478,7 +494,28 @@ struct Planner {
                 }
             } else if ((requested == "rolling" || requested == "auto" || requested == "descending" || requested == "in_place") && rows) {
                 reason = x.rollingProof(block, pos + 1, maxima);
-                if (reason.empty() && (requested=="auto" || requested=="in_place") && x.forwardOnly(x.a[3])) {
+                Expansion::Window live;
+                if (reason.empty() && !x.dependencies(x.a[3], live))
+                    reason = "unproven row dependence";
+                if (reason.empty() && live.oldest > 1) {
+                    const bool reuse = requested == "auto" && live.forward;
+                    if (requested != "auto" && requested != "rolling")
+                        reason = "a single row cannot retain multiple predecessor rows";
+                    else if (live.oldest >= x.extent(x.a[0], maxima))
+                        reason = "row window already covers the bounded height";
+                    else {
+                        // oldest < height <= INT64_MAX proves the addition is safe.
+                        x.period = live.oldest + !reuse;
+                        selected = "ring";
+                        reason = "bounded shape, final row only, max_lag=" + std::to_string(live.oldest) +
+                                 ", ring_rows=" + std::to_string(x.period) +
+                                 (reuse ? ", oldest reads at j or later before overwrite" :
+                                  requested == "rolling" ? ", separate destination requested" :
+                                  ", oldest row may read an overwritten column");
+                        if (!x.suffix(block, pos + 1, true))
+                            throw std::logic_error("invalid row-window lifetime proof");
+                    }
+                } else if (reason.empty() && (requested=="auto" || requested=="in_place") && live.forward) {
                     selected="in_place";
                     reason="bounded shape, final row only; all previous-row reads at j or later, one live row in ascending order";
                     if (!x.suffix(block,pos+1,true,false,true))
@@ -514,7 +551,7 @@ struct Planner {
             else if (selected == "in_place") steps = x.rows(true,true);
             else if (boundedRows) steps = x.orderedItems(item);
             else if (rows) {
-                steps = x.rows(selected == "rolling");
+                steps = x.rows(selected == "rolling" || selected == "ring");
                 const auto h = x.extent(x.a[0], maxima), w = x.extent(x.a[1], maxima);
                 // Keep reference storage, history and order. Only the native
                 // backend can consume this witness for eliding checked accesses.

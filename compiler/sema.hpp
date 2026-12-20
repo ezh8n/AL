@@ -26,6 +26,16 @@ struct Expr {
     int coordinate = -1;
     int foldIndex = -1;
 };
+// A rows transition can only name an earlier row of this same binder.
+// A positive distance is a dependency fact, not permission to skip bounds checks.
+inline std::int64_t rowDistance(const Expr &x, int row) {
+    if (x.op != Op::Binary || x.text != "-" || x.args.size() != 2 ||
+        x.args[0].op != Op::Var || x.args[0].id != row || x.args[1].op != Op::Int)
+        return 0;
+    const auto distance = std::stoll(x.args[1].text);
+    return distance > 0 ? distance : 0;
+}
+
 enum class Kind {
     DP,
     Domain,
@@ -876,17 +886,19 @@ class Analyzer {
   private:
     // A self read must be a direct load from a strictly earlier coordinate.
     // Reject whole-array reads (including views), which would hide dependencies.
-    static void dependencies(const Expr &e, int id, const Expr *prior, const Expr *second = nullptr) {
+    static void dependencies(const Expr &e, int id, const Expr *prior, const Expr *second = nullptr,
+                             int row = -1) {
         if (e.op == Op::Index && e.args[0].op==Op::Var && e.args[0].id == id) {
-            if (!prior || (!same(e.args[1], *prior) && (!second || !same(e.args[1], *second))))
+            if (row >= 0 ? !rowDistance(e.args[1], row)
+                         : !prior || (!same(e.args[1], *prior) && (!second || !same(e.args[1], *second))))
                 fail(e.span, "cyclic or unproven DP dependency");
             for (size_t k = 2; k < e.args.size(); ++k)
-                dependencies(e.args[k], id, prior, second);
+                dependencies(e.args[k], id, prior, second, row);
             return;
         }
         if (e.op == Op::Var && e.id == id)
             fail(e.span, "DP state must be read at an earlier coordinate");
-        for (const auto &a : e.args) dependencies(a, id, prior, second);
+        for (const auto &a : e.args) dependencies(a, id, prior, second, row);
     }
     // Only a predecessor vertex or a strictly shorter interval is available.
     // Do not allow a call, fold, view or container to hide reads or side effects.
@@ -1012,18 +1024,16 @@ class Analyzer {
         scopes.emplace_back();
         int i = declare(names[1], Type::Int, false);
         int j = declare(names[2], Type::Int, false);
-        Expr row{Op::Var, Type::Int, at, names[1].text, i};
-        Expr previous{Op::Var, Type::Int, at, names[2].text, j};
         if (rows) {
-            previous = {Op::Binary, Type::Int, at, "-", -1, false,
-                        {row, {Op::Int, Type::Int, at, "1"}}};
             auto base = next(), step = next();
             expect(base, Type::Int);
             expect(step, Type::Int);
             dependencies(base, s.id, nullptr);
-            dependencies(step, s.id, &previous);
+            dependencies(step, s.id, nullptr, nullptr, i);
             s.args.insert(s.args.end(), {base, step});
         } else {
+            Expr row{Op::Var, Type::Int, at, names[1].text, i};
+            Expr previous{Op::Var, Type::Int, at, names[2].text, j};
             auto candidate = next(), lo = next(), hi = next(), condition = next();
             expect(candidate, Type::Int);
             expect(condition, Type::Bool);

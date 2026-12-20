@@ -6,6 +6,7 @@
 |---|---|---|
 | 이전 좌표 중 최적 후보 | `tails` | 엄격한 증가 조건과 선행 좌표 관측 여부를 검사한다. |
 | 직전 행에 의존하는 표 | `rolling`, `descending`, [`in_place`](FORWARD_DP.md) | 이전 행 값과 이후 관측을 보존한다. |
+| [여러 선행 행에 의존하는 표](WINDOW_DP.md) | `auto` 또는 `rolling`으로 `ring` 선택 | 최대 거리 D와 가장 오래된 행의 열을 검사해 D행 또는 D+1행을 보관한다. |
 | 직전 두 상태의 선형 점화식 | `rolling`, `matrix_power` | 마지막 항 관측과 모듈러 산술의 범위를 확인한다. |
 | [DAG](../examples/m15/critical_path.ez)·[트리](../examples/m15/subtrees.ez) | `topological` | 먼저 순환을 검사하고 같은 정점으로 들어오는 후보의 입력 순서를 보존한다. |
 | [닫힌 구간](../examples/m15/adjacent_merge.ez) | `packed` | 대각선부터 구간 길이를 늘린다. 하삼각 관측 가능성이 있으면 전체 표를 유지한다. |

@@ -26,6 +26,7 @@ test: build/ezc
 	python3 -B tests/test_adapters.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_bounds.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_multi_yield.py --ezc build/ezc --cxx "$(CXX)"
+	python3 -B tests/test_window_dp.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_forward_dp.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_perf_next.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_static_functions.py --ezc build/ezc --cxx "$(CXX)"

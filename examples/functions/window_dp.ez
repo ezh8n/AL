@@ -1,0 +1,5 @@
+problem:
+    h: int in 1..=1000
+    w: int in 1..=10000
+dp best[i: h, j: w] = j then when(i>=3 and j+1<w,max(best[i-1,j]+1,best[i-3,j+1]+4),best[i-1,j]+1) using auto
+print best[h-1,0]
