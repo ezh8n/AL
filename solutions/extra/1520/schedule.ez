@@ -1,0 +1,33 @@
+import ez.schedules
+from ez.traversal import grid_move
+
+struct Terrain:
+    width: int
+    target: int
+    height: Vector<int>
+
+fn base(g: Terrain, p: int) -> int:
+    return when(p == g.target,1,0)
+
+fn choices(g: Terrain, p: int) -> int:
+    return when(p == g.target,0,4)
+
+fn downhill(g: Terrain, p: int, j: int) -> int:
+    v = grid_move(p,g.width,j)
+    if g.height[v] < g.height[p]:
+        return v
+    return -1
+
+fn count_paths(g: Terrain, p: int, j: int, count: int, paths: int, unused: int) -> int:
+    return count+paths
+
+read n, m: int
+width = m+2
+grid = Terrain(width,n*width+m,Vector[int]((n+2)*width,10001))
+for r in 1..=n:
+    for c in 1..=m:
+        read h: int
+        grid.height[r*width+c] = h
+ways: int[len(grid.height)] = 0
+if memoize(grid,ways,width+1,base,choices,downhill,unary[Terrain],count_paths):
+    print ways[width+1]

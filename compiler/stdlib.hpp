@@ -329,6 +329,214 @@ fn clamp_max(t: mut int[], l: int, r: int) -> int:
     assert l < r
     return _query(t,8,0,t[0],l,r,1)
 )ezlib";
+    if (key == "ez.aggregation") return R"ezlib(# Zero-based, half-open intervals. T and A must be value types.
+# Tuple slots: logical length, nodes, base (plain) or tags (lazy).
+# Slot 0 in each vector stores its identity. The two types are distinct.
+fn _base(n: int) -> int:
+    assert n >= 0
+    size = 1
+    while size < n:
+        size *= 2
+    return size
+
+fn segment_tree<T>(n: int, identity: T) -> Tuple<int,Vector<T>,int>:
+    size = _base(n)
+    return Tuple(n,Vector[T](2*size,identity),size)
+
+fn lazy_tree<T,A>(n: int, identity: T, idle: A) -> Tuple<int,Vector<T>,Vector<A>>:
+    size = _base(n)
+    return Tuple(n,Vector[T](2*size,identity),Vector[A](size,idle))
+
+fn segment_valid<T,B>(t: Tuple<int,Vector<T>,B>, l: int, r: int) -> bool:
+    return 0 <= l and l <= r and r <= t._0
+
+# Fill any number of leaves, then build once before queries or updates.
+fn segment_seed<T,B>(t: mut Tuple<int,Vector<T>,B>, i: int, value: T) -> void:
+    assert 0 <= i and i < t._0
+    t._1[len(t._1)/2+i] = value
+
+fn segment_build<T,B>(t: mut Tuple<int,Vector<T>,B>, merge: fn(T,T) -> T) -> void:
+    p = len(t._1)/2
+    while p > 1:
+        p -= 1
+        t._1[p] = merge(t._1[2*p],t._1[2*p+1])
+
+fn segment_set<T>(t: mut Tuple<int,Vector<T>,int>, i: int, value: T, merge: fn(T,T) -> T) -> void:
+    assert 0 <= i and i < t._0
+    p = t._2+i
+    t._1[p] = value
+    while p > 1:
+        p /= 2
+        t._1[p] = merge(t._1[2*p],t._1[2*p+1])
+
+# Accumulate from both ends, prepending on the right. No commutativity needed.
+fn segment_query<T>(t: Tuple<int,Vector<T>,int>, l: int, r: int, merge: fn(T,T) -> T) -> T:
+    assert segment_valid(t,l,r)
+    left = t._1[0]
+    right = t._1[0]
+    i = t._2+l
+    j = t._2+r
+    while i < j:
+        if i%2 == 1:
+            left = merge(left,t._1[i])
+            i += 1
+        if j%2 == 1:
+            j -= 1
+            right = merge(t._1[j],right)
+        i /= 2
+        j /= 2
+    return merge(left,right)
+
+# Each node already includes its tag. Only its children are behind.
+# compose(old,new) is new after old. Leaves need no deferred action.
+fn _cover<T,A>(t: mut Tuple<int,Vector<T>,Vector<A>>, p: int, width: int, change: A, apply: fn(T,A,int) -> T, compose: fn(A,A) -> A) -> void:
+    t._1[p] = apply(t._1[p],change,width)
+    if width > 1:
+        t._2[p] = compose(t._2[p],change)
+
+fn _update<T,A>(t: mut Tuple<int,Vector<T>,Vector<A>>, p: int, l: int, r: int, a: int, b: int, change: A, merge: fn(T,T) -> T, apply: fn(T,A,int) -> T, compose: fn(A,A) -> A) -> void:
+    if a <= l and r <= b:
+        _cover(t,p,r-l,change,apply,compose)
+    else:
+        mid = l+(r-l)/2
+        old = t._2[p]
+        _cover(t,2*p,mid-l,old,apply,compose)
+        _cover(t,2*p+1,r-mid,old,apply,compose)
+        t._2[p] = t._2[0]
+        if a < mid:
+            _update(t,2*p,l,mid,a,b,change,merge,apply,compose)
+        if mid < b:
+            _update(t,2*p+1,mid,r,a,b,change,merge,apply,compose)
+        t._1[p] = merge(t._1[2*p],t._1[2*p+1])
+
+fn range_apply<T,A>(t: mut Tuple<int,Vector<T>,Vector<A>>, l: int, r: int, change: A, merge: fn(T,T) -> T, apply: fn(T,A,int) -> T, compose: fn(A,A) -> A) -> void:
+    assert len(t._2) > 0 and segment_valid(t,l,r)
+    if l < r and 0 <= l and r <= t._0:
+        _update(t,1,0,len(t._2),l,r,change,merge,apply,compose)
+
+# Read-only descent. Every unpushed ancestor is newer than its children.
+# Apply its action to exactly the queried part when returning up the path.
+fn _fold<T,A>(t: Tuple<int,Vector<T>,Vector<A>>, p: int, l: int, r: int, a: int, b: int, merge: fn(T,T) -> T, apply: fn(T,A,int) -> T) -> T:
+    if a <= l and r <= b:
+        return t._1[p]
+    mid = l+(r-l)/2
+    part = t._1[0]
+    if b <= mid:
+        part = _fold(t,2*p,l,mid,a,b,merge,apply)
+    else:
+        if a >= mid:
+            part = _fold(t,2*p+1,mid,r,a,b,merge,apply)
+        else:
+            left = _fold(t,2*p,l,mid,a,b,merge,apply)
+            right = _fold(t,2*p+1,mid,r,a,b,merge,apply)
+            part = merge(left,right)
+    return apply(part,t._2[p],min(b,r)-max(a,l))
+
+fn range_query<T,A>(t: Tuple<int,Vector<T>,Vector<A>>, l: int, r: int, merge: fn(T,T) -> T, apply: fn(T,A,int) -> T) -> T:
+    assert len(t._2) > 0 and segment_valid(t,l,r)
+    if l >= r or l < 0 or r > t._0:
+        return t._1[0]
+    return _fold(t,1,0,len(t._2),l,r,merge,apply)
+
+# Immutable prefix aggregation. Queries use a left inverse and keep the order.
+fn prefix_build<T>(out: mut Vector<T>, values: Vector<T>, identity: T, merge: fn(T,T) -> T) -> void:
+    clear(out)
+    reserve(out,len(values)+1)
+    push_back(out,identity)
+    for i in 0..<len(values):
+        push_back(out,merge(out[i],values[i]))
+
+fn prefix_query<T>(pref: Vector<T>, l: int, r: int, merge: fn(T,T) -> T, inverse: fn(T) -> T) -> T:
+    assert 0 <= l and l <= r and r < len(pref)
+    return merge(inverse(pref[l]),pref[r])
+
+# Rows of length n. Only associative, idempotent merges allow overlapping blocks.
+fn sparse_build<T>(out: mut Vector<T>, values: Vector<T>, merge: fn(T,T) -> T) -> void:
+    n = len(values)
+    clear(out)
+    reserve(out,n*bit_width(n))
+    for i in 0..<n:
+        push_back(out,values[i])
+    for row in 1..<bit_width(n):
+        half = shl(1,row-1)
+        base = (row-1)*n
+        for i in 0..<n:
+            if i+2*half <= n:
+                push_back(out,merge(out[base+i],out[base+i+half]))
+            else:
+                push_back(out,values[i])
+
+fn sparse_query<T>(table: Vector<T>, n: int, l: int, r: int, merge: fn(T,T) -> T) -> T:
+    assert len(table) == n*bit_width(n) and 0 <= l and l < r and r <= n
+    row = bit_width(r-l)-1
+    width = shl(1,row)
+    return merge(table[row*n+l],table[row*n+r-width])
+
+# Finite witnesses only. No result here is a compiler proof or an authorization
+# to change strategy. Callers choose a representative domain and equality.
+fn associative_on<T>(values: Vector<T>, merge: fn(T,T) -> T, equal: fn(T,T) -> bool) -> bool:
+    for i in 0..<len(values):
+        for j in 0..<len(values):
+            for k in 0..<len(values):
+                a = merge(merge(values[i],values[j]),values[k])
+                b = merge(values[i],merge(values[j],values[k]))
+                if not equal(a,b):
+                    return false
+    return true
+
+fn monoid_on<T>(values: Vector<T>, identity: T, merge: fn(T,T) -> T, equal: fn(T,T) -> bool) -> bool:
+    if not equal(merge(identity,identity),identity):
+        return false
+    for i in 0..<len(values):
+        x = values[i]
+        if not equal(merge(x,identity),x) or not equal(merge(identity,x),x):
+            return false
+    return associative_on(values,merge,equal)
+
+fn commutative_on<T>(values: Vector<T>, merge: fn(T,T) -> T, equal: fn(T,T) -> bool) -> bool:
+    for i in 0..<len(values):
+        for j in 0..<i:
+            if not equal(merge(values[i],values[j]),merge(values[j],values[i])):
+                return false
+    return true
+
+fn idempotent_on<T>(values: Vector<T>, merge: fn(T,T) -> T, equal: fn(T,T) -> bool) -> bool:
+    for i in 0..<len(values):
+        if not equal(merge(values[i],values[i]),values[i]):
+            return false
+    return true
+
+fn group_on<T>(values: Vector<T>, identity: T, merge: fn(T,T) -> T, inverse: fn(T) -> T, equal: fn(T,T) -> bool) -> bool:
+    if not monoid_on(values,identity,merge,equal) or not equal(inverse(identity),identity):
+        return false
+    for i in 0..<len(values):
+        x = values[i]
+        y = inverse(x)
+        if not equal(merge(x,y),identity) or not equal(merge(y,x),identity):
+            return false
+    return true
+
+# Each supplied node represents one element. Combine pairs to test length two.
+fn action_on<T,A>(nodes: Vector<T>, tags: Vector<A>, idle: A, merge: fn(T,T) -> T, apply: fn(T,A,int) -> T, compose: fn(A,A) -> A, same_node: fn(T,T) -> bool, same_tag: fn(A,A) -> bool) -> bool:
+    if not monoid_on(tags,idle,compose,same_tag):
+        return false
+    for i in 0..<len(nodes):
+        x = nodes[i]
+        if not same_node(apply(x,idle,1),x):
+            return false
+        for j in 0..<len(tags):
+            a = tags[j]
+            ax = apply(x,a,1)
+            for k in 0..<len(tags):
+                b = tags[k]
+                if not same_node(apply(ax,b,1),apply(x,compose(a,b),1)):
+                    return false
+            for k in 0..<len(nodes):
+                y = nodes[k]
+                if not same_node(apply(merge(x,y),a,2),merge(ax,apply(y,a,1))):
+                    return false
+    return true
+)ezlib";
     if (key == "ez.algorithm") return R"ezlib(fn lower_bound(a: int[], x: int) -> int:
     l = lo(a)
     r = end(a)
@@ -4515,6 +4723,82 @@ fn prufer_decode(code: int[], g: mut int[]) -> void:
     v = heap_pop(leaves)
     add_undirected(g,u,v,1)
 )ezlib";
+    if (key == "ez.schedules") return R"ezlib(# Every state folds candidates left-to-right. A candidate may need one or two
+# complete predecessor cells. First = -1 skips it. Second = -1 supplies zero.
+fn unary<C>(ctx: C, u: int, j: int) -> int:
+    return -1
+
+# Active frames retain the current candidate until both inputs are ready.
+# Only a completed cell (color 2) may be read by a dependent state.
+fn memoize<C>(ctx: C, table: mut int[], root: int, base: fn(C,int) -> int, degree: fn(C,int) -> int, first: fn(C,int,int) -> int, second: fn(C,int,int) -> int, merge: fn(C,int,int,int,int,int) -> int) -> bool:
+    n = len(table)
+    if lo(table) != 0 or root < 0 or root >= n:
+        return false
+    color: int[n] = 0
+    stack: int[n] = 0
+    cursor: int[n] = 0
+    top = 0
+    stack[0] = root
+    table[root] = base(ctx,root)
+    color[root] = 1
+    while top >= 0:
+        u = stack[top]
+        j = cursor[top]
+        count = degree(ctx,u)
+        if count < 0:
+            return false
+        if j == count:
+            color[u] = 2
+            top -= 1
+            continue
+        a = first(ctx,u,j)
+        if a == -1:
+            cursor[top] += 1
+            continue
+        b = second(ctx,u,j)
+        if a < 0 or a >= n or b < -1 or b >= n:
+            return false
+        if color[a] == 1 or (b >= 0 and color[b] == 1):
+            return false
+        if color[a] == 0 or (b >= 0 and color[b] == 0):
+            v = when(color[a] == 0,a,b)
+            color[v] = 1
+            top += 1
+            stack[top] = v
+            cursor[top] = 0
+            table[v] = base(ctx,v)
+            continue
+        y = 0
+        if b >= 0:
+            y = table[b]
+        table[u] = merge(ctx,u,j,table[u],table[a],y)
+        cursor[top] += 1
+    return true
+
+# Numeric order already supplies a topological certificate. Fold into a
+# register-sized local value without the memoization stack or candidate cursor.
+fn tabulate<C>(ctx: C, table: mut int[], base: fn(C,int) -> int, degree: fn(C,int) -> int, first: fn(C,int,int) -> int, second: fn(C,int,int) -> int, merge: fn(C,int,int,int,int,int) -> int) -> bool:
+    if lo(table) != 0:
+        return false
+    for u in indices(table):
+        value = base(ctx,u)
+        count = degree(ctx,u)
+        if count < 0:
+            return false
+        for j in 0..<count:
+            a = first(ctx,u,j)
+            if a == -1:
+                continue
+            b = second(ctx,u,j)
+            if a < 0 or a >= u or b < -1 or b >= u:
+                return false
+            y = 0
+            if b >= 0:
+                y = table[b]
+            value = merge(ctx,u,j,value,table[a],y)
+        table[u] = value
+    return true
+)ezlib";
     if (key == "ez.spectrum") return R"ezlib(# Radix-2 complex FFT with separate real and imaginary buffers.
 # The forward transform uses the negative exponential. Inverse divides by n.
 fn _root(x: f64) -> f64:
@@ -5053,6 +5337,140 @@ fn substring_pair(table: int[], first: int, stop: int) -> Pair<int,int>:
     a = (table[4*stop]-table[4*first]*table[4*width+2])%1000000007
     b = (table[4*stop+1]-table[4*first+1]*table[4*width+3])%1000000009
     return Pair((a+1000000007)%1000000007,(b+1000000009)%1000000009)
+)ezlib";
+    if (key == "ez.traversal") return R"ezlib(# State S, read-only context C, empty frontier F. Distances use dense, zero-based keys.
+# DFS = 1 defers discovery until pop and nests exit events. DFS = 0 relaxes at push.
+# journal[0] holds the first goal distance, or -1. Other slots belong to visit.
+fn search<S,C,F,const DFS: int>(seeds: Vector<S>, ctx: C, q: mut F, dist: mut int[], journal: mut int[], key: fn(C,S) -> int, degree: fn(C,S) -> int, step: fn(C,S,int) -> S, allow: fn(C,S) -> bool, weight: fn(C,S,int) -> int, improve: fn(int,int) -> bool, offer: fn(mut F,S,int,int) -> void, peek: fn(F) -> Pair<S,int>, take: fn(mut F) -> void, visit: fn(mut int[],S,int,bool) -> void, goal: fn(C,S) -> bool) -> void:
+    journal[0] = -1
+    for j in indices(dist):
+        dist[j] = -1
+    for i in indices(seeds):
+        seed = seeds[when(DFS == 1,len(seeds)-1-i,i)]
+        if allow(ctx,seed):
+            k = key(ctx,seed)
+            if dist[k] < 0:
+                if DFS == 0:
+                    dist[k] = 0
+                offer(q,seed,0,0)
+    while not empty(q):
+        entry = peek(q)
+        take(q)
+        u = entry.first
+        d = entry.second
+        at = key(ctx,u)
+        if DFS == 1:
+            if d == -1:
+                visit(journal,u,dist[at],true)
+                continue
+            if dist[at] >= 0:
+                continue
+            dist[at] = d
+            offer(q,u,0,-1)
+        if dist[at] != d:
+            continue
+        visit(journal,u,d,false)
+        if goal(ctx,u):
+            journal[0] = d
+            break
+        count = degree(ctx,u)
+        for j in 0..<count:
+            edge = when(DFS == 1,count-1-j,j)
+            v = step(ctx,u,edge)
+            if allow(ctx,v):
+                id = key(ctx,v)
+                w = weight(ctx,u,edge)
+                candidate = d+w
+                if improve(dist[id],candidate):
+                    if DFS == 0:
+                        dist[id] = candidate
+                    offer(q,v,w,candidate)
+
+fn first_visit(old: int, candidate: int) -> bool:
+    return old < 0
+
+fn shorter(old: int, candidate: int) -> bool:
+    return old < 0 or candidate < old
+
+fn unit_cost<C,S>(ctx: C, u: S, edge: int) -> int:
+    return 1
+
+fn accept_any<C,S>(ctx: C, u: S) -> bool:
+    return true
+
+fn no_goal<C,S>(ctx: C, u: S) -> bool:
+    return false
+
+fn node_id<C>(ctx: C, v: int) -> int:
+    return v
+
+fn silent<S>(journal: mut int[], u: S, d: int, leaving: bool) -> void:
+    assert true
+
+fn append_visit<S>(q: mut Deque<Pair<S,int>>, u: S, w: int, d: int) -> void:
+    push_back(q,Pair(u,d))
+
+fn deque_visit<S>(q: mut Deque<Pair<S,int>>, u: S, w: int, d: int) -> void:
+    if w == 0:
+        push_front(q,Pair(u,d))
+    else:
+        push_back(q,Pair(u,d))
+
+fn first_item<S>(q: Deque<Pair<S,int>>) -> Pair<S,int>:
+    return front(q)
+
+fn last_item<S>(q: Deque<Pair<S,int>>) -> Pair<S,int>:
+    return back(q)
+
+fn take_first<S>(q: mut Deque<Pair<S,int>>) -> void:
+    pop_front(q)
+
+fn take_last<S>(q: mut Deque<Pair<S,int>>) -> void:
+    pop_back(q)
+
+fn heap_visit<S>(q: mut PriorityQueue<Pair<int,S>>, u: S, w: int, d: int) -> void:
+    push(q,Pair(-d,u))
+
+fn nearest_item<S>(q: PriorityQueue<Pair<int,S>>) -> Pair<S,int>:
+    e = top(q)
+    return Pair(e.second,-e.first)
+
+fn take_nearest<S>(q: mut PriorityQueue<Pair<int,S>>) -> void:
+    pop(q)
+
+# Common policies allocate their own frontier. Supply a distance array for all states.
+fn flood<S,C>(seeds: Vector<S>, ctx: C, dist: mut int[], key: fn(C,S) -> int, degree: fn(C,S) -> int, step: fn(C,S,int) -> S, allow: fn(C,S) -> bool, goal: fn(C,S) -> bool) -> int:
+    q: Deque<Pair<S,int>>
+    result: int[1] = -1
+    search[S,C,Deque[Pair[S,int]],0](seeds,ctx,q,dist,result,key,degree,step,allow,unit_cost[C,S],first_visit,append_visit[S],first_item[S],take_first[S],silent[S],goal)
+    return result[0]
+
+fn zero_one<S,C>(seeds: Vector<S>, ctx: C, dist: mut int[], key: fn(C,S) -> int, degree: fn(C,S) -> int, step: fn(C,S,int) -> S, allow: fn(C,S) -> bool, weight: fn(C,S,int) -> int, goal: fn(C,S) -> bool) -> int:
+    q: Deque<Pair<S,int>>
+    result: int[1] = -1
+    search[S,C,Deque[Pair[S,int]],0](seeds,ctx,q,dist,result,key,degree,step,allow,weight,shorter,deque_visit[S],first_item[S],take_first[S],silent[S],goal)
+    return result[0]
+
+fn weighted<S,C>(seeds: Vector<S>, ctx: C, dist: mut int[], key: fn(C,S) -> int, degree: fn(C,S) -> int, step: fn(C,S,int) -> S, allow: fn(C,S) -> bool, weight: fn(C,S,int) -> int, goal: fn(C,S) -> bool) -> int:
+    q: PriorityQueue<Pair<int,S>>
+    result: int[1] = -1
+    search[S,C,PriorityQueue[Pair[int,S]],0](seeds,ctx,q,dist,result,key,degree,step,allow,weight,shorter,heap_visit[S],nearest_item[S],take_nearest[S],silent[S],goal)
+    return result[0]
+
+# Four moves in a one-cell padded rectangle. Direction 4 waits in place.
+fn grid_move(cell: int, stride: int, direction: int) -> int:
+    if direction == 0:
+        return cell-stride
+    if direction == 1:
+        return cell+stride
+    if direction == 2:
+        return cell-1
+    if direction == 3:
+        return cell+1
+    return cell
+
+fn four_moves<C,S>(ctx: C, u: S) -> int:
+    return 4
 )ezlib";
     if (key == "ez.tree") return R"ezlib(from ez.graph import vertices, edge_count, first_edge, next_edge, edge_to, bfs
 

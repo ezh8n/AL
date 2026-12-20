@@ -1,0 +1,27 @@
+import ez.traversal
+
+struct Graph:
+    edges: Vector<Vector<Pair<int,int>>>
+
+fn degree(g: Graph, u: int) -> int:
+    return len(g.edges[u])
+
+fn neighbor(g: Graph, u: int, j: int) -> int:
+    return g.edges[u][j].first
+
+fn cost(g: Graph, u: int, j: int) -> int:
+    return g.edges[u][j].second
+
+read n, m, start: int
+graph = Graph(Vector[Vector[Pair[int,int]]](n+1,Vector[Pair[int,int]]()))
+repeat m:
+    read u, v, w: int
+    push_back(graph.edges[u],Pair(v,w))
+dist: int[n+1] = -1
+roots = Vector[int](1,start)
+result = weighted(roots,graph,dist,node_id[Graph],degree,neighbor,accept_any[Graph,int],cost,no_goal[Graph,int])
+for i in 1..=n:
+    if dist[i] < 0:
+        print "INF"
+    else:
+        print dist[i]

@@ -1,0 +1,133 @@
+# State S, read-only context C, empty frontier F. Distances use dense, zero-based keys.
+# DFS = 1 defers discovery until pop and nests exit events. DFS = 0 relaxes at push.
+# journal[0] holds the first goal distance, or -1. Other slots belong to visit.
+fn search<S,C,F,const DFS: int>(seeds: Vector<S>, ctx: C, q: mut F, dist: mut int[], journal: mut int[], key: fn(C,S) -> int, degree: fn(C,S) -> int, step: fn(C,S,int) -> S, allow: fn(C,S) -> bool, weight: fn(C,S,int) -> int, improve: fn(int,int) -> bool, offer: fn(mut F,S,int,int) -> void, peek: fn(F) -> Pair<S,int>, take: fn(mut F) -> void, visit: fn(mut int[],S,int,bool) -> void, goal: fn(C,S) -> bool) -> void:
+    journal[0] = -1
+    for j in indices(dist):
+        dist[j] = -1
+    for i in indices(seeds):
+        seed = seeds[when(DFS == 1,len(seeds)-1-i,i)]
+        if allow(ctx,seed):
+            k = key(ctx,seed)
+            if dist[k] < 0:
+                if DFS == 0:
+                    dist[k] = 0
+                offer(q,seed,0,0)
+    while not empty(q):
+        entry = peek(q)
+        take(q)
+        u = entry.first
+        d = entry.second
+        at = key(ctx,u)
+        if DFS == 1:
+            if d == -1:
+                visit(journal,u,dist[at],true)
+                continue
+            if dist[at] >= 0:
+                continue
+            dist[at] = d
+            offer(q,u,0,-1)
+        if dist[at] != d:
+            continue
+        visit(journal,u,d,false)
+        if goal(ctx,u):
+            journal[0] = d
+            break
+        count = degree(ctx,u)
+        for j in 0..<count:
+            edge = when(DFS == 1,count-1-j,j)
+            v = step(ctx,u,edge)
+            if allow(ctx,v):
+                id = key(ctx,v)
+                w = weight(ctx,u,edge)
+                candidate = d+w
+                if improve(dist[id],candidate):
+                    if DFS == 0:
+                        dist[id] = candidate
+                    offer(q,v,w,candidate)
+
+fn first_visit(old: int, candidate: int) -> bool:
+    return old < 0
+
+fn shorter(old: int, candidate: int) -> bool:
+    return old < 0 or candidate < old
+
+fn unit_cost<C,S>(ctx: C, u: S, edge: int) -> int:
+    return 1
+
+fn accept_any<C,S>(ctx: C, u: S) -> bool:
+    return true
+
+fn no_goal<C,S>(ctx: C, u: S) -> bool:
+    return false
+
+fn node_id<C>(ctx: C, v: int) -> int:
+    return v
+
+fn silent<S>(journal: mut int[], u: S, d: int, leaving: bool) -> void:
+    assert true
+
+fn append_visit<S>(q: mut Deque<Pair<S,int>>, u: S, w: int, d: int) -> void:
+    push_back(q,Pair(u,d))
+
+fn deque_visit<S>(q: mut Deque<Pair<S,int>>, u: S, w: int, d: int) -> void:
+    if w == 0:
+        push_front(q,Pair(u,d))
+    else:
+        push_back(q,Pair(u,d))
+
+fn first_item<S>(q: Deque<Pair<S,int>>) -> Pair<S,int>:
+    return front(q)
+
+fn last_item<S>(q: Deque<Pair<S,int>>) -> Pair<S,int>:
+    return back(q)
+
+fn take_first<S>(q: mut Deque<Pair<S,int>>) -> void:
+    pop_front(q)
+
+fn take_last<S>(q: mut Deque<Pair<S,int>>) -> void:
+    pop_back(q)
+
+fn heap_visit<S>(q: mut PriorityQueue<Pair<int,S>>, u: S, w: int, d: int) -> void:
+    push(q,Pair(-d,u))
+
+fn nearest_item<S>(q: PriorityQueue<Pair<int,S>>) -> Pair<S,int>:
+    e = top(q)
+    return Pair(e.second,-e.first)
+
+fn take_nearest<S>(q: mut PriorityQueue<Pair<int,S>>) -> void:
+    pop(q)
+
+# Common policies allocate their own frontier. Supply a distance array for all states.
+fn flood<S,C>(seeds: Vector<S>, ctx: C, dist: mut int[], key: fn(C,S) -> int, degree: fn(C,S) -> int, step: fn(C,S,int) -> S, allow: fn(C,S) -> bool, goal: fn(C,S) -> bool) -> int:
+    q: Deque<Pair<S,int>>
+    result: int[1] = -1
+    search[S,C,Deque[Pair[S,int]],0](seeds,ctx,q,dist,result,key,degree,step,allow,unit_cost[C,S],first_visit,append_visit[S],first_item[S],take_first[S],silent[S],goal)
+    return result[0]
+
+fn zero_one<S,C>(seeds: Vector<S>, ctx: C, dist: mut int[], key: fn(C,S) -> int, degree: fn(C,S) -> int, step: fn(C,S,int) -> S, allow: fn(C,S) -> bool, weight: fn(C,S,int) -> int, goal: fn(C,S) -> bool) -> int:
+    q: Deque<Pair<S,int>>
+    result: int[1] = -1
+    search[S,C,Deque[Pair[S,int]],0](seeds,ctx,q,dist,result,key,degree,step,allow,weight,shorter,deque_visit[S],first_item[S],take_first[S],silent[S],goal)
+    return result[0]
+
+fn weighted<S,C>(seeds: Vector<S>, ctx: C, dist: mut int[], key: fn(C,S) -> int, degree: fn(C,S) -> int, step: fn(C,S,int) -> S, allow: fn(C,S) -> bool, weight: fn(C,S,int) -> int, goal: fn(C,S) -> bool) -> int:
+    q: PriorityQueue<Pair<int,S>>
+    result: int[1] = -1
+    search[S,C,PriorityQueue[Pair[int,S]],0](seeds,ctx,q,dist,result,key,degree,step,allow,weight,shorter,heap_visit[S],nearest_item[S],take_nearest[S],silent[S],goal)
+    return result[0]
+
+# Four moves in a one-cell padded rectangle. Direction 4 waits in place.
+fn grid_move(cell: int, stride: int, direction: int) -> int:
+    if direction == 0:
+        return cell-stride
+    if direction == 1:
+        return cell+stride
+    if direction == 2:
+        return cell-1
+    if direction == 3:
+        return cell+1
+    return cell
+
+fn four_moves<C,S>(ctx: C, u: S) -> int:
+    return 4

@@ -208,6 +208,36 @@
       "completed": 30
     },
     "modules": {
+      "ez.traversal": {
+        "total": 0,
+        "manual": 0,
+        "library": 0,
+        "partial": 0,
+        "strategy": 0,
+        "tested": 0,
+        "verified": 0,
+        "measured": 0
+      },
+      "ez.aggregation": {
+        "total": 0,
+        "manual": 0,
+        "library": 0,
+        "partial": 0,
+        "strategy": 0,
+        "tested": 0,
+        "verified": 0,
+        "measured": 0
+      },
+      "ez.schedules": {
+        "total": 0,
+        "manual": 0,
+        "library": 0,
+        "partial": 0,
+        "strategy": 0,
+        "tested": 0,
+        "verified": 0,
+        "measured": 0
+      },
       "ez.core": {
         "total": 0,
         "manual": 0,

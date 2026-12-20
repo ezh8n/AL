@@ -1,0 +1,36 @@
+import ez.schedules
+
+# u = remaining mask * n + current vertex. Vertex zero is the final stop.
+struct MapCost:
+    fee: Vector<Vector<int>>
+
+fn base(g: MapCost, u: int) -> int:
+    if u < len(g.fee) and g.fee[u][0] > 0:
+        return g.fee[u][0]
+    return 1000000000
+
+fn choices(g: MapCost, u: int) -> int:
+    n = len(g.fee)
+    return when(u < n,0,n-1)
+
+fn predecessor(g: MapCost, u: int, j: int) -> int:
+    n = len(g.fee)
+    bit = shl(1,j)
+    if bit_and(u/n,bit) == 0 or g.fee[u%n][j+1] == 0:
+        return -1
+    return (u/n-bit)*n+j+1
+
+fn extend(g: MapCost, u: int, j: int, best: int, tail: int, unused: int) -> int:
+    return min(best,tail+g.fee[u%len(g.fee)][j+1])
+
+read n: int
+graph = MapCost(Vector[Vector[int]](n,Vector[int](n,0)))
+for i in 0..<n:
+    for j in 0..<n:
+        read w: int
+        graph.fee[i][j] = w
+masks = shl(1,n-1)
+cost: int[n*masks] = 0
+root = n*(masks-1)
+if memoize(graph,cost,root,base,choices,predecessor,unary[MapCost],extend):
+    print cost[root]

@@ -1,0 +1,32 @@
+import ez.schedules
+
+# Cell (r-l)*n+l for the inclusive interval [l,r].
+fn base(dim: Vector<int>, u: int) -> int:
+    return when(u < len(dim)-1,0,9223372036854775807)
+
+fn splits(dim: Vector<int>, u: int) -> int:
+    n = len(dim)-1
+    return when(u%n+u/n < n,u/n,0)
+
+fn left(dim: Vector<int>, u: int, j: int) -> int:
+    n = len(dim)-1
+    return j*n+u%n
+
+fn right(dim: Vector<int>, u: int, j: int) -> int:
+    n = len(dim)-1
+    return (u/n-j-1)*n+u%n+j+1
+
+fn price(dim: Vector<int>, u: int, j: int, best: int, x: int, y: int) -> int:
+    n = len(dim)-1
+    l = u%n
+    return min(best,x+y+dim[l]*dim[l+j+1]*dim[l+u/n+1])
+
+read n: int
+dim = Vector[int](n+1,0)
+for i in 0..<n:
+    read r, c: int
+    dim[i] = r
+    dim[i+1] = c
+cost: int[n*n] = 0
+if tabulate(dim,cost,base,splits,left,right,price):
+    print cost[(n-1)*n]

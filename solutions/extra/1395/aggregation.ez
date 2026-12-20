@@ -1,0 +1,19 @@
+import ez.aggregation
+
+fn merge(x: int, y: int) -> int:
+    return x+y
+
+fn apply(count: int, flip: int, width: int) -> int:
+    return when(flip == 1,width-count,count)
+
+fn compose(older: int, newer: int) -> int:
+    return bit_xor(older,newer)
+
+read n,m: int
+tree = lazy_tree(n,0,0)
+repeat m:
+    read op,l,r: int
+    if op == 0:
+        range_apply(tree,l-1,r,1,merge,apply,compose)
+    else:
+        print range_query(tree,l-1,r,merge,apply)

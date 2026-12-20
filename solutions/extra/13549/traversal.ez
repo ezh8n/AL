@@ -1,0 +1,23 @@
+import ez.traversal
+
+fn choices(target: int, p: int) -> int:
+    return 3
+
+fn jump(target: int, p: int, j: int) -> int:
+    if j == 0:
+        return 2*p
+    return p+when(j == 1,-1,1)
+
+fn legal(target: int, p: int) -> bool:
+    return 0 <= p and p <= 100000
+
+fn cost(target: int, p: int, j: int) -> int:
+    return when(j == 0,0,1)
+
+fn finish(target: int, p: int) -> bool:
+    return p == target
+
+read start, target: int
+roots = Vector[int](1,start)
+dist: int[100001] = -1
+print zero_one(roots,target,dist,node_id[int],choices,jump,legal,cost,finish)

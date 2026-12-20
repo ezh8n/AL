@@ -1,0 +1,33 @@
+import ez.traversal
+
+struct Farm:
+    stride: int
+    cells: Vector<int>
+
+fn step(g: Farm, p: int, j: int) -> int:
+    return grid_move(p,g.stride,j)
+
+fn exists(g: Farm, p: int) -> bool:
+    return g.cells[p] >= 0
+
+read m, n: int
+stride = m+2
+farm = Farm(stride,Vector[int]((n+2)*stride,-1))
+roots: Vector<int>
+for r in 1..=n:
+    for c in 1..=m:
+        read value: int
+        cell = r*stride+c
+        farm.cells[cell] = value
+        if value == 1:
+            push_back(roots,cell)
+dist: int[len(farm.cells)] = -1
+result = flood(roots,farm,dist,node_id[Farm],four_moves[Farm,int],step,exists,no_goal[Farm,int])
+days = 0
+for i in indices(dist):
+    if farm.cells[i] == 0:
+        if dist[i] == -1:
+            days = -1
+            break
+        maximize days, dist[i]
+print days

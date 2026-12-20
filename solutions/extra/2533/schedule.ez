@@ -1,0 +1,44 @@
+import ez.schedules
+import ez.graph
+from ez.rooted import tree_bfs
+
+# Nodes use reversed BFS order. State 2*v+1 selects v, state 2*v skips it.
+struct Tree:
+    child: Vector<Vector<int>>
+
+fn base(t: Tree, u: int) -> int:
+    return u%2
+
+fn degree(t: Tree, u: int) -> int:
+    return len(t.child[u/2])
+
+fn included(t: Tree, u: int, j: int) -> int:
+    return 2*t.child[u/2][j]+1
+
+fn excluded(t: Tree, u: int, j: int) -> int:
+    return 2*t.child[u/2][j]
+
+fn combine(t: Tree, u: int, j: int, value: int, take: int, skip: int) -> int:
+    return value+when(u%2 == 1,min(take,skip),take)
+
+read n: int
+graph: int[graph_size(n,2*(n-1))] = 0
+graph_init(graph,n)
+repeat n-1:
+    read u, v: int
+    add_undirected(graph,u,v,0)
+parent: int[n+1] = 0
+depth: int[n+1] = 0
+size: int[n+1] = 0
+order: int[n] = 0
+tree_bfs(graph,1,parent,depth,size,order)
+tree = Tree(Vector[Vector[int]](n,Vector[int]()))
+rank: int[n+1] = 0
+for i in indices(order):
+    v = order[i]
+    rank[v] = n-1-i
+    if i > 0:
+        push_back(tree.child[rank[parent[v]]],rank[v])
+best: int[2*n] = 0
+if tabulate(tree,best,base,degree,included,excluded,combine):
+    print min(best[2*n-2],best[2*n-1])

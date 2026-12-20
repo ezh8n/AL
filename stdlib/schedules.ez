@@ -1,0 +1,75 @@
+# Every state folds candidates left-to-right. A candidate may need one or two
+# complete predecessor cells. First = -1 skips it. Second = -1 supplies zero.
+fn unary<C>(ctx: C, u: int, j: int) -> int:
+    return -1
+
+# Active frames retain the current candidate until both inputs are ready.
+# Only a completed cell (color 2) may be read by a dependent state.
+fn memoize<C>(ctx: C, table: mut int[], root: int, base: fn(C,int) -> int, degree: fn(C,int) -> int, first: fn(C,int,int) -> int, second: fn(C,int,int) -> int, merge: fn(C,int,int,int,int,int) -> int) -> bool:
+    n = len(table)
+    if lo(table) != 0 or root < 0 or root >= n:
+        return false
+    color: int[n] = 0
+    stack: int[n] = 0
+    cursor: int[n] = 0
+    top = 0
+    stack[0] = root
+    table[root] = base(ctx,root)
+    color[root] = 1
+    while top >= 0:
+        u = stack[top]
+        j = cursor[top]
+        count = degree(ctx,u)
+        if count < 0:
+            return false
+        if j == count:
+            color[u] = 2
+            top -= 1
+            continue
+        a = first(ctx,u,j)
+        if a == -1:
+            cursor[top] += 1
+            continue
+        b = second(ctx,u,j)
+        if a < 0 or a >= n or b < -1 or b >= n:
+            return false
+        if color[a] == 1 or (b >= 0 and color[b] == 1):
+            return false
+        if color[a] == 0 or (b >= 0 and color[b] == 0):
+            v = when(color[a] == 0,a,b)
+            color[v] = 1
+            top += 1
+            stack[top] = v
+            cursor[top] = 0
+            table[v] = base(ctx,v)
+            continue
+        y = 0
+        if b >= 0:
+            y = table[b]
+        table[u] = merge(ctx,u,j,table[u],table[a],y)
+        cursor[top] += 1
+    return true
+
+# Numeric order already supplies a topological certificate. Fold into a
+# register-sized local value without the memoization stack or candidate cursor.
+fn tabulate<C>(ctx: C, table: mut int[], base: fn(C,int) -> int, degree: fn(C,int) -> int, first: fn(C,int,int) -> int, second: fn(C,int,int) -> int, merge: fn(C,int,int,int,int,int) -> int) -> bool:
+    if lo(table) != 0:
+        return false
+    for u in indices(table):
+        value = base(ctx,u)
+        count = degree(ctx,u)
+        if count < 0:
+            return false
+        for j in 0..<count:
+            a = first(ctx,u,j)
+            if a == -1:
+                continue
+            b = second(ctx,u,j)
+            if a < 0 or a >= u or b < -1 or b >= u:
+                return false
+            y = 0
+            if b >= 0:
+                y = table[b]
+            value = merge(ctx,u,j,value,table[a],y)
+        table[u] = value
+    return true

@@ -1,0 +1,207 @@
+# Zero-based, half-open intervals. T and A must be value types.
+# Tuple slots: logical length, nodes, base (plain) or tags (lazy).
+# Slot 0 in each vector stores its identity. The two types are distinct.
+fn _base(n: int) -> int:
+    assert n >= 0
+    size = 1
+    while size < n:
+        size *= 2
+    return size
+
+fn segment_tree<T>(n: int, identity: T) -> Tuple<int,Vector<T>,int>:
+    size = _base(n)
+    return Tuple(n,Vector[T](2*size,identity),size)
+
+fn lazy_tree<T,A>(n: int, identity: T, idle: A) -> Tuple<int,Vector<T>,Vector<A>>:
+    size = _base(n)
+    return Tuple(n,Vector[T](2*size,identity),Vector[A](size,idle))
+
+fn segment_valid<T,B>(t: Tuple<int,Vector<T>,B>, l: int, r: int) -> bool:
+    return 0 <= l and l <= r and r <= t._0
+
+# Fill any number of leaves, then build once before queries or updates.
+fn segment_seed<T,B>(t: mut Tuple<int,Vector<T>,B>, i: int, value: T) -> void:
+    assert 0 <= i and i < t._0
+    t._1[len(t._1)/2+i] = value
+
+fn segment_build<T,B>(t: mut Tuple<int,Vector<T>,B>, merge: fn(T,T) -> T) -> void:
+    p = len(t._1)/2
+    while p > 1:
+        p -= 1
+        t._1[p] = merge(t._1[2*p],t._1[2*p+1])
+
+fn segment_set<T>(t: mut Tuple<int,Vector<T>,int>, i: int, value: T, merge: fn(T,T) -> T) -> void:
+    assert 0 <= i and i < t._0
+    p = t._2+i
+    t._1[p] = value
+    while p > 1:
+        p /= 2
+        t._1[p] = merge(t._1[2*p],t._1[2*p+1])
+
+# Accumulate from both ends, prepending on the right. No commutativity needed.
+fn segment_query<T>(t: Tuple<int,Vector<T>,int>, l: int, r: int, merge: fn(T,T) -> T) -> T:
+    assert segment_valid(t,l,r)
+    left = t._1[0]
+    right = t._1[0]
+    i = t._2+l
+    j = t._2+r
+    while i < j:
+        if i%2 == 1:
+            left = merge(left,t._1[i])
+            i += 1
+        if j%2 == 1:
+            j -= 1
+            right = merge(t._1[j],right)
+        i /= 2
+        j /= 2
+    return merge(left,right)
+
+# Each node already includes its tag. Only its children are behind.
+# compose(old,new) is new after old. Leaves need no deferred action.
+fn _cover<T,A>(t: mut Tuple<int,Vector<T>,Vector<A>>, p: int, width: int, change: A, apply: fn(T,A,int) -> T, compose: fn(A,A) -> A) -> void:
+    t._1[p] = apply(t._1[p],change,width)
+    if width > 1:
+        t._2[p] = compose(t._2[p],change)
+
+fn _update<T,A>(t: mut Tuple<int,Vector<T>,Vector<A>>, p: int, l: int, r: int, a: int, b: int, change: A, merge: fn(T,T) -> T, apply: fn(T,A,int) -> T, compose: fn(A,A) -> A) -> void:
+    if a <= l and r <= b:
+        _cover(t,p,r-l,change,apply,compose)
+    else:
+        mid = l+(r-l)/2
+        old = t._2[p]
+        _cover(t,2*p,mid-l,old,apply,compose)
+        _cover(t,2*p+1,r-mid,old,apply,compose)
+        t._2[p] = t._2[0]
+        if a < mid:
+            _update(t,2*p,l,mid,a,b,change,merge,apply,compose)
+        if mid < b:
+            _update(t,2*p+1,mid,r,a,b,change,merge,apply,compose)
+        t._1[p] = merge(t._1[2*p],t._1[2*p+1])
+
+fn range_apply<T,A>(t: mut Tuple<int,Vector<T>,Vector<A>>, l: int, r: int, change: A, merge: fn(T,T) -> T, apply: fn(T,A,int) -> T, compose: fn(A,A) -> A) -> void:
+    assert len(t._2) > 0 and segment_valid(t,l,r)
+    if l < r and 0 <= l and r <= t._0:
+        _update(t,1,0,len(t._2),l,r,change,merge,apply,compose)
+
+# Read-only descent. Every unpushed ancestor is newer than its children.
+# Apply its action to exactly the queried part when returning up the path.
+fn _fold<T,A>(t: Tuple<int,Vector<T>,Vector<A>>, p: int, l: int, r: int, a: int, b: int, merge: fn(T,T) -> T, apply: fn(T,A,int) -> T) -> T:
+    if a <= l and r <= b:
+        return t._1[p]
+    mid = l+(r-l)/2
+    part = t._1[0]
+    if b <= mid:
+        part = _fold(t,2*p,l,mid,a,b,merge,apply)
+    else:
+        if a >= mid:
+            part = _fold(t,2*p+1,mid,r,a,b,merge,apply)
+        else:
+            left = _fold(t,2*p,l,mid,a,b,merge,apply)
+            right = _fold(t,2*p+1,mid,r,a,b,merge,apply)
+            part = merge(left,right)
+    return apply(part,t._2[p],min(b,r)-max(a,l))
+
+fn range_query<T,A>(t: Tuple<int,Vector<T>,Vector<A>>, l: int, r: int, merge: fn(T,T) -> T, apply: fn(T,A,int) -> T) -> T:
+    assert len(t._2) > 0 and segment_valid(t,l,r)
+    if l >= r or l < 0 or r > t._0:
+        return t._1[0]
+    return _fold(t,1,0,len(t._2),l,r,merge,apply)
+
+# Immutable prefix aggregation. Queries use a left inverse and keep the order.
+fn prefix_build<T>(out: mut Vector<T>, values: Vector<T>, identity: T, merge: fn(T,T) -> T) -> void:
+    clear(out)
+    reserve(out,len(values)+1)
+    push_back(out,identity)
+    for i in 0..<len(values):
+        push_back(out,merge(out[i],values[i]))
+
+fn prefix_query<T>(pref: Vector<T>, l: int, r: int, merge: fn(T,T) -> T, inverse: fn(T) -> T) -> T:
+    assert 0 <= l and l <= r and r < len(pref)
+    return merge(inverse(pref[l]),pref[r])
+
+# Rows of length n. Only associative, idempotent merges allow overlapping blocks.
+fn sparse_build<T>(out: mut Vector<T>, values: Vector<T>, merge: fn(T,T) -> T) -> void:
+    n = len(values)
+    clear(out)
+    reserve(out,n*bit_width(n))
+    for i in 0..<n:
+        push_back(out,values[i])
+    for row in 1..<bit_width(n):
+        half = shl(1,row-1)
+        base = (row-1)*n
+        for i in 0..<n:
+            if i+2*half <= n:
+                push_back(out,merge(out[base+i],out[base+i+half]))
+            else:
+                push_back(out,values[i])
+
+fn sparse_query<T>(table: Vector<T>, n: int, l: int, r: int, merge: fn(T,T) -> T) -> T:
+    assert len(table) == n*bit_width(n) and 0 <= l and l < r and r <= n
+    row = bit_width(r-l)-1
+    width = shl(1,row)
+    return merge(table[row*n+l],table[row*n+r-width])
+
+# Finite witnesses only. No result here is a compiler proof or an authorization
+# to change strategy. Callers choose a representative domain and equality.
+fn associative_on<T>(values: Vector<T>, merge: fn(T,T) -> T, equal: fn(T,T) -> bool) -> bool:
+    for i in 0..<len(values):
+        for j in 0..<len(values):
+            for k in 0..<len(values):
+                a = merge(merge(values[i],values[j]),values[k])
+                b = merge(values[i],merge(values[j],values[k]))
+                if not equal(a,b):
+                    return false
+    return true
+
+fn monoid_on<T>(values: Vector<T>, identity: T, merge: fn(T,T) -> T, equal: fn(T,T) -> bool) -> bool:
+    if not equal(merge(identity,identity),identity):
+        return false
+    for i in 0..<len(values):
+        x = values[i]
+        if not equal(merge(x,identity),x) or not equal(merge(identity,x),x):
+            return false
+    return associative_on(values,merge,equal)
+
+fn commutative_on<T>(values: Vector<T>, merge: fn(T,T) -> T, equal: fn(T,T) -> bool) -> bool:
+    for i in 0..<len(values):
+        for j in 0..<i:
+            if not equal(merge(values[i],values[j]),merge(values[j],values[i])):
+                return false
+    return true
+
+fn idempotent_on<T>(values: Vector<T>, merge: fn(T,T) -> T, equal: fn(T,T) -> bool) -> bool:
+    for i in 0..<len(values):
+        if not equal(merge(values[i],values[i]),values[i]):
+            return false
+    return true
+
+fn group_on<T>(values: Vector<T>, identity: T, merge: fn(T,T) -> T, inverse: fn(T) -> T, equal: fn(T,T) -> bool) -> bool:
+    if not monoid_on(values,identity,merge,equal) or not equal(inverse(identity),identity):
+        return false
+    for i in 0..<len(values):
+        x = values[i]
+        y = inverse(x)
+        if not equal(merge(x,y),identity) or not equal(merge(y,x),identity):
+            return false
+    return true
+
+# Each supplied node represents one element. Combine pairs to test length two.
+fn action_on<T,A>(nodes: Vector<T>, tags: Vector<A>, idle: A, merge: fn(T,T) -> T, apply: fn(T,A,int) -> T, compose: fn(A,A) -> A, same_node: fn(T,T) -> bool, same_tag: fn(A,A) -> bool) -> bool:
+    if not monoid_on(tags,idle,compose,same_tag):
+        return false
+    for i in 0..<len(nodes):
+        x = nodes[i]
+        if not same_node(apply(x,idle,1),x):
+            return false
+        for j in 0..<len(tags):
+            a = tags[j]
+            ax = apply(x,a,1)
+            for k in 0..<len(tags):
+                b = tags[k]
+                if not same_node(apply(ax,b,1),apply(x,compose(a,b),1)):
+                    return false
+            for k in 0..<len(nodes):
+                y = nodes[k]
+                if not same_node(apply(merge(x,y),a,2),merge(ax,apply(y,a,1))):
+                    return false
+    return true

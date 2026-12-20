@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "seed": 26062,
+  "quick": false,
+  "correct": true,
+  "submitted": false,
+  "cases_per_profile": 567,
+  "type_rejections": 6,
+  "debug_bounds": true,
+  "ezc_sha256": "45bcd8926841ee6a565157fd9b2610823a86aa83af6e10995568a36bb1d11eed",
+  "test_sha256": "283940d778f52edfd550ef461bb41d9f57c069fe0190164aa0793f5045a63e24",
+  "helper_sha256": "b9a5b4f3a20052c37970b6601b730d7a9c28a5eeba48286dd8305f9b47b618d1",
+  "module_sha256": "998df78a0467ce864904d54a554035533de0b2562a1052bdd37dd3ddb3e51372",
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "flags": [
+    "-std=c++20",
+    "-O0 (debug)",
+    "-O2 (release)"
+  ],
+  "checks": [
+    {
+      "id": "laws",
+      "cases": {
+        "property": 8
+      },
+      "corpus_sha256": "d6a60c48f4eeb64864f810e22a82f6fa0f866ffea41344e717cb5c54075e6784",
+      "correct": true,
+      "profiles": {
+        "debug": {
+          "source_sha256": "b82b0a97bfe593427d2327a78be8d1e874b48b11eccbffdd3c7d39e5abd2fb5a",
+          "cpp_sha256": "1c32e46dd91b43e3d6eeea4331dea389246318c27db0713cf3d5bb6cb076c183",
+          "binary_sha256": "a0b18179825672fefd716c65dfc040909d0eed814dfafed60b8558484175b563"
+        },
+        "release": {
+          "source_sha256": "b82b0a97bfe593427d2327a78be8d1e874b48b11eccbffdd3c7d39e5abd2fb5a",
+          "cpp_sha256": "2432b7e650eb787f7b2c35ace3405cce712f12d141dd0b6a88f9606c87d239f3",
+          "binary_sha256": "9c75dff653e8c1847cfb21b2e9257b7bd4c66bc88f4a5717e3f55f02b9d92cbc"
+        }
+      }
+    },
+    {
+      "id": 2042,
+      "cases": {
+        "i64": 1,
+        "pairs": 1,
+        "small": 6,
+        "random": 64,
+        "limit": 1
+      },
+      "corpus_sha256": "90affd1200cc66b71804ae16909807f5af28cf1195c39a3c40fbab3ab9ff54ba",
+      "correct": true,
+      "profiles": {
+        "debug": {
+          "source_sha256": "e5061c0c8afb0d5c3583b702cfe58b80c120c729ce6df5a7261202285f7635a8",
+          "cpp_sha256": "e1e0a26803691391fa95c4e9cc8ea903b615a139768f5a5b1e49e07af07ad2d6",
+          "binary_sha256": "ff7b814971f75ae7a46b934db560303bdd9d84a752e79ae81fb27e9943ddacd6"
+        },
+        "release": {
+          "source_sha256": "e5061c0c8afb0d5c3583b702cfe58b80c120c729ce6df5a7261202285f7635a8",
+          "cpp_sha256": "1b473e758193503d8e7792c04c1f6d43e9e1df5ac31b1664d54a6d5cf6878385",
+          "binary_sha256": "e3057c781d9a7ab2e8e8a53dd8674538fc112f090c0cc3dede2bc47c0e9fdd1f"
+        }
+      }
+    },
+    {
+      "id": 10868,
+      "cases": {
+        "boundary": 2,
+        "random": 64,
+        "limit": 1
+      },
+      "corpus_sha256": "b9fddf3534d6354ef964c8de0a048f9c931cb243465f8db89146df1ee665e5a0",
+      "correct": true,
+      "profiles": {
+        "debug": {
+          "source_sha256": "e293b7922ae935c757068eb8a041c39f8c9c6a843b40cec16998f37972ae5b4f",
+          "cpp_sha256": "1f09428e476a8c40b54922a96d9902a2fb86b7e38ea7904edd336923e6a43a3f",
+          "binary_sha256": "d30833705cc2e9ec3a221f0791d43278cda8f7ad2044d6022b70c6fd1e375f8c"
+        },
+        "release": {
+          "source_sha256": "e293b7922ae935c757068eb8a041c39f8c9c6a843b40cec16998f37972ae5b4f",
+          "cpp_sha256": "2400ad6b1a6a3f612e67226939e4086f41e5149d7ca77bc81b4d77a5da6419d6",
+          "binary_sha256": "d219730e29b993d71163deb5a8fc5f641e8bd404aeacff57fb95d80afe3ef32a"
+        }
+      }
+    },
+    {
+      "id": 11505,
+      "cases": {
+        "boundary": 2,
+        "random": 64,
+        "limit": 1
+      },
+      "corpus_sha256": "895aa762654597e3d91d481299e29da713a044d01dadf205179614d629b14141",
+      "correct": true,
+      "profiles": {
+        "debug": {
+          "source_sha256": "7f5f131af3d1f2b01ee4233cbac29f454efd2e4a05e5c61decbee4718c5f8b5f",
+          "cpp_sha256": "5c3f2be91ffa489092ab4e5371f9f8238ddff1341bd86b72fb90c2a1977a4e15",
+          "binary_sha256": "6941e2c7f18aaf8948a7e47393a2b955535ceb9c20cf979fd52f85e15371d098"
+        },
+        "release": {
+          "source_sha256": "7f5f131af3d1f2b01ee4233cbac29f454efd2e4a05e5c61decbee4718c5f8b5f",
+          "cpp_sha256": "73a2d44a79944dc4c28a84c3c136695982a10f48f6673e4230a0eea2bf5f06a1",
+          "binary_sha256": "88d782bca164ff33a2881f25105c659e2a223e8368214275c77897871111a67c"
+        }
+      }
+    },
+    {
+      "id": 10999,
+      "cases": {
+        "i64": 1,
+        "pairs": 1,
+        "small": 6,
+        "random": 64,
+        "limit": 1
+      },
+      "corpus_sha256": "34f7d52ed3d12cb407426c924bac7fa9ebd9ec9291d602c0e9dd5f02fbcda421",
+      "correct": true,
+      "profiles": {
+        "debug": {
+          "source_sha256": "30a4b918ef45c5aceb56ab25341965d01ab833a8c3329e18d6ab49a1a7b41b6b",
+          "cpp_sha256": "80fd25a44a3f84fcee268fd0713bf208c2aa8e716cf054d10163bf5effef7951",
+          "binary_sha256": "87629427265575da875d8b675f1b41fbff4162b6ba5ca7f86de19c7786aa0f4b"
+        },
+        "release": {
+          "source_sha256": "30a4b918ef45c5aceb56ab25341965d01ab833a8c3329e18d6ab49a1a7b41b6b",
+          "cpp_sha256": "c67f1be1561303ead20b5fba9cb4e844663acbc881d7945902c0f6ef625617ca",
+          "binary_sha256": "04712514b678ba3d9b00c2b2f765d008adbd9e32e0c717b5787442a2e52e7a64"
+        }
+      }
+    },
+    {
+      "id": 1395,
+      "cases": {
+        "pairs": 1,
+        "small": 1,
+        "random": 64,
+        "limit": 1
+      },
+      "corpus_sha256": "ab66cec12a43ccaa2b66ef32db691e6f2e6a96036bbea5ebcade061c5db738bd",
+      "correct": true,
+      "profiles": {
+        "debug": {
+          "source_sha256": "14bdd1ead1b5ccd0a585b660ab9b97d0f2e94656b232f636d0393b0dcd1c5bcc",
+          "cpp_sha256": "343c33a5d8d12df4ab2a72282456cecaa3d4ce1bccb8db5337ed126ff71e3aaf",
+          "binary_sha256": "1e2c25a8178577741f75d5765c5b1334913b882a584b1778a1e11fa553faf449"
+        },
+        "release": {
+          "source_sha256": "14bdd1ead1b5ccd0a585b660ab9b97d0f2e94656b232f636d0393b0dcd1c5bcc",
+          "cpp_sha256": "023d7039a3d7eb9faf5ff14a1eca0f548704f1d2d87a78059950cd27ec6d8774",
+          "binary_sha256": "18773893232226ba2cd8a163e4a625ce52635d89c0679c2c48449c130e4f4bb3"
+        }
+      }
+    },
+    {
+      "id": 12844,
+      "cases": {
+        "pairs": 1,
+        "small": 6,
+        "random": 64,
+        "limit": 1
+      },
+      "corpus_sha256": "d5994acda06d1ec7a082b7f1ee75ba8990303a5c8340885239680473f537774f",
+      "correct": true,
+      "profiles": {
+        "debug": {
+          "source_sha256": "b2ef2226b047a4f24d5056c169b712eff3c8d5ed4038b2fdc412f117f3de63db",
+          "cpp_sha256": "023a1f68cdd28101be48ac06d4d627586b87c4a572741398c591da95701a271b",
+          "binary_sha256": "2b0c0453431ca6ef9c6c27e733bf21fbbb2b745f9b881c60a4e10fd12ca8f8f4"
+        },
+        "release": {
+          "source_sha256": "b2ef2226b047a4f24d5056c169b712eff3c8d5ed4038b2fdc412f117f3de63db",
+          "cpp_sha256": "1fa30a249684185dab347d0237de2ebeb74f7cd621b7f4bf2d2e07b1480f52e2",
+          "binary_sha256": "1729ebf24f4d0d66714d2900ed209617d8272d98b7179dd0bf6aada8daf231b2"
+        }
+      }
+    },
+    {
+      "id": 13925,
+      "cases": {
+        "pairs": 1,
+        "small": 6,
+        "composition": 1,
+        "random": 64,
+        "limit": 1
+      },
+      "corpus_sha256": "d41703c35b0fb6bdf9657b5d620e6bbf72659dbadf91eb638905cfd3ebc8a0e5",
+      "correct": true,
+      "profiles": {
+        "debug": {
+          "source_sha256": "b7f3b855f8397355888376a3b0bfdfb08b115dcdc4488fe045d6aaed84160cb7",
+          "cpp_sha256": "7451f9ae7c8a00bd1be1792cab124f7a7a79060a321fdf5221b21d3290907c9e",
+          "binary_sha256": "b70913c22447ca1ea9ed3cc6f571b7b2e6d764503ea8629ec612dc4ff012e5a4"
+        },
+        "release": {
+          "source_sha256": "b7f3b855f8397355888376a3b0bfdfb08b115dcdc4488fe045d6aaed84160cb7",
+          "cpp_sha256": "bc6ad9e6a05681a768a2ceed0a75cf1581ff8b9aa223f5692dd91acee7737019",
+          "binary_sha256": "f238092a8d8f0e6f61be755f4c39a3bd2db63fbb525ccb11547d20c2ea2e114e"
+        }
+      }
+    },
+    {
+      "id": 16993,
+      "cases": {
+        "boundary": 2,
+        "random": 64,
+        "limit": 1
+      },
+      "corpus_sha256": "3427812c9ab3edbd2f4756ce1f5e8a8f4f513faccda68ca740bb14985bab56e6",
+      "correct": true,
+      "profiles": {
+        "debug": {
+          "source_sha256": "3c27b7ee07e75bd09a15482474f5e4a091ad0f88e15e3fc56607a7e843b82fd0",
+          "cpp_sha256": "f066360cc4525a18c6b025e24b52abee6ac6f142cb13e0c97bc6e50657eda774",
+          "binary_sha256": "f478544ff47dbac91e4f2eea249d0e4bb61397e06b4aacf69892f3209d46e17f"
+        },
+        "release": {
+          "source_sha256": "3c27b7ee07e75bd09a15482474f5e4a091ad0f88e15e3fc56607a7e843b82fd0",
+          "cpp_sha256": "e698bf7f0a040246eab256e2343ea962697535e6aab8958798b10bc6b341af13",
+          "binary_sha256": "7e31e3338e097439e161767f38f920631297904e573e48b77b9c7c317106b167"
+        }
+      }
+    }
+  ]
+}

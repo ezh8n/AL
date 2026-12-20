@@ -1,0 +1,27 @@
+import ez.traversal
+
+struct Maze:
+    stride: int
+    target: int
+    open: Vector<int>
+
+fn next_cell(g: Maze, p: int, j: int) -> int:
+    return grid_move(p,g.stride,j)
+
+fn valid(g: Maze, p: int) -> bool:
+    return g.open[p] == 1
+
+fn finish(g: Maze, p: int) -> bool:
+    return p == g.target
+
+read n, m: int
+stride = m+2
+maze = Maze(stride,n*stride+m,Vector[int]((n+2)*stride,0))
+for r in 1..=n:
+    read row: string
+    for c in 1..=m:
+        maze.open[r*stride+c] = byte(row,c-1)-48
+dist: int[len(maze.open)] = -1
+start = Vector[int](1,stride+1)
+answer = flood(start,maze,dist,node_id[Maze],four_moves[Maze,int],next_cell,valid,finish)
+print when(answer < 0,-1,answer+1)

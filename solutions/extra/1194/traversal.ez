@@ -1,0 +1,43 @@
+import ez.traversal
+
+struct Maze:
+    stride: int
+    tiles: Vector<int>
+
+struct Player:
+    cell: int
+    keys: int
+
+fn state_id(g: Maze, p: Player) -> int:
+    return 64*p.cell+p.keys
+
+fn move(g: Maze, p: Player, j: int) -> Player:
+    cell = grid_move(p.cell,g.stride,j)
+    tile = g.tiles[cell]
+    if 97 <= tile and tile <= 102:
+        return Player(cell,bit_or(p.keys,shl(1,tile-97)))
+    return Player(cell,p.keys)
+
+fn valid(g: Maze, p: Player) -> bool:
+    tile = g.tiles[p.cell]
+    if 65 <= tile and tile <= 70:
+        return bit_and(p.keys,shl(1,tile-65)) != 0
+    return tile != 35
+
+fn finish(g: Maze, p: Player) -> bool:
+    return g.tiles[p.cell] == 49
+
+read n, m: int
+stride = m+2
+maze = Maze(stride,Vector[int]((n+2)*stride,35))
+start = 0
+for r in 1..=n:
+    read row: string
+    for c in 1..=m:
+        cell = r*stride+c
+        maze.tiles[cell] = byte(row,c-1)
+        if maze.tiles[cell] == 48:
+            start = cell
+dist: int[64*len(maze.tiles)] = -1
+roots = Vector[Player](1,Player(start,0))
+print flood(roots,maze,dist,state_id,four_moves[Maze,Player],move,valid,finish)

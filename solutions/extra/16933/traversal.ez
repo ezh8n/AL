@@ -1,0 +1,44 @@
+import ez.traversal
+
+struct Maze:
+    stride: int
+    target: int
+    limit: int
+    wall: Vector<int>
+
+struct Player:
+    cell: int
+    broken: int
+    day: bool
+
+fn state_id(g: Maze, p: Player) -> int:
+    return 2*((g.limit+1)*p.cell+p.broken)+when(p.day,1,0)
+
+fn choices(g: Maze, p: Player) -> int:
+    return 5
+
+fn move(g: Maze, p: Player, j: int) -> Player:
+    cell = grid_move(p.cell,g.stride,j)
+    # Waiting changes the time, even when standing on the last wall crossed.
+    used = when(j == 4,0,g.wall[cell])
+    if used > 0 and not p.day:
+        return Player(cell,g.limit+1,true)
+    return Player(cell,p.broken+used,not p.day)
+
+fn valid(g: Maze, p: Player) -> bool:
+    return p.broken <= g.limit
+
+fn finish(g: Maze, p: Player) -> bool:
+    return p.cell == g.target
+
+read n, m, k: int
+stride = m+2
+maze = Maze(stride,n*stride+m,k,Vector[int]((n+2)*stride,k+1))
+for r in 1..=n:
+    read row: string
+    for c in 1..=m:
+        maze.wall[r*stride+c] = byte(row,c-1)-48
+dist: int[2*(k+1)*len(maze.wall)] = -1
+start = Vector[Player](1,Player(stride+1,0,true))
+answer = flood(start,maze,dist,state_id,choices,move,valid,finish)
+print when(answer < 0,-1,answer+1)

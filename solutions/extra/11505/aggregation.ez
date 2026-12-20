@@ -1,0 +1,17 @@
+import ez.aggregation
+
+fn merge(x: int, y: int) -> int:
+    return x*y%1000000007
+
+read n,m,k: int
+tree = segment_tree(n,1)
+for i in 0..<n:
+    read value: int
+    segment_seed(tree,i,value)
+segment_build(tree,merge)
+repeat m+k:
+    read op,l,r: int
+    if op == 1:
+        segment_set(tree,l-1,r,merge)
+    else:
+        print segment_query(tree,l-1,r,merge)

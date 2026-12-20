@@ -2,6 +2,9 @@
   "version": 2,
   "pages": 15,
   "modules": {
+    "ez.traversal": "상태·인접 전이·도착 판정으로 구성하는 탐색",
+    "ez.aggregation": "구간 병합과 지연 갱신 합성",
+    "ez.schedules": "상향식·메모이제이션이 공유하는 의존 관계와 점화식",
     "ez.core": "스칼라 타입, 범위, 도메인·좌표와 변환",
     "ez.io": "입력·출력·버퍼와 대화 효과",
     "ez.collections": "컨테이너의 저장 순서, 용량과 변경 연산",
@@ -44,6 +47,9 @@
     "ez.advanced": "순서 통계와 상하한·덧셈이 섞인 구간 질의"
   },
   "roadmap": {
+    "ez.traversal": "[탐색 9개 사례](TRAVERSAL.md)와 방문 정책 분리",
+    "ez.aggregation": "[구간 8개 사례](AGGREGATION.md)와 사용자 정의 연산 법칙 검사",
+    "ez.schedules": "[DP 전략](SCHEDULES.md)과 분할 순회 비용 절감",
     "ez.core": "정수·불리언·범위와 명목 좌표를 지원한다. clamp, swap_at과 비교 함수를 받는 choose를 제공한다. Pair, Tuple, Optional과 일반 형 변환을 보완한다.",
     "ez.io": "정수·문자열 토큰, 줄 단위 입력과 EOF, 출력과 프로토콜별 flush 규칙을 구분한다. 정밀도가 필요한 실수와 그래프 입력 도우미를 보완한다.",
     "ez.collections": "고정 용량 정수 순환 큐와 최소 힙을 제공한다. Vector, Set/Multiset, Map/Multimap, HashSet/HashMap의 소유·복사 비용을 정한다.",

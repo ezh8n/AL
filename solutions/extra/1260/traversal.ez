@@ -1,0 +1,38 @@
+import ez.traversal
+
+struct Graph:
+    edges: Vector<Vector<int>>
+
+fn degree(g: Graph, u: int) -> int:
+    return len(g.edges[u])
+
+fn neighbor(g: Graph, u: int, j: int) -> int:
+    return g.edges[u][j]
+
+fn record(log: mut int[], u: int, depth: int, leaving: bool) -> void:
+    if not leaving:
+        log[1] += 1
+        log[log[1]+1] = u
+
+read n, m, start: int
+graph = Graph(Vector[Vector[int]](n+1,Vector[int]()))
+repeat m:
+    read u, v: int
+    push_back(graph.edges[u],v)
+    push_back(graph.edges[v],u)
+for i in indices(graph.edges):
+    sort(graph.edges[i])
+
+roots = Vector[int](1,start)
+frontier: Deque<Pair<int,int>>
+dist: int[n+1] = -1
+log: int[n+2] = 0
+search[int,Graph,Deque[Pair[int,int]],1](roots,graph,frontier,dist,log,node_id[Graph],degree,neighbor,accept_any[Graph,int],unit_cost[Graph,int],first_visit,append_visit[int],last_item[int],take_last[int],record,no_goal[Graph,int])
+for j in 0..<log[1]:
+    write log[j+2], " "
+print ""
+log[1] = 0
+search[int,Graph,Deque[Pair[int,int]],0](roots,graph,frontier,dist,log,node_id[Graph],degree,neighbor,accept_any[Graph,int],unit_cost[Graph,int],first_visit,append_visit[int],first_item[int],take_first[int],record,no_goal[Graph,int])
+for j in 0..<log[1]:
+    write log[j+2], " "
+print ""

@@ -1,0 +1,36 @@
+import ez.aggregation
+
+struct Action:
+    scale: int
+    offset: int
+
+fn merge(x: int, y: int) -> int:
+    return (x+y)%1000000007
+
+fn apply(total: int, f: Action, width: int) -> int:
+    return (total*f.scale+width*f.offset)%1000000007
+
+fn compose(older: Action, newer: Action) -> Action:
+    scale = older.scale*newer.scale%1000000007
+    offset = (older.offset*newer.scale+newer.offset)%1000000007
+    return Action(scale,offset)
+
+read n: int
+tree = lazy_tree(n,0,Action(1,0))
+for i in 0..<n:
+    read value: int
+    segment_seed(tree,i,value)
+segment_build(tree,merge)
+read m: int
+repeat m:
+    read op,l,r: int
+    if op == 4:
+        print range_query(tree,l-1,r,merge,apply)
+    else:
+        read x: int
+        change = Action(1,x)
+        if op == 2:
+            change = Action(x,0)
+        if op == 3:
+            change = Action(0,x)
+        range_apply(tree,l-1,r,change,merge,apply,compose)

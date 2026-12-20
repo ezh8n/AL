@@ -1,0 +1,29 @@
+import ez.aggregation
+
+struct Node:
+    length: int
+    total: int
+    prefix: int
+    suffix: int
+    best: int
+
+fn merge(a: Node, b: Node) -> Node:
+    if a.length == 0:
+        return b
+    if b.length == 0:
+        return a
+    prefix = max(a.prefix,a.total+b.prefix)
+    suffix = max(b.suffix,b.total+a.suffix)
+    best = max(max(a.best,b.best),a.suffix+b.prefix)
+    return Node(a.length+b.length,a.total+b.total,prefix,suffix,best)
+
+read n: int
+tree = segment_tree(n,Node(0,0,0,0,0))
+for i in 0..<n:
+    read value: int
+    segment_seed(tree,i,Node(1,value,value,value,value))
+segment_build(tree,merge)
+read m: int
+repeat m:
+    read l,r: int
+    print segment_query(tree,l-1,r,merge).best
