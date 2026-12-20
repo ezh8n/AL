@@ -73,6 +73,7 @@ inline ir::Block lower(const hir::Block &block, bool debug, bool trace = false) 
         switch (s.kind) {
         case H::Scope:
             r.kind = K::Scope;
+            r.merge = s.merge;
             r.label = s.label;
             break;
         case H::DP:

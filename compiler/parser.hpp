@@ -727,8 +727,16 @@ class Parser {
             if (t.at("rollback") && t.here(1).text=="(") {
                 t.next(); t.need("(");
                 s.args.push_back(expr(t));
-                t.need(")");
                 s.head.text = "rollback";
+                if (t.eat(",")) {
+                    if (s.args[0].form!=Form::Name) fail(s.head.span,"rollback needs a named state");
+                    auto save=name(t);
+                    t.need(",");
+                    s.merge=name(t);
+                    s.args.push_back({Form::Apply,save,{s.args[0]}});
+                    s.head.text="custom_rollback";
+                }
+                t.need(")");
             } else {
                 s.args.push_back(expr(t));
                 t.need("=");

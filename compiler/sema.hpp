@@ -1316,7 +1316,21 @@ class Analyzer {
             case A::Scope: {
                 s.kind=Kind::Scope;
                 s.op=op;
-                if (op=="rollback") {
+                if (op=="custom_rollback") {
+                    auto state=a[0].type;
+                    if (!composite::is(state) || a[0].op!=Op::Var || !a[0].place || catalog.slice(state))
+                        fail(at,"rollback needs a mutable named container or record");
+                    if (a[1].op!=Op::Call || a[1].type!=Type::Int || a[1].args.size()!=1 ||
+                        a[1].args[0].op!=Op::Var || a[1].args[0].id!=a[0].id)
+                        fail(at,"checkpoint must be an ez function (State) -> int");
+                    auto it=signatures.find(x.merge->text);
+                    if (it==signatures.end() || it->second.external || it->second.result!=Type::Void ||
+                        it->second.types.size()!=2 || !composite::mut(it->second.types[0]) ||
+                        composite::value(it->second.types[0])!=state || it->second.types[1]!=Type::Int)
+                        fail(x.merge->span,"restore must be an ez function (mut State, int) -> void");
+                    s.merge=it->second.id;
+                    s.label="checkpoint_"+std::to_string(a[0].id);
+                } else if (op=="rollback") {
                     expect(a[0],Type::DSU);
                     if (a[0].op!=Op::Var) fail(at,"rollback expects a DSU name");
                     s.label="checkpoint_"+std::to_string(a[0].id);

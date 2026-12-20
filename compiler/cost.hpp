@@ -203,6 +203,7 @@ struct Analysis {
             t.add(statement(s));
             if (s.kind == K::Scope) {
                 t.include(block(s.body,env));
+                if (s.op=="custom_rollback") t.include(function(s.merge));
             } else if (s.kind == K::If) {
                 auto a = block(s.body, env);
                 a.join(block(s.other, env));

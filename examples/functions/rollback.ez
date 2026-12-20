@@ -1,0 +1,29 @@
+fn checkpoint(v: Vector<int>) -> int:
+    return len(v)
+
+fn restore(v: mut Vector<int>, mark: int) -> void:
+    while len(v) > mark:
+        v.pop_back()
+
+fn search(v: mut Vector<int>, remaining: int) -> void:
+    with rollback(v,checkpoint,restore):
+        v.push_back(remaining)
+        if remaining > 0:
+            search(v,remaining-1)
+        assert v.back() == remaining
+
+path: Vector<int>
+path.push_back(11)
+search(path,12)
+for i in 0..<5:
+    with rollback(path,checkpoint,restore):
+        path.push_back(i)
+        if i == 0:
+            continue
+        if i == 3:
+            break
+        with rollback(path,checkpoint,restore):
+            path.push_back(99)
+            path.push_back(88)
+        print len(path),path.back()
+print len(path),path.back()

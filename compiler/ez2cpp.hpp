@@ -568,6 +568,7 @@ class CppEmitter {
             case K::Scope: {
                 auto slot=fresh(), name=fresh(), guard=fresh();
                 const bool rollback=s.op=="rollback";
+                const bool custom=s.op=="custom_rollback";
                 emit("{",l);
                 ++depth;
                 emit("auto& "+slot+" = "+arg(0)+";");
@@ -578,17 +579,18 @@ class CppEmitter {
                 }
                 const string event = "ez_trace::event(false, \""+s.label+"\", "+line+", "+
                                      to_string(s.span.column)+", ";
-                string restore=rollback ? "cell.restore(old);" : "cell = old;";
+                string restore=custom ? functions.at(s.merge)+"(cell, old);" :
+                               rollback ? "cell.restore(old);" : "cell = old;";
                 if (tracing)
-                    restore+=" "+event+"key, "+(rollback?"cell.level()":"cell")+");";
+                    restore+=" "+event+"key, "+(custom?"old":rollback?"cell.level()":"cell")+");";
                 if (rollback) runtime.use("rollback");
-                auto prev=rollback ? slot+".checkpoint()" : slot;
-                string valueType=rollback ? "std::size_t" : type(s.args[0].type);
+                auto prev=custom ? arg(1) : rollback ? slot+".checkpoint()" : slot;
+                string valueType=custom ? type(Type::Int) : rollback ? "std::size_t" : type(s.args[0].type);
                 emit("struct "+name+" { decltype("+slot+") cell; "+valueType+" old; "+
                      (tracing?"ez::I key; ":"")+"~"+name+"(){ "+restore+" } } "+guard+
                      "{"+slot+", "+prev+(tracing?", "+key:"")+"};");
-                if (!rollback) emit(slot+" = "+arg(1)+";",l);
-                if (tracing) emit(event+guard+".key, "+slot+(rollback?".level()":"")+");");
+                if (!rollback && !custom) emit(slot+" = "+arg(1)+";",l);
+                if (tracing) emit(event+guard+".key, "+(custom?guard+".old":slot+(rollback?".level()":""))+");");
                 block(s.body);
                 --depth;
                 emit("}");

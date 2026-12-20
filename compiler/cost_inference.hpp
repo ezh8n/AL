@@ -456,7 +456,7 @@ struct Analysis {
                 break;
             }
             case K::Scope:
-                if (s.op=="rollback") total.add(reject(s.span,"unmodelled rollback"));
+                if (s.op=="rollback" || s.op=="custom_rollback") total.add(reject(s.span,"unmodelled rollback"));
                 else total.add(block(s.body,env));
                 break;
             case K::Break:
