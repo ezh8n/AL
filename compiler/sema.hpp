@@ -1250,7 +1250,11 @@ class Analyzer {
                         a = {edge(d, "lo"), edge(d, "end")};
                         s.shape = ast::Shape::HalfOpen;
                     } else if (x.shape == ast::Shape::Indices) {
-                        if (composite::is(a[0].type)) {
+                        if (x.type=="$each" && (a[0].type==Type::Collection || a[0].type==Type::String)) {
+                            auto hi=apply({"len",at,TokenKind::Name},{a[0]});
+                            a={{Op::Int,Type::Int,at,"0"},std::move(hi)};
+                            s.shape=ast::Shape::HalfOpen;
+                        } else if (composite::is(a[0].type)) {
                             if (!composite::sequence(catalog.types.at(a[0].type).kind))
                                 fail(a[0].span,"indices requires an indexed container");
                             auto hi=Expr{Op::Builtin,Type::Int,at,"c:len",-1,false,{a[0]}};

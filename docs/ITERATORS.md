@@ -1,24 +1,22 @@
-# Single-pass iteration
+# 배열을 만들지 않는 순회
 
-See [streams.ez](../examples/functions/streams.ez). A call in `for x in filtered(n,bias):`
-evaluates arguments once from left to right. A function returning
-`Generator<int>` supplies a single inclusive or half-open range loop.
-One yield site can be nested inside if filters. Its value becomes a
-read-only binding each time it is reached. Producer names are private.
-Arithmetic, comparison and boolean expressions use ordinary ez semantics.
-The consumer can stop with break or return without evaluating later items.
-No resumable object, buffering, sorting or coroutine is involved.
+[생성기 예제](../examples/functions/streams.ez)의 `for x in filtered(n,bias):`는 인자를
+왼쪽부터 한 번씩 평가한다. `Generator<int>`를 반환하는 함수에는 닫힌 범위 또는 반열린
+범위를 순회하는 for 하나가 들어간다. 여러 if를 중첩해 거른 뒤 한 지점에서 yield한다.
+생산자의 변수는 외부 이름과 구별한다. 산술·비교·논리식은 일반 ez 의미를 따른다.
+소비자는 도착한 항목을 읽기 전용으로 받아 처리한다. break나 return 이후의 항목을
+미리 계산하지 않는다. 값 저장용 중간 배열이나 재개용 코루틴을 만들지 않는다.
 
-Use `for x in each(xs):` for an indexable named sequence with len.
-The length is read at entry, and the current element is read when visited.
-Mutating a later element affects its subsequent value. Shortening the
-sequence can cause a bounds error. Ownership checks still apply.
+`for x in each(xs):`에는 길이를 얻고 정수로 접근할 수 있는 이름 있는 시퀀스를 쓴다.
+[하한과 도메인 예제](../examples/functions/iterator_compat.ez)처럼 기존 배열은 indices의 하한과
+명목 도메인을 유지한다. 벡터는 0부터 시작한다. 순회 범위를 진입 시 확정하고 원소 값은 방문할 때 읽는다. 뒤쪽 원소를 변경하면
+바뀐 값이 보인다. 길이를 줄이면 이후에 범위 오류가 발생할 수 있다. 소유권 검사는 유지한다.
 
-The push expansion runs before specialization and HIR. It preserves one
-sink and one actual loop, so nested control flow remains structured. The
-source can use concrete numeric and boolean parameters. Shape and free
-variables are checked at declaration. HIR checks the resulting typed
-expressions on consumption. Captures, effects, multiple yields per iteration,
-escape, pull-style next and user-provided iterator protocols are open work.
-Use explicit collect for materialization, and see [composition](FUNCTIONS.md)
-for static function pipelines. Run tests/test_streams.py with --ezc and --cxx.
+기존 Generator 레코드 선언과 생성기 밖의 yield 함수 호출·대입은 일반 이름으로 해석한다.
+특수화와 HIR 이전에 소비자가 한 번 등장하는 루프로 전개한다. 생성기 매개변수와
+원소 타입은 구체적인 수치형 또는 bool이다. 선언에서 반복 구조와 자유 변수를 검사하고
+소비 지점에서 타입을 확인한다. 다중 yield, 탈출, 재개 가능한 next, 사용자 정의 반복자 규약은
+남아 있다. 실체화할 때는 명시적으로 collect를 사용한다. [함수 연결](FUNCTIONS.md)도 참고한다.
+
+`python3 -B tests/test_streams.py --ezc build/ezc --cxx g++`로 조기 종료·캡처 시점과
+오류 진단을 확인한다.

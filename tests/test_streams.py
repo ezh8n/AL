@@ -38,6 +38,11 @@ repeat count:
             assert banned not in cpp
         assert job.invoke("OK","run",f,profile,data=data.encode())["stdout"].split()==expect
         assert job.invoke("OK","run",job.file("demo.ez",text),profile)["stdout"].split()==["39","3","5"]
+        compat=ROOT/"examples/functions/iterator_compat.ez"
+        result=job.invoke("OK","run",compat,profile)
+        assert result["stdout"].split()=="1 3 7 4 7 7 7 7 9 9 9".split()
+        parens=job.file("parens.ez",text.replace("yield (i%4093)+bias","yield ((i%4093)+bias)"))
+        assert job.invoke("OK","run",parens,profile)["stdout"].split()==["39","3","5"]
     for src,reason in [
         ("yield 1\n","outside"),
         (header.replace("yield (i%4093)+bias","print i"),"one yield"),

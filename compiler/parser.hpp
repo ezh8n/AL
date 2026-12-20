@@ -82,6 +82,7 @@ struct Function {
     bool external = false;
     vector<Token> generic{};
     vector<string> constraints{};
+    bool generator=false;
 };
 struct Record {
     Token name;
@@ -136,6 +137,7 @@ inline int prec(const string &op) {
 class Parser {
     const vector<Line> &lines;
     std::size_t pos = 0;
+    bool generatorBody=false;
     // Metadata order is value binder, source kind, optional logical index.
     void aggregate(Tokens &t, Expr &e, Expr projection) {
         e.form = Form::Aggregate;
@@ -593,8 +595,16 @@ class Parser {
             type_syntax::parameter(t) : t.at("void") ? t.next() : scalarType(t, external);
         if (external)
             t.end();
-        else
+        else {
+            generatorBody=f.result.text.starts_with("Generator<") &&
+                std::none_of(lines.begin(),lines.end(),[](const Line &line) {
+                    return !line.indent && line.t.size()>=2 && (line.t[0].text=="struct" ||
+                           line.t[0].text=="enum") && line.t[1].text=="Generator";
+                });
+            f.generator=generatorBody;
             f.body = child(t);
+            generatorBody=false;
+        }
         return f;
     }
     static bool startsFunction(const Tokens &t) {
@@ -752,7 +762,8 @@ class Parser {
             s.names.push_back(name(t));
             t.need("=");
             domain(t, s, false);
-        } else if (t.at("yield") && t.here(1).text!=":" && t.here(1).text!="[" &&
+        } else if (t.at("yield") && (generatorBody || t.here(1).text!="(") &&
+                   t.here(1).text!="," && t.here(1).text!=":" && t.here(1).text!="[" &&
                    !t.here(1).text.ends_with("=") && t.here(1).text!=".") {
             t.next();
             s.kind=Kind::Effect;

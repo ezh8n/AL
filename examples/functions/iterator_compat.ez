@@ -1,0 +1,21 @@
+struct Generator<T>:
+    value: T
+fn make(n: int) -> Generator<int>:
+    return Generator[int](n)
+fn yield(a: mut int[]) -> void:
+    a[0] = 1
+a: int[1] = 0
+yield(a)
+g = make(3)
+print a[0],g.value
+yield = 4
+b = 7
+yield,b = b,yield
+print yield,b
+xs: int[-2..=1] = 7
+for x in each(xs):
+    print x
+domain Vertex = 2..=4
+marks: int[Vertex] = 9
+for mark in each(marks):
+    print mark

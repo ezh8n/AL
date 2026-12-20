@@ -1,26 +1,24 @@
-# Static requirements and closed choices
+# 정적 트레이트와 열거형
 
-See [traits.ez](../examples/functions/traits.ez) and [commands.ez](../examples/functions/commands.ez).
-A unary `trait Combine<T>` lists named function signatures. Each
-`impl Combine<int>` must bind every entry exactly once to an ordinary
-concrete ez function in this program. The parameter and return types after
-substituting int must agree, even when the implementation is unused.
-A generic function with `<T: Combine>` may use `T::identity()` or
-`T::combine(a,b)`. Selection is static at specialization. A dictionary
-check imposes no vtable, and establishes no algebraic law. Associativity,
-identity and commutativity require separate evidence. There is no blanket
-implementation, overlapping resolution, trait object or implicit coercion.
+[합계 예제](../examples/functions/traits.ez)의 `trait Combine<T>`는 필요한 함수 시그니처를
+선언한다. `impl Combine<int>`는 함수마다 구체적인 ez 함수 하나를 지정한다.
+T를 int로 바꾼 결과의 인자와 반환 타입이 같아야 하며, 호출하지 않은 구현도 검사한다.
+`<T: Combine>`으로 한정한 함수에서는 `T::identity()`와 `T::combine(a,b)`를 호출할 수 있다.
+특수화 시 실제 함수를 결정해 가상 함수 테이블을 만들지 않는다.
 
-An `enum` lists 2 to 64 distinct constructors, each with up to 32 copyable
-fields. Constructor names are program-wide. Types can be inferred from
-payloads or given explicitly, as in `Reset[int]()`. Use a named subject or
-call in `match`. Each constructor occurs exactly once. The scrutinee is
-evaluated once, and the selected arm binds read-only fields in order.
-`_` discards one payload. A tag check precedes projection, except for the
-exhaustive final branch. C++ uses indexed std::variant alternatives, so
-two cases can share a payload type. No default or partial arm, guard,
-nested pattern, recursive owned payload or module-exported declaration
-is provided. Use an explicit tag test through match.
+시그니처는 교환법칙·결합법칙이나 항등원을 증명하지 않는다. 이 성질들은
+[별도 계약](CONTRACTS.md)과 [반례 검사](AGGREGATION.md)가 필요하다.
+포괄 구현, 중복 구현의 우선순위, 동적 트레이트 객체와 암시적 강제 변환은 지원하지 않는다.
 
-Run `python3 -B tests/test_traits_choices.py --ezc build/ezc --cxx g++`.
-The suite covers both native profiles and 18 rejected programs.
+[명령 예제](../examples/functions/commands.ez)의 `enum`은 생성자 2~64개를 열거한다.
+생성자마다 복사할 수 있는 필드를 32개까지 지정한다. 이름은 프로그램 전체에서 유일하다.
+값에서 타입을 추론하거나 `Reset[int]()`처럼 명시할 수 있다.
+match는 대상의 이름이나 호출식을 한 번 평가한다. 생성자마다 분기 하나가 필요하다.
+선택한 분기에서 순서대로 읽기 전용 이름을 바인딩하며 `_`는 해당 값만 무시한다.
+마지막 분기는 모든 경우를 확인한 뒤 남은 한 경우에만 실행한다. C++에서는 같은 타입이
+여러 번 나타나도 인덱스로 구별할 수 있게 std::variant를 사용한다.
+
+가드, 중첩 패턴, 일부 경우를 처리하는 기본 분기, 소유권을 갖는 재귀적 필드,
+모듈에서 트레이트·열거형 선언을 내보내는 기능은 남아 있다.
+`python3 -B tests/test_traits_choices.py --ezc build/ezc --cxx g++`로
+두 실행 프로필과 오류 진단 18개를 확인할 수 있다.

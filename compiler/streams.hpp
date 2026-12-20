@@ -73,9 +73,8 @@ class Streams {
             auto xs=call.args[0];
             auto at=call.token.span;
             auto index=fresh(call.token);
-            Stmt loop{Kind::For,sink.head,{index},"",Shape::HalfOpen};
-            loop.args={{Form::Number,{"0",at,TokenKind::Decimal}},
-                       {Form::Apply,{"len",at,TokenKind::Name},{xs}}};
+            Stmt loop{Kind::For,sink.head,{index},"$each",Shape::Indices};
+            loop.args={xs};
             Stmt value{Kind::Decl,sink.head,sink.names,"$pattern"};
             value.args={{Form::Index,{"[",at},{xs,{Form::Name,index}}}};
             loop.body.push_back(std::move(value));
@@ -121,7 +120,7 @@ class Streams {
         for (auto &f:p.functions) {
             auto key=f.name.text;
             if (!names.insert(key).second) fail(f.name.span,"duplicate function '"+key+"'");
-            if (f.result.text.starts_with("Generator<")) {
+            if (f.generator) {
                 validate(f);
                 sources.emplace(key,std::move(f));
             } else keep.push_back(std::move(f));
