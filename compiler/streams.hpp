@@ -3,7 +3,7 @@
 #include <map>
 
 namespace ast {
-// Single-pass streams use one sink site, even for nested producers.
+// Keep one site for every nontrivial sink, including nested consumers.
 class Streams {
     using Env=std::map<string,string>;
     std::map<string,Function> sources;
@@ -110,8 +110,8 @@ class Streams {
             states.push_back(std::move(b));
             return states.size();
         }
-        // Build backwards so each site knows its continuation. Generated
-        // guards run in source order; a backward edge restarts the dispatcher.
+        // Build backwards so each site knows its continuation. The entry
+        // number and the chosen successors preserve source evaluation order.
         std::size_t lower(Block &b,std::size_t next,std::size_t leave=0,std::size_t advance=0) {
             for (auto it=b.rbegin();it!=b.rend();++it) {
                 auto &s=*it;
@@ -145,6 +145,15 @@ class Streams {
             }
             return next;
         }
+        // At this point pc is in [lo, hi]. Execute exactly one basic block.
+        // Non-yield edges re-enter dispatch unless state 0 ends production.
+        Block select(std::size_t lo,std::size_t hi) {
+            if (lo==hi) return std::move(states[lo-1]);
+            const auto mid=lo+(hi-lo)/2;
+            const auto at=states[mid-1].front().head.span;
+            return {branch(binary(name(pc),"<=",literal(mid,at),at),
+                           select(lo,mid),select(mid+1,hi),at)};
+        }
       public:
         Resume(Streams &owner,Block &outer,Token head)
             :streams(owner),locals(outer),pc(owner.fresh(head)),item(owner.fresh(head)) {}
@@ -158,11 +167,7 @@ class Streams {
             locals.push_back(decl(item,type,std::move(initial)));
             auto active=binary(name(pc),">",literal(0,at),at);
             Stmt dispatch{Kind::While,tok("while",at),{},{},Shape::None,{active}};
-            for (auto i=states.size();i>0;--i) {
-                auto site=states[i-1].front().head.span;
-                auto guard=binary(name(pc),"==",literal(i,site),site);
-                dispatch.body.push_back(branch(std::move(guard),std::move(states[i-1]),{},site));
-            }
+            dispatch.body=select(1,states.size());
             // A final yield can have continuation 0, just like falling off
             // the end. Only the latter reaches the exhaustion marker.
             auto ready=streams.fresh(sink.head);
@@ -188,6 +193,37 @@ class Streams {
         auto &last=body.back();
         if (last.kind==Kind::If) return attach(last.body,sink);
         for (auto &s:sink.body) body.push_back(std::move(s));
+    }
+    // A single named update has no control transfer, user declaration or
+    // observation site to duplicate. Keep the typed binding before the store
+    // so an invalid yield is rejected and its expression is evaluated once.
+    static bool simpleUpdate(const Stmt &sink) {
+        if (sink.body.size()!=1) return false;
+        const auto &s=sink.body.front();
+        if (s.kind!=Kind::Store || s.args.size()!=2 ||
+            (s.head.text!="+=" && s.head.text!="-=" && s.head.text!="*=" &&
+             s.head.text!="/=" && s.head.text!="%=")) return false;
+        const auto &item=sink.names.front().text;
+        return s.args[0].form==Form::Name && s.args[0].token.text!=item &&
+               s.args[1].form==Form::Name && s.args[1].token.text==item;
+    }
+    Block fuse(Block &source,const Stmt &update) {
+        Block result;
+        for (auto &s:source) {
+            if (s.type=="$yield") {
+                auto site=update;
+                auto item=fresh(site.args[1].token);
+                site.args[1].token=item;
+                result.push_back({Kind::Decl,s.head,{item},"$item$int",Shape::None,std::move(s.args)});
+                result.push_back(std::move(site));
+            } else {
+                if (s.kind==Kind::For) s.strategy="stream_items";
+                s.body=fuse(s.body,update);
+                s.other=fuse(s.other,update);
+                result.push_back(std::move(s));
+            }
+        }
+        return result;
     }
     Stmt expand(Stmt &sink) {
         auto &call=sink.args.at(0);
@@ -229,6 +265,9 @@ class Streams {
             bind(*yield,sink,"$item$"+type);
             attach(source[0].body,sink);
             scope.body.push_back(std::move(source[0]));
+        } else if (type=="int" && simpleUpdate(sink)) {
+            auto fused=fuse(source,sink.body.front());
+            for (auto &s:fused) scope.body.push_back(std::move(s));
         } else {
             Resume machine(*this,scope.body,sink.head);
             auto loop=machine.build(source,sink,type);

@@ -1,0 +1,498 @@
+{
+  "version": 1,
+  "correct": true,
+  "workload": {
+    "ez_sha256": "81a13808e353140d32919a9de5cd33527d92482ba7eb7e5c03ce00ed7bf0c975",
+    "stdin_sha256": "9e54f4c0a6ca608339a955cce6ee7a714a30274e5ae0562da9f34d2ecf18c95d",
+    "stdin": "2000000 27\n",
+    "stdout": "4208067278\n",
+    "measure_sha256": "ad01d1392d05487c6858f1f11b1f16d58d9cdf0f59e0c735d35b53e9d053b768",
+    "compatibility_cpp_sha256": {
+      "streams --debug": "d4dd6a19ddfd6047a9bbba5dc5c203a590cdeee38dbb66672fff324a7312f29d",
+      "streams --release": "e914399beaa95698a8f7a5a2e3a072baae1da63fb17db196b02f42de8b9c0bef",
+      "streams --release --opt": "e914399beaa95698a8f7a5a2e3a072baae1da63fb17db196b02f42de8b9c0bef",
+      "iterator_compat --debug": "2a743c28ac65dcf59dae6b319e2395044290f6da4eacfa6bc8c1bf78f9092c22",
+      "iterator_compat --release": "ba3a67ea89b0f624c2ca37d6c6056a449b3718b7b249844d93a4c60ac638612e",
+      "iterator_compat --release --opt": "ba3a67ea89b0f624c2ca37d6c6056a449b3718b7b249844d93a4c60ac638612e"
+    },
+    "ez_flags": [
+      "--release",
+      "--opt"
+    ],
+    "flags": [
+      "-std=c++20",
+      "-O2"
+    ]
+  },
+  "warmup": 2,
+  "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+  "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "cpu": "Intel(R) Core(TM) Ultra 5 125H",
+  "affinity": [
+    6
+  ],
+  "ezc_sha256": "742eae6c7f51f4c26e65d96aea5af8d9f3d71118541cf1878037fc1d2f2015a5",
+  "baseline_ezc_sha256": "fefb5ca0ada6def5e6e89d753e4186efcbe424e0e5402ab492e1306213242520",
+  "builds": {
+    "manual": {
+      "cpp_sha256": "c46d962b32cf33e18fbd3289d018c791811b32fb5ea3f79a9dba712d8ead8c80",
+      "binary_bytes": 16448
+    },
+    "stream": {
+      "cpp_sha256": "468f815c8ab4be277ea99103a96f93741827d60b62e6582fac78afe25038182d",
+      "binary_bytes": 16872
+    },
+    "checked": {
+      "cpp_sha256": "b939776ba2aea661a50396ee84aa8e28626c62f79d1cdaf6bda8480637ef4df9",
+      "binary_bytes": 16880
+    },
+    "baseline": {
+      "cpp_sha256": "2b38b3f090438c05dee26a9dfee82a3739d1a14160a8c03e951cd2b61c6f8cb3",
+      "binary_bytes": 16880
+    }
+  },
+  "trials": [
+    [
+      {
+        "mode": "manual",
+        "wall_ns": 14877367,
+        "user_us": 13126,
+        "system_us": 0,
+        "rss_bytes": 3690496,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "stream",
+        "wall_ns": 15874329,
+        "user_us": 13828,
+        "system_us": 0,
+        "rss_bytes": 3809280,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "checked",
+        "wall_ns": 17375100,
+        "user_us": 15533,
+        "system_us": 0,
+        "rss_bytes": 3846144,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "baseline",
+        "wall_ns": 23708799,
+        "user_us": 21502,
+        "system_us": 0,
+        "rss_bytes": 3710976,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      }
+    ],
+    [
+      {
+        "mode": "baseline",
+        "wall_ns": 23219435,
+        "user_us": 20752,
+        "system_us": 0,
+        "rss_bytes": 3702784,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "checked",
+        "wall_ns": 17933468,
+        "user_us": 16010,
+        "system_us": 0,
+        "rss_bytes": 3743744,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "stream",
+        "wall_ns": 13440189,
+        "user_us": 12005,
+        "system_us": 0,
+        "rss_bytes": 3760128,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "manual",
+        "wall_ns": 16600389,
+        "user_us": 14912,
+        "system_us": 0,
+        "rss_bytes": 3620864,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      }
+    ],
+    [
+      {
+        "mode": "manual",
+        "wall_ns": 14400217,
+        "user_us": 12623,
+        "system_us": 0,
+        "rss_bytes": 3747840,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "stream",
+        "wall_ns": 13652906,
+        "user_us": 6100,
+        "system_us": 6100,
+        "rss_bytes": 3825664,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "checked",
+        "wall_ns": 13657948,
+        "user_us": 12163,
+        "system_us": 0,
+        "rss_bytes": 3801088,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "baseline",
+        "wall_ns": 23222151,
+        "user_us": 21008,
+        "system_us": 0,
+        "rss_bytes": 3817472,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      }
+    ],
+    [
+      {
+        "mode": "baseline",
+        "wall_ns": 21747112,
+        "user_us": 19638,
+        "system_us": 0,
+        "rss_bytes": 3764224,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "checked",
+        "wall_ns": 15453229,
+        "user_us": 13869,
+        "system_us": 0,
+        "rss_bytes": 3796992,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "stream",
+        "wall_ns": 19576141,
+        "user_us": 17381,
+        "system_us": 0,
+        "rss_bytes": 3723264,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "manual",
+        "wall_ns": 14688367,
+        "user_us": 13164,
+        "system_us": 0,
+        "rss_bytes": 3686400,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      }
+    ],
+    [
+      {
+        "mode": "manual",
+        "wall_ns": 12174137,
+        "user_us": 10853,
+        "system_us": 0,
+        "rss_bytes": 3620864,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "stream",
+        "wall_ns": 11923344,
+        "user_us": 10623,
+        "system_us": 0,
+        "rss_bytes": 3833856,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "checked",
+        "wall_ns": 12001866,
+        "user_us": 10297,
+        "system_us": 0,
+        "rss_bytes": 3760128,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "baseline",
+        "wall_ns": 19570536,
+        "user_us": 17682,
+        "system_us": 0,
+        "rss_bytes": 3710976,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      }
+    ],
+    [
+      {
+        "mode": "baseline",
+        "wall_ns": 28418239,
+        "user_us": 25853,
+        "system_us": 0,
+        "rss_bytes": 3805184,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "checked",
+        "wall_ns": 12726474,
+        "user_us": 11405,
+        "system_us": 0,
+        "rss_bytes": 3743744,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "stream",
+        "wall_ns": 24793869,
+        "user_us": 14935,
+        "system_us": 7467,
+        "rss_bytes": 3760128,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "manual",
+        "wall_ns": 13698904,
+        "user_us": 12211,
+        "system_us": 0,
+        "rss_bytes": 3633152,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      }
+    ],
+    [
+      {
+        "mode": "manual",
+        "wall_ns": 13434805,
+        "user_us": 11899,
+        "system_us": 0,
+        "rss_bytes": 3858432,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "stream",
+        "wall_ns": 15405292,
+        "user_us": 13548,
+        "system_us": 0,
+        "rss_bytes": 3829760,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "checked",
+        "wall_ns": 15044810,
+        "user_us": 6712,
+        "system_us": 6712,
+        "rss_bytes": 3747840,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "baseline",
+        "wall_ns": 22977356,
+        "user_us": 20863,
+        "system_us": 0,
+        "rss_bytes": 3874816,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      }
+    ],
+    [
+      {
+        "mode": "baseline",
+        "wall_ns": 29955289,
+        "user_us": 26879,
+        "system_us": 0,
+        "rss_bytes": 3641344,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "checked",
+        "wall_ns": 13926665,
+        "user_us": 12481,
+        "system_us": 0,
+        "rss_bytes": 3772416,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "stream",
+        "wall_ns": 10378046,
+        "user_us": 9224,
+        "system_us": 0,
+        "rss_bytes": 3829760,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "manual",
+        "wall_ns": 13706564,
+        "user_us": 12277,
+        "system_us": 0,
+        "rss_bytes": 3817472,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      }
+    ],
+    [
+      {
+        "mode": "manual",
+        "wall_ns": 14490651,
+        "user_us": 12883,
+        "system_us": 0,
+        "rss_bytes": 3690496,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "stream",
+        "wall_ns": 14431513,
+        "user_us": 12734,
+        "system_us": 0,
+        "rss_bytes": 3809280,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "checked",
+        "wall_ns": 18073947,
+        "user_us": 16350,
+        "system_us": 0,
+        "rss_bytes": 3637248,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "baseline",
+        "wall_ns": 25015750,
+        "user_us": 22698,
+        "system_us": 0,
+        "rss_bytes": 3645440,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      }
+    ],
+    [
+      {
+        "mode": "baseline",
+        "wall_ns": 34062695,
+        "user_us": 31084,
+        "system_us": 0,
+        "rss_bytes": 3649536,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "checked",
+        "wall_ns": 16654190,
+        "user_us": 15008,
+        "system_us": 0,
+        "rss_bytes": 3702784,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "stream",
+        "wall_ns": 16782457,
+        "user_us": 15129,
+        "system_us": 0,
+        "rss_bytes": 3637248,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "manual",
+        "wall_ns": 17408914,
+        "user_us": 15767,
+        "system_us": 0,
+        "rss_bytes": 3678208,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      }
+    ],
+    [
+      {
+        "mode": "manual",
+        "wall_ns": 15880553,
+        "user_us": 14348,
+        "system_us": 0,
+        "rss_bytes": 3731456,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "stream",
+        "wall_ns": 14592734,
+        "user_us": 13189,
+        "system_us": 0,
+        "rss_bytes": 3829760,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "checked",
+        "wall_ns": 14741664,
+        "user_us": 12831,
+        "system_us": 0,
+        "rss_bytes": 3809280,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "baseline",
+        "wall_ns": 26318866,
+        "user_us": 23712,
+        "system_us": 0,
+        "rss_bytes": 3760128,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      }
+    ],
+    [
+      {
+        "mode": "baseline",
+        "wall_ns": 22058491,
+        "user_us": 19996,
+        "system_us": 0,
+        "rss_bytes": 3837952,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "checked",
+        "wall_ns": 14972464,
+        "user_us": 13376,
+        "system_us": 0,
+        "rss_bytes": 3747840,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "stream",
+        "wall_ns": 13965392,
+        "user_us": 11969,
+        "system_us": 0,
+        "rss_bytes": 3809280,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      },
+      {
+        "mode": "manual",
+        "wall_ns": 19719320,
+        "user_us": 17109,
+        "system_us": 0,
+        "rss_bytes": 3817472,
+        "stdout_sha256": "009c3982688bc3c43ecba561a63403068f22fc9487e9463a2e3001eed25eb315"
+      }
+    ]
+  ],
+  "summary": {
+    "manual": {
+      "median_ns": 14445434.0,
+      "mad_ns": 878579.5,
+      "peak_bytes": 3858432,
+      "time_ratio": 1.0,
+      "rss_ratio": 1.0,
+      "meets_1_2": true
+    },
+    "stream": {
+      "median_ns": 14512123.5,
+      "mad_ns": 1581751.0,
+      "peak_bytes": 3833856,
+      "time_ratio": 1.0046166491086388,
+      "rss_ratio": 0.9936305732484076,
+      "meets_1_2": true
+    },
+    "checked": {
+      "median_ns": 14857064.0,
+      "mad_ns": 1064757.5,
+      "peak_bytes": 3809280,
+      "time_ratio": 1.028495509376873,
+      "rss_ratio": 0.9872611464968153,
+      "meets_1_2": true
+    },
+    "baseline": {
+      "median_ns": 24118950.5,
+      "mad_ns": 2285877.0,
+      "peak_bytes": 3874816,
+      "time_ratio": 1.6696591116611657,
+      "rss_ratio": 1.0042462845010616,
+      "meets_1_2": false
+    }
+  }
+}

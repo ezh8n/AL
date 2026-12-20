@@ -160,7 +160,91 @@ struct MapProof {
     }
 };
 
+// Structured multi-yield reduction. Only generated stream loops qualify:
+// inputs are scalar copies and no item or index aliases the accumulator.
+// The bound counts all sites, even mutually exclusive sites. Never pull
+// producer expressions out of their branch or infer from the sample input.
+bool streamSum(const ir::Stmt& s) {
+    using K=ir::Kind;
+    if (s.args.size()!=2 || !constant(s.args[0],"0") || !integerVar(s.args[1])) return false;
+    int sumId=-1;
+    auto destination=[&](const auto& self,const ir::Block& b) -> void {
+        for (const auto& st:b) {
+            if (st.kind==K::Store && st.args.size()==2 && integerVar(st.args[0]))
+                sumId=st.args[0].id;
+            if (st.kind==K::If) { self(self,st.body); self(self,st.other); }
+        }
+    };
+    destination(destination,s.body);
+    if (sumId<0 || sumId==s.args[1].id || sumId==s.id) return false;
+    MapProof proof{{},{},scalarFunctions,s.id,sumId};
+    string row="0ULL";
+    int sites=0, budget=32;
+    auto visit=[&](const auto& self,const ir::Block& b) -> bool {
+        for (size_t pos=0;pos<b.size();++pos) {
+            if (--budget<0) return false;
+            const auto& st=b[pos];
+            if (st.kind==K::If && st.args.size()==1) {
+                const auto& test=st.args[0];
+                const auto& op=test.text;
+                if (test.op!=ir::Op::Binary || test.args.size()!=2 ||
+                    (op!="==" && op!="!=" && op!="<" && op!=">" && op!="<=" && op!=">="))
+                    return false;
+                auto a=proof.value(test.args[0],{});
+                auto c=proof.value(test.args[1],{});
+                if (!a || !c) return false;
+                proof.statements.push_back("if ("+a->code+" "+op+" "+c->code+") {");
+                if (!self(self,st.body)) return false;
+                if (!st.other.empty()) {
+                    proof.statements.push_back("} else {");
+                    if (!self(self,st.other)) return false;
+                }
+                proof.statements.push_back("}");
+                continue;
+            }
+            if (st.kind!=K::Let || st.args.size()!=1 || pos+1>=b.size()) return false;
+            const auto& store=b[++pos];
+            if (store.kind!=K::Store || store.op!="+=" || store.args.size()!=2 ||
+                !integerVar(store.args[0]) || store.args[0].id!=sumId ||
+                !integerVar(store.args[1]) || store.args[1].id!=st.id) return false;
+            auto term=proof.value(st.args[0],{});
+            if (!term) return false;
+            row=proof.combine(row,term->bound,false);
+            proof.statements.push_back(variable(sumId)+" += "+term->code+";");
+            ++sites;
+        }
+        return true;
+    };
+    if (!visit(visit,s.body) || sites<2 || !proof.residue) return false;
+    const auto n=variable(s.args[1].id), i=variable(s.id);
+    auto total=proof.combine(row,"std::uint64_t("+n+")",true);
+    proof.combine(total,"magnitude("+variable(sumId)+")",false);
+    emit("if ("+n+" > 0 && [&]() { // stream sum bound",s.span.line);
+    ++depth;
+    emit("const auto magnitude = [](ez::I x) { return x < 0 ? std::uint64_t(0)-std::uint64_t(x) : std::uint64_t(x); };");
+    for (auto& line:proof.guards) emit(line);
+    emit("return true;");
+    --depth;
+    emit("}()) {");
+    ++depth;
+    emit("for (ez::I "+i+" = 0; "+i+" < "+n+"; ++"+i+") {");
+    ++depth;
+    for (auto& line:proof.statements) {
+        if (line.starts_with("}")) --depth;
+        emit(line);
+        if (line.ends_with("{")) ++depth;
+    }
+    --depth;
+    emit("}");
+    --depth;
+    emit("} else {");
+    ++depth; emitLoop(s); --depth;
+    emit("}");
+    return true;
+}
+
 bool mappedSum(const ir::Stmt& s) {
+    if (s.kind==ir::Kind::For && s.op=="stream_items") return streamSum(s);
     using K = ir::Kind;
     if (s.kind!=K::For || s.args.size()!=2 || !constant(s.args[0],"0") ||
         !integerVar(s.args[1]) || s.body.empty() || s.body.size()>5) return false;
