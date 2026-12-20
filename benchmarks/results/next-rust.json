@@ -4,6 +4,7 @@
   "runs": [
     {
       "trial": 1,
+      "cli_location": "packaging_stage",
       "compiler_override": null,
       "passed": 82,
       "failed": [
@@ -14,6 +15,7 @@
     },
     {
       "trial": 2,
+      "cli_location": "packaging_stage",
       "compiler_override": null,
       "passed": 80,
       "failed": [
@@ -26,6 +28,7 @@
     },
     {
       "trial": 3,
+      "cli_location": "packaging_stage",
       "compiler_override": null,
       "passed": 82,
       "failed": [
@@ -36,6 +39,7 @@
     },
     {
       "trial": 4,
+      "cli_location": "packaging_stage",
       "compiler_override": null,
       "passed": 81,
       "failed": [
@@ -47,6 +51,7 @@
     },
     {
       "trial": 5,
+      "cli_location": "packaging_stage",
       "compiler_override": null,
       "passed": 81,
       "failed": [
@@ -58,11 +63,23 @@
     },
     {
       "trial": 6,
+      "cli_location": "packaging_stage",
       "compiler_override": "g++ 15.2.0",
       "passed": 83,
       "failed": [],
       "ignored": 0,
       "elapsed_seconds": 155.22
+    },
+    {
+      "trial": 7,
+      "cli_location": "extracted_portable",
+      "compiler_override": null,
+      "passed": 83,
+      "failed": [],
+      "ignored": 0,
+      "elapsed_seconds": 151.88
     }
-  ]
+  ],
+  "ezc_sha256": "2d0daa40824930645105d6ae914f23103438b1020dd32e70c06e8393df92c457",
+  "portable_zip_sha256": "b4d14cde4dcb97e93324d21e9e51e2fe9efd0be230396810ceb108176df14358"
 }
