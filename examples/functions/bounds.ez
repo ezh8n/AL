@@ -1,0 +1,29 @@
+trait Zero<T>:
+    fn zero() -> T
+trait Add<T>:
+    fn add(a: T, b: T) -> T
+
+fn zero() -> int:
+    return 0
+fn plus(a: int, b: int) -> int:
+    return a+b
+
+impl Zero<int>:
+    zero = zero
+impl Add<int>:
+    add = plus
+
+struct Cell<T: Copy + Add>:
+    value: T
+
+fn twice<T: Copy + Integer + Zero + Add>(x: T) -> T:
+    return T::add(T::zero(),T::add(x,x))
+
+fn snapshot<T: Owned>(x: T) -> T:
+    return clone(x)
+
+cell = Cell(21)
+v = Vector[int](3,7)
+saved = snapshot(v)
+v[0] = 1
+print twice(cell.value), saved[0], v[0]

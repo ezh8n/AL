@@ -1388,6 +1388,7 @@ class Analyzer {
     Program analyze(const ast::Program &p, ast::Specializer *instances=nullptr, algorithm::Program *algorithmPlans=nullptr) {
         plans=algorithmPlans;
         templates=instances;
+        catalog.registerTraits(p);
         Program result;
         for (const auto &r : p.records) {
             auto t = recordType(records.size(),r.fields.size());

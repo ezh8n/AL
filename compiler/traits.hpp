@@ -3,24 +3,36 @@
 std::map<string,Trait> traits;
 using Methods=std::map<string,string>;
 std::map<std::pair<string,string>, Methods> dictionaries;
+composite::Catalog boundLayouts;
 void traitHeaders(const Program &p) {
     for (const auto &tr:p.traits) {
         auto name=tr.name.text;
         if (name=="Integer" || name=="Scalar" || name=="Ordered" || !traits.emplace(name,tr).second)
             fail(tr.name.span,"duplicate or built-in trait '"+name+"'");
     }
-    for (const auto &r:p.records)
-        for (std::size_t i=0;i<r.generic.size();++i) {
-            const auto &c=r.constraints[i];
-            if (!c.empty() && c!="const int" && c!="Integer" && c!="Scalar" && c!="Ordered")
-                fail(r.generic[i].span,"unknown generic constraint '"+c+"' on record");
+    // Explicit specializations precede HIR. Query the same structural layout
+    // algorithm in a separate catalog to leave HIR tag numbering unchanged.
+    boundLayouts.registerTraits(p);
+    auto validate=[&](const auto &decl) {
+        for (std::size_t i=0;i<decl.generic.size();++i) {
+            std::set<string> names;
+            for (const auto &c:type_syntax::bounds(decl.constraints[i])) {
+                if (traits.contains(c)) {
+                    for (const auto &method:traits.at(c).methods)
+                        if (!names.insert(method.name.text).second)
+                            fail(decl.generic[i].span,"ambiguous trait method '"+method.name.text+"'");
+                } else if (c!="const int" && c!="Integer" && c!="Scalar" && c!="Ordered" &&
+                           !type_syntax::storageBound(c))
+                    fail(decl.generic[i].span,"unknown generic constraint '"+c+"'");
+            }
         }
-    for (const auto &fn:p.functions)
-        for (std::size_t i=0;i<fn.generic.size();++i) {
-            const auto &c=fn.constraints[i];
-            if (!c.empty() && c!="const int" && c!="Integer" && c!="Scalar" && c!="Ordered" && !traits.contains(c))
-                fail(fn.generic[i].span,"unknown generic constraint '"+c+"'");
-        }
+    };
+    unsigned id=0;
+    for (const auto &r:p.records) {
+        validate(r);
+        boundLayouts.add(r,recordType(id++,r.fields.size()));
+    }
+    for (const auto &fn:p.functions) validate(fn);
 }
 void implementations(const Program &p) {
     for (const auto &impl:p.impls) {
@@ -46,13 +58,11 @@ void implementations(const Program &p) {
         if (it->second.size()!=impl.methods.size()) fail(impl.name.span,"extra trait method in implementation");
     }
 }
-void satisfy(const Token &p,const string &c,const string &ty,Span at,Env &env) {
-    if (!traits.contains(c)) {
-        type_syntax::constraint(p,c,ty,at);
-        return;
+void satisfy(const Token &p,const string &rules,const string &ty,Span at,Env &env) {
+    for (const auto &c:type_syntax::bounds(rules)) {
+        boundLayouts.require(p,c,ty,at);
+        if (!traits.contains(c)) continue;
+        for (const auto &[method,target]:dictionaries.at({c,ty}))
+            env["$method$"+p.text+"::"+method]=target;
     }
-    auto dict=dictionaries.find({c,ty});
-    if (dict==dictionaries.end()) fail(at,"no implementation of "+c+" for "+ty);
-    for (const auto &[method,target]:dict->second)
-        env["$method$"+p.text+"::"+method]=target;
 }

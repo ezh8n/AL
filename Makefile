@@ -22,6 +22,7 @@ test: build/ezc
 	python3 -B tests/test_streams.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_custom_scope.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_adapters.py --ezc build/ezc --cxx "$(CXX)"
+	python3 -B tests/test_bounds.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_static_functions.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_algorithm_bodies.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_algorithm.py --ezc build/ezc --cxx "$(CXX)"

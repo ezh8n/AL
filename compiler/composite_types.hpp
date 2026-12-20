@@ -14,6 +14,7 @@ class Catalog {
     std::map<string,Type> named;
     std::map<string,std::pair<const ast::Record*,int>> cases;
     std::set<string> building;
+    std::map<string,std::set<string>> implementations;
     std::map<Type,string> simple;
     std::map<Type,std::size_t> expanded;
     struct Payload { Type tag; string name; Span at; unsigned depth; };
@@ -43,7 +44,8 @@ class Catalog {
                     env[param.text]=args[i];
                     continue;
                 }
-                type_syntax::constraint(param,record.constraints[i],args[i],at);
+                for (const auto &rule:type_syntax::bounds(record.constraints[i]))
+                    require(param,rule,args[i],at);
                 if (slice(resolve(args[i],at))) fail(at,"a borrowed slice cannot be stored");
                 env[param.text]=args[i];
             }
@@ -99,6 +101,20 @@ class Catalog {
     Table types;
     bool owns(Type t) const { return is(t) && types.at(value(t)).owns; }
     bool slice(Type t) const { return is(t) && types.at(value(t)).kind=="Slice"; }
+    void registerTraits(const ast::Program &p) {
+        for (const auto &tr:p.traits) implementations.try_emplace(tr.name.text);
+        for (const auto &impl:p.impls) implementations[impl.name.text].insert(impl.type.text);
+    }
+    void require(const Token &param,const string &rule,const string &actual,Span at) {
+        if (auto it=implementations.find(rule);it!=implementations.end()) {
+            if (!it->second.contains(actual))
+                fail(at,"no implementation of "+rule+" for "+actual);
+        } else if (type_syntax::storageBound(rule)) {
+            auto t=resolve(actual,at);
+            if (slice(t) || (rule=="Owned" && !owns(t)) || (rule=="Copy" && owns(t)))
+                fail(at,"type argument "+actual+" does not satisfy "+param.text+": "+rule);
+        } else type_syntax::constraint(param,rule,actual,at);
+    }
     bool sortable(Type t) const { return ordered(t); }
     void add(const ast::Record &r, Type tag) {
         const string &k=r.name.text;

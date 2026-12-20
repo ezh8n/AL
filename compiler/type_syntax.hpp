@@ -106,6 +106,20 @@ inline string substitute(const string &name, const Bindings &env, Span at) {
     return join(base(name),args);
 }
 
+// Bounds use '+' between names. Constants are handled by the caller.
+inline vector<string> bounds(const string &text) {
+    vector<string> result;
+    for (std::size_t start=0; start<text.size();) {
+        auto end=text.find('+',start);
+        result.push_back(text.substr(start,end-start));
+        if (end==string::npos) break;
+        start=end+1;
+    }
+    return result;
+}
+inline bool storageBound(const string &s) {
+    return s=="Copy" || s=="Owned" || s=="Storable";
+}
 inline void constraint(const Token &param, const string &bound, const string &actual, Span at) {
     if (bound.empty()) return;
     auto num=numeric_type::find(actual);

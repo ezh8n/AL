@@ -1,5 +1,6 @@
 #pragma once
 #include "parser.hpp"
+#include "composite_types.hpp"
 #include <charconv>
 #include <cstdint>
 #include <map>
@@ -73,6 +74,7 @@ class Specializer {
         if (e.special.empty() && !source.generic.empty()) return;
         if (source.generic.size()!=e.special.size())
             fail(e.token.span,"wrong generic argument count");
+        Env bindings;
         vector<string> key{e.token.text};
         for (auto &arg : e.special) {
             replace(arg,env);
@@ -81,8 +83,7 @@ class Specializer {
                 arg.text=constant(arg.text,arg.span);
             else {
                 if (decimal(arg.text)) fail(arg.span,"constant argument requires a const int parameter");
-                if (!traits.contains(source.constraints[i]))
-                    type_syntax::constraint(source.generic[i],source.constraints[i],arg.text,arg.span);
+                satisfy(source.generic[i],source.constraints[i],arg.text,arg.span,bindings);
             }
             key.push_back(arg.text);
         }
@@ -93,10 +94,8 @@ class Specializer {
         if (keys.size()>512) fail(e.token.span,"generic instance limit exceeded");
         Function fn=source;
         fn.name.text=e.token.text;
-        Env bindings;
         for (size_t i=0;i<fn.generic.size();++i) {
             bindings.emplace(fn.generic[i].text,key[i+1]);
-            if (traits.contains(fn.constraints[i])) satisfy(fn.generic[i],fn.constraints[i],key[i+1],e.token.span,bindings);
             if (fn.constraints[i]=="const int") bindings["$const$"+fn.generic[i].text]=key[i+1];
         }
         attach(source,bindings,e.token.span);

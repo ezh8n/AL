@@ -201,10 +201,16 @@ class Parser {
                 t.need("int");
                 bound="const int";
             } else if (t.eat(":")) {
-                auto rule = t.next();
-                bound = rule.text;
-                if (rule.kind!=TokenKind::Name || (!values && bound!="Integer" && bound!="Scalar" && bound!="Ordered"))
-                    fail(rule.span,"unknown generic constraint '"+bound+"'");
+                std::set<string> rules;
+                do {
+                    auto rule = t.next();
+                    if (rule.kind!=TokenKind::Name)
+                        fail(rule.span,"expected generic constraint");
+                    if (!rules.insert(rule.text).second)
+                        fail(rule.span,"duplicate generic constraint '"+rule.text+"'");
+                    if (!bound.empty()) bound+="+";
+                    bound+=rule.text;
+                } while (t.eat("+"));
             }
             bounds.push_back(bound);
         } while (t.eat(","));
