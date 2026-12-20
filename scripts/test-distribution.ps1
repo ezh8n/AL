@@ -3,7 +3,8 @@
 param(
     [Parameter(Mandatory)][string]$DistributionDir,
     [string]$ReportPath,
-    [string]$WorkDir = "$PSScriptRoot\..\build\distribution-tests"
+    [string]$WorkDir = "$PSScriptRoot\..\build\distribution-tests",
+    [switch]$Headless
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -114,10 +115,21 @@ try {
     $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
     $env:TMP = $env:TEMP = $root
     $env:EZ_STUDIO_STATE = Join-Path $root '개인 설정\session.json'
+    if ($Headless) {
+        # No desktop or graphics API is assumed on the installation runner.
+        # This proves preservation of a file, not a Studio save/restore cycle.
+        [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($env:EZ_STUDIO_STATE))
+        [IO.File]::WriteAllText($env:EZ_STUDIO_STATE,'{"probe":"preserve me"}')
+        $markerHash = (Get-FileHash -LiteralPath $env:EZ_STUDIO_STATE).Hash
+        $report.gui_tested = $false
+        $report.first_window_ms = $null
+        $report.portable_window_ms = $null
+        $report.session_probe = 'marker'
+    }
     Invoke-IsolatedSetup
     $report.installed_bytes = Get-TreeBytes $installed
     $report.toolchain_bytes = Get-TreeBytes "$installed\toolchain"
-    $report.first_window_ms = Test-InstalledWindow $installed
+    if (!$Headless) { $report.first_window_ms = Test-InstalledWindow $installed }
     $ezc = Join-Path $installed 'ezc.exe'
     $cases = Join-Path $installed 'examples'
     $sample = "5`n1 2 3 4 5`n"
@@ -160,8 +172,9 @@ try {
     $ezc = Join-Path $portable 'ezc.exe'
     $null = Test-SampleOutput "$portable\templates\main.cpp" $sample '15'
     $null = Test-SampleOutput "$portable\templates\main.ez" $sample '15'
-    $report.portable_window_ms = Test-InstalledWindow $portable
+    if (!$Headless) { $report.portable_window_ms = Test-InstalledWindow $portable }
     $session = (Get-FileHash -LiteralPath $env:EZ_STUDIO_STATE).Hash
+    if ($Headless -and $session -ne $markerHash) { throw 'Session marker changed before update' }
     Invoke-IsolatedSetup
     if ((Get-FileHash -LiteralPath $env:EZ_STUDIO_STATE).Hash -ne $session) { throw 'Session changed during update' }
     $process = Start-Process -FilePath "$installed\Uninstall.exe" -ArgumentList '/S /ISOLATED' -WindowStyle Hidden -Wait -PassThru

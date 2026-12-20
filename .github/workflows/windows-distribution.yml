@@ -1,6 +1,11 @@
 name: Windows x64 distribution
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/windows-distribution.yml'
+      - 'scripts/test-vm.ps1'
 permissions:
   contents: read
 
@@ -8,6 +13,8 @@ jobs:
   package:
     runs-on: windows-2022
     timeout-minutes: 90
+    outputs:
+      manifest: ${{ steps.checksums.outputs.sha256 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,13 +30,28 @@ jobs:
         run: |
           rustup toolchain install 1.91.1-x86_64-pc-windows-msvc --profile minimal --component rust-docs
           if ($LASTEXITCODE) { throw 'rustup failed' }
-      - name: Build, package and verify
+      - name: Build and verify editions with the build toolchain
         shell: pwsh
         env:
           MSYS2_ROOT: ${{ steps.msys2.outputs.msys2-location }}
           RUSTUP_TOOLCHAIN: 1.91.1-x86_64-pc-windows-msvc
         run: |
-          ./scripts/build-release.ps1 -MingwBin "$env:MSYS2_ROOT\mingw64\bin"
+          $bin = Join-Path $env:MSYS2_ROOT 'mingw64\bin'
+          ./scripts/build-release.ps1 -MingwBin $bin -SkipTests
+          $env:PATH = "$bin;$env:PATH"
+          $full = Join-Path $env:RUNNER_TEMP 'edition-full'
+          [IO.Compression.ZipFile]::ExtractToDirectory("$PWD\build\dist\ez-Portable-x64.zip", $full)
+          # This suite deliberately checks two failing doctor invocations.
+          $PSNativeCommandUseErrorActionPreference = $false
+          ./scripts/test-editions.ps1 -DistributionDir build/dist -FullDir $full -WorkDir $env:RUNNER_TEMP
+          & "$full\ezc.exe" --version
+          if ($LASTEXITCODE) { throw 'Portable version check failed' }
+      - name: Record manifest hash separately from the archive
+        id: checksums
+        shell: pwsh
+        run: |
+          $sha = (Get-FileHash build/dist/SHA256SUMS.txt -Algorithm SHA256).Hash.ToLowerInvariant()
+          "sha256=$sha" >> $env:GITHUB_OUTPUT
       - uses: actions/upload-artifact@v7
         with:
           name: ez-windows-x64
@@ -38,7 +60,33 @@ jobs:
             build/dist/ez-Setup-x64.exe
             build/dist/SHA256SUMS.txt
             build/dist/sizes.json
-            build/dist/test-distribution.json
           compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+
+  install:
+    needs: package
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/download-artifact@v5
+        with:
+          name: ez-windows-x64
+          path: build/dist
+      - name: Check transfer, install and run using only the bundled compiler
+        shell: pwsh
+        env:
+          MANIFEST_SHA256: ${{ needs.package.outputs.manifest }}
+          EZ_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          ./scripts/test-vm.ps1 -DistributionDir build/dist -ExpectedManifestSha256 $env:MANIFEST_SHA256 -WorkDir $env:RUNNER_TEMP -ReportPath build/vm-report.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ez-windows-vm-report
+          path: build/vm-report.json
           if-no-files-found: error
           retention-days: 7
