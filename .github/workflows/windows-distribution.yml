@@ -104,6 +104,18 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Test the Rust workspace including the bundled native engine
+        shell: pwsh
+        env:
+          RUSTUP_TOOLCHAIN: 1.91.1-x86_64-pc-windows-msvc
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: |
+          $env:EZ_M5_EZC = Join-Path $env:RUNNER_TEMP 'edition-full\ezc.exe'
+          $env:CXX = $null
+          if (!(Test-Path -LiteralPath $env:EZ_M5_EZC)) { throw 'Missing Portable compiler' }
+          cargo test --workspace --locked --release --target x86_64-pc-windows-msvc --target-dir build/cargo-release -- --include-ignored --test-threads=1
+          if ($LASTEXITCODE) { throw 'Windows Rust regression failed' }
+
   install:
     needs: package
     runs-on: windows-2022
