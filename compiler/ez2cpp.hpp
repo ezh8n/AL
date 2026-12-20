@@ -806,6 +806,7 @@ class CppEmitter {
         checked = debug;
         profile = measure;
         tracing = p.trace;
+        if (foreign.empty()) selectCallbacks(p);
         // An imported header may define more wrappers than the ez client declares.
         if (foreign.find("IntView") != string::npos) {
             runtime.use("IntView");

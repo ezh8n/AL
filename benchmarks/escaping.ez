@@ -1,0 +1,14 @@
+problem:
+    n: int in 0..=8000000
+fn affine<T: Copy + Integer>(base: T, twice: bool) -> Closure<T,T>:
+    if twice:
+        return closure(lambda[base: T](x: T) -> T: base+x+x)
+    return closure(lambda[base: T](x: T) -> T: base+x)
+
+fs: Vector<Closure<int,int>>
+for j in 0..<256:
+    fs.push_back(affine(j,j%2==0))
+answer = 0
+for i in 0..<n:
+    answer += invoke(fs[i%256],i%1024)
+print answer

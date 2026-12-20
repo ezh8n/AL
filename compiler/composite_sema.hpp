@@ -135,6 +135,10 @@ Expr collection(const Token &tok, vector<Expr> a, bool effect) {
         return {Op::Builtin,resultType,at,"c:"+n,-1,false,std::move(a)};
     };
     if (n=="clone" && k!="Slice") return result(t,1);
+    if (k=="Closure") {
+        if (n=="invoke") return invokeClosure(at,std::move(a),effect);
+        fail(at,"unsupported closure operation '"+n+"'");
+    }
     if (k=="Box") {
         if (n=="empty") return result(Type::Bool,1);
         if (n=="unbox") {

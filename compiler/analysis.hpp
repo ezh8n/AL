@@ -185,7 +185,7 @@ inline std::optional<DescendingRange> descending(const ir::Stmt &s) {
 
 using Domains = std::map<int, int>; // read-only induction variable -> array
 inline void inspect(ir::Expr &expr, std::vector<int> &todo, const Domains &domains) {
-    if (expr.op == ir::Op::Call)
+    if (expr.op == ir::Op::Call || (expr.op==ir::Op::Builtin && expr.text=="c:closure"))
         todo.push_back(expr.id);
     if (expr.op == ir::Op::Index && expr.text != "vector_index" && expr.args.size() == 2 && expr.args[1].op == ir::Op::Var) {
         auto found = domains.find(expr.args[1].id);

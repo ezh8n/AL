@@ -57,6 +57,14 @@ class Catalog {
                 if (record.choice && owns(info.parts.back())) fail(f.span,"enum payload must be a copyable value");
             }
         } else {
+            if (k=="Closure") {
+                if (args.empty()) fail(at,"Closure needs a result type");
+                for (std::size_t i=0;i<args.size();++i) {
+                    if (i+1==args.size() && args[i]=="void") info.parts.push_back(Type::Void);
+                    else resolvePart(args[i],at);
+                }
+                return info;
+            }
             if (k=="Fixed") {
                 if (args.size()!=2) fail(at,"Fixed requires an element type and a constant length");
                 const auto n=type_syntax::natural(args[1],at);

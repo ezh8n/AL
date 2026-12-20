@@ -1,0 +1,21 @@
+fn affine<T: Copy + Integer>(base: T, twice: bool) -> Closure<T,T>:
+    if twice:
+        return closure(lambda[base: T](x: T) -> T: base+x+x)
+    return closure(lambda[base: T](x: T) -> T: base+x)
+
+fn lookup_table(n: int) -> Closure<int,int>:
+    v = Vector[int](n,5)
+    v[0] = 11
+    return closure(lambda[move v: Vector<int>](i: int) -> int: v[i])
+
+fn apply_twice(f: Closure<int,int>, v: int) -> int:
+    return f(f(v))
+
+read base: int
+fs: Vector<Closure<int,int>>
+fs.push_back(affine(base,false))
+fs.push_back(affine(base,true))
+fs.push_back(lookup_table(2))
+for i in 0..<len(fs):
+    print invoke(fs[i],1)
+print apply_twice(fs[1],2), invoke(fs[2],0)

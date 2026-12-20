@@ -184,6 +184,10 @@ struct Analysis {
             const auto it = env.cells.find(x.args[0].id);
             t.add(Accesses, it == env.cells.end() ? Bound{} : it->second);
         }
+        if (x.op==ir::Op::Builtin && x.text=="c:invoke") {
+            note(x.span,"dynamic closure target");
+            t.include(Totals(Bound{}));
+        }
         if (x.op == ir::Op::Call) {
             auto call = function(x.id);
             if (call.data[Arithmetic] == std::nullopt)

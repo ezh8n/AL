@@ -3,9 +3,16 @@
 const composite::Table *layouts=nullptr;
 std::set<string> headers;
 bool structuralKeys=false;
+#include "closure_cpp.hpp"
 string compositeType(Type t) {
     const auto &info=layouts->at(composite::value(t));
     const auto &k=info.kind;
+    if (k=="Closure") {
+        if (inlineCallback(t)) return "ez_inline_callback<"+type(info.parts.back())+
+            (info.parts.size()==1 ? "" : ", ")+closureSignature(info.parts)+">";
+        headers.insert("functional");
+        return "std::function<"+type(info.parts.back())+"("+closureSignature(info.parts)+")>";
+    }
     if (k=="Fixed") {
         headers.insert("array");
         return "std::array<"+type(info.parts.front())+", "+to_string(info.extent)+">";
@@ -57,6 +64,7 @@ string collectionExpr(const ir::Expr &e) {
     const auto &args=e.args;
     const string name=e.text.substr(2);
     const string line=to_string(e.span.line);
+    if (name=="take" || name=="closure" || name=="invoke") return closureExpr(e);
     if (name=="case") return "("+expr(args[0])+".index() == "+to_string(e.id)+")";
     if (name=="payload") return "std::get<"+to_string(e.id)+">("+expr(args[0])+")";
     if (name=="none") return type(e.type)+"{}";

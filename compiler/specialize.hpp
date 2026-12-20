@@ -17,11 +17,13 @@ class Specializer {
 #include "static_functions.hpp"
 #include "traits.hpp"
 #include "composition.hpp"
+#include "closure_lift.hpp"
 
     static void replace(Token &tok, const Env &env) {
         tok.text = type_syntax::substitute(tok.text,env,tok.span);
     }
     void expression(Expr &e, const Env &env) {
+        if (escape(e,env)) return;
         if (composition(e)) fail(e.token.span,"composition requires a static callback position");
         if (e.form==Form::Lambda)
             fail(e.token.span,"a lambda requires a static function type");

@@ -182,6 +182,7 @@ class Analyzer {
     };
     std::map<string, Signature> signatures;
     std::optional<Type> returnType;
+#include "closure_sema.hpp"
 #include "composite_sema.hpp"
 
     std::optional<Symbol> lookup(const string &x) const {
@@ -491,11 +492,13 @@ class Analyzer {
         if (elements) result.args.push_back(std::move(first));
         return result;
     }
-    Expr expr(const ast::Expr &x, bool effect = false) {
+    Expr expr(const ast::Expr &x, bool effect = false, bool transfer = false) {
         using ast::Form;
         const auto &token = x.token;
         const auto &s = token.text;
         Span at = token.span;
+        if (x.form==Form::Apply && s.starts_with("$closure$"))
+            return makeClosure(x,transfer);
         if (x.form==Form::MoveCapture)
             fail(at,"move capture requires a local function binding");
         if (x.form==Form::BorrowCapture) {
@@ -512,7 +515,7 @@ class Analyzer {
         }
         if (x.form == Form::Aggregate) return aggregate(x);
         if (x.form == Form::Group)
-            return expr(x.args.front());
+            return expr(x.args.front(),effect,transfer);
         if (x.form == Form::Name) {
             auto sym = lookup(s);
             if (!sym)
@@ -569,6 +572,15 @@ class Analyzer {
             return {Op::Builtin,ty,at,"when",-1,false,std::move(a),coordinate};
         }
         if (x.form == Form::Apply) {
+            if (!signatures.contains(s) && !records.contains(s) && !catalog.accepts(s) &&
+                !(templates && templates->generic(s))) {
+                auto callee=lookup(s);
+                if (callee && composite::is(callee->type) && catalog.types.at(callee->type).kind=="Closure") {
+                    if (callee->moved) fail(at,"use of moved variable '"+s+"'");
+                    a.insert(a.begin(),Expr{Op::Var,callee->type,at,s,callee->id});
+                    return invokeClosure(at,std::move(a),effect);
+                }
+            }
             if (s.starts_with("$case$") || s.starts_with("$payload$")) {
                 const bool tag=s.starts_with("$case$");
                 auto i=catalog.caseIndex(a[0].type,s.substr(tag ? 6 : 9),at);
@@ -1047,15 +1059,7 @@ class Analyzer {
         matching(value,declaredType(decl.type,at));
         bool move=init.form==ast::Form::MoveCapture;
         auto &scope=scopes.back();
-        if (move) {
-            auto local=scope.find(source.token.text);
-            if (local==scope.end() || parameterIds.contains(value.id) || !value.place || !catalog.owns(value.type))
-                fail(at,"move capture requires an owned local in this block");
-            for (const auto &[key,sym]:scope)
-                if (sym.id==value.id && sym.borrowedCapture)
-                    fail(at,"cannot move a variable with a live ref capture");
-            local->second.moved=true;
-        }
+        if (move) moveLocal(source.token,value);
         const auto &name=decl.names.front();
         if (!scope.emplace(name.text,Symbol{value.type,value.id,false,value.coordinate,false,!move}).second)
             fail(name.span,"duplicate capture binding");
@@ -1125,7 +1129,7 @@ class Analyzer {
                         out.push_back(std::move(s));
                         continue;
                     }
-                    auto init = expr(x.args[1]);
+                    auto init = expr(x.args[1],false,true);
                     own(init);
                     if (init.type==Type::Snapshot && init.op==Op::Builtin && init.text=="snapshot") {
                         s.id=declare(name,Type::Snapshot,false);
@@ -1151,7 +1155,8 @@ class Analyzer {
                 continue;
             }
             for (const auto &arg : x.args)
-                s.args.push_back(expr(arg, x.kind == A::Effect));
+                s.args.push_back(expr(arg, x.kind == A::Effect,
+                                     x.kind==A::Return || (x.kind==A::Decl && x.shape==ast::Shape::None)));
             auto &a = s.args;
             switch (x.kind) {
             case A::DP:
