@@ -140,6 +140,9 @@ try {
     $metrics = "$PSScriptRoot\result\metrics.json"
     & "$PSScriptRoot\m5_gui.ps1" -CleanPath -Ezc $cli -ProbeExecutable "$PSScriptRoot\ez-studio-probe.exe" -MetricsPath $metrics | Out-Null
     $r.edits = Get-Content -LiteralPath $metrics -Raw | ConvertFrom-Json
+    if ($r.edits.samples -lt 60 -or $r.edits.active -le 0 -or $r.edits.p95_us -gt 50000) {
+        throw 'Invalid GUI evidence'
+    }
     $r.stage = 'uninstall'
     Invoke-Setup "$installed\Uninstall.exe"
     for ($i=0; $i -lt 300 -and (Test-Path -LiteralPath $installed); $i++) { Start-Sleep -Milliseconds 100 }
@@ -160,12 +163,17 @@ try {
             $r.code = (Get-Content -LiteralPath $metrics -Raw | ConvertFrom-Json).p95_us
             $r.stage = 'GUI p95 in microseconds'
         } else {
-            # Only log the numerical probe phase or panic location.
-            $logs = Get-ChildItem -LiteralPath $env:TEMP -Filter 'ez M8 GUI *.stderr' -File
-            foreach ($log in $logs) {
+            # Report phase and verdict, never a workspace path, process log or sample.
+            $steps = Get-ChildItem -LiteralPath $env:TEMP -Directory -Filter 'ez M8 GUI *' |
+                ForEach-Object { Get-ChildItem -LiteralPath $_.FullName -Filter '*.log' } |
+                Sort-Object -Property LastWriteTime -Descending | Select-Object -First 1
+            if ($steps -and [IO.File]::ReadAllText($steps.FullName) -cmatch '(?m)^(\d+) expected ([A-Z_]+), saw ([A-Z_]*)') {
+                $r.stage = "GUI phase $($Matches[1]) expected $($Matches[2]) got $($Matches[3])"
+            }
+            foreach ($log in Get-ChildItem -LiteralPath $env:TEMP -Filter 'ez M8 GUI *.stderr' -File) {
                 if ([IO.File]::ReadAllText($log.FullName) -match 'probe\.rs:(\d+)') {
                     $r.code = [int]$Matches[1]
-                    $r.stage = 'GUI probe Rust line'
+                    $r.stage += ' at Rust line'
                 }
             }
         }
