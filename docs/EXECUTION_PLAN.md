@@ -1,5 +1,18 @@
 # 실행 계획과 결과를 대조하는 방법
 
+## 호출 전개를 비교하는 절차
+
+```sh
+build/ezc plan examples/functions/adapters.ez --json
+build/ezc plan examples/functions/adapters.ez --json --opt
+build/ezc emit examples/functions/adapters.ez --release --opt
+```
+
+두 계획의 `time`은 O(N log N)이다. 첫 번째 계획의 `composition.calls`에는
+double, successor와 steps의 호출당 비용이 있다. 두 번째 계획에서 앞의 두 함수가
+`composition.inlined`로 이동한다. 그 이유와 소스 위치를 확인할 수 있다.
+기록되는 비용은 선택된 IR의 상계다. C++ 컴파일러가 추가로 적용하는 변환과 기계어 실행 시간은 별도로 측정한다.
+
 저장소 루트에서 다음 명령을 실행한다.
 
 ```sh

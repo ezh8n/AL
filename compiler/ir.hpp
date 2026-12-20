@@ -92,6 +92,7 @@ struct Program {
     std::vector<Decision> decisions{};
     std::vector<AggregateDecision> aggregates{};
     std::vector<Span> fusions{};
+    std::vector<std::pair<Span,std::string>> adapters{};
     std::vector<std::pair<std::string,Span>> assumed{};
     composite::Table composites{};
     algorithm::Program plans{};

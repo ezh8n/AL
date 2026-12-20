@@ -225,7 +225,7 @@ inline ir::Program compile_ir(std::istream &input, bool debug, bool optimize, bo
     }
     if (debug)
         analysis::contracts(program);
-    analysis::run(program, optimize);
+    analysis::run(program, optimize, optimize && !debug && !trace && !reference);
     if (optimize && !debug && !trace && !reference && program.spec) analysis::selectStorage(program);
     folds::Planner reductions{program,planner.last,reference};
     for (auto &f : program.functions) reductions.run(f.body);

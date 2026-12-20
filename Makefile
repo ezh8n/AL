@@ -20,6 +20,7 @@ test: build/ezc
 	python3 -B tests/test_traits_choices.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_streams.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_custom_scope.py --ezc build/ezc --cxx "$(CXX)"
+	python3 -B tests/test_adapters.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_static_functions.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_algorithm_bodies.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_algorithm.py --ezc build/ezc --cxx "$(CXX)"
@@ -99,6 +100,12 @@ test-ps: build/ezc
 	python3 -B tests/test_algorithm_cases.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_35159.py --ezc build/ezc --cxx "$(CXX)"
 	python3 -B tests/test_m14_applications.py --ezc build/ezc --cxx "$(CXX)" --out "$$(mktemp -d build/apps-XXXXXX)/report.json"
+
+.PHONY: test-composition
+test-composition: build/ezc
+	python3 -B tests/test_traversal.py --ezc build/ezc --cxx "$(CXX)" --limits
+	python3 -B tests/test_aggregation.py --ezc build/ezc --cxx "$(CXX)"
+	python3 -B tests/test_schedules.py --ezc build/ezc --cxx "$(CXX)" --limits
 
 .PHONY: test-cross
 test-cross: build/ezc

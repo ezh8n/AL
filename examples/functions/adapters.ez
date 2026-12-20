@@ -1,0 +1,20 @@
+fn double(x: int) -> int:
+    return x*2
+
+fn successor(x: int) -> int:
+    return x+1
+
+fn steps(x: int) -> int:
+    count = 0
+    t = x
+    while t > 0:
+        count += 1
+        t /= 2
+    return count
+
+read n: int
+next: fn(int) -> int = double >> successor
+total = 0
+for i in 0..<n:
+    total += steps(next(i))
+print total

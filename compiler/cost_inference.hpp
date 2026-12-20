@@ -320,7 +320,64 @@ struct Analysis {
             ",\"worst\":"+quote(worst)+",\"amortized\":"+quote(amortized)+
             ",\"expected\":"+quote(expected)+",\"assumption\":"+quote(assumption)+"}");
     }
+    // A row describes one invocation in its caller's abstract environment.
+    // Repeated visits may have different extents. Never merge by name.
+    int context=-1;
+    string callRows, callText;
+    unsigned recorded=0;
+    bool truncated=false;
     Usage call(const Expr &x,const Environment &env) {
+        auto parent=context;
+        context=x.id;
+        auto usage=callee(x,env);
+        context=parent;
+        if (recorded==128) {
+            truncated=true;
+            return usage;
+        }
+        ++recorded;
+        auto caller=parent<0 ? string("<main>") : functions.at(parent)->name;
+        auto target=functions.contains(x.id) ? functions.at(x.id)->name : string("<unknown>");
+        bool edge=&x==recursive;
+        if (!callRows.empty()) callRows+=",";
+        callRows+="{\"caller\":"+quote(caller)+",\"callee\":"+quote(target)+
+                  ",\"line\":"+to_string(x.span.line)+",\"column\":"+to_string(x.span.column)+
+                  ",\"recursive_edge\":"+(edge?"true":"false")+
+                  ",\"per_invocation\":"+(edge?string("null"):"{"+usage.json()+"}")+"}";
+        callText+="line "+to_string(x.span.line)+" "+caller+" -> "+target+
+                  (edge?" recursive edge (included in parent)":" per invocation "+usage.work.growth()+
+                   ", extra "+usage.space().growth())+"\n";
+        return usage;
+    }
+    // Bound a value passed from one scalar adapter to the next. Traverse
+    // each argument once and refuse effects, nontrivial bodies and cycles.
+    int resultBudget=10000;
+    Amount resultSize(const Expr &x,const Environment &env,unsigned depth=0) {
+        if (depth>=32 || resultBudget<=0 || x.type!=Type::Int) return Amount::unknown();
+        --resultBudget;
+        if (x.op==Op::Call) {
+            if (!functions.contains(x.id) || active.contains(x.id)) return Amount::unknown();
+            const auto &f=*functions.at(x.id);
+            if (f.external || f.body.size()!=1 || f.body[0].kind!=Kind::Return ||
+                f.body[0].args.size()!=1 || f.result!=Type::Int) return Amount::unknown();
+            Environment inner(f.body);
+            for (std::size_t i=0;i<x.args.size();++i) {
+                if (f.types[i]!=Type::Int) return Amount::unknown();
+                inner.bind(f.params[i],resultSize(x.args[i],env,depth+1));
+            }
+            active.insert(x.id);
+            auto result=resultSize(f.body[0].args[0],inner,depth+1);
+            active.erase(x.id);
+            return result;
+        }
+        if (x.op==Op::Binary && (x.text=="+" || x.text=="-" || x.text=="*")) {
+            auto l=resultSize(x.args[0],env,depth+1);
+            auto r=resultSize(x.args[1],env,depth+1);
+            return x.text=="*" ? l*r : l+r;
+        }
+        return env.size(x);
+    }
+    Usage callee(const Expr &x,const Environment &env) {
         if (&x==recursive) return {};
         if (active.contains(x.id)) return reject(x.span,"unproved recursive edge");
         if (!functions.contains(x.id) || functions[x.id]->external)
@@ -330,7 +387,7 @@ struct Analysis {
         Environment inner(f.body);
         for (size_t i=0;i<x.args.size();++i) {
             const auto &arg=x.args[i];
-            if (isScalar(f.types[i])) inner.bind(f.params[i],env.size(arg),env.unsignedValue(arg));
+            if (isScalar(f.types[i])) inner.bind(f.params[i],resultSize(arg,env),env.unsignedValue(arg));
             else if (isView(f.types[i]) && arg.op==Op::Var && env.arrays.contains(arg.id))
                 inner.arrays[f.params[i]]=env.arrays.at(arg.id);
             else return reject(x.span,"unsupported parameter representation in "+f.name);
@@ -412,7 +469,7 @@ struct Analysis {
             case K::Let:
                 if (s.op=="collection" || a.empty() || !isScalar(a[0].type))
                     total.add(reject(s.span,"dynamic object storage is outside this model"));
-                else env.bind(s.id,env.size(a[0]),env.unsignedValue(a[0]));
+                else env.bind(s.id,resultSize(a[0],env),env.unsignedValue(a[0]));
                 break;
             case K::ReadArray:
             case K::Array:

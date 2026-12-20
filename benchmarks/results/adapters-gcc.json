@@ -1,0 +1,1470 @@
+{
+  "version": 1,
+  "feature": "adapters",
+  "quick": false,
+  "correct": true,
+  "seed": 181916,
+  "example": "examples/functions/adapters.ez",
+  "plans": {
+    "default": {
+      "time": "O(N log N)",
+      "extra_space": "O(1)",
+      "composition": {
+        "calls": [
+          {
+            "caller": "_$compose$0",
+            "callee": "double",
+            "line": 16,
+            "column": 31,
+            "recursive_edge": false,
+            "per_invocation": {
+              "worst": "O(1)",
+              "extra_space": "O(1)",
+              "calls": {
+                "growth": "O(1)",
+                "upper": 1
+              },
+              "stack_frames": {
+                "growth": "O(1)",
+                "upper": 1
+              },
+              "iterations": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "array_allocations": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "array_cells": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "auxiliary_cells": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "array_payload_bytes": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "auxiliary_payload_bytes": {
+                "growth": "O(1)",
+                "upper": 0
+              }
+            }
+          },
+          {
+            "caller": "_$compose$0",
+            "callee": "successor",
+            "line": 16,
+            "column": 31,
+            "recursive_edge": false,
+            "per_invocation": {
+              "worst": "O(1)",
+              "extra_space": "O(1)",
+              "calls": {
+                "growth": "O(1)",
+                "upper": 1
+              },
+              "stack_frames": {
+                "growth": "O(1)",
+                "upper": 1
+              },
+              "iterations": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "array_allocations": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "array_cells": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "auxiliary_cells": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "array_payload_bytes": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "auxiliary_payload_bytes": {
+                "growth": "O(1)",
+                "upper": 0
+              }
+            }
+          },
+          {
+            "caller": "<main>",
+            "callee": "_$compose$0",
+            "line": 19,
+            "column": 20,
+            "recursive_edge": false,
+            "per_invocation": {
+              "worst": "O(1)",
+              "extra_space": "O(1)",
+              "calls": {
+                "growth": "O(1)",
+                "upper": 3
+              },
+              "stack_frames": {
+                "growth": "O(1)",
+                "upper": 2
+              },
+              "iterations": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "array_allocations": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "array_cells": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "auxiliary_cells": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "array_payload_bytes": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "auxiliary_payload_bytes": {
+                "growth": "O(1)",
+                "upper": 0
+              }
+            }
+          },
+          {
+            "caller": "<main>",
+            "callee": "steps",
+            "line": 19,
+            "column": 14,
+            "recursive_edge": false,
+            "per_invocation": {
+              "worst": "O(log N)",
+              "extra_space": "O(1)",
+              "calls": {
+                "growth": "O(1)",
+                "upper": 1
+              },
+              "stack_frames": {
+                "growth": "O(1)",
+                "upper": 1
+              },
+              "iterations": {
+                "growth": "O(log N)",
+                "upper": null
+              },
+              "array_allocations": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "array_cells": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "auxiliary_cells": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "array_payload_bytes": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "auxiliary_payload_bytes": {
+                "growth": "O(1)",
+                "upper": 0
+              }
+            }
+          }
+        ],
+        "truncated": false,
+        "inlined": []
+      }
+    },
+    "opt": {
+      "time": "O(N log N)",
+      "extra_space": "O(1)",
+      "composition": {
+        "calls": [
+          {
+            "caller": "<main>",
+            "callee": "_$compose$0",
+            "line": 19,
+            "column": 20,
+            "recursive_edge": false,
+            "per_invocation": {
+              "worst": "O(1)",
+              "extra_space": "O(1)",
+              "calls": {
+                "growth": "O(1)",
+                "upper": 1
+              },
+              "stack_frames": {
+                "growth": "O(1)",
+                "upper": 1
+              },
+              "iterations": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "array_allocations": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "array_cells": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "auxiliary_cells": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "array_payload_bytes": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "auxiliary_payload_bytes": {
+                "growth": "O(1)",
+                "upper": 0
+              }
+            }
+          },
+          {
+            "caller": "<main>",
+            "callee": "steps",
+            "line": 19,
+            "column": 14,
+            "recursive_edge": false,
+            "per_invocation": {
+              "worst": "O(log N)",
+              "extra_space": "O(1)",
+              "calls": {
+                "growth": "O(1)",
+                "upper": 1
+              },
+              "stack_frames": {
+                "growth": "O(1)",
+                "upper": 1
+              },
+              "iterations": {
+                "growth": "O(log N)",
+                "upper": null
+              },
+              "array_allocations": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "array_cells": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "auxiliary_cells": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "array_payload_bytes": {
+                "growth": "O(1)",
+                "upper": 0
+              },
+              "auxiliary_payload_bytes": {
+                "growth": "O(1)",
+                "upper": 0
+              }
+            }
+          }
+        ],
+        "truncated": false,
+        "inlined": [
+          {
+            "line": 16,
+            "column": 31,
+            "callee": "double",
+            "reason": "strict single-use int argument, literal sibling"
+          },
+          {
+            "line": 16,
+            "column": 31,
+            "callee": "successor",
+            "reason": "strict single-use int argument, literal sibling"
+          }
+        ]
+      }
+    }
+  },
+  "cpu": "Intel(R) Core(TM) Ultra 5 125H",
+  "logical_cpu": 6,
+  "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "flags": [
+    "-std=c++20",
+    "-O2"
+  ],
+  "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "ezc": "ezc 0.9.0",
+  "ezc_sha256": "148704cb8d73c670e47e1651c847ffaf59420ab3d498ae591f1e6ea80fd328be",
+  "script_sha256": "afe1e6fde7ce0b3be714c52d64580b3a3049a6d90b726c52bc5e61920dfea670",
+  "helper_sha256": "1b5df71272545b072a927a8030bfab34c881baa443dc82146227f2c1a2fa6b2a",
+  "launcher_sha256": "ad01d1392d05487c6858f1f11b1f16d58d9cdf0f59e0c735d35b53e9d053b768",
+  "builds": {
+    "cpp": {
+      "source": {
+        "bytes": 397,
+        "lines": 23,
+        "tokens": 124,
+        "sha256": "5c13a6b7d2c4a6f2d42f8f92d48ea33fbebafad2ef359dcdcc9867869a183b23"
+      },
+      "generated": null,
+      "ez_flags": [],
+      "binary_bytes": 16528,
+      "binary_sha256": "d82f858e280dc9ad95b5199e0c213d4faf3f07753cd3be797ee2d06d3aea8abf",
+      "samples": [
+        [
+          0,
+          2037632275,
+          2037632275
+        ],
+        [
+          0,
+          2090037280,
+          2090037280
+        ],
+        [
+          0,
+          2960692210,
+          2960692210
+        ]
+      ],
+      "emit_ns": {
+        "median": 0,
+        "mad": 0
+      },
+      "cxx_ns": {
+        "median": 2090037280,
+        "mad": 52405005
+      },
+      "build_ns": {
+        "median": 2090037280,
+        "mad": 52405005
+      }
+    },
+    "default": {
+      "source": {
+        "bytes": 326,
+        "lines": 20,
+        "tokens": 94,
+        "sha256": "74c384ce939c837293a08a9b0fce5ae8096be7e1c4b4e48ed879744702bfb6d1"
+      },
+      "generated": {
+        "bytes": 2309,
+        "lines": 71,
+        "tokens": 758,
+        "sha256": "d0c3a0f6131d0cd80c3dce14c4f37f95c9909850364238ff74d289f0d30afe35"
+      },
+      "ez_flags": [
+        "--release"
+      ],
+      "binary_bytes": 16936,
+      "binary_sha256": "8361fb6131e8846242e610294264c7cdb436895b617fd9597b58f54c714ed9d1",
+      "functions": [
+        "ez_fn0_double",
+        "ez_fn1_successor",
+        "ez_fn2_steps",
+        "ez_fn3"
+      ],
+      "std_function_sites": 0,
+      "trace_sites": 0,
+      "samples": [
+        [
+          8584976,
+          2953761977,
+          2962346953
+        ],
+        [
+          16736468,
+          3228675018,
+          3245411486
+        ],
+        [
+          8635584,
+          2446030684,
+          2454666268
+        ]
+      ],
+      "emit_ns": {
+        "median": 8635584,
+        "mad": 50608
+      },
+      "cxx_ns": {
+        "median": 2953761977,
+        "mad": 274913041
+      },
+      "build_ns": {
+        "median": 2962346953,
+        "mad": 283064533
+      }
+    },
+    "opt": {
+      "source": {
+        "bytes": 326,
+        "lines": 20,
+        "tokens": 94,
+        "sha256": "74c384ce939c837293a08a9b0fce5ae8096be7e1c4b4e48ed879744702bfb6d1"
+      },
+      "generated": {
+        "bytes": 2076,
+        "lines": 61,
+        "tokens": 700,
+        "sha256": "bd19d6e1c4ab341f0c97cd2336f877b184aee66bb50a286ae9120754917931c0"
+      },
+      "ez_flags": [
+        "--release",
+        "--opt"
+      ],
+      "binary_bytes": 16840,
+      "binary_sha256": "ed50ec0e7bec257d5321ad92e9922861c3f20b7b49332adc24e71ab2f59f6e53",
+      "functions": [
+        "ez_fn2_steps",
+        "ez_fn3"
+      ],
+      "std_function_sites": 0,
+      "trace_sites": 0,
+      "samples": [
+        [
+          8324683,
+          1926541614,
+          1934866297
+        ],
+        [
+          8988995,
+          2964284521,
+          2973273516
+        ],
+        [
+          8824419,
+          3034494504,
+          3043318923
+        ]
+      ],
+      "emit_ns": {
+        "median": 8824419,
+        "mad": 164576
+      },
+      "cxx_ns": {
+        "median": 2964284521,
+        "mad": 70209983
+      },
+      "build_ns": {
+        "median": 2973273516,
+        "mad": 70045407
+      }
+    }
+  },
+  "build_order": [
+    [
+      "cpp",
+      "default",
+      "opt"
+    ],
+    [
+      "default",
+      "opt",
+      "cpp"
+    ],
+    [
+      "opt",
+      "cpp",
+      "default"
+    ]
+  ],
+  "build_columns": [
+    "emit_ns",
+    "cxx_ns",
+    "build_ns"
+  ],
+  "warmups": 2,
+  "trials": 12,
+  "run_columns": [
+    "wall_ns",
+    "user_us",
+    "system_us",
+    "peak_bytes"
+  ],
+  "note": "Warmup rows appear first and are excluded from summaries. Compare median wall and maximum RSS against cpp. Verify every run against the independent bit_length sum.",
+  "verified_n_answer": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      3
+    ],
+    [
+      3,
+      6
+    ],
+    [
+      4,
+      9
+    ],
+    [
+      5,
+      13
+    ],
+    [
+      7,
+      21
+    ],
+    [
+      8,
+      25
+    ],
+    [
+      9,
+      30
+    ],
+    [
+      15,
+      60
+    ],
+    [
+      16,
+      65
+    ],
+    [
+      17,
+      71
+    ],
+    [
+      31,
+      155
+    ],
+    [
+      32,
+      161
+    ],
+    [
+      33,
+      168
+    ],
+    [
+      63,
+      378
+    ],
+    [
+      64,
+      385
+    ],
+    [
+      65,
+      393
+    ],
+    [
+      127,
+      889
+    ],
+    [
+      128,
+      897
+    ],
+    [
+      129,
+      906
+    ],
+    [
+      255,
+      2040
+    ],
+    [
+      256,
+      2049
+    ],
+    [
+      257,
+      2059
+    ],
+    [
+      511,
+      4599
+    ],
+    [
+      512,
+      4609
+    ],
+    [
+      513,
+      4620
+    ],
+    [
+      997,
+      9944
+    ],
+    [
+      1023,
+      10230
+    ],
+    [
+      1024,
+      10241
+    ],
+    [
+      1025,
+      10253
+    ],
+    [
+      2047,
+      22517
+    ],
+    [
+      2048,
+      22529
+    ],
+    [
+      2049,
+      22542
+    ],
+    [
+      4095,
+      49140
+    ],
+    [
+      4096,
+      49153
+    ],
+    [
+      4097,
+      49167
+    ],
+    [
+      8191,
+      106483
+    ],
+    [
+      8192,
+      106497
+    ],
+    [
+      8193,
+      106512
+    ],
+    [
+      16383,
+      229362
+    ],
+    [
+      16384,
+      229377
+    ],
+    [
+      16385,
+      229393
+    ],
+    [
+      32767,
+      491505
+    ],
+    [
+      32768,
+      491521
+    ],
+    [
+      32769,
+      491538
+    ],
+    [
+      65535,
+      1048560
+    ],
+    [
+      65536,
+      1048577
+    ],
+    [
+      65537,
+      1048595
+    ]
+  ],
+  "cases": [
+    {
+      "n": 1000000,
+      "answer": 19951425,
+      "correct": true,
+      "input_sha256": "085c348f64a3b543e973a33749e90ba20847b99016a87e5228847597d61ce582",
+      "output_sha256": "c84c0e68e35455955a73e1c95b6765571c1b43736991950d1b9cdaa01a6c5007",
+      "schedule": [
+        [
+          "default",
+          "opt",
+          "cpp"
+        ],
+        [
+          "opt",
+          "default",
+          "cpp"
+        ],
+        [
+          "cpp",
+          "default",
+          "opt"
+        ],
+        [
+          "default",
+          "opt",
+          "cpp"
+        ],
+        [
+          "cpp",
+          "opt",
+          "default"
+        ],
+        [
+          "opt",
+          "default",
+          "cpp"
+        ],
+        [
+          "default",
+          "cpp",
+          "opt"
+        ],
+        [
+          "opt",
+          "cpp",
+          "default"
+        ],
+        [
+          "default",
+          "opt",
+          "cpp"
+        ],
+        [
+          "opt",
+          "default",
+          "cpp"
+        ],
+        [
+          "cpp",
+          "opt",
+          "default"
+        ],
+        [
+          "cpp",
+          "default",
+          "opt"
+        ],
+        [
+          "default",
+          "cpp",
+          "opt"
+        ],
+        [
+          "opt",
+          "cpp",
+          "default"
+        ]
+      ],
+      "results": {
+        "cpp": {
+          "samples": [
+            [
+              25555462,
+              25077,
+              0,
+              3809280
+            ],
+            [
+              34126946,
+              33488,
+              0,
+              3743744
+            ],
+            [
+              26229470,
+              25650,
+              0,
+              3866624
+            ],
+            [
+              24959937,
+              16227,
+              8113,
+              3694592
+            ],
+            [
+              24776770,
+              24320,
+              0,
+              3751936
+            ],
+            [
+              28732720,
+              18787,
+              9393,
+              3706880
+            ],
+            [
+              24057974,
+              23418,
+              0,
+              3756032
+            ],
+            [
+              24541668,
+              21612,
+              0,
+              3751936
+            ],
+            [
+              26552804,
+              15401,
+              7700,
+              3739648
+            ],
+            [
+              24359459,
+              21979,
+              0,
+              3887104
+            ],
+            [
+              31588569,
+              18892,
+              9446,
+              3743744
+            ],
+            [
+              31809010,
+              28913,
+              0,
+              3674112
+            ],
+            [
+              21415686,
+              19327,
+              0,
+              3747840
+            ],
+            [
+              36435971,
+              24824,
+              8274,
+              3674112
+            ]
+          ],
+          "wall_ns": {
+            "median": 25594703.5,
+            "mad": 1385987.0
+          },
+          "peak_bytes": {
+            "median": 3745792.0,
+            "mad": 24576.0
+          },
+          "max_peak_bytes": 3887104,
+          "wall_ratio": 1.0,
+          "max_rss_ratio": 1.0,
+          "wall_pass": true,
+          "rss_pass": true
+        },
+        "default": {
+          "samples": [
+            [
+              31779760,
+              23163,
+              7721,
+              3747840
+            ],
+            [
+              30929420,
+              30240,
+              0,
+              3858432
+            ],
+            [
+              28795020,
+              28248,
+              0,
+              3747840
+            ],
+            [
+              28877278,
+              28524,
+              0,
+              3710976
+            ],
+            [
+              33995798,
+              33409,
+              0,
+              3837952
+            ],
+            [
+              23623701,
+              22801,
+              0,
+              3727360
+            ],
+            [
+              25731975,
+              25335,
+              0,
+              3858432
+            ],
+            [
+              30595058,
+              27729,
+              0,
+              3690496
+            ],
+            [
+              33775771,
+              30507,
+              0,
+              3821568
+            ],
+            [
+              34982443,
+              23708,
+              7902,
+              3764224
+            ],
+            [
+              28539981,
+              25930,
+              0,
+              3735552
+            ],
+            [
+              33035613,
+              29740,
+              0,
+              3686400
+            ],
+            [
+              29405676,
+              26380,
+              0,
+              3805184
+            ],
+            [
+              37449824,
+              33989,
+              0,
+              3805184
+            ]
+          ],
+          "wall_ns": {
+            "median": 30000367.0,
+            "mad": 3405325.0
+          },
+          "peak_bytes": {
+            "median": 3756032.0,
+            "mad": 49152.0
+          },
+          "max_peak_bytes": 3858432,
+          "wall_ratio": 1.172131843605846,
+          "max_rss_ratio": 0.9926238145416227,
+          "wall_pass": true,
+          "rss_pass": true
+        },
+        "opt": {
+          "samples": [
+            [
+              30950260,
+              29028,
+              0,
+              3809280
+            ],
+            [
+              28375739,
+              27600,
+              0,
+              3837952
+            ],
+            [
+              24288055,
+              23952,
+              0,
+              3760128
+            ],
+            [
+              26625046,
+              26213,
+              0,
+              3854336
+            ],
+            [
+              27302307,
+              26776,
+              0,
+              3739648
+            ],
+            [
+              30783001,
+              30076,
+              0,
+              3858432
+            ],
+            [
+              31287716,
+              30801,
+              0,
+              3878912
+            ],
+            [
+              25697681,
+              24428,
+              0,
+              3821568
+            ],
+            [
+              29234868,
+              17675,
+              8837,
+              3878912
+            ],
+            [
+              29538355,
+              26816,
+              0,
+              3686400
+            ],
+            [
+              31204747,
+              28013,
+              0,
+              3858432
+            ],
+            [
+              41381081,
+              37318,
+              0,
+              3751936
+            ],
+            [
+              38883122,
+              35217,
+              0,
+              3805184
+            ],
+            [
+              29539819,
+              26447,
+              0,
+              3727360
+            ]
+          ],
+          "wall_ns": {
+            "median": 29539087.0,
+            "mad": 1992704.5
+          },
+          "peak_bytes": {
+            "median": 3813376.0,
+            "mad": 57344.0
+          },
+          "max_peak_bytes": 3878912,
+          "wall_ratio": 1.1541093648535525,
+          "max_rss_ratio": 0.9978925184404637,
+          "wall_pass": true,
+          "rss_pass": true
+        }
+      },
+      "opt_vs_default": 0.9846241880974322
+    },
+    {
+      "n": 8000000,
+      "answer": 183611393,
+      "correct": true,
+      "input_sha256": "06839681ef514772f85b3078075814e766e85839a156afc8bad29f02085a541d",
+      "output_sha256": "74047ee889221e46ab8dd033bf05261088c32b020cb3c99a26489b795e8f6b7e",
+      "schedule": [
+        [
+          "cpp",
+          "opt",
+          "default"
+        ],
+        [
+          "default",
+          "cpp",
+          "opt"
+        ],
+        [
+          "default",
+          "opt",
+          "cpp"
+        ],
+        [
+          "cpp",
+          "opt",
+          "default"
+        ],
+        [
+          "default",
+          "opt",
+          "cpp"
+        ],
+        [
+          "default",
+          "cpp",
+          "opt"
+        ],
+        [
+          "cpp",
+          "default",
+          "opt"
+        ],
+        [
+          "opt",
+          "default",
+          "cpp"
+        ],
+        [
+          "opt",
+          "cpp",
+          "default"
+        ],
+        [
+          "cpp",
+          "default",
+          "opt"
+        ],
+        [
+          "opt",
+          "default",
+          "cpp"
+        ],
+        [
+          "default",
+          "cpp",
+          "opt"
+        ],
+        [
+          "opt",
+          "cpp",
+          "default"
+        ],
+        [
+          "cpp",
+          "opt",
+          "default"
+        ]
+      ],
+      "results": {
+        "cpp": {
+          "samples": [
+            [
+              345353131,
+              308589,
+              9351,
+              3727360
+            ],
+            [
+              263907955,
+              263410,
+              0,
+              3694592
+            ],
+            [
+              202054687,
+              191780,
+              9589,
+              3727360
+            ],
+            [
+              208644168,
+              208028,
+              0,
+              3825664
+            ],
+            [
+              191200054,
+              190786,
+              0,
+              3751936
+            ],
+            [
+              199031226,
+              198553,
+              0,
+              3813376
+            ],
+            [
+              197657101,
+              197133,
+              0,
+              3678208
+            ],
+            [
+              254299457,
+              225087,
+              9003,
+              3674112
+            ],
+            [
+              388367261,
+              357796,
+              0,
+              3846144
+            ],
+            [
+              297913473,
+              265240,
+              9146,
+              3858432
+            ],
+            [
+              531471058,
+              530727,
+              0,
+              3690496
+            ],
+            [
+              644291221,
+              613695,
+              29694,
+              3887104
+            ],
+            [
+              392593216,
+              391790,
+              0,
+              3686400
+            ],
+            [
+              535379340,
+              522267,
+              0,
+              3805184
+            ]
+          ],
+          "wall_ns": {
+            "median": 276106465.0,
+            "mad": 81677887.5
+          },
+          "peak_bytes": {
+            "median": 3778560.0,
+            "mad": 73728.0
+          },
+          "max_peak_bytes": 3887104,
+          "wall_ratio": 1.0,
+          "max_rss_ratio": 1.0,
+          "wall_pass": true,
+          "rss_pass": true
+        },
+        "default": {
+          "samples": [
+            [
+              294559538,
+              270664,
+              0,
+              3731456
+            ],
+            [
+              456319329,
+              438024,
+              0,
+              3731456
+            ],
+            [
+              247974226,
+              247453,
+              0,
+              3739648
+            ],
+            [
+              211817036,
+              201823,
+              9610,
+              3686400
+            ],
+            [
+              204326473,
+              203876,
+              0,
+              3686400
+            ],
+            [
+              228795220,
+              228394,
+              0,
+              3735552
+            ],
+            [
+              216612608,
+              206273,
+              9822,
+              3862528
+            ],
+            [
+              451257896,
+              405317,
+              9650,
+              3678208
+            ],
+            [
+              315465775,
+              289870,
+              0,
+              3739648
+            ],
+            [
+              600980273,
+              554239,
+              0,
+              3678208
+            ],
+            [
+              655011685,
+              644076,
+              10223,
+              3670016
+            ],
+            [
+              702713996,
+              692004,
+              9885,
+              3665920
+            ],
+            [
+              721567392,
+              710618,
+              10008,
+              3751936
+            ],
+            [
+              659647310,
+              604863,
+              10081,
+              3805184
+            ]
+          ],
+          "wall_ns": {
+            "median": 383361835.5,
+            "mad": 175290081.0
+          },
+          "peak_bytes": {
+            "median": 3710976.0,
+            "mad": 32768.0
+          },
+          "max_peak_bytes": 3862528,
+          "wall_ratio": 1.3884565705478864,
+          "max_rss_ratio": 0.9936775553213909,
+          "wall_pass": false,
+          "rss_pass": true
+        },
+        "opt": {
+          "samples": [
+            [
+              283633432,
+              252398,
+              9014,
+              3850240
+            ],
+            [
+              222815038,
+              222146,
+              0,
+              3878912
+            ],
+            [
+              248275545,
+              247791,
+              0,
+              3837952
+            ],
+            [
+              217272980,
+              206855,
+              9850,
+              3747840
+            ],
+            [
+              211680521,
+              211287,
+              0,
+              3686400
+            ],
+            [
+              216001807,
+              215385,
+              0,
+              3850240
+            ],
+            [
+              222733653,
+              220625,
+              0,
+              3805184
+            ],
+            [
+              281358691,
+              259067,
+              0,
+              3850240
+            ],
+            [
+              264914696,
+              243890,
+              0,
+              3837952
+            ],
+            [
+              723750138,
+              646020,
+              21181,
+              3842048
+            ],
+            [
+              792335382,
+              735254,
+              0,
+              3805184
+            ],
+            [
+              646103035,
+              625298,
+              10085,
+              3661824
+            ],
+            [
+              472978691,
+              462489,
+              9840,
+              3678208
+            ],
+            [
+              670279009,
+              634349,
+              0,
+              3837952
+            ]
+          ],
+          "wall_ns": {
+            "median": 273136693.5,
+            "mad": 59295529.5
+          },
+          "peak_bytes": {
+            "median": 3821568.0,
+            "mad": 24576.0
+          },
+          "max_peak_bytes": 3850240,
+          "wall_ratio": 0.9892441073409853,
+          "max_rss_ratio": 0.9905163329820864,
+          "wall_pass": true,
+          "rss_pass": true
+        }
+      },
+      "opt_vs_default": 0.7124775296001002
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 #pragma once
 #include "ir.hpp"
+#include "scalar_adapters.hpp"
 #include <algorithm>
 #include <cstdint>
 #include <limits>
@@ -218,16 +219,20 @@ inline void visit(ir::Block &block, std::vector<int> &todo, bool optimize, Domai
 
 // Function IDs are dense in declaration order before this pass. IDs remain
 // stable for diagnostics and recursion even when some declarations disappear.
-inline void run(ir::Program &p, bool optimize) {
+inline void run(ir::Program &p, bool optimize, bool specializeAdapters=false) {
+    ScalarAdapters adapters(p);
     std::vector<int> todo;
     std::set<int> reachable;
     Domains domains;
+    if (specializeAdapters) adapters.rewrite(p.main);
     visit(p.main, todo, optimize, domains);
     while (!todo.empty()) {
         const int id = todo.back();
         todo.pop_back();
-        if (reachable.insert(id).second)
+        if (reachable.insert(id).second) {
+            if (specializeAdapters) adapters.rewrite(p.functions.at(id).body);
             visit(p.functions.at(id).body, todo, optimize, domains);
+        }
     }
     std::erase_if(p.functions,
                   [&](const ir::Function &f) { return !f.external && !reachable.contains(f.id); });

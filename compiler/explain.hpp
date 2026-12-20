@@ -78,14 +78,24 @@ inline string explain(const Program &p, bool json) {
         widths+="{\"field\":"+quote(f.name.text)+",\"storage\":"+quote(t)+",\"arithmetic\":\"i64\"}";
         description+=f.name.text+" storage: "+t+", arithmetic: i64\n";
     }
+    string composition="{\"calls\":["+model.callRows+"],\"truncated\":"+
+        (model.truncated?"true":"false")+",\"inlined\":[";
+    for (const auto &[where,name]:p.adapters) {
+        if (composition.back()!='[') composition+=",";
+        composition+="{\"line\":"+std::to_string(where.line)+",\"column\":"+std::to_string(where.column)+
+            ",\"callee\":"+quote(name)+",\"reason\":\"strict single-use int argument, literal sibling\"}";
+        description+="line "+std::to_string(where.line)+" inlined "+name+" (strict single-use argument)\n";
+    }
+    composition+="]}";
     if (json)
-        return "{\"version\":1,\"dp\":"+jobs::decisionsJson(p.decisions)+",\"aggregates\":"+aggregates(p)+
+        return "{\"version\":1,\"composition\":"+composition+",\"dp\":"+jobs::decisionsJson(p.decisions)+",\"aggregates\":"+aggregates(p)+
                ",\"algorithms\":"+plans.algorithms+",\"costs\":"+plans.costs+
                ",\"diagnostics\":"+plans.diagnostics+"],\"input_widths\":"+widths+"],\"time\":"+quote(time)+",\"extra_space\":"+quote(space)+
                ",\"resources\":"+(bounded?"null":model.json())+",\"scope\":"+quote(scope)+","
                "\"default_int\":\"i64\",\"fused_loops\":"+std::to_string(p.fusions.size())+"}\n";
     string out="Time upper bound: "+time+"\nExtra space: "+space+"\nDefault int: i64\n";
-    out+=description+plans.lines;
+    out+=description+plans.lines+model.callText;
+    if (model.truncated) out+="Call detail limited to 128 rows\n";
     if (bounded) out+="N = input bytes. Excludes input storage and output.\n";
     else out+=model.text();
     for (auto &d : p.aggregates)
